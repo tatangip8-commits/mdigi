@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mdigi.my.id — Ekosistem Pembukuan & Kasir SaaS Multi-Tenant</title>
+    <meta name="description" content="mdigi.my.id — Platform SaaS pembukuan & kasir digital multi-tenant untuk Sekolah, Percetakan, Toko UMKM, dan Laundry dengan QRIS Dinamis 0% potongan, cetak struk thermal 58mm, dan notifikasi WhatsApp." />
+    <meta property="og:title" content="mdigi.my.id — Ekosistem Pembukuan & Kasir SaaS Multi-Tenant" />
+    <meta property="og:description" content="Kelola keuangan sekolah, orderan percetakan, kasir toko, hingga laundry kiloan & satuan dalam satu ekosistem mdigi.my.id. Uang 100% langsung masuk rekening Anda." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts: Plus Jakarta Sans (Display), Public Sans (Body), JetBrains Mono (Data/Tabular) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      if (window.tailwind) {
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                sans: ['"Public Sans"', 'system-ui', 'sans-serif'],
+                mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+              },
+              colors: {
+                navy: {
+                  950: '#020617',
+                  900: '#0f172a',
+                  800: '#1e293b',
+                  700: '#334155',
+                },
+                tosca: {
+                  50: '#ecfeff',
+                  100: '#cffafe',
+                  500: '#06b6d4',
+                  600: '#0891b2',
+                  700: '#0e7490',
+                },
+                brandEmerald: {
+                  50: '#ecfdf5',
+                  500: '#10b981',
+                  600: '#059669',
+                  700: '#047857',
+                },
+                brandAmber: {
+                  50: '#fffbeb',
+                  500: '#f59e0b',
+                  600: '#d97706',
+                },
+                brandRose: {
+                  50: '#fff1f2',
+                  500: '#f43f5e',
+                  600: '#e11d48',
+                },
+              },
+            },
+          },
+        };
+      }
+    </script>
+
+    <!-- Lightweight CDN Libraries: Lucide Icons, Chart.js, QRCode.js, jsQR -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+    <style>
+      :root {
+        --bg-canvas: #f8fafc;
+        --ink-primary: #0f172a;
+        --accent-cyan: #06b6d4;
+        --accent-emerald: #10b981;
+        --accent-amber: #f59e0b;
+        --accent-rose: #f43f5e;
+      }
+
+      body {
+        font-family: 'Public Sans', system-ui, sans-serif;
+        background-color: var(--bg-canvas);
+        color: var(--ink-primary);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, h4, .font-display {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .text-balance {
+        text-wrap: balance;
+      }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* Thermal 58mm & Paper preview styles */
+      .paper-58mm {
+        width: 240px;
+        max-width: 100%;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+      .paper-A5 {
+        width: 560px;
+        max-width: 100%;
+        font-size: 13px;
+      }
+      .paper-A4 {
+        width: 720px;
+        max-width: 100%;
+        font-size: 13px;
+      }
+
+      /* Toast entrance */
+      @keyframes toastIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .toast-anim {
+        animation: toastIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      /* Minimal initial loader (pure CSS, zero dependency) */
+      @keyframes mdigiSpin {
+        to { transform: rotate(360deg); }
+      }
+      .mdigi-boot-loader {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        text-align: center;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      .mdigi-boot-spinner {
+        width: 34px;
+        height: 34px;
+        border: 3px solid #e2e8f0;
+        border-top-color: #06b6d4;
+        border-radius: 9999px;
+        animation: mdigiSpin 0.75s linear infinite;
+      }
+
+      /* Isolated print rules so only #print-target prints cleanly */
+      @media print {
+        body * {
+          visibility: hidden !important;
+        }
+        #print-target, #print-target * {
+          visibility: visible !important;
+        }
+        #print-target {
+          position: fixed !important;
+          inset: 0 !important;
+          margin: 0 auto !important;
+          padding: 8px !important;
+          background: #ffffff !important;
+          box-shadow: none !important;
+          border: none !important;
+          overflow: visible !important;
+          height: auto !important;
+        }
+        #print-target.paper-58mm {
+          width: 58mm !important;
+          max-width: 58mm !important;
+          font-size: 10px !important;
+        }
+        #print-target.paper-A5 {
+          width: 148mm !important;
+          max-width: 100% !important;
+        }
+        #print-target.paper-A4 {
+          width: 210mm !important;
+          max-width: 100% !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+    <!-- STICKY SIMULATION TOP BAR (otomatis tersembunyi di domain produksi cPanel) -->
+    <div id="sim-topbar" class="hidden sticky top-0 z-50 bg-slate-900 text-white border-b border-slate-800 no-print"></div>
+
+    <!-- MAIN APPLICATION ROOT -->
+    <main id="app-root" class="flex-1 flex flex-col">
+      <div class="mdigi-boot-loader">
+        <div class="mdigi-boot-spinner"></div>
+        <div style="font-weight:700;font-size:15px;">Memuat mdigi.my.id...</div>
+        <div style="font-size:12px;color:#64748b;">Menyiapkan ruang kerja aplikasi Anda</div>
+      </div>
+    </main>
+
+    <!-- GLOBAL DYNAMIC MODAL CONTAINER -->
+    <div id="modal-root" class="no-print"></div>
+
+    <!-- PRINT PREVIEW MODAL CONTAINER -->
+    <div id="print-modal-root"></div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-root" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"></div>
+
+    <!-- Bulletproof Production & cPanel Sequential Script Loader (Anti-Layar Putih) -->
+    <script>
+      (function () {
+        var SCRIPTS = [
+          'config.js',
+          'app-sekolah.js',
+          'app-percetakan.js',
+          'app-toko.js',
+          'app-laundry.js',
+          'main.js',
+        ];
+
+        function computeBasePrefix() {
+          try {
+            var p = String(window.location.pathname || '/');
+            p = p.replace(/\/index\.html$/i, '');
+            p = p.replace(/\/(?:admin|login)(?:\/.*)?$/i, '');
+            p = p.replace(/\/(?:s|subdomain|tenant)\/[a-z0-9-]+(?:\/.*)?$/i, '');
+            p = p.replace(/\/+$/, '');
+            return p === '/' ? '' : p;
+          } catch (e) {
+            return '';
+          }
+        }
+
+        function showBootError(detail) {
+          var root = document.getElementById('app-root');
+          if (!root) return;
+          var safeDetail = String(detail || 'Gagal memuat file skrip aplikasi.').replace(/[<>&"']/g, '');
+          root.innerHTML =
+            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8fafc;">' +
+              '<div style="max-width:440px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(15,23,42,0.06);text-align:center;">' +
+                '<div style="font-weight:800;font-size:18px;color:#0f172a;margin-bottom:8px;">Aplikasi Tidak Dapat Dimuat</div>' +
+                '<p style="font-size:13px;color:#475569;line-height:1.6;margin:0 0 16px;">' + safeDetail + '</p>' +
+                '<p style="font-size:12px;color:#64748b;line-height:1.5;margin:0 0 20px;">Pastikan semua file dari folder <strong>dist/</strong> (termasuk <code>config.js</code>, <code>main.js</code>, dan <code>.htaccess</code>) telah di-upload ke <code>public_html</code> cPanel Anda.</p>' +
+                '<button type="button" onclick="window.location.reload()" style="background:#0f172a;color:#ffffff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;">Muat Ulang Halaman</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        function loadScript(src, onOk, onErr) {
+          var s = document.createElement('script');
+          s.src = src;
+          s.async = false;
+          s.onload = onOk;
+          s.onerror = onErr;
+          document.body.appendChild(s);
+        }
+
+        var basePrefix = computeBasePrefix();
+        var candidates = [];
+        if (basePrefix) {
+          candidates.push({ scriptBase: basePrefix, assetBase: basePrefix });
+          candidates.push({ scriptBase: basePrefix + '/public', assetBase: basePrefix });
+        }
+        candidates.push({ scriptBase: '', assetBase: '' });
+        candidates.push({ scriptBase: '/public', assetBase: '' });
+
+        function tryCandidate(cIdx) {
+          if (cIdx >= candidates.length) {
+            showBootError('File skrip utama (config.js) tidak ditemukan di server hosting.');
+            return;
+          }
+          var cand = candidates[cIdx];
+          window.__MDIGI_ASSET_BASE__ = cand.assetBase;
+          window.__MDIGI_APP_BASE__ = cand.assetBase;
+          loadScript(
+            cand.scriptBase + '/' + SCRIPTS[0],
+            function () {
+              if (!window.BUKAS_CONFIG || !window.API) {
+                tryCandidate(cIdx + 1);
+                return;
+              }
+              loadRemaining(cand.scriptBase, 1);
+            },
+            function () {
+              tryCandidate(cIdx + 1);
+            }
+          );
+        }
+
+        function loadRemaining(scriptBase, idx) {
+          if (idx >= SCRIPTS.length) return;
+          loadScript(
+            scriptBase + '/' + SCRIPTS[idx],
+            function () {
+              loadRemaining(scriptBase, idx + 1);
+            },
+            function () {
+              showBootError('Gagal memuat modul: ' + SCRIPTS[idx]);
+            }
+          );
+        }
+
+        tryCandidate(0);
+      })();
+    </script>
+  </body>
+</html>

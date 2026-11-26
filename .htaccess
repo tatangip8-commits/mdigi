@@ -1,0 +1,55 @@
+# ==============================================================================
+# mdigi.my.id — Konfigurasi Apache / LiteSpeed untuk Hosting cPanel
+# Mendukung:
+# 1. Upload isi folder dist/ ke public_html (Disarankan)
+# 2. Upload langsung folder root project ke public_html (Fallback otomatis)
+# 3. Routing SPA (/admin, /login, /s/<subdomain>) & Wildcard Subdomain
+# ==============================================================================
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Paksa HTTPS di produksi (aktifkan jika SSL cPanel / Cloudflare sudah aktif)
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Lindungi file konfigurasi & source dev jika folder root ikut ter-upload
+  RewriteRule ^(\.env|package\.json|package-lock\.json|tsconfig\.json|vite\.config\.ts|metadata\.json|README\.md) - [F,L,NC]
+  RewriteRule ^(node_modules|\.git|\.aistudio|database)(/|$) - [F,L,NC]
+  RewriteRule ^src/.*\.(ts|tsx|css)$ - [F,L,NC]
+
+  # Fallback otomatis: jika root project di-upload langsung tanpa npm run build,
+  # layani file script utama dari folder /public/ secara transparan
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+  RewriteRule ^(config\.js|app-sekolah\.js|app-percetakan\.js|app-toko\.js|app-laundry\.js|main\.js)$ public/$1 [L]
+
+  # Layani file & direktori nyata secara langsung
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Jangan arahkan file aset yang hilang (.js/.css/.jpg/.png/.svg/.ico) ke index.html
+  RewriteRule \.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|json)$ - [R=404,L,NC]
+
+  # Arahkan semua rute aplikasi (/admin, /login, /s/subdomain, dll) ke index.html
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Pastikan index.html selalu segar agar update terbaru langsung tampil
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # Header keamanan dasar
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+</IfModule>
