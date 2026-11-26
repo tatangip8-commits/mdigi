@@ -372,15 +372,60 @@
   /* ========================================================================
      1. STICKY SIMULATION TOP BAR
      ======================================================================== */
-  function renderSimTopbar() {
-    const bar = document.getElementById('sim-topbar');
-    if (!bar) return;
+  function openResetDemoModal() {
+    UI.openModal(`
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-display font-bold text-base text-slate-900">Reset Data Demo mdigi.my.id?</h3>
+          <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-6 space-y-4">
+          <p class="text-sm text-slate-600 leading-relaxed">Seluruh perubahan di <span class="font-mono text-xs">localStorage</span> akan dikembalikan ke 5 tenant awal (SDIT Al-Hikmah, Bintang Digital Printing, Toko Sembako Berkah, Bersih Kilat Laundry, PAUD Ceria Expired) beserta 3 mitra affiliate &amp; riwayat komisi awal.</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
+            <button type="button" id="confirm-reset-demo-btn" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Reset Data</button>
+          </div>
+        </div>
+      </div>
+    `);
+    const confirmBtn = document.getElementById('confirm-reset-demo-btn');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        API.resetDemo();
+        SESSION.platformUser = null;
+        SESSION.tenantUsers = {};
+        STATE.tenantId = 'tenant-sdit-alhikmah';
+        STATE.role = 'bendahara';
+        STATE.platformRole = 'owner';
+        STATE.activeTab = 'dashboard';
+        STATE.activeRefCode = '';
+        STATE.superAdminSearch = '';
+        STATE.affiliateSearch = '';
+        STATE.affiliateFilter = 'all';
+        STATE.commissionFilter = 'all';
+        if (STATE.mode === 'superadmin') {
+          STATE.mode = 'platform-login';
+        }
+        syncUrlForState(true);
+        UI.closeModal();
+        UI.toast('Data demo berhasil dikembalikan ke kondisi awal.', 'success');
+        renderAll();
+      });
+    }
+  }
 
-    if (isProductionMode()) {
+  function isAuthenticatedPlatformOwner() {
+    return Boolean(SESSION.platformUser && SESSION.platformUser.role === 'owner');
+  }
+
+  function renderSimControls(bar, opts) {
+    if (!bar) return;
+    if (!isAuthenticatedPlatformOwner()) {
       bar.innerHTML = '';
       bar.classList.add('hidden');
       return;
     }
+    const embedded = Boolean(opts && opts.embedded);
     bar.classList.remove('hidden');
 
     const tenants = API.getTenants();
@@ -392,23 +437,27 @@
     const appMeta = activeTenant ? BUKAS_CONFIG.appMeta[activeTenant.app_type] : null;
     const roles = appMeta ? appMeta.roles : [];
 
+    const wrapperCls = embedded
+      ? 'bg-slate-900 text-white rounded-xl border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm'
+      : 'max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs';
+
     bar.innerHTML = `
-      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="${wrapperCls}">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="hidden sm:inline-flex items-center gap-1.5 text-slate-400 font-medium pr-1">
-            <i data-lucide="layers" class="w-3.5 h-3.5 text-cyan-400"></i>
-            Simulasi:
+          <span class="inline-flex items-center gap-1.5 text-slate-300 font-semibold pr-1">
+            <i data-lucide="shield" class="w-3.5 h-3.5 text-cyan-400"></i>
+            Simulasi Owner:
           </span>
           <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 overflow-x-auto max-w-full">
+            <button type="button" data-sim-mode="admin" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              STATE.mode === 'superadmin' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
+            }">
+              Dashboard Owner
+            </button>
             <button type="button" data-sim-mode="landing" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
               STATE.mode === 'landing' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
             }">
               Landing Page
-            </button>
-            <button type="button" data-sim-mode="admin" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              STATE.mode === 'platform-login' || STATE.mode === 'superadmin' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
-            }">
-              Admin (/admin)
             </button>
             <button type="button" data-sim-mode="tenant-login" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
               STATE.mode === 'tenant-login' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
@@ -425,6 +474,29 @@
 
         <div class="flex flex-wrap items-center gap-2">
           ${
+            activeTenant
+              ? `
+              <label class="sr-only" for="sim-tenant-select">Pilih Subdomain Tenant</label>
+              <select id="sim-tenant-select" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500 max-w-[230px]">
+                ${tenants
+                  .map((t) => {
+                    const st = getTenantStatus(t);
+                    const statusTag =
+                      st.code === 'expired'
+                        ? 'Expired'
+                        : st.code === 'suspended'
+                        ? 'Dikunci'
+                        : st.code === 'warning'
+                        ? 'Sisa ' + st.days + ' hr'
+                        : 'Aktif';
+                    return `<option value="${t.id}" ${t.id === activeTenant.id ? 'selected' : ''}>${escapeHtml(t.subdomain)}.mdigi.my.id (${statusTag})</option>`;
+                  })
+                  .join('')}
+              </select>
+            `
+              : ''
+          }
+          ${
             STATE.mode === 'superadmin'
               ? `
               <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 overflow-x-auto max-w-full">
@@ -440,44 +512,19 @@
                   .join('')}
               </div>
             `
-              : (STATE.mode === 'tenant' || STATE.mode === 'tenant-login') && activeTenant
+              : STATE.mode === 'tenant' && activeTenant
               ? `
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="sr-only" for="sim-tenant-select">Pilih Subdomain Tenant</label>
-                <select id="sim-tenant-select" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500 max-w-[240px]">
-                  ${tenants
-                    .map((t) => {
-                      const st = getTenantStatus(t);
-                      const statusTag =
-                        st.code === 'expired'
-                          ? 'Expired'
-                          : st.code === 'suspended'
-                          ? 'Dikunci'
-                          : st.code === 'warning'
-                          ? 'Sisa ' + st.days + ' hr'
-                          : 'Aktif';
-                      return `<option value="${t.id}" ${t.id === activeTenant.id ? 'selected' : ''}>${escapeHtml(t.subdomain)}.mdigi.my.id (${statusTag})</option>`;
-                    })
-                    .join('')}
-                </select>
-
-                ${
-                  STATE.mode === 'tenant'
-                    ? `
-                <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 overflow-x-auto max-w-full">
-                  ${roles
-                    .map(
-                      (r) => `
-                    <button type="button" data-sim-role="${r.id}" class="px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap shrink-0 ${
-                        STATE.role === r.id ? 'bg-white text-slate-900 font-semibold' : 'text-slate-300 hover:text-white'
-                      }">
-                      ${escapeHtml(r.label)}
-                    </button>`
-                    )
-                    .join('')}
-                </div>`
-                    : ''
-                }
+              <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 overflow-x-auto max-w-full">
+                ${roles
+                  .map(
+                    (r) => `
+                  <button type="button" data-sim-role="${r.id}" class="px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      STATE.role === r.id ? 'bg-white text-slate-900 font-semibold' : 'text-slate-300 hover:text-white'
+                    }">
+                    ${escapeHtml(r.label)}
+                  </button>`
+                  )
+                  .join('')}
               </div>
             `
               : ''
@@ -505,24 +552,8 @@
         }
         if (nextMode === 'tenant') {
           const t = API.getTenant(STATE.tenantId) || API.getTenants()[0];
-          const platformCfg = API.getPlatformConfig();
           if (t) {
-            if (SESSION.tenantUsers[t.id]) {
-              STATE.tenantId = t.id;
-              STATE.requestedSubdomain = t.subdomain;
-              ensureValidRoleAndTab(t);
-              STATE.mode = 'tenant';
-              syncUrlForState(false);
-              renderAll();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-              return;
-            }
-            if (platformCfg.demo_public_enabled !== false) {
-              openTenantDemo(t.id);
-              return;
-            }
-            UI.toast('Demo publik nonaktif. Silakan masuk melalui halaman login subdomain.', 'info');
-            openTenantLogin(t.subdomain);
+            openTenantDemo(t.id);
             return;
           }
           STATE.mode = 'tenant-login';
@@ -538,7 +569,7 @@
       });
     });
 
-    const tenantSel = document.getElementById('sim-tenant-select');
+    const tenantSel = bar.querySelector('#sim-tenant-select');
     if (tenantSel) {
       tenantSel.addEventListener('change', () => {
         const nextTenant = API.getTenant(tenantSel.value);
@@ -551,7 +582,9 @@
         if (STATE.mode === 'tenant') {
           ensureValidRoleAndTab(nextTenant);
         }
-        syncUrlForState(false);
+        if (STATE.mode !== 'superadmin') {
+          syncUrlForState(false);
+        }
         renderAll();
       });
     }
@@ -568,55 +601,32 @@
 
     bar.querySelectorAll('[data-sim-platform-role]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!isAuthenticatedPlatformOwner()) return;
         STATE.platformRole = btn.getAttribute('data-sim-platform-role') || 'owner';
         renderAll();
       });
     });
 
-    const resetBtn = document.getElementById('sim-reset-btn');
+    const resetBtn = bar.querySelector('#sim-reset-btn');
     if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        UI.openModal(`
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 class="font-display font-bold text-base text-slate-900">Reset Data Demo mdigi.my.id?</h3>
-              <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <div class="p-6 space-y-4">
-              <p class="text-sm text-slate-600 leading-relaxed">Seluruh perubahan di <span class="font-mono text-xs">localStorage</span> akan dikembalikan ke 5 tenant awal (SDIT Al-Hikmah, Bintang Digital Printing, Toko Sembako Berkah, Bersih Kilat Laundry, PAUD Ceria Expired) beserta 3 mitra affiliate &amp; riwayat komisi awal.</p>
-              <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
-                <button type="button" id="confirm-reset-demo-btn" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Reset Data</button>
-              </div>
-            </div>
-          </div>
-        `);
-        const confirmBtn = document.getElementById('confirm-reset-demo-btn');
-        if (confirmBtn) {
-          confirmBtn.addEventListener('click', () => {
-            API.resetDemo();
-            SESSION.platformUser = null;
-            SESSION.tenantUsers = {};
-            STATE.tenantId = 'tenant-sdit-alhikmah';
-            STATE.role = 'bendahara';
-            STATE.platformRole = 'owner';
-            STATE.activeTab = 'dashboard';
-            STATE.activeRefCode = '';
-            STATE.superAdminSearch = '';
-            STATE.affiliateSearch = '';
-            STATE.affiliateFilter = 'all';
-            STATE.commissionFilter = 'all';
-            if (STATE.mode === 'superadmin') {
-              STATE.mode = 'platform-login';
-            }
-            syncUrlForState(true);
-            UI.closeModal();
-            UI.toast('Data demo berhasil dikembalikan ke kondisi awal.', 'success');
-            renderAll();
-          });
-        }
-      });
+      resetBtn.addEventListener('click', openResetDemoModal);
     }
+  }
+
+  function renderSimTopbar() {
+    const bar = document.getElementById('sim-topbar');
+    if (!bar) return;
+
+    // Never show simulation navbar above landing page, login pages, or for non-owner users.
+    // Inside Super Admin Dashboard it is mounted inside the dashboard body (#owner-sim-toolbar).
+    // Show top return bar ONLY when an authenticated Owner is inspecting a tenant/subdomain view.
+    if (!isAuthenticatedPlatformOwner() || (STATE.mode !== 'tenant' && STATE.mode !== 'tenant-login')) {
+      bar.innerHTML = '';
+      bar.classList.add('hidden');
+      return;
+    }
+
+    renderSimControls(bar, { embedded: false });
   }
 
   /* ========================================================================
@@ -899,51 +909,55 @@
     root.innerHTML = `
       <div class="bg-white text-slate-900 flex-1 flex flex-col">
         <!-- NAVBAR 3-ZONA RINGKAS -->
-        <header class="sticky top-[44px] sm:top-[46px] z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="#top-hero" class="flex items-center shrink-0">
-              ${UI.renderBrandLogo({ dark: false, size: 'md' })}
-            </a>
-
-            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-              <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap">Pilih Aplikasi</a>
-              <a href="#harga" class="hover:text-slate-900 transition-colors whitespace-nowrap">Harga</a>
-              <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap">FAQ</a>
-            </nav>
-
-            <div class="hidden sm:flex items-center gap-2.5 shrink-0">
-              ${
-                demoEnabled
-                  ? `<button type="button" id="nav-demo-btn" class="px-3.5 py-2 rounded-lg text-slate-700 text-sm font-semibold hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0">Coba Demo</button>`
-                  : ''
-              }
-              <a href="#harga" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
-                Berlangganan
+        <div class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200">
+          <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-4 py-2.5 sm:py-3">
+              <a href="#top-hero" class="flex items-center shrink-0">
+                ${UI.renderBrandLogo({ dark: false, size: 'md' })}
               </a>
-            </div>
 
-            <button type="button" id="landing-mobile-toggle" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Buka menu">
-              <i data-lucide="menu" class="w-5 h-5"></i>
-            </button>
-          </div>
+              <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap">Pilih Aplikasi</a>
+                <a href="#harga" class="hover:text-slate-900 transition-colors whitespace-nowrap">Harga</a>
+                <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap">FAQ</a>
+              </nav>
+
+              <div class="hidden md:flex items-center gap-2 shrink-0">
+                ${
+                  demoEnabled
+                    ? `<button type="button" id="nav-demo-btn" class="px-3.5 py-2 rounded-lg text-slate-700 text-sm font-semibold hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0">Coba Demo</button>`
+                    : ''
+                }
+                <a href="#harga" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+                  Berlangganan
+                </a>
+              </div>
+
+              <button type="button" id="landing-mobile-toggle" class="md:hidden p-2 -mr-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Buka menu">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </header>
 
           <!-- Mobile Nav Panel -->
-          <div id="landing-mobile-panel" class="${STATE.landingMobileMenuOpen ? '' : 'hidden'} md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
-            <div class="flex flex-col gap-2 text-sm font-medium text-slate-700">
-              <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Pilih Aplikasi</a>
-              <a href="#harga" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Harga</a>
-              <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
-            </div>
-            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-              ${
-                demoEnabled
-                  ? `<button type="button" id="nav-demo-btn-mobile" class="flex-1 px-4 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-sm font-bold">Coba Demo</button>`
-                  : ''
-              }
-              <a href="#harga" data-mobile-nav-link class="flex-1 text-center px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold">Berlangganan</a>
+          <div id="landing-mobile-panel" class="${STATE.landingMobileMenuOpen ? '' : 'hidden'} md:hidden border-t border-slate-200 bg-white">
+            <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+              <div class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+                <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Pilih Aplikasi</a>
+                <a href="#harga" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Harga</a>
+                <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                ${
+                  demoEnabled
+                    ? `<button type="button" id="nav-demo-btn-mobile" class="flex-1 px-4 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-sm font-bold">Coba Demo</button>`
+                    : ''
+                }
+                <a href="#harga" data-mobile-nav-link class="flex-1 text-center px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold">Berlangganan</a>
+              </div>
             </div>
           </div>
-        </header>
+        </div>
 
         ${renderAnnouncementStrip(platform)}
 
@@ -1315,9 +1329,7 @@
               <button type="button" data-demo-tenant="tenant-bintang-printing" class="hover:text-white transition-colors">Demo Percetakan</button>
               <button type="button" data-demo-tenant="tenant-toko-berkah" class="hover:text-white transition-colors">Demo Toko</button>
               <button type="button" data-demo-tenant="tenant-bersih-kilat" class="hover:text-white transition-colors">Demo Laundry</button>
-              <button type="button" id="footer-customer-login-btn" class="text-white hover:text-emerald-300 font-semibold transition-colors">Login Pelanggan</button>
               <button type="button" id="footer-affiliate-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Program Affiliate</button>
-              <button type="button" id="footer-superadmin-btn" class="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors">Login Admin (/admin)</button>
             </div>
           </div>
         </footer>
@@ -3284,11 +3296,17 @@
           </div>
 
           <div class="flex-1 p-4 sm:p-6 max-w-[1400px] w-full mx-auto space-y-6">
+            ${isAuthenticatedPlatformOwner() ? '<div id="owner-sim-toolbar" class="no-print"></div>' : ''}
             ${mainContentHtml}
           </div>
         </div>
       </div>
     `;
+
+    const ownerSimToolbar = document.getElementById('owner-sim-toolbar');
+    if (ownerSimToolbar) {
+      renderSimControls(ownerSimToolbar, { embedded: true });
+    }
 
     // Sidebar & Quick Tab Navigation
     root.querySelectorAll('[data-sa-tab]').forEach((btn) => {
@@ -3944,19 +3962,11 @@
     const sysResetBtn = document.getElementById('sa-system-reset-btn');
     if (sysResetBtn) {
       sysResetBtn.addEventListener('click', () => {
-        const topReset = document.getElementById('sim-reset-btn');
-        if (topReset) {
-          topReset.click();
-        } else {
-          API.resetDemo();
-          SESSION.platformUser = null;
-          SESSION.tenantUsers = {};
-          STATE.platformRole = 'owner';
-          STATE.mode = 'platform-login';
-          syncUrlForState(true);
-          UI.toast('Data demo dikembalikan ke setelan awal.', 'success');
-          renderAll();
+        if (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'system')) {
+          UI.toast('Akses ditolak: izin sistem diperlukan untuk mereset data.', 'error');
+          return;
         }
+        openResetDemoModal();
       });
     }
   }
