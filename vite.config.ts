@@ -27,6 +27,88 @@ export default defineConfig(() => {
           }
         },
       },
+      // Serves & builds an atomic mdigi-bundle.js (all 9 scripts combined in order)
+      // so neither dev preview nor cPanel hosting ever fails halfway through a 9-file waterfall.
+      {
+        name: 'mdigi-single-bundle',
+        configureServer(server) {
+          const publicDir = path.resolve(__dirname, 'public');
+          const scriptOrder = [
+            'config.js',
+            'app-sekolah.js',
+            'app-percetakan.js',
+            'app-toko.js',
+            'app-laundry.js',
+            'app-apotek.js',
+            'app-klinik.js',
+            'app-bengkel.js',
+            'main.js',
+          ];
+          server.middlewares.use((req, res, next) => {
+            const rawUrl = (req.url || '').split('?')[0];
+            if (rawUrl === '/mdigi-bundle.js' || rawUrl === '/public/mdigi-bundle.js') {
+              try {
+                const combined = scriptOrder
+                  .map((file) => {
+                    const fp = path.join(publicDir, file);
+                    return fs.existsSync(fp) ? fs.readFileSync(fp, 'utf8') : '';
+                  })
+                  .filter(Boolean)
+                  .join('\n;\n');
+                res.statusCode = 200;
+                res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+                res.setHeader('Cache-Control', 'no-store');
+                res.end(combined);
+                return;
+              } catch (e) {
+                next(e);
+                return;
+              }
+            }
+            // Also serve any public/*.js directly from disk in case watch:null missed newly added files
+            const cleanName = rawUrl.replace(/^\/(?:public\/)?/, '');
+            if (scriptOrder.includes(cleanName)) {
+              const fp = path.join(publicDir, cleanName);
+              if (fs.existsSync(fp)) {
+                res.statusCode = 200;
+                res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+                res.setHeader('Cache-Control', 'no-store');
+                res.end(fs.readFileSync(fp, 'utf8'));
+                return;
+              }
+            }
+            next();
+          });
+        },
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const publicDir = path.resolve(__dirname, 'public');
+          const distDir = path.resolve(__dirname, 'dist');
+          const scriptOrder = [
+            'config.js',
+            'app-sekolah.js',
+            'app-percetakan.js',
+            'app-toko.js',
+            'app-laundry.js',
+            'app-apotek.js',
+            'app-klinik.js',
+            'app-bengkel.js',
+            'main.js',
+          ];
+          if (fs.existsSync(distDir)) {
+            const combined = scriptOrder
+              .map((file) => {
+                const fp = path.join(publicDir, file);
+                return fs.existsSync(fp) ? fs.readFileSync(fp, 'utf8') : '';
+              })
+              .filter(Boolean)
+              .join('\n;\n');
+            fs.writeFileSync(path.join(distDir, 'mdigi-bundle.js'), combined, 'utf8');
+          }
+        },
+      },
     ],
     resolve: {
       alias: {

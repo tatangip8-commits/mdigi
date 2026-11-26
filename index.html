@@ -435,9 +435,10 @@
     <!-- TOAST CONTAINER -->
     <div id="toast-root" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"></div>
 
-    <!-- Bulletproof Production & cPanel Sequential Script Loader (Anti-Layar Putih) -->
+    <!-- Bulletproof Production & cPanel Script Loader (Single-Bundle First + Retry & Fallback) -->
     <script>
       (function () {
+        var BUNDLE_FILE = 'mdigi-bundle.js';
         var SCRIPTS = [
           'config.js',
           'app-sekolah.js',
@@ -472,7 +473,7 @@
               '<div style="max-width:440px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(15,23,42,0.06);text-align:center;">' +
                 '<div style="font-weight:800;font-size:18px;color:#0f172a;margin-bottom:8px;">Aplikasi Tidak Dapat Dimuat</div>' +
                 '<p style="font-size:13px;color:#475569;line-height:1.6;margin:0 0 16px;">' + safeDetail + '</p>' +
-                '<p style="font-size:12px;color:#64748b;line-height:1.5;margin:0 0 20px;">Pastikan semua file dari folder <strong>dist/</strong> (termasuk <code>config.js</code>, <code>main.js</code>, dan <code>.htaccess</code>) telah di-upload ke <code>public_html</code> cPanel Anda.</p>' +
+                '<p style="font-size:12px;color:#64748b;line-height:1.5;margin:0 0 20px;">Pastikan semua file dari folder <strong>dist/</strong> (termasuk <code>mdigi-bundle.js</code>, <code>config.js</code>, <code>main.js</code>, dan <code>.htaccess</code>) telah di-upload ke <code>public_html</code> cPanel Anda.</p>' +
                 '<button type="button" onclick="window.location.reload()" style="background:#0f172a;color:#ffffff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;">Muat Ulang Halaman</button>' +
               '</div>' +
             '</div>';
@@ -496,9 +497,33 @@
         candidates.push({ scriptBase: '', assetBase: '' });
         candidates.push({ scriptBase: '/public', assetBase: '' });
 
-        function tryCandidate(cIdx) {
+        // Fast & Atomic Path: Try single combined mdigi-bundle.js first (1 request for all 7 apps)
+        function tryBundleCandidate(bIdx) {
+          if (bIdx >= candidates.length) {
+            tryIndividualCandidate(0);
+            return;
+          }
+          var cand = candidates[bIdx];
+          window.__MDIGI_ASSET_BASE__ = cand.assetBase;
+          window.__MDIGI_APP_BASE__ = cand.assetBase;
+          loadScript(
+            cand.scriptBase + '/' + BUNDLE_FILE,
+            function () {
+              if (window.BUKAS_CONFIG && window.API && window.BukasApp) {
+                return;
+              }
+              tryBundleCandidate(bIdx + 1);
+            },
+            function () {
+              tryBundleCandidate(bIdx + 1);
+            }
+          );
+        }
+
+        // Resilient Fallback Path: Individual scripts with retry, alternate prefix fallback & graceful degradation
+        function tryIndividualCandidate(cIdx) {
           if (cIdx >= candidates.length) {
-            showBootError('File skrip utama (config.js) tidak ditemukan di server hosting.');
+            showBootError('File skrip utama (mdigi-bundle.js / config.js) tidak ditemukan di server hosting.');
             return;
           }
           var cand = candidates[cIdx];
@@ -508,31 +533,70 @@
             cand.scriptBase + '/' + SCRIPTS[0],
             function () {
               if (!window.BUKAS_CONFIG || !window.API) {
-                tryCandidate(cIdx + 1);
+                tryIndividualCandidate(cIdx + 1);
                 return;
               }
               loadRemaining(cand.scriptBase, 1);
             },
             function () {
-              tryCandidate(cIdx + 1);
+              tryIndividualCandidate(cIdx + 1);
             }
           );
+        }
+
+        function loadModuleWithRetry(scriptBase, fileName, onDone, onFatal) {
+          var urls = [
+            scriptBase + '/' + fileName,
+            scriptBase + '/' + fileName + '?r=1',
+            '/' + fileName + '?r=2',
+            '/public/' + fileName + '?r=3',
+          ];
+          var seen = {};
+          var queue = [];
+          for (var i = 0; i < urls.length; i++) {
+            if (!seen[urls[i]]) {
+              seen[urls[i]] = true;
+              queue.push(urls[i]);
+            }
+          }
+          function attempt(uIdx) {
+            if (uIdx >= queue.length) {
+              onFatal();
+              return;
+            }
+            var run = function () {
+              loadScript(queue[uIdx], onDone, function () {
+                attempt(uIdx + 1);
+              });
+            };
+            if (uIdx === 0) run();
+            else setTimeout(run, 250);
+          }
+          attempt(0);
         }
 
         function loadRemaining(scriptBase, idx) {
           if (idx >= SCRIPTS.length) return;
-          loadScript(
-            scriptBase + '/' + SCRIPTS[idx],
+          var fileName = SCRIPTS[idx];
+          var isRequiredCore = fileName === 'main.js' || fileName === 'config.js';
+          loadModuleWithRetry(
+            scriptBase,
+            fileName,
             function () {
               loadRemaining(scriptBase, idx + 1);
             },
             function () {
-              showBootError('Gagal memuat modul: ' + SCRIPTS[idx]);
+              if (isRequiredCore) {
+                showBootError('Gagal memuat modul inti: ' + fileName);
+              } else {
+                // Keep booting remaining modules & main.js so the storefront never crashes
+                loadRemaining(scriptBase, idx + 1);
+              }
             }
           );
         }
 
-        tryCandidate(0);
+        tryBundleCandidate(0);
       })();
     </script>
   </body>
