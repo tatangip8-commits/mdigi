@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS `tenants` (
   `id` VARCHAR(64) NOT NULL,
   `name` VARCHAR(180) NOT NULL,
   `subdomain` VARCHAR(60) NOT NULL,
-  `app_type` ENUM('sekolah', 'percetakan', 'toko', 'laundry') NOT NULL,
+  `app_type` ENUM('sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel') NOT NULL,
   `plan` VARCHAR(80) NOT NULL DEFAULT 'Langganan Penuh',
   `price_monthly` INT UNSIGNED NOT NULL DEFAULT 29000,
   `referred_by` VARCHAR(64) NULL,
@@ -506,7 +506,206 @@ CREATE TABLE IF NOT EXISTS `laundry_order_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- 8. DATA AWAL STANDAR (TANPA KATA SANDI HARDCODED)
+-- 8. MODUL 5: MDIGI APOTEK (OBAT/BATCH/ED, PENJUALAN & RESEP)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `apotek_medicines` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `code` VARCHAR(60) NOT NULL,
+  `name` VARCHAR(180) NOT NULL,
+  `category` VARCHAR(80) NOT NULL DEFAULT 'Obat Bebas',
+  `unit` VARCHAR(30) NOT NULL DEFAULT 'strip',
+  `cost` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `price` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `stock` INT NOT NULL DEFAULT 0,
+  `batch_no` VARCHAR(60) NULL,
+  `exp_date` DATE NULL,
+  `default_dosage` VARCHAR(180) NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_apotek_med_code` (`tenant_id`, `code`),
+  KEY `idx_apotek_med_exp` (`tenant_id`, `exp_date`),
+  CONSTRAINT `fk_apotek_med_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `apotek_sales` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `receipt_no` VARCHAR(60) NOT NULL,
+  `sale_date` DATE NOT NULL,
+  `tx_mode` ENUM('otc', 'resep') NOT NULL DEFAULT 'otc',
+  `patient_name` VARCHAR(150) NULL,
+  `patient_wa` VARCHAR(30) NULL,
+  `doctor_name` VARCHAR(150) NULL,
+  `recipe_no` VARCHAR(60) NULL,
+  `subtotal` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `embalase` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `discount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `total` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `profit` BIGINT NOT NULL DEFAULT 0,
+  `method` VARCHAR(40) NOT NULL DEFAULT 'Tunai',
+  `cash_received` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_apotek_sales_no` (`tenant_id`, `receipt_no`),
+  KEY `idx_apotek_sales_date` (`tenant_id`, `sale_date`),
+  CONSTRAINT `fk_apotek_sales_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `apotek_sale_items` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `sale_id` VARCHAR(64) NOT NULL,
+  `medicine_id` VARCHAR(64) NULL,
+  `medicine_name` VARCHAR(180) NOT NULL,
+  `unit` VARCHAR(30) NOT NULL DEFAULT 'strip',
+  `qty` INT UNSIGNED NOT NULL DEFAULT 1,
+  `price` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `cost` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `dosage` VARCHAR(180) NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_apotek_items_sale` (`sale_id`),
+  CONSTRAINT `fk_apotek_items_sale`
+    FOREIGN KEY (`sale_id`) REFERENCES `apotek_sales` (`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_apotek_items_med`
+    FOREIGN KEY (`medicine_id`) REFERENCES `apotek_medicines` (`id`)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 9. MODUL 6: MDIGI KLINIK & BIDAN (PASIEN RM, LAYANAN, KUNJUNGAN)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `klinik_patients` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `rm_no` VARCHAR(40) NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `age` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  `gender` ENUM('L', 'P') NOT NULL DEFAULT 'P',
+  `wa` VARCHAR(30) NULL,
+  `allergy` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_klinik_pat_rm` (`tenant_id`, `rm_no`),
+  CONSTRAINT `fk_klinik_pat_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `klinik_services` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `name` VARCHAR(180) NOT NULL,
+  `category` VARCHAR(80) NOT NULL DEFAULT 'Poli Umum / Dokter',
+  `price` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_klinik_srv_tenant` (`tenant_id`),
+  CONSTRAINT `fk_klinik_srv_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `klinik_visits` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `patient_id` VARCHAR(64) NULL,
+  `queue_no` VARCHAR(40) NOT NULL,
+  `visit_date` DATE NOT NULL,
+  `poli` VARCHAR(80) NOT NULL,
+  `practitioner` VARCHAR(150) NULL,
+  `complaint` TEXT NULL,
+  `bp` VARCHAR(30) NULL,
+  `temp` VARCHAR(20) NULL,
+  `weight` VARCHAR(20) NULL,
+  `diagnosis` TEXT NULL,
+  `prescription_notes` TEXT NULL,
+  `next_control` DATE NULL,
+  `items_json` JSON NULL,
+  `total` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `payment_status` ENUM('belum', 'lunas') NOT NULL DEFAULT 'belum',
+  `payment_method` VARCHAR(40) NULL,
+  `status` ENUM('Menunggu', 'Diperiksa', 'Menunggu Bayar', 'Selesai') NOT NULL DEFAULT 'Menunggu',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_klinik_visit_no` (`tenant_id`, `queue_no`),
+  KEY `idx_klinik_visit_date` (`tenant_id`, `visit_date`),
+  CONSTRAINT `fk_klinik_visit_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_klinik_visit_patient`
+    FOREIGN KEY (`patient_id`) REFERENCES `klinik_patients` (`id`)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 10. MODUL 7: MDIGI BENGKEL (JASA, SPAREPART, WORK ORDER & ITEM)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `bengkel_services` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `name` VARCHAR(180) NOT NULL,
+  `price` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_bengkel_srv_tenant` (`tenant_id`),
+  CONSTRAINT `fk_bengkel_srv_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `bengkel_parts` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `sku` VARCHAR(60) NOT NULL,
+  `name` VARCHAR(180) NOT NULL,
+  `cost` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `price` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `stock` INT NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_bengkel_part_sku` (`tenant_id`, `sku`),
+  CONSTRAINT `fk_bengkel_part_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `bengkel_orders` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `wo_no` VARCHAR(40) NOT NULL,
+  `order_date` DATE NOT NULL,
+  `plate_no` VARCHAR(30) NOT NULL,
+  `vehicle_model` VARCHAR(120) NOT NULL,
+  `odometer` VARCHAR(30) NULL,
+  `customer_name` VARCHAR(150) NOT NULL,
+  `customer_wa` VARCHAR(30) NULL,
+  `mechanic` VARCHAR(100) NULL,
+  `warranty` VARCHAR(40) NULL,
+  `complaint` TEXT NULL,
+  `items_json` JSON NULL,
+  `total` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `paid` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `payment_method` VARCHAR(40) NULL,
+  `status` ENUM('Antrean', 'Pengecekan', 'Dikerjakan', 'Siap Diambil', 'Selesai / Diambil') NOT NULL DEFAULT 'Antrean',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_bengkel_wo_no` (`tenant_id`, `wo_no`),
+  KEY `idx_bengkel_wo_status` (`tenant_id`, `status`),
+  CONSTRAINT `fk_bengkel_wo_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 11. DATA AWAL STANDAR (TANPA KATA SANDI HARDCODED)
 -- ============================================================================
 
 INSERT INTO `platform_settings` (
@@ -516,7 +715,7 @@ INSERT INTO `platform_settings` (
 ) VALUES (
   1, 'mdigi.my.id', 'Admin mdigi.my.id', 'halo@mdigi.my.id', '6281234567890',
   29000, 10, 5, 1,
-  JSON_OBJECT('sekolah', TRUE, 'percetakan', TRUE, 'toko', TRUE, 'laundry', TRUE),
+  JSON_OBJECT('sekolah', TRUE, 'percetakan', TRUE, 'toko', TRUE, 'laundry', TRUE, 'apotek', TRUE, 'klinik', TRUE, 'bengkel', TRUE),
   0
 ) ON DUPLICATE KEY UPDATE `brand_name` = VALUES(`brand_name`);
 

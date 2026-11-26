@@ -116,83 +116,63 @@
       const totalLabaAll = transactions.reduce((s, tx) => s + Number(tx.profit || 0), 0);
       const lowStockProducts = products.filter((p) => Number(p.stock) < 5);
 
-      container.innerHTML = `
-        <div class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Dashboard Penjualan & Laba Toko</h2>
-              <p class="text-sm text-slate-500 mt-0.5">Ringkasan omzet harian, estimasi laba kotor otomatis (Harga Jual − Harga Modal), dan peringatan stok.</p>
-            </div>
-            <button type="button" id="toko-goto-pos" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 whitespace-nowrap shrink-0">
-              <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-              Buka Kasir POS
-            </button>
-          </div>
+      const outOfStockCount = products.filter((p) => Number(p.stock) <= 0).length;
+      const lowStockHtml =
+        lowStockProducts.length === 0
+          ? ''
+          : lowStockProducts
+              .map(
+                (p) => `
+              <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-xs text-slate-500 font-mono truncate">${escapeHtml(p.sku)} · Modal ${formatRp(p.cost)}</div>
+                </div>
+                <div class="text-right shrink-0 flex items-center gap-2.5">
+                  <span class="font-mono text-xs font-bold tabular-nums ${p.stock <= 0 ? 'text-rose-600' : 'text-amber-600'}">Sisa ${p.stock}</span>
+                  <button type="button" data-quick-restock="${p.id}" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors">+10 Stok</button>
+                </div>
+              </div>`
+              )
+              .join('');
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Omzet Hari Ini</div>
-              <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${formatRp(omzetHariIni)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">${txToday.length} struk selesai hari ini</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Estimasi Laba Kotor (Hari Ini)</div>
-              <div class="font-mono text-2xl font-bold text-emerald-600 tabular-nums mt-2">${formatRp(labaHariIni)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">Total akumulasi laba: <span class="font-mono font-semibold text-slate-700">${formatRp(totalLabaAll)}</span></div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Total Transaksi Tercatat</div>
-              <div class="font-mono text-2xl font-bold text-cyan-700 tabular-nums mt-2">${transactions.length} Transaksi</div>
-              <div class="text-xs text-slate-500 mt-1.5">${products.length} SKU produk aktif</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Peringatan Stok Menipis (&lt; 5 pcs)</div>
-              <div class="font-mono text-2xl font-bold ${lowStockProducts.length > 0 ? 'text-amber-600' : 'text-emerald-600'} tabular-nums mt-2">${lowStockProducts.length} Produk</div>
-              <div class="text-xs text-slate-500 mt-1.5">${lowStockProducts.length > 0 ? 'Segera lakukan restok kulakan' : 'Seluruh stok produk aman'}</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
-              <div class="mb-4">
-                <h3 class="font-display font-bold text-sm text-slate-900">Grafik Omzet & Laba Kotor Harian</h3>
-                <p class="text-xs text-slate-500">Perbandingan total penjualan kasir dengan margin laba kotor bersih</p>
-              </div>
-              <div class="h-64 w-full">
-                <canvas id="toko-dash-chart"></canvas>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="font-display font-bold text-sm text-slate-900">Stok Menipis (&lt; 5 pcs)</h3>
-                <span class="font-mono text-xs font-semibold text-amber-600">${lowStockProducts.length} item</span>
-              </div>
-              <div class="divide-y divide-slate-100 flex-1">
-                ${
-                  lowStockProducts.length === 0
-                    ? `<div class="py-10 text-center text-xs text-emerald-700 font-medium">Semua stok produk berada di level aman (≥ 5 pcs).</div>`
-                    : lowStockProducts
-                        .map(
-                          (p) => `
-                        <div class="py-3 flex items-center justify-between gap-3">
-                          <div class="min-w-0">
-                            <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(p.name)}</div>
-                            <div class="text-xs text-slate-500 font-mono">${escapeHtml(p.sku)} · Modal ${formatRp(p.cost)}</div>
-                          </div>
-                          <div class="text-right shrink-0">
-                            <div class="font-mono text-xs font-bold ${p.stock <= 0 ? 'text-rose-600' : 'text-amber-600'}">Sisa ${p.stock} pcs</div>
-                            <button type="button" data-quick-restock="${p.id}" class="text-xs font-semibold text-cyan-700 hover:underline mt-0.5">+10 Stok</button>
-                          </div>
-                        </div>`
-                        )
-                        .join('')
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      UI.renderSellerDashboard(container, {
+        title: `Beranda Toko — ${tenant.name}`,
+        subtitle: `${products.length} SKU aktif · ${txToday.length} struk hari ini (${formatDateID(today)})`,
+        primaryAction: { id: 'toko-goto-pos', label: 'Buka Kasir POS', icon: 'shopping-cart', tab: 'pos' },
+        todoTitle: 'Yang Perlu Diperhatikan',
+        todos: [
+          { label: 'Transaksi Hari Ini', value: txToday.length, tone: 'emerald', tab: 'riwayat', hint: formatRp(omzetHariIni) },
+          { label: 'Stok Menipis (<5)', value: lowStockProducts.length, tone: lowStockProducts.length > 0 ? 'amber' : 'emerald', tab: 'produk', hint: 'Perlu kulakan' },
+          { label: 'Stok Habis', value: outOfStockCount, tone: outOfStockCount > 0 ? 'rose' : 'neutral', tab: 'produk', hint: 'Segera restok' },
+          { label: 'Total SKU Produk', value: products.length, tone: 'neutral', tab: 'produk', hint: 'Katalog toko' },
+        ],
+        shortcuts: [
+          { label: 'Kasir POS', sub: 'Scan & Cetak Struk', icon: 'shopping-cart', tab: 'pos', accent: 'bg-emerald-50 text-emerald-700' },
+          { label: 'Stok Produk', sub: `${products.length} SKU`, icon: 'package', tab: 'produk', accent: 'bg-amber-50 text-amber-700' },
+          { label: 'Riwayat Struk', sub: `${transactions.length} transaksi`, icon: 'receipt', tab: 'riwayat', accent: 'bg-cyan-50 text-cyan-700' },
+          { label: 'Arus Kas', sub: 'Laba & BKU', icon: 'wallet', tab: 'aruskas', accent: 'bg-slate-100 text-slate-700' },
+        ],
+        kpis: [
+          { label: 'Omzet Hari Ini', value: formatRp(omzetHariIni), sub: `${txToday.length} struk selesai`, tone: 'neutral' },
+          { label: 'Laba Kotor Hari Ini', value: formatRp(labaHariIni), sub: `Total laba: ${formatRp(totalLabaAll)}`, tone: 'emerald' },
+          { label: 'Total Transaksi', value: `${transactions.length}`, sub: `${products.length} produk aktif`, tone: 'cyan' },
+          { label: 'Peringatan Stok', value: `${lowStockProducts.length} SKU`, sub: lowStockProducts.length > 0 ? 'Segera restok barang' : 'Semua stok aman', tone: lowStockProducts.length > 0 ? 'amber' : 'emerald' },
+        ],
+        chart: {
+          id: 'toko-dash-chart',
+          title: 'Omzet & Laba Kotor Harian',
+          subtitle: 'Total penjualan kasir dibanding margin laba kotor',
+        },
+        list: {
+          title: 'Stok Menipis (< 5 pcs)',
+          subtitle: 'Klik +10 Stok untuk tambah cepat',
+          actionLabel: 'Kelola Produk →',
+          actionTab: 'produk',
+          emptyText: 'Semua stok produk berada di level aman (≥ 5 pcs).',
+          bodyHtml: lowStockHtml,
+        },
+      });
 
       refreshIcons();
 

@@ -101,131 +101,84 @@
       const unpaidBills = bills.filter((b) => b.status !== 'lunas');
       const stuMap = Object.fromEntries(students.map((s) => [s.id, s]));
 
-      container.innerHTML = `
-        <div class="space-y-6">
-          ${
-            readOnly
-              ? `<div class="bg-cyan-50 border border-cyan-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                  <div class="flex items-center gap-2.5 text-sm text-slate-800">
-                    <i data-lucide="eye" class="w-4 h-4 text-cyan-700 shrink-0"></i>
-                    <span><strong>Mode Kepala Sekolah (Read-Only):</strong> Anda dapat memantau seluruh indikator keuangan, grafik, dan mencetak laporan PDF tanpa risiko mengubah data transaksi.</span>
+      const teachers = tenant.data.teachers || [];
+      const unpaidListHtml =
+        unpaidBills.length === 0
+          ? ''
+          : unpaidBills
+              .slice(0, 6)
+              .map((b) => {
+                const st = stuMap[b.student_id] || { name: 'Siswa', kelas: '-', wa: '' };
+                return `
+                  <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(st.name)}</div>
+                      <div class="text-xs text-slate-500 truncate">Kelas ${escapeHtml(st.kelas)} · ${escapeHtml(b.title)}</div>
+                    </div>
+                    <div class="text-right shrink-0 flex items-center gap-3">
+                      <div class="font-mono text-xs font-bold text-rose-600 tabular-nums">${formatRp(b.amount)}</div>
+                      <button type="button" data-quick-wa-bill="${b.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA
+                      </button>
+                    </div>
                   </div>
-                  <button type="button" id="sek-print-exec-btn-top" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap shrink-0">
-                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                    Cetak Laporan Eksekutif PDF
-                  </button>
-                </div>`
-              : ''
-          }
+                `;
+              })
+              .join('');
 
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Dashboard Eksekutif Keuangan Sekolah</h2>
-              <p class="text-sm text-slate-500 mt-0.5">${escapeHtml(tenant.name)} · ${students.length} siswa terdaftar · Periode ${curMonth}</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button type="button" id="sek-print-exec-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
-                <i data-lucide="printer" class="w-4 h-4"></i>
-                Cetak Laporan PDF (A4)
+      UI.renderSellerDashboard(container, {
+        title: `Beranda — ${tenant.name}`,
+        subtitle: `${students.length} siswa aktif · Periode ${curMonth}`,
+        noticeBannerHtml: readOnly
+          ? `<div class="bg-cyan-50 border border-cyan-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-800">
+                <i data-lucide="eye" class="w-4 h-4 text-cyan-700 shrink-0"></i>
+                <span><strong>Mode Kepala Sekolah (Pantau):</strong> Lihat laporan &amp; cetak PDF tanpa mengubah data.</span>
+              </div>
+              <button type="button" id="sek-print-exec-btn-top" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap shrink-0">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Cetak Laporan PDF
               </button>
-              ${
-                !readOnly
-                  ? `<button type="button" id="sek-goto-spp-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
-                      <i data-lucide="receipt" class="w-4 h-4"></i>
-                      Buka Loket SPP
-                    </button>`
-                  : ''
-              }
-            </div>
-          </div>
-
-          <!-- 4 KPI UTAMA -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Saldo Kas Operasional</div>
-              <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${formatRp(saldoKas)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">Masuk ${formatRp(totalKasIn)} · Keluar ${formatRp(totalKasOut)}</div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Dana Tabungan Siswa (Terpisah)</div>
-              <div class="font-mono text-2xl font-bold text-cyan-700 tabular-nums mt-2">${formatRp(totalTabungan)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">Liabilitas titipan ${students.length} rekening siswa</div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Surplus / Defisit Bulan Ini</div>
-              <div class="font-mono text-2xl font-bold ${surplusBulanIni >= 0 ? 'text-emerald-600' : 'text-rose-600'} tabular-nums mt-2">
-                ${surplusBulanIni >= 0 ? '+' : ''}${formatRp(surplusBulanIni)}
-              </div>
-              <div class="text-xs text-slate-500 mt-1.5">${surplusBulanIni >= 0 ? 'Kondisi kas surplus' : 'Pengeluaran melebihi pemasukan'}</div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Total Tunggakan SPP</span>
-                <span class="font-mono font-semibold text-slate-700">${pctLunas}% Lunas</span>
-              </div>
-              <div class="font-mono text-2xl font-bold ${totalTunggakan > 0 ? 'text-rose-600' : 'text-emerald-600'} tabular-nums mt-2">${formatRp(totalTunggakan)}</div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
-                <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${pctLunas}%"></div>
-              </div>
-              <div class="text-xs text-slate-500 mt-1.5">${unpaidBills.length} tagihan belum lunas</div>
-            </div>
-          </div>
-
-          <!-- Chart + Tunggakan Prioritas -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
-              <div class="flex items-center justify-between mb-4">
-                <div>
-                  <h3 class="font-display font-bold text-sm text-slate-900">Arus Kas Operasional Sekolah</h3>
-                  <p class="text-xs text-slate-500">Pemasukan SPP/Donasi vs Pengeluaran Operasional & Gaji</p>
-                </div>
-              </div>
-              <div class="h-64">
-                <canvas id="sekolah-dash-chart"></canvas>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="font-display font-bold text-sm text-slate-900">Tunggakan Aktif</h3>
-                <span class="text-xs font-mono text-rose-600 font-semibold">${unpaidBills.length} tagihan</span>
-              </div>
-              <div class="divide-y divide-slate-100 flex-1">
-                ${
-                  unpaidBills.length === 0
-                    ? `<div class="py-10 text-center text-sm text-emerald-600 font-medium">Seluruh tagihan SPP saat ini sudah lunas.</div>`
-                    : unpaidBills
-                        .slice(0, 5)
-                        .map((b) => {
-                          const st = stuMap[b.student_id] || { name: 'Siswa', kelas: '-', wa: '' };
-                          return `
-                            <div class="py-3 flex items-center justify-between gap-3">
-                              <div class="min-w-0">
-                                <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(st.name)}</div>
-                                <div class="text-xs text-slate-500 truncate">Kelas ${escapeHtml(st.kelas)} · ${escapeHtml(b.title)}</div>
-                              </div>
-                              <div class="text-right shrink-0">
-                                <div class="font-mono text-sm font-bold text-rose-600 tabular-nums">${formatRp(b.amount)}</div>
-                                <button type="button" data-quick-wa-bill="${b.id}" class="text-xs font-semibold text-cyan-700 hover:underline mt-0.5">Tagih WA</button>
-                              </div>
-                            </div>
-                          `;
-                        })
-                        .join('')
-                }
-              </div>
-              ${
-                !readOnly
-                  ? `<button type="button" id="sek-see-all-spp" class="mt-4 w-full py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Kelola Semua Tagihan SPP</button>`
-                  : ''
-              }
-            </div>
-          </div>
-        </div>
-      `;
+            </div>`
+          : '',
+        secondaryAction: { id: 'sek-print-exec-btn', label: 'Cetak PDF', icon: 'printer' },
+        primaryAction: !readOnly ? { id: 'sek-goto-spp-btn', label: 'Loket SPP', icon: 'receipt', tab: 'spp' } : null,
+        todoTitle: 'Yang Perlu Dipantau Hari Ini',
+        todos: [
+          { label: 'Tagihan Belum Lunas', value: unpaidBills.length, tone: unpaidBills.length > 0 ? 'rose' : 'emerald', tab: 'spp', hint: `${pctLunas}% tertagih` },
+          { label: 'Siswa Terdaftar', value: students.length, tone: 'neutral', tab: 'spp', hint: 'Data aktif' },
+          { label: 'Rekening Tabungan', value: Object.keys(savingsMap).length, tone: 'cyan', tab: 'tabungan', hint: formatRp(totalTabungan) },
+          { label: 'Guru & Staf', value: teachers.length, tone: 'neutral', tab: 'gaji', hint: 'Penggajian' },
+        ],
+        shortcuts: !readOnly
+          ? [
+              { label: 'Terima SPP', sub: 'Loket & QRIS', icon: 'receipt', tab: 'spp', accent: 'bg-emerald-50 text-emerald-700' },
+              { label: 'Tabungan Siswa', sub: 'Setor & Tarik', icon: 'piggy-bank', tab: 'tabungan', accent: 'bg-cyan-50 text-cyan-700' },
+              { label: 'Gaji Guru', sub: 'Slip & Rekap', icon: 'users', tab: 'gaji', accent: 'bg-slate-100 text-slate-700' },
+              { label: 'Buku Kas BKU', sub: 'Arus Kas', icon: 'wallet', tab: 'bku', accent: 'bg-amber-50 text-amber-700' },
+            ]
+          : [],
+        kpis: [
+          { label: 'Saldo Kas Operasional', value: formatRp(saldoKas), sub: `Masuk ${formatRp(totalKasIn)} · Keluar ${formatRp(totalKasOut)}`, tone: 'neutral' },
+          { label: 'Dana Tabungan Siswa', value: formatRp(totalTabungan), sub: `Terpisah (${students.length} siswa)`, tone: 'cyan' },
+          { label: 'Surplus / Defisit Bln Ini', value: `${surplusBulanIni >= 0 ? '+' : ''}${formatRp(surplusBulanIni)}`, sub: surplusBulanIni >= 0 ? 'Kas surplus' : 'Pengeluaran lebih besar', tone: surplusBulanIni >= 0 ? 'emerald' : 'rose' },
+          { label: 'Total Tunggakan SPP', value: formatRp(totalTunggakan), metaRight: `${pctLunas}% Lunas`, progressPct: pctLunas, sub: `${unpaidBills.length} tagihan aktif`, tone: totalTunggakan > 0 ? 'rose' : 'emerald' },
+        ],
+        chart: {
+          id: 'sekolah-dash-chart',
+          title: 'Arus Kas Operasional',
+          subtitle: 'Pemasukan SPP vs Pengeluaran Operasional & Gaji',
+        },
+        list: {
+          title: 'Tunggakan SPP Aktif',
+          subtitle: 'Klik WA untuk kirim pengingat ke wali murid',
+          actionLabel: !readOnly ? 'Kelola Semua →' : '',
+          actionTab: !readOnly ? 'spp' : '',
+          countLabel: `${unpaidBills.length} tagihan`,
+          emptyText: 'Seluruh tagihan SPP saat ini sudah lunas.',
+          bodyHtml: unpaidListHtml,
+        },
+        onNavigate,
+      });
 
       refreshIcons();
 

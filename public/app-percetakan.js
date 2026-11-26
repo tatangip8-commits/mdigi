@@ -193,88 +193,71 @@
       const orderDiproses = orders.filter((o) => o.status !== 'Selesai').length;
       const countByStatus = ORDER_STATUSES.map((st) => orders.filter((o) => o.status === st).length);
 
-      container.innerHTML = `
-        <div class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Dashboard Operasional Percetakan</h2>
-              <p class="text-sm text-slate-500 mt-0.5">Pantau omzet cetak, total piutang sisa DP, dan antrean produksi secara real-time.</p>
-            </div>
-            ${
-              !isOperator
-                ? `<button type="button" id="prc-goto-calc" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 whitespace-nowrap shrink-0">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    Order Cetak Baru
-                  </button>`
-                : ''
-            }
-          </div>
+      const activeOrders = orders.filter((o) => o.status !== 'Selesai');
+      const unpaidCount = orders.filter((o) => Number(o.total) - Number(o.paid) > 0).length;
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Total Omzet Bulan Ini</div>
-              <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${formatRp(omzetBulan)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">Dari ${orders.length} nota order terdaftar</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Omzet Hari Ini</div>
-              <div class="font-mono text-2xl font-bold text-emerald-600 tabular-nums mt-2">${formatRp(omzetHari)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">Order masuk ${formatDateID(today)}</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Total Piutang (Sisa DP)</div>
-              <div class="font-mono text-2xl font-bold ${totalPiutang > 0 ? 'text-amber-600' : 'text-emerald-600'} tabular-nums mt-2">${formatRp(totalPiutang)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">${orders.filter((o) => Number(o.total) - Number(o.paid) > 0).length} nota belum lunas penuh</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Orderan Sedang Diproses</div>
-              <div class="font-mono text-2xl font-bold text-cyan-700 tabular-nums mt-2">${orderDiproses} Order</div>
-              <div class="text-xs text-slate-500 mt-1.5">Desain: ${countByStatus[0]} · Cetak: ${countByStatus[1]} · Siap: ${countByStatus[2]}</div>
-            </div>
-          </div>
+      const orderListHtml =
+        activeOrders.length === 0
+          ? ''
+          : activeOrders
+              .slice(0, 6)
+              .map((o) => {
+                const sisa = Math.max(0, Number(o.total) - Number(o.paid));
+                return `
+                  <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(o.customer_name)}</div>
+                      <div class="text-xs text-slate-500 truncate">${escapeHtml(o.order_no)} · ${escapeHtml(o.material_name)} · <span class="${o.status === 'Siap Diambil' ? 'text-emerald-700 font-semibold' : 'text-cyan-700'}">${escapeHtml(o.status)}</span></div>
+                    </div>
+                    <div class="text-right shrink-0 flex items-center gap-2.5">
+                      <div class="font-mono text-xs font-bold tabular-nums ${sisa > 0 ? 'text-amber-600' : 'text-emerald-600'}">${sisa > 0 ? 'Sisa ' + formatRp(sisa) : 'Lunas'}</div>
+                      <button type="button" data-dash-wa="${o.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA
+                      </button>
+                    </div>
+                  </div>`;
+              })
+              .join('');
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
-              <div class="mb-4">
-                <h3 class="font-display font-bold text-sm text-slate-900">Grafik Omzet & Arus Kas Percetakan</h3>
-                <p class="text-xs text-slate-500">Perbandingan uang masuk (DP/Pelunasan) vs pengeluaran bahan & operasional</p>
-              </div>
-              <div class="h-64 w-full">
-                <canvas id="prc-dash-chart"></canvas>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-display font-bold text-sm text-slate-900 mb-3">Order Siap Diambil & Belum Lunas</h3>
-              <div class="divide-y divide-slate-100">
-                ${
-                  orders.filter((o) => o.status !== 'Selesai').length === 0
-                    ? `<div class="py-10 text-center text-xs text-slate-400">Semua antrean produksi sudah selesai.</div>`
-                    : orders
-                        .filter((o) => o.status !== 'Selesai')
-                        .slice(0, 5)
-                        .map((o) => {
-                          const sisa = Math.max(0, Number(o.total) - Number(o.paid));
-                          return `
-                            <div class="py-3 flex items-center justify-between gap-3">
-                              <div class="min-w-0">
-                                <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(o.customer_name)}</div>
-                                <div class="text-xs text-slate-500 truncate">${escapeHtml(o.order_no)} · ${escapeHtml(o.material_name)}</div>
-                                <div class="text-xs font-medium mt-0.5 ${o.status === 'Siap Diambil' ? 'text-emerald-700' : 'text-cyan-700'}">${escapeHtml(o.status)}</div>
-                              </div>
-                              <div class="text-right shrink-0">
-                                <div class="font-mono text-xs font-bold ${sisa > 0 ? 'text-amber-600' : 'text-emerald-600'}">${sisa > 0 ? 'Sisa ' + formatRp(sisa) : 'Lunas'}</div>
-                                <button type="button" data-dash-wa="${o.id}" class="text-xs font-semibold text-cyan-700 hover:underline mt-0.5">Kabari WA</button>
-                              </div>
-                            </div>`;
-                        })
-                        .join('')
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      UI.renderSellerDashboard(container, {
+        title: `Beranda — ${tenant.name}`,
+        subtitle: `${orders.length} nota order · ${orderDiproses} antrean produksi aktif`,
+        primaryAction: !isOperator ? { id: 'prc-goto-calc', label: 'Order Cetak Baru', icon: 'plus', tab: 'kalkulator' } : null,
+        todoTitle: 'Antrean Produksi & Tagihan',
+        todos: [
+          { label: 'Antrean Desain', value: countByStatus[0], tone: countByStatus[0] > 0 ? 'amber' : 'neutral', tab: 'tracking', hint: 'Perlu ACC desain' },
+          { label: 'Sedang Cetak', value: countByStatus[1], tone: countByStatus[1] > 0 ? 'cyan' : 'neutral', tab: 'tracking', hint: 'Di mesin cetak' },
+          { label: 'Siap Diambil', value: countByStatus[2], tone: countByStatus[2] > 0 ? 'emerald' : 'neutral', tab: 'tracking', hint: 'Kabari pelanggan' },
+          { label: 'Belum Lunas (DP)', value: unpaidCount, tone: unpaidCount > 0 ? 'rose' : 'emerald', tab: 'tracking', hint: formatRp(totalPiutang) },
+        ],
+        shortcuts: !isOperator
+          ? [
+              { label: 'Kalkulator Cetak', sub: 'Hitung P×L / Pcs', icon: 'calculator', tab: 'kalkulator', accent: 'bg-emerald-50 text-emerald-700' },
+              { label: 'Tracking Order', sub: `${orderDiproses} diproses`, icon: 'list-checks', tab: 'tracking', accent: 'bg-cyan-50 text-cyan-700' },
+              { label: 'Harga Bahan', sub: 'Media & Finishing', icon: 'layers', tab: 'bahan', accent: 'bg-slate-100 text-slate-700' },
+              { label: 'Arus Kas', sub: 'DP & Pengeluaran', icon: 'wallet', tab: 'aruskas', accent: 'bg-amber-50 text-amber-700' },
+            ]
+          : [],
+        kpis: [
+          { label: 'Omzet Bulan Ini', value: formatRp(omzetBulan), sub: `${orders.length} nota terdaftar`, tone: 'neutral' },
+          { label: 'Omzet Hari Ini', value: formatRp(omzetHari), sub: formatDateID(today), tone: 'emerald' },
+          { label: 'Piutang Sisa DP', value: formatRp(totalPiutang), sub: `${unpaidCount} nota belum lunas`, tone: totalPiutang > 0 ? 'amber' : 'emerald' },
+          { label: 'Order Diproses', value: `${orderDiproses} Order`, sub: `Siap ambil: ${countByStatus[2]}`, tone: 'cyan' },
+        ],
+        chart: {
+          id: 'prc-dash-chart',
+          title: 'Omzet & Arus Kas Percetakan',
+          subtitle: 'Uang masuk (DP/Pelunasan) vs Pengeluaran bahan',
+        },
+        list: {
+          title: 'Order Aktif & Siap Diambil',
+          subtitle: 'Klik WA untuk kabari status & sisa tagihan',
+          actionLabel: 'Buka Tracking →',
+          actionTab: 'tracking',
+          emptyText: 'Semua antrean produksi sudah selesai.',
+          bodyHtml: orderListHtml,
+        },
+      });
 
       refreshIcons();
 

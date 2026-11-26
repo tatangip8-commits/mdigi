@@ -21,10 +21,13 @@
     activeTab: 'dashboard',
     pricingApp: 'sekolah',
     pricingAnnual: false,
-    openFaqIndex: 0,
+    openFaqIndex: -1,
+    landingCategory: 'all', // 'all' | 'kesehatan' | 'retail' | 'pendidikan'
+    landingSearch: '',
+    landingBannerIndex: 0,
     superAdminTab: 'overview', // 'overview' | 'tenants' | 'affiliate' | 'catalog' | 'platform' | 'roles' | 'system'
     platformRole: 'owner', // 'owner' | 'admin_ops' | 'finance'
-    saRoleScope: 'platform', // 'platform' | 'sekolah' | 'percetakan' | 'toko' | 'laundry'
+    saRoleScope: 'platform', // 'platform' | 'sekolah' | 'percetakan' | 'toko' | 'laundry' | 'apotek' | 'klinik' | 'bengkel'
     superAdminFilter: 'all',
     superAdminSearch: '',
     superAdminMobileNavOpen: false,
@@ -35,6 +38,14 @@
     mobileNavOpen: false,
     landingMobileMenuOpen: false,
   };
+
+  let landingBannerTimer = null;
+  function clearLandingBannerTimer() {
+    if (landingBannerTimer) {
+      clearInterval(landingBannerTimer);
+      landingBannerTimer = null;
+    }
+  }
 
   // In-memory authenticated session state (never stored in localStorage / sessionStorage)
   const SESSION = {
@@ -340,10 +351,295 @@
     }
   }
 
+  function syncSeoMeta({ title, description } = {}) {
+    try {
+      if (title) document.title = title;
+      const setMeta = (selector, attrName, attrVal, content) => {
+        if (!content) return;
+        let el = document.querySelector(selector);
+        if (!el && document.head) {
+          el = document.createElement('meta');
+          el.setAttribute(attrName, attrVal);
+          document.head.appendChild(el);
+        }
+        if (el) el.setAttribute('content', content);
+      };
+      if (description) {
+        setMeta('meta[name="description"]', 'name', 'description', description);
+      }
+      if (typeof window !== 'undefined' && window.location && window.location.origin && /^https?:/i.test(window.location.origin)) {
+        const currentUrl = window.location.origin + (window.location.pathname || '/');
+        let canonical = document.querySelector('link[rel="canonical"]');
+        if (!canonical && document.head) {
+          canonical = document.createElement('link');
+          canonical.setAttribute('rel', 'canonical');
+          document.head.appendChild(canonical);
+        }
+        if (canonical) canonical.setAttribute('href', currentUrl);
+        setMeta('meta[property="og:url"]', 'property', 'og:url', currentUrl);
+      }
+    } catch (e) {}
+  }
+
+  function getPublicShareUrl() {
+    let base = 'https://mdigi.my.id/';
+    try {
+      if (
+        typeof window !== 'undefined' &&
+        window.location &&
+        /^https?:/i.test(window.location.origin) &&
+        !/localhost|127\.0\.0\.1/i.test(window.location.hostname || '')
+      ) {
+        base = window.location.origin + '/';
+      }
+    } catch (e) {}
+    if (STATE.activeRefCode) {
+      return base + '?ref=' + encodeURIComponent(STATE.activeRefCode);
+    }
+    return base;
+  }
+
+  function buildSocialSharePresets(platform, shareUrl) {
+    const pSekolah = getAppPrice('sekolah', platform);
+    const pToko = getAppPrice('toko', platform);
+    const pBengkel = getAppPrice('bengkel', platform);
+    const pPercetakan = getAppPrice('percetakan', platform);
+    const pLaundry = getAppPrice('laundry', platform);
+    const pApotek = getAppPrice('apotek', platform);
+    const pKlinik = getAppPrice('klinik', platform);
+    const minPrice = Math.min(pSekolah, pToko, pBengkel, pPercetakan, pLaundry, pApotek, pKlinik);
+    const shortMin = minPrice >= 1000 && minPrice % 1000 === 0 ? `Rp ${minPrice / 1000}rb` : formatRp(minPrice);
+    const taxNote = platform.tax_enabled !== false ? ` (+PPN ${Number(platform.tax_rate) || 11}%)` : '';
+
+    return [
+      {
+        id: 'wa',
+        label: 'WhatsApp / Status WA',
+        badge: 'Paling Ampuh Closing',
+        text:
+          `Masih catat kasir & pembukuan pakai buku tulis atau Excel ribet? 😅\n\n` +
+          `Pakai *mdigi.my.id* aja — Aplikasi Kasir POS & Pembukuan Online siap pakai mulai *${shortMin}/bulan*${taxNote}:\n` +
+          `✅ QRIS Dinamis *0% potongan* (uang 100% langsung masuk rekening sendiri)\n` +
+          `✅ Cetak struk Bluetooth 58mm & kirim nota via WhatsApp 1-klik\n` +
+          `✅ Laporan laba rugi & arus kas otomatis dari HP\n\n` +
+          `Tersedia khusus untuk: *Apotek, Klinik/Bidan, Bengkel, Toko Umum, Laundry, Percetakan & Sekolah*.\n\n` +
+          `👇 Coba Demo Gratis langsung tanpa daftar & tanpa login:\n${shareUrl}`,
+      },
+      {
+        id: 'fb',
+        label: 'Facebook / Grup UMKM',
+        badge: 'Cocok Share ke Grup',
+        text:
+          `[REKOMENDASI APLIKASI KASIR & PEMBUKUAN UMKM ANTI BONCOS]\n\n` +
+          `Punya usaha Apotek, Klinik/Praktek Bidan, Bengkel, Toko, Laundry, Percetakan, atau Sekolah tapi masih pusing stok selisih & nota tercecer?\n\n` +
+          `Kenalan sama mdigi.my.id — aplikasi kasir & pembukuan berbasis web (ringan di HP/laptop, tidak perlu instal aplikasi berat):\n` +
+          `• Sekolah (SPP, Tabungan, Gaji Guru): ${formatRp(pSekolah)}/bln\n` +
+          `• Toko Umum & Bengkel (POS / Work Order): ${formatRp(pToko)}/bln\n` +
+          `• Percetakan & Laundry (Tracking Order): ${formatRp(pPercetakan)}/bln\n` +
+          `• Apotek & Klinik/Bidan (Stok ED / Rekam Medis): ${formatRp(pApotek)}/bln\n\n` +
+          `Keunggulannya:\n` +
+          `✔️ QRIS Dinamis 0% potongan — uang langsung masuk rekening Anda sendiri\n` +
+          `✔️ Support printer Bluetooth 58mm + kirim struk otomatis ke WA pelanggan\n` +
+          `✔️ Bisa langsung tes DEMO GRATIS sekarang tanpa login!\n\n` +
+          `Cek & coba demonya di sini:\n${shareUrl}`,
+      },
+      {
+        id: 'ig',
+        label: 'Instagram / Threads',
+        badge: 'Caption Feed & Reels',
+        text:
+          `Usaha makin rapi, omzet makin terkontrol — mulai ${shortMin}/bulan aja! 🚀\n\n` +
+          `Satu platform untuk kasir, stok, antrean, cetak struk 58mm, sampai QRIS Dinamis 0% potongan (dana langsung masuk rekening sendiri).\n\n` +
+          `Pilihan aplikasi siap pakai:\n` +
+          `💊 Apotek · 🩺 Klinik & Bidan · 🔧 Bengkel · 🛒 Toko Umum · 🧺 Laundry · 🖨️ Percetakan · 🎓 Sekolah\n\n` +
+          `Coba Demo Gratis tanpa login di 👉 ${shareUrl}\n\n` +
+          `#aplikasikasir #kasirumkm #aplikasiapotek #aplikasiklinik #aplikasibengkel #pembukuanumkm #umkmindonesia #mdigi`,
+      },
+      {
+        id: 'x',
+        label: 'X / Telegram',
+        badge: 'Ringkas & Padat',
+        text:
+          `Aplikasi kasir & pembukuan online siap pakai mulai ${shortMin}/bln (QRIS Dinamis 0% potongan, struk 58mm, kirim nota WA). Ada untuk Apotek, Klinik/Bidan, Bengkel, Toko, Laundry, Percetakan & Sekolah. Coba demo gratis tanpa login 👉 ${shareUrl}`,
+      },
+    ];
+  }
+
+  function openShareWebModal() {
+    const platform = API.getPlatformConfig();
+    const shareUrl = getPublicShareUrl();
+    const presets = buildSocialSharePresets(platform, shareUrl);
+    let activePresetId = presets[0].id;
+
+    UI.openModal(`
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden my-auto">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Bagikan mdigi.my.id ke Sosmed</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Teks promosi siap pakai untuk menarik calon pembeli di WhatsApp, Facebook, IG &amp; X.</p>
+          </div>
+          <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <div class="flex flex-wrap gap-1.5" id="share-preset-tabs">
+            ${presets
+              .map(
+                (p, idx) => `
+              <button type="button" data-share-preset="${p.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                idx === 0
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+              }">
+                ${escapeHtml(p.label)}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="share-caption-textarea" class="text-xs font-semibold text-slate-700">Teks Promosi (bisa diedit)</label>
+              <span id="share-preset-badge" class="text-[11px] font-semibold text-emerald-700">${escapeHtml(presets[0].badge)}</span>
+            </div>
+            <textarea
+              id="share-caption-textarea"
+              rows="8"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+            >${escapeHtml(presets[0].text)}</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="share-copy-text-btn" class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              Salin Teks + Link
+            </button>
+            <button type="button" id="share-copy-link-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
+              <i data-lucide="link-2" class="w-4 h-4"></i>
+              Salin Link
+            </button>
+            ${
+              typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+                ? `<button type="button" id="share-native-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    Bagikan
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <div class="text-[11px] font-semibold text-slate-500 mb-2">Bagikan langsung ke platform:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <a id="share-direct-wa" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                WhatsApp
+              </a>
+              <a id="share-direct-fb" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold hover:bg-blue-100 transition-colors">
+                <i data-lucide="facebook" class="w-3.5 h-3.5"></i>
+                Facebook
+              </a>
+              <a id="share-direct-x" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-200 transition-colors">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                X / Twitter
+              </a>
+              <a id="share-direct-tg" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold hover:bg-cyan-100 transition-colors">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                Telegram
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+
+    const ta = document.getElementById('share-caption-textarea');
+    const badgeEl = document.getElementById('share-preset-badge');
+    const waLink = document.getElementById('share-direct-wa');
+    const fbLink = document.getElementById('share-direct-fb');
+    const xLink = document.getElementById('share-direct-x');
+    const tgLink = document.getElementById('share-direct-tg');
+
+    const updateDirectLinks = () => {
+      const currentText = (ta ? ta.value : presets[0].text) || '';
+      if (waLink) waLink.href = 'https://wa.me/?text=' + encodeURIComponent(currentText);
+      if (fbLink) {
+        fbLink.href =
+          'https://www.facebook.com/sharer/sharer.php?u=' +
+          encodeURIComponent(shareUrl) +
+          '&quote=' +
+          encodeURIComponent(currentText);
+      }
+      if (xLink) {
+        const shortTweet = currentText.length > 260 ? presets[3].text : currentText;
+        xLink.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shortTweet);
+      }
+      if (tgLink) {
+        tgLink.href =
+          'https://t.me/share/url?url=' +
+          encodeURIComponent(shareUrl) +
+          '&text=' +
+          encodeURIComponent(currentText);
+      }
+    };
+
+    updateDirectLinks();
+    if (ta) ta.addEventListener('input', updateDirectLinks);
+
+    document.querySelectorAll('[data-share-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activePresetId = btn.getAttribute('data-share-preset');
+        const chosen = presets.find((p) => p.id === activePresetId) || presets[0];
+        if (ta) ta.value = chosen.text;
+        if (badgeEl) badgeEl.textContent = chosen.badge;
+        document.querySelectorAll('[data-share-preset]').forEach((b) => {
+          const isAct = b.getAttribute('data-share-preset') === activePresetId;
+          b.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            isAct ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+          }`;
+        });
+        updateDirectLinks();
+      });
+    });
+
+    const copyTextBtn = document.getElementById('share-copy-text-btn');
+    if (copyTextBtn) {
+      copyTextBtn.addEventListener('click', () => {
+        copyTextToClipboard(ta ? ta.value : presets[0].text, 'Teks promosi & link berhasil disalin! Siap ditempel ke sosmed.');
+      });
+    }
+
+    const copyLinkBtn = document.getElementById('share-copy-link-btn');
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener('click', () => {
+        copyTextToClipboard(shareUrl, `Link disalin: ${shareUrl}`);
+      });
+    }
+
+    const nativeBtn = document.getElementById('share-native-btn');
+    if (nativeBtn && navigator.share) {
+      nativeBtn.addEventListener('click', () => {
+        navigator
+          .share({
+            title: 'Aplikasi Kasir & Pembukuan Mulai Rp 29rb/Bln — mdigi.my.id',
+            text: ta ? ta.value : presets[0].text,
+            url: shareUrl,
+          })
+          .catch(() => {});
+      });
+    }
+  }
+
   function getAppModule(appType) {
     if (appType === 'sekolah') return global.AppSekolah;
     if (appType === 'percetakan') return global.AppPercetakan;
     if (appType === 'laundry') return global.AppLaundry;
+    if (appType === 'apotek') return global.AppApotek;
+    if (appType === 'klinik') return global.AppKlinik;
+    if (appType === 'bengkel') return global.AppBengkel;
     return global.AppToko;
   }
 
@@ -438,35 +734,57 @@
     const roles = appMeta ? appMeta.roles : [];
 
     const wrapperCls = embedded
-      ? 'bg-slate-900 text-white rounded-xl border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm'
+      ? 'bg-white text-slate-800 rounded-2xl border border-slate-200/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs'
       : 'max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs';
+
+    const segWrapCls = embedded
+      ? 'inline-flex items-center bg-slate-100 p-0.5 rounded-xl overflow-x-auto max-w-full'
+      : 'inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 overflow-x-auto max-w-full';
+
+    const modeBtnCls = (isActive) =>
+      embedded
+        ? isActive
+          ? 'bg-white text-emerald-700 shadow-sm font-bold'
+          : 'text-slate-600 hover:text-slate-900 font-medium'
+        : isActive
+        ? 'bg-emerald-500 text-slate-950 font-semibold'
+        : 'text-slate-300 hover:text-white font-semibold';
+
+    const roleBtnCls = (isActive) =>
+      embedded
+        ? isActive
+          ? 'bg-white text-slate-900 shadow-sm font-semibold'
+          : 'text-slate-500 hover:text-slate-900 font-medium'
+        : isActive
+        ? 'bg-white text-slate-900 font-semibold'
+        : 'text-slate-300 hover:text-white font-medium';
+
+    const selectCls = embedded
+      ? 'bg-slate-50 text-slate-800 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[230px]'
+      : 'bg-slate-800 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[230px]';
+
+    const resetBtnCls = embedded
+      ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 font-medium'
+      : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0';
 
     bar.innerHTML = `
       <div class="${wrapperCls}">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 text-slate-300 font-semibold pr-1">
-            <i data-lucide="shield" class="w-3.5 h-3.5 text-cyan-400"></i>
-            Simulasi Owner:
+          <span class="inline-flex items-center gap-1.5 ${embedded ? 'text-slate-500' : 'text-slate-300'} font-semibold pr-0.5 whitespace-nowrap">
+            <i data-lucide="compass" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Pratinjau:
           </span>
-          <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 overflow-x-auto max-w-full">
-            <button type="button" data-sim-mode="admin" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              STATE.mode === 'superadmin' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
-            }">
-              Dashboard Owner
+          <div class="${segWrapCls}">
+            <button type="button" data-sim-mode="admin" class="px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 ${modeBtnCls(STATE.mode === 'superadmin')}">
+              Owner Center
             </button>
-            <button type="button" data-sim-mode="landing" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              STATE.mode === 'landing' ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
-            }">
-              Landing Page
+            <button type="button" data-sim-mode="landing" class="px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 ${modeBtnCls(STATE.mode === 'landing')}">
+              Katalog Publik
             </button>
-            <button type="button" data-sim-mode="tenant-login" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              STATE.mode === 'tenant-login' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
-            }">
+            <button type="button" data-sim-mode="tenant-login" class="px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 ${modeBtnCls(STATE.mode === 'tenant-login')}">
               Login Subdomain
             </button>
-            <button type="button" data-sim-mode="tenant" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              STATE.mode === 'tenant' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
-            }">
+            <button type="button" data-sim-mode="tenant" class="px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 ${modeBtnCls(STATE.mode === 'tenant')}">
               Aplikasi Tenant
             </button>
           </div>
@@ -477,7 +795,7 @@
             activeTenant
               ? `
               <label class="sr-only" for="sim-tenant-select">Pilih Subdomain Tenant</label>
-              <select id="sim-tenant-select" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500 max-w-[230px]">
+              <select id="sim-tenant-select" class="${selectCls}">
                 ${tenants
                   .map((t) => {
                     const st = getTenantStatus(t);
@@ -499,13 +817,11 @@
           ${
             STATE.mode === 'superadmin'
               ? `
-              <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 overflow-x-auto max-w-full">
+              <div class="${segWrapCls}">
                 ${(BUKAS_CONFIG.platformRoles || [])
                   .map(
                     (r) => `
-                  <button type="button" data-sim-platform-role="${r.id}" class="px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      STATE.platformRole === r.id ? 'bg-white text-slate-900 font-semibold' : 'text-slate-300 hover:text-white'
-                    }">
+                  <button type="button" data-sim-platform-role="${r.id}" class="px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap shrink-0 ${roleBtnCls(STATE.platformRole === r.id)}">
                     ${escapeHtml(r.label)}
                   </button>`
                   )
@@ -514,13 +830,11 @@
             `
               : STATE.mode === 'tenant' && activeTenant
               ? `
-              <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 overflow-x-auto max-w-full">
+              <div class="${segWrapCls}">
                 ${roles
                   .map(
                     (r) => `
-                  <button type="button" data-sim-role="${r.id}" class="px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      STATE.role === r.id ? 'bg-white text-slate-900 font-semibold' : 'text-slate-300 hover:text-white'
-                    }">
+                  <button type="button" data-sim-role="${r.id}" class="px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap shrink-0 ${roleBtnCls(STATE.role === r.id)}">
                     ${escapeHtml(r.label)}
                   </button>`
                   )
@@ -529,7 +843,7 @@
             `
               : ''
           }
-          <button type="button" id="sim-reset-btn" title="Kembalikan data dummy awal 5 tenant & program affiliate" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
+          <button type="button" id="sim-reset-btn" title="Kembalikan data dummy awal & program affiliate" class="${resetBtnCls}">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span class="hidden md:inline">Reset Demo</span>
           </button>
@@ -634,16 +948,19 @@
      ======================================================================== */
   function openPlanOrderModal(appType, planObj) {
     const platform = API.getPlatformConfig();
-    const monthlyPrice = Number(platform.price_monthly) || planObj.monthly || 29000;
+    const monthlyPrice = getAppPrice(appType, platform);
     const yearlyMonths = Number(platform.yearly_months) || 10;
     const savedMonths = Math.max(0, 12 - yearlyMonths);
     const appLabel = (BUKAS_CONFIG.appMeta[appType] || {}).label || appType;
     const isAnnual = STATE.pricingAnnual;
-    const totalAmount = isAnnual ? monthlyPrice * yearlyMonths : monthlyPrice;
+    const subtotalAmount = isAnnual ? monthlyPrice * yearlyMonths : monthlyPrice;
+    const taxInfo = calculateTax(subtotalAmount, platform);
+    const unitSuffix = isAnnual ? '/tahun' : '/bulan';
     const periodLabel = isAnnual
       ? `Tahunan (Bayar ${yearlyMonths} bln${savedMonths > 0 ? ', Hemat ' + savedMonths + ' bln' : ''})`
       : 'Bulanan';
-    const priceText = formatRp(totalAmount) + (isAnnual ? '/tahun' : '/bulan');
+    const subtotalText = formatRp(taxInfo.subtotal) + unitSuffix;
+    const totalPriceText = formatRp(taxInfo.total) + unitSuffix;
     const initialRef = STATE.activeRefCode || '';
     const initialAff = initialRef ? API.getAffiliateByCode(initialRef) : null;
 
@@ -652,22 +969,30 @@
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">Langganan ${escapeHtml(appLabel)}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(planObj.limit)} · ${escapeHtml(priceText)}</p>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(planObj.limit)} · ${escapeHtml(totalPriceText)}${taxInfo.enabled ? ` (term. PPN ${taxInfo.rate}%)` : ''}</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
         <form id="landing-order-form" class="p-6 space-y-4">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
             <div class="flex justify-between"><span class="text-slate-500">Aplikasi</span><span class="font-semibold text-slate-900">${escapeHtml(appLabel)}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Akses Fitur</span><span class="font-semibold text-slate-900">${escapeHtml(planObj.limit)}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Periode</span><span class="font-semibold text-slate-900">${escapeHtml(periodLabel)}</span></div>
-            <div class="flex justify-between border-t border-slate-200 pt-1.5 mt-1.5"><span class="text-slate-600 font-semibold">Biaya Langganan</span><span class="font-mono font-bold text-emerald-700">${escapeHtml(priceText)}</span></div>
+            <div class="border-t border-slate-200 pt-1.5 mt-1.5 space-y-1">
+              <div class="flex justify-between"><span class="text-slate-500">Subtotal Langganan</span><span class="font-mono font-semibold text-slate-800 tabular-nums">${escapeHtml(subtotalText)}</span></div>
+              ${
+                taxInfo.enabled
+                  ? `<div class="flex justify-between"><span class="text-slate-500">PPN (${escapeHtml(String(taxInfo.rate))}%)</span><span class="font-mono font-semibold text-slate-800 tabular-nums">${formatRp(taxInfo.taxAmount)}</span></div>`
+                  : ''
+              }
+              <div class="flex justify-between border-t border-slate-200/80 pt-1.5"><span class="text-slate-800 font-bold">Total Pembayaran</span><span class="font-mono font-extrabold text-emerald-700 tabular-nums">${escapeHtml(totalPriceText)}</span></div>
+            </div>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Percetakan / Toko / Laundry</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Usaha / Sekolah / Klinik</label>
             <input type="text" name="business_name" required placeholder="Contoh: SDIT Harapan Bangsa / Toko Maju Jaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           </div>
           <div>
@@ -686,11 +1011,14 @@
             <input type="text" name="note" placeholder="Misal: ingin aktif hari ini / tanya migrasi data" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors">
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+            <button type="button" id="order-pay-qris-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
+              <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i>
+              Bayar QRIS
+            </button>
+            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors">
               <i data-lucide="message-circle" class="w-4 h-4"></i>
-              Lanjut ke WhatsApp Owner
+              Order via WhatsApp
             </button>
           </div>
         </form>
@@ -718,7 +1046,51 @@
       });
     }
 
+    const buildOrderWaMessage = (biz, wa, refCode, note) => {
+      const refAff = refCode ? API.getAffiliateByCode(refCode) : null;
+      return [
+        'Halo Admin *mdigi.my.id*, saya ingin mendaftar langganan:',
+        '',
+        biz ? `• Nama Usaha/Sekolah: *${biz}*` : '',
+        `• Aplikasi: *${appLabel}* (${planObj.limit})`,
+        `• Periode: ${periodLabel}`,
+        `• Subtotal Langganan: ${subtotalText}`,
+        taxInfo.enabled ? `• PPN (${taxInfo.rate}%): ${formatRp(taxInfo.taxAmount)}` : '',
+        `• Total Pembayaran: *${totalPriceText}*`,
+        wa ? `• No. WA PIC: ${wa}` : '',
+        refCode ? `• Kode Affiliate: *${refCode}*${refAff ? ' (' + refAff.name + ')' : ''}` : '',
+        note ? `• Catatan: ${note}` : '',
+        '',
+        'Mohon dibantu aktivasi subdomain mdigi.my.id. Terima kasih!',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    };
+
     const form = document.getElementById('landing-order-form');
+    const qrisBtn = document.getElementById('order-pay-qris-btn');
+    if (qrisBtn && form) {
+      qrisBtn.addEventListener('click', () => {
+        const fd = new FormData(form);
+        const biz = String(fd.get('business_name') || '').trim();
+        const wa = String(fd.get('customer_wa') || '').trim();
+        const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
+        const note = String(fd.get('note') || '').trim();
+        UI.closeModal();
+        UI.openQrisModal({
+          title: `QRIS Langganan — ${appLabel}`,
+          subtitle: `${periodLabel}${biz ? ' · ' + biz : ''}`,
+          merchantName: platform.owner_name || BUKAS_CONFIG.ownerName,
+          staticQris: platform.owner_qris_static,
+          amount: taxInfo.total,
+          taxBreakdown: taxInfo,
+          waPhone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
+          waName: platform.owner_name || BUKAS_CONFIG.ownerName,
+          waMessage: buildOrderWaMessage(biz, wa, refCode, note),
+        });
+      });
+    }
+
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -727,30 +1099,13 @@
         const wa = String(fd.get('customer_wa') || '').trim();
         const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const note = String(fd.get('note') || '').trim();
-        const refAff = refCode ? API.getAffiliateByCode(refCode) : null;
-
-        const msg = [
-          'Halo Admin *mdigi.my.id*, saya ingin mendaftar langganan:',
-          '',
-          `• Nama Usaha/Sekolah: *${biz}*`,
-          `• Aplikasi: *${appLabel}* (${planObj.limit})`,
-          `• Periode: ${periodLabel}`,
-          `• Biaya Langganan: *${priceText}*`,
-          `• No. WA PIC: ${wa}`,
-          refCode ? `• Kode Affiliate: *${refCode}*${refAff ? ' (' + refAff.name + ')' : ''}` : '',
-          note ? `• Catatan: ${note}` : '',
-          '',
-          'Mohon dibantu aktivasi subdomain mdigi.my.id. Terima kasih!',
-        ]
-          .filter(Boolean)
-          .join('\n');
 
         UI.closeModal();
         UI.openWaModal({
           phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
           title: 'Konfirmasi Langganan ' + (platform.brand_name || 'mdigi.my.id'),
-          message: msg,
+          message: buildOrderWaMessage(biz, wa, refCode, note),
         });
       });
     }
@@ -758,18 +1113,25 @@
 
   function openJoinAffiliateModal() {
     const platform = API.getPlatformConfig();
-    const monthlyPrice = Number(platform.price_monthly) || 29000;
+    const allPrices = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'].map((k) => getAppPrice(k, platform));
+    const minP = Math.min.apply(null, allPrices);
+    const maxP = Math.max.apply(null, allPrices);
     const yearlyMonths = Number(platform.yearly_months) || 10;
     const affSettings = API.getAffiliateSettings();
-    const estMonthly = Math.round((monthlyPrice * affSettings.default_commission_pct) / 100);
-    const estAnnual = Math.round((monthlyPrice * yearlyMonths * affSettings.default_commission_pct) / 100);
+    const estMinMonthly = Math.round((minP * affSettings.default_commission_pct) / 100);
+    const estMaxMonthly = Math.round((maxP * affSettings.default_commission_pct) / 100);
+    const estMaxAnnual = Math.round((maxP * yearlyMonths * affSettings.default_commission_pct) / 100);
+    const estRangeText =
+      estMinMonthly === estMaxMonthly
+        ? `${formatRp(estMinMonthly)}/bln`
+        : `${formatRp(estMinMonthly)}–${formatRp(estMaxMonthly)}/bln`;
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">Gabung Mitra Affiliate mdigi.my.id</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Komisi ${affSettings.default_commission_pct}% (${formatRp(estMonthly)}/bln · ${formatRp(estAnnual)}/thn per closing)</p>
+            <p class="text-xs text-slate-500 mt-0.5">Komisi ${affSettings.default_commission_pct}% (${estRangeText} · s.d. ${formatRp(estMaxAnnual)}/thn per closing)</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -844,93 +1206,382 @@
     }
   }
 
-  function renderLandingPage(root) {
+  function openAppQuickViewModal(appKey) {
     const platform = API.getPlatformConfig();
-    const enabledAppsMap = platform.enabled_apps || { sekolah: true, percetakan: true, toko: true, laundry: true };
-    const enabledKeys = ['sekolah', 'percetakan', 'toko', 'laundry'].filter((k) => enabledAppsMap[k] !== false);
+    const monthlyPrice = getAppPrice(appKey, platform);
+    const yearlyMonths = Number(platform.yearly_months) || 10;
+    const annualTotal = monthlyPrice * yearlyMonths;
+    const savedMonths = Math.max(0, 12 - yearlyMonths);
+    const demoEnabled = platform.demo_public_enabled !== false;
+    const meta = BUKAS_CONFIG.appMeta[appKey] || BUKAS_CONFIG.appMeta.sekolah;
+    const plan = BUKAS_CONFIG.pricing[appKey] || BUKAS_CONFIG.pricing.sekolah;
+    const isAnnual = STATE.pricingAnnual;
+    const qvTax = calculateTax(isAnnual ? annualTotal : monthlyPrice, platform);
+
+    UI.openModal(`
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden my-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-12">
+          <div class="sm:col-span-5 bg-slate-100 relative min-h-[200px]">
+            <img
+              src="${BUKAS_CONFIG.images[appKey] || BUKAS_CONFIG.images.hero}"
+              alt="${escapeHtml(meta.label)}"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">${escapeHtml(meta.short)} · ${escapeHtml(plan.limit)}</div>
+                  <h3 class="font-display font-extrabold text-xl text-slate-900 mt-0.5">${escapeHtml(meta.label)}</h3>
+                </div>
+                <button type="button" onclick="UI.closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="mt-3 pb-3 border-b border-slate-100">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums">${isAnnual ? formatRp(annualTotal) : formatRp(monthlyPrice)}</span>
+                  <span class="text-xs font-medium text-slate-500">${isAnnual ? '/tahun' : '/bulan'}</span>
+                  ${
+                    isAnnual && savedMonths > 0
+                      ? `<span class="text-xs font-semibold text-emerald-700">· Hemat ${savedMonths} bulan</span>`
+                      : ''
+                  }
+                </div>
+                ${
+                  qvTax.enabled
+                    ? `<div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">+ PPN ${escapeHtml(String(qvTax.rate))}% (${formatRp(qvTax.taxAmount)}) · Total <strong class="text-slate-800">${formatRp(qvTax.total)}</strong>${isAnnual ? '/thn' : '/bln'}</div>`
+                    : ''
+                }
+              </div>
+
+              <ul class="mt-3.5 space-y-2 text-xs sm:text-sm text-slate-700">
+                ${(plan.features || [])
+                  .map(
+                    (f) => `
+                  <li class="flex items-start gap-2">
+                    <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <span>${escapeHtml(f)}</span>
+                  </li>`
+                  )
+                  .join('')}
+              </ul>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center gap-2.5">
+              ${
+                demoEnabled
+                  ? `<button type="button" id="qv-demo-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-sm font-bold hover:bg-slate-50 transition-colors whitespace-nowrap">
+                      <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                      Coba Demo
+                    </button>`
+                  : ''
+              }
+              <button type="button" id="qv-buy-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                Berlangganan
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+
+    const qvDemo = document.getElementById('qv-demo-btn');
+    if (qvDemo) {
+      qvDemo.addEventListener('click', () => {
+        UI.closeModal();
+        openTenantDemo(meta.demoTenantId);
+      });
+    }
+    const qvBuy = document.getElementById('qv-buy-btn');
+    if (qvBuy) {
+      qvBuy.addEventListener('click', () => {
+        STATE.pricingApp = appKey;
+        UI.closeModal();
+        openPlanOrderModal(appKey, plan);
+      });
+    }
+  }
+
+  function renderLandingPage(root) {
+    clearLandingBannerTimer();
+    syncSeoMeta({
+      title: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM Mulai 29rb',
+      description:
+        'Aplikasi kasir POS & pembukuan online untuk Apotek, Klinik, Bengkel, Toko, Laundry, Percetakan & Sekolah. QRIS 0% potongan, struk 58mm, coba demo gratis!',
+    });
+
+    const platform = API.getPlatformConfig();
+    const allAppKeys = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const enabledAppsMap = platform.enabled_apps || {
+      sekolah: true,
+      percetakan: true,
+      toko: true,
+      laundry: true,
+      apotek: true,
+      klinik: true,
+      bengkel: true,
+    };
+    const enabledKeys = allAppKeys.filter((k) => enabledAppsMap[k] !== false);
     const visibleKeys = enabledKeys.length > 0 ? enabledKeys : ['sekolah'];
     if (!visibleKeys.includes(STATE.pricingApp)) {
       STATE.pricingApp = visibleKeys[0];
     }
-    const monthlyPrice = Number(platform.price_monthly) || 29000;
+
+    const visiblePrices = visibleKeys.map((k) => getAppPrice(k, platform));
+    const minMonthlyPrice = Math.min.apply(null, visiblePrices);
+    const maxMonthlyPrice = Math.max.apply(null, visiblePrices);
     const yearlyMonths = Number(platform.yearly_months) || 10;
     const savedMonths = Math.max(0, 12 - yearlyMonths);
-    const shortPriceK = monthlyPrice >= 1000 && monthlyPrice % 1000 === 0 ? `Rp ${monthlyPrice / 1000}rb` : formatRp(monthlyPrice);
+    const minAnnualTotal = minMonthlyPrice * yearlyMonths;
+    const shortPriceK =
+      minMonthlyPrice >= 1000 && minMonthlyPrice % 1000 === 0
+        ? `Rp ${minMonthlyPrice / 1000}rb`
+        : formatRp(minMonthlyPrice);
+    const priceLeadLabel = minMonthlyPrice === maxMonthlyPrice ? `Flat ${shortPriceK}/Bln` : `Mulai ${shortPriceK}/Bln`;
     const demoEnabled = platform.demo_public_enabled !== false;
     const faqsList = Array.isArray(platform.faqs) && platform.faqs.length > 0 ? platform.faqs : BUKAS_CONFIG.faqs;
-
-    const activePlan = BUKAS_CONFIG.pricing[STATE.pricingApp] || BUKAS_CONFIG.pricing.sekolah;
     const activeAppMeta = BUKAS_CONFIG.appMeta[STATE.pricingApp] || BUKAS_CONFIG.appMeta.sekolah;
     const activeRefAff = STATE.activeRefCode ? API.getAffiliateByCode(STATE.activeRefCode) : null;
-
     const isAnnual = STATE.pricingAnnual;
-    const annualTotal = monthlyPrice * yearlyMonths;
-    const monthlyEq = Math.round(annualTotal / 12);
-    const displayPrice = isAnnual ? formatRp(monthlyEq) : formatRp(monthlyPrice);
-    const subNote = isAnnual
-      ? `Bayar ${formatRp(annualTotal)}/tahun${savedMonths > 0 ? ' · Hemat ' + formatRp(monthlyPrice * savedMonths) : ''}`
-      : 'Tanpa kontrak · Bisa berhenti kapan saja';
 
-    const appCards = [
+    const allProducts = [
       {
-        key: 'sekolah',
-        kicker: 'Pendidikan',
-        kickerColor: 'text-cyan-700',
-        title: 'mdigi Sekolah',
-        hook: 'SPP, Tabungan Siswa, Gaji Guru & BKU beres otomatis.',
-        demoId: 'tenant-sdit-alhikmah',
+        key: 'apotek',
+        categoryGroup: 'kesehatan',
+        categoryLabel: 'Farmasi & Obat',
+        isNew: true,
+        title: 'mdigi Apotek',
+        shortSpec: 'Kasir OTC & resep, stok batch & ED',
+        demoId: 'tenant-apotek-sehat',
       },
       {
-        key: 'percetakan',
-        kicker: 'Digital Printing',
-        kickerColor: 'text-emerald-700',
-        title: 'mdigi Percetakan',
-        hook: 'Hitung m², tracking produksi, DP & tagih sisa ke WA.',
-        demoId: 'tenant-bintang-printing',
+        key: 'klinik',
+        categoryGroup: 'kesehatan',
+        categoryLabel: 'Dokter & Bidan',
+        isNew: true,
+        title: 'mdigi Klinik & Bidan',
+        shortSpec: 'Antrean poli, rekam medis & kontrol WA',
+        demoId: 'tenant-klinik-bunda',
+      },
+      {
+        key: 'bengkel',
+        categoryGroup: 'retail',
+        categoryLabel: 'Otomotif & Servis',
+        isNew: true,
+        title: 'mdigi Bengkel',
+        shortSpec: 'Work Order No. Pol, sparepart & garansi',
+        demoId: 'tenant-bengkel-maju',
       },
       {
         key: 'toko',
-        kicker: 'Retail & UMKM',
-        kickerColor: 'text-slate-700',
+        categoryGroup: 'retail',
+        categoryLabel: 'Retail & UMKM',
+        isNew: false,
         title: 'mdigi Toko Umum',
-        hook: 'Kasir cepat, potong stok otomatis & cek laba harian.',
+        shortSpec: 'Kasir POS cepat, stok & laba harian',
         demoId: 'tenant-toko-berkah',
       },
       {
+        key: 'percetakan',
+        categoryGroup: 'retail',
+        categoryLabel: 'Digital Printing',
+        isNew: false,
+        title: 'mdigi Percetakan',
+        shortSpec: 'Hitung m², produksi, DP & tagih WA',
+        demoId: 'tenant-bintang-printing',
+      },
+      {
         key: 'laundry',
-        kicker: 'Laundry & Express',
-        kickerColor: 'text-sky-700',
+        categoryGroup: 'retail',
+        categoryLabel: 'Laundry & Express',
+        isNew: false,
         title: 'mdigi Laundry',
-        hook: 'Timbang kiloan, pantau cucian & kabari WA saat siap.',
+        shortSpec: 'Kiloan/satuan, status cucian & nota WA',
         demoId: 'tenant-bersih-kilat',
+      },
+      {
+        key: 'sekolah',
+        categoryGroup: 'pendidikan',
+        categoryLabel: 'Pendidikan',
+        isNew: false,
+        title: 'mdigi Sekolah',
+        shortSpec: 'SPP, tabungan siswa, gaji guru & BKU',
+        demoId: 'tenant-sdit-alhikmah',
       },
     ].filter((card) => visibleKeys.includes(card.key));
 
+    const categoryTabs = [
+      { id: 'all', label: 'Semua', count: allProducts.length },
+      { id: 'kesehatan', label: 'Kesehatan', count: allProducts.filter((p) => p.categoryGroup === 'kesehatan').length },
+      { id: 'retail', label: 'Retail & Jasa', count: allProducts.filter((p) => p.categoryGroup === 'retail').length },
+      { id: 'pendidikan', label: 'Pendidikan', count: allProducts.filter((p) => p.categoryGroup === 'pendidikan').length },
+    ].filter((tab) => tab.id === 'all' || tab.count > 0);
+
+    if (!categoryTabs.some((t) => t.id === STATE.landingCategory)) {
+      STATE.landingCategory = 'all';
+    }
+
+    const slides = [
+      {
+        image: BUKAS_CONFIG.images.hero,
+        kicker: `${priceLeadLabel} · QRIS 0% Potongan`,
+        title: `${allProducts.length} Aplikasi Usaha Siap Pakai Hari Ini`,
+        subtitle: 'Kasir, pembukuan, struk thermal 58mm & notifikasi WA dalam satu platform.',
+        ctaLabel: 'Pilih Aplikasi',
+        ctaAction: 'catalog',
+      },
+      {
+        image: BUKAS_CONFIG.images.bannerApotekKlinik || BUKAS_CONFIG.images.apotek,
+        kicker: 'Rilis Baru · Kesehatan',
+        title: 'mdigi Apotek & Klinik Bidan',
+        subtitle: 'Pantau stok batch/ED obat, antrean poli, rekam medis & pengingat kontrol WA.',
+        ctaLabel: demoEnabled ? 'Coba Demo Apotek' : 'Lihat Kategori Kesehatan',
+        ctaAction: demoEnabled && visibleKeys.includes('apotek') ? 'demo:tenant-apotek-sehat' : 'cat:kesehatan',
+      },
+      {
+        image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.bengkel,
+        kicker: savedMonths > 0 ? `Promo Tahunan · Hemat ${savedMonths} Bulan` : 'Paket Tahunan Hemat',
+        title: `${minMonthlyPrice === maxMonthlyPrice ? 'Bayar' : 'Mulai'} ${formatRp(minAnnualTotal)} untuk 1 Tahun Penuh`,
+        subtitle: 'Berlaku untuk Bengkel, Toko, Percetakan, Laundry, Apotek, Klinik & Sekolah.',
+        ctaLabel: 'Lihat Harga Tahunan',
+        ctaAction: 'annual',
+      },
+    ];
+
+    if (STATE.landingBannerIndex >= slides.length || STATE.landingBannerIndex < 0) {
+      STATE.landingBannerIndex = 0;
+    }
+
+    const renderProductGridHtml = () => {
+      const q = String(STATE.landingSearch || '').trim().toLowerCase();
+      const filtered = allProducts.filter((item) => {
+        if (STATE.landingCategory !== 'all' && item.categoryGroup !== STATE.landingCategory) return false;
+        if (!q) return true;
+        const customTagline = (platform.app_taglines || {})[item.key] || '';
+        const haystack = `${item.title} ${item.categoryLabel} ${item.shortSpec} ${customTagline}`.toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        return `
+          <div class="col-span-full py-12 text-center border border-slate-200 rounded-2xl bg-slate-50/70">
+            <p class="text-sm font-semibold text-slate-700">Aplikasi "${escapeHtml(STATE.landingSearch)}" tidak ditemukan.</p>
+            <button type="button" id="catalog-reset-btn" class="mt-3 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
+              Tampilkan Semua Aplikasi
+            </button>
+          </div>
+        `;
+      }
+
+      return filtered
+        .map((card) => {
+          const customTagline = (platform.app_taglines || {})[card.key];
+          const specText = customTagline || card.shortSpec;
+          const cardMonthly = getAppPrice(card.key, platform);
+          const cardAnnual = cardMonthly * yearlyMonths;
+          const cardRegularAnnual = cardMonthly * 12;
+          const cardTax = calculateTax(isAnnual ? cardAnnual : cardMonthly, platform);
+          const displayCardPrice = isAnnual ? formatRp(cardAnnual) : formatRp(cardMonthly);
+          const displayUnit = isAnnual ? '/thn' : '/bln';
+
+          return `
+            <article class="group rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/5">
+              <button type="button" data-quickview-app="${card.key}" class="block w-full aspect-[4/3] bg-slate-100 overflow-hidden text-left focus:outline-none">
+                <img
+                  src="${BUKAS_CONFIG.images[card.key]}"
+                  alt="${escapeHtml(card.title)}"
+                  referrerpolicy="no-referrer"
+                  onerror="this.style.display='none'"
+                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              </button>
+
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3.5">
+                <div>
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
+                    <span class="truncate">${escapeHtml(card.categoryLabel)}${card.isNew ? ' · <span class="text-emerald-700">Baru</span>' : ''}</span>
+                    <button type="button" data-quickview-app="${card.key}" class="text-slate-500 hover:text-slate-900 underline underline-offset-2 shrink-0">Detail</button>
+                  </div>
+
+                  <button type="button" data-quickview-app="${card.key}" class="block text-left mt-1">
+                    <h3 class="font-display font-bold text-base text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug">${escapeHtml(card.title)}</h3>
+                  </button>
+
+                  <p class="text-xs text-slate-500 mt-1 line-clamp-1">${escapeHtml(specText)}</p>
+
+                  <div class="mt-2.5 flex items-baseline gap-1.5">
+                    <span class="font-mono text-lg font-extrabold text-slate-900 tabular-nums">${displayCardPrice}</span>
+                    <span class="text-xs text-slate-500">${displayUnit}</span>
+                    ${
+                      isAnnual && savedMonths > 0
+                        ? `<span class="font-mono text-[11px] text-slate-400 line-through tabular-nums ml-1">${formatRp(cardRegularAnnual)}</span>`
+                        : ''
+                    }
+                  </div>
+                  ${
+                    cardTax.enabled
+                      ? `<div class="text-[11px] text-slate-400 mt-0.5 font-mono tabular-nums">+ PPN ${escapeHtml(String(cardTax.rate))}% · Total ${formatRp(cardTax.total)}</div>`
+                      : ''
+                  }
+                </div>
+
+                <div class="${demoEnabled ? 'grid grid-cols-2 gap-2' : ''}">
+                  ${
+                    demoEnabled
+                      ? `
+                    <button type="button" data-demo-tenant="${card.demoId}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors whitespace-nowrap">
+                      <i data-lucide="play" class="w-3.5 h-3.5 shrink-0"></i>
+                      Demo
+                    </button>
+                    <button type="button" data-buy-app="${card.key}" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                      Pilih
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5 shrink-0"></i>
+                    </button>`
+                      : `
+                    <button type="button" data-buy-app="${card.key}" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                      Berlangganan
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>`
+                  }
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    };
+
     root.innerHTML = `
-      <div class="bg-white text-slate-900 flex-1 flex flex-col">
+      <div class="bg-slate-50/60 text-slate-900 flex-1 flex flex-col min-h-screen">
         <!-- NAVBAR 3-ZONA RINGKAS -->
         <div class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200">
           <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-4 py-2.5 sm:py-3">
-              <a href="#top-hero" class="flex items-center shrink-0">
+            <div class="flex items-center justify-between gap-6 py-2.5 sm:py-3">
+              <a href="#banner-promo" class="flex items-center shrink-0 whitespace-nowrap">
                 ${UI.renderBrandLogo({ dark: false, size: 'md' })}
               </a>
 
-              <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-                <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap">Pilih Aplikasi</a>
-                <a href="#harga" class="hover:text-slate-900 transition-colors whitespace-nowrap">Harga</a>
-                <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap">FAQ</a>
+              <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Katalog</a>
+                <a href="#banner-promo" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Promo</a>
+                <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">FAQ</a>
               </nav>
 
               <div class="hidden md:flex items-center gap-2 shrink-0">
-                ${
-                  demoEnabled
-                    ? `<button type="button" id="nav-demo-btn" class="px-3.5 py-2 rounded-lg text-slate-700 text-sm font-semibold hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0">Coba Demo</button>`
-                    : ''
-                }
-                <a href="#harga" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
-                  Berlangganan
-                </a>
+                <button type="button" id="nav-share-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0" title="Bagikan web ke sosmed">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5 text-slate-500"></i>
+                  Bagikan
+                </button>
+                <button type="button" id="nav-wa-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  Tanya Admin
+                </button>
               </div>
 
               <button type="button" id="landing-mobile-toggle" class="md:hidden p-2 -mr-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Buka menu">
@@ -941,19 +1592,21 @@
 
           <!-- Mobile Nav Panel -->
           <div id="landing-mobile-panel" class="${STATE.landingMobileMenuOpen ? '' : 'hidden'} md:hidden border-t border-slate-200 bg-white">
-            <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
-              <div class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
-                <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Pilih Aplikasi</a>
-                <a href="#harga" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Harga</a>
+            <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+              <div class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Katalog Aplikasi</a>
+                <a href="#banner-promo" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Promo</a>
                 <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
               </div>
-              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-                ${
-                  demoEnabled
-                    ? `<button type="button" id="nav-demo-btn-mobile" class="flex-1 px-4 py-2.5 rounded-lg border border-slate-300 text-slate-900 text-sm font-bold">Coba Demo</button>`
-                    : ''
-                }
-                <a href="#harga" data-mobile-nav-link class="flex-1 text-center px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold">Berlangganan</a>
+              <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+                <button type="button" id="nav-share-btn-mobile" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-semibold">
+                  <i data-lucide="share-2" class="w-4 h-4"></i>
+                  Bagikan
+                </button>
+                <button type="button" id="nav-wa-btn-mobile" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  Tanya Admin
+                </button>
               </div>
             </div>
           </div>
@@ -969,7 +1622,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-2 min-w-0">
                 <i data-lucide="link-2" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
-                <span class="truncate">Mitra resmi <strong>${escapeHtml(activeRefAff.name)}</strong> · Kode <span class="font-mono font-bold">${escapeHtml(activeRefAff.code)}</span> otomatis terpasang saat order.</span>
+                <span class="truncate">Mitra <strong>${escapeHtml(activeRefAff.name)}</strong> · Kode <span class="font-mono font-bold">${escapeHtml(activeRefAff.code)}</span> otomatis aktif.</span>
               </div>
               <button type="button" id="clear-ref-banner-btn" class="text-emerald-700 hover:text-emerald-950 font-semibold whitespace-nowrap shrink-0">Hapus</button>
             </div>
@@ -978,313 +1631,165 @@
             : ''
         }
 
-        <!-- HERO: HARD-SELL RINGKAS & LANGSUNG AKSI -->
-        <section id="top-hero" class="bg-slate-50/70 border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-16 lg:pb-16">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div class="lg:col-span-7 space-y-5">
-                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
-                  Hanya ${formatRp(monthlyPrice)}/Bln per Aplikasi · QRIS 0% Potongan · Aktif Hari Ini
-                </div>
-
-                <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-[46px] text-slate-900 leading-[1.12] tracking-tight text-balance">
-                  Stop Catat Manual &amp; Bocor Kas.
-                  <span class="text-emerald-600">Pakai Sistem Jadi — ${shortPriceK}/Bln per Aplikasi.</span>
-                </h1>
-
-                <p class="text-base sm:text-lg text-slate-600 leading-snug max-w-xl">
-                  Pilih untuk Sekolah, Percetakan, Toko, atau Laundry. Coba demo langsung tanpa login — cocok, langsung berlangganan &amp; pakai hari ini.
-                </p>
-
-                <div class="flex flex-wrap items-center gap-3 pt-1">
-                  ${
-                    demoEnabled
-                      ? `
-                    <button type="button" id="hero-demo-cta" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 text-white text-sm sm:text-base font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
-                      <i data-lucide="play" class="w-4 h-4"></i>
-                      Coba Demo Tanpa Login
-                    </button>`
-                      : ''
-                  }
-                  <a href="#harga" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl ${
-                    demoEnabled ? 'border border-slate-300 bg-white text-slate-900 hover:bg-slate-100' : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
-                  } text-sm sm:text-base font-bold transition-colors whitespace-nowrap shrink-0">
-                    Berlangganan · ${shortPriceK}/bln
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                  </a>
-                </div>
-
-                <!-- 3-STEP FUNNEL RINGKAS -->
-                <div class="grid grid-cols-3 gap-3 pt-5 border-t border-slate-200">
-                  <div>
-                    <div class="font-mono text-xs font-extrabold text-emerald-700">01 · COBA</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">Uji Tanpa Login</div>
-                  </div>
-                  <div>
-                    <div class="font-mono text-xs font-extrabold text-emerald-700">02 · BERLANGGANAN</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${shortPriceK}/Bln per App</div>
-                  </div>
-                  <div>
-                    <div class="font-mono text-xs font-extrabold text-emerald-700">03 · PAKAI</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">100% Dana ke Anda</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="lg:col-span-5">
-                <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
-                  <div class="aspect-[16/10] bg-slate-100 overflow-hidden">
+        <!-- SECTION 1: SLIDE BANNER CAROUSEL (STOREFRONT HERO) -->
+        <section id="banner-promo" class="pt-4 pb-5 sm:pt-6 sm:pb-6">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="hero-carousel" class="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-sm">
+              <div id="hero-carousel-track" class="flex transition-transform duration-500 ease-out" style="transform: translateX(-${STATE.landingBannerIndex * 100}%);">
+                ${slides
+                  .map(
+                    (slide, idx) => `
+                  <div class="w-full shrink-0 relative aspect-[16/9] sm:aspect-[21/9] lg:aspect-[24/9] max-h-[360px] bg-slate-900">
                     <img
-                      src="${BUKAS_CONFIG.images.hero}"
-                      alt="Kasir dan pembukuan digital mdigi.my.id dengan struk thermal dan QRIS"
+                      src="${slide.image}"
+                      alt="${escapeHtml(slide.title)}"
                       referrerpolicy="no-referrer"
                       onerror="this.style.display='none'"
                       class="w-full h-full object-cover"
                     />
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/15"></div>
+                    <div class="absolute inset-0 flex items-center">
+                      <div class="px-6 sm:px-10 lg:px-14 max-w-xl">
+                        <div class="text-xs font-semibold text-emerald-300 tracking-wide">${escapeHtml(slide.kicker)}</div>
+                        <h1 class="font-display font-extrabold text-xl sm:text-3xl lg:text-4xl text-white leading-tight mt-1.5 text-balance">
+                          ${escapeHtml(slide.title)}
+                        </h1>
+                        <p class="hidden sm:block text-sm text-slate-200 mt-2 leading-snug max-w-md">
+                          ${escapeHtml(slide.subtitle)}
+                        </p>
+                        <div class="mt-4 sm:mt-5">
+                          <button type="button" data-slide-cta="${escapeHtml(slide.ctaAction)}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-500 transition-colors shadow-sm whitespace-nowrap">
+                            ${escapeHtml(slide.ctaLabel)}
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div class="px-5 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
-                    <span class="font-bold text-slate-900">QRIS 0% Potongan · Thermal 58mm · Tagih WA</span>
-                    <span class="font-mono font-bold text-emerald-700 shrink-0 tabular-nums">${shortPriceK}/bln · per app</span>
-                  </div>
-                </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <!-- Prev / Next Controls -->
+              <button type="button" id="carousel-prev" class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-slate-900 hover:bg-white shadow-md absolute left-3 top-1/2 -translate-y-1/2 transition-colors" aria-label="Slide sebelumnya">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <button type="button" id="carousel-next" class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-slate-900 hover:bg-white shadow-md absolute right-3 top-1/2 -translate-y-1/2 transition-colors" aria-label="Slide berikutnya">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+
+              <!-- Slide Indicators -->
+              <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+                ${slides
+                  .map(
+                    (_, idx) => `
+                  <button type="button" data-slide-dot="${idx}" aria-label="Slide ${idx + 1}" class="h-1.5 rounded-full transition-all ${
+                    idx === STATE.landingBannerIndex ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
+                  }"></button>
+                `
+                  )
+                  .join('')}
               </div>
             </div>
           </div>
         </section>
 
-        <!-- LANGKAH 1: PILIH USAHA -> COBA DEMO -> BERLANGGANAN -->
-        <section id="pilihan-aplikasi" class="py-12 lg:py-16 bg-white border-b border-slate-200">
+        <!-- SECTION 2: KATALOG PRODUK APLIKASI (ONLINE SHOP GRID) -->
+        <section id="pilihan-aplikasi" class="pb-12 pt-1 flex-1">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-700 mb-1.5">Langkah 1 · Coba Sendiri Sekarang</div>
-                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
-                  Pilih Usaha Anda. Klik Demo, Cocok Langsung Berlangganan.
-                </h2>
-              </div>
-              <div class="text-xs sm:text-sm font-semibold text-slate-500">
-                Tarif flat <span class="font-mono font-bold text-slate-900">${formatRp(monthlyPrice)}/bln per aplikasi</span> · Semua fitur terbuka
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 ${appCards.length >= 4 ? 'xl:grid-cols-4' : appCards.length === 3 ? 'xl:grid-cols-3' : ''} gap-5">
-              ${appCards
-                .map((card) => {
-                  const customTagline = (platform.app_taglines || {})[card.key];
-                  const oneLiner = customTagline || card.hook;
-                  return `
-                    <article class="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/5 transition-all">
-                      <div class="aspect-[4/3] bg-slate-100 overflow-hidden">
-                        <img
-                          src="${BUKAS_CONFIG.images[card.key]}"
-                          alt="${escapeHtml(card.title)}"
-                          referrerpolicy="no-referrer"
-                          onerror="this.style.display='none'"
-                          class="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                        <div>
-                          <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="text-[11px] font-bold uppercase tracking-wider ${card.kickerColor}">${escapeHtml(card.kicker)}</span>
-                            <span class="font-mono text-xs font-bold text-slate-900 tabular-nums">${shortPriceK}/bln</span>
-                          </div>
-                          <h3 class="font-display font-bold text-lg text-slate-900">${escapeHtml(card.title)}</h3>
-                          <p class="text-sm text-slate-600 mt-1.5 leading-snug">${escapeHtml(oneLiner)}</p>
-                        </div>
-
-                        <div class="${demoEnabled ? 'grid grid-cols-2 gap-2' : ''}">
-                          ${
-                            demoEnabled
-                              ? `
-                            <button type="button" data-demo-tenant="${card.demoId}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
-                              <i data-lucide="play" class="w-3.5 h-3.5 shrink-0"></i>
-                              Coba Demo
-                            </button>
-                            <button type="button" data-buy-app="${card.key}" class="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
-                              Berlangganan
-                              <i data-lucide="arrow-right" class="w-3.5 h-3.5 shrink-0"></i>
-                            </button>`
-                              : `
-                            <button type="button" data-buy-app="${card.key}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors">
-                              Berlangganan · ${shortPriceK}/bln
-                              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                            </button>`
-                          }
-                        </div>
-                      </div>
-                    </article>
-                  `;
-                })
-                .join('')}
-            </div>
-          </div>
-        </section>
-
-        <!-- STRIP KEUNGGULAN RINGKAS (4 POIN CEPAT DIBACA) -->
-        <section id="fitur" class="py-10 bg-slate-50 border-b border-slate-200">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="flex items-start gap-3">
-              <i data-lucide="qr-code" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
-              <div>
-                <div class="font-display font-bold text-sm text-slate-900">QRIS 0% Potongan</div>
-                <div class="text-xs text-slate-600 mt-0.5">Uang langsung masuk rekening Anda.</div>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <i data-lucide="printer" class="w-5 h-5 text-cyan-700 shrink-0 mt-0.5"></i>
-              <div>
-                <div class="font-display font-bold text-sm text-slate-900">Thermal 58mm &amp; PDF</div>
-                <div class="text-xs text-slate-600 mt-0.5">Struk kasir, nota A5, laporan A4.</div>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <i data-lucide="message-circle" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
-              <div>
-                <div class="font-display font-bold text-sm text-slate-900">Tagih WA 1-Klik</div>
-                <div class="text-xs text-slate-600 mt-0.5">Kirim struk &amp; tagihan ke HP pelanggan.</div>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <i data-lucide="zap" class="w-5 h-5 text-slate-800 shrink-0 mt-0.5"></i>
-              <div>
-                <div class="font-display font-bold text-sm text-slate-900">Ringan di HP &amp; Laptop</div>
-                <div class="text-xs text-slate-600 mt-0.5">Tanpa instal, aktif hari ini juga.</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- LANGKAH 2: PENAWARAN 1 HARGA FLAT (CLOSING BOX) -->
-        <section id="harga" class="py-12 lg:py-16 bg-white border-b border-slate-200">
-          <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center space-y-2">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Langkah 2 · Aktifkan Sekarang</div>
-              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
-                1 Aplikasi, 1 Harga Flat. Semua Fitur Terbuka.
-              </h2>
-            </div>
-
-            <!-- Pilih Aplikasi + Toggle Bulanan / Tahunan -->
-            <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <div class="inline-flex flex-wrap items-center justify-center p-1 bg-slate-100 rounded-xl border border-slate-200">
-                ${visibleKeys
-                  .map((key) => {
-                    const label =
-                      key === 'sekolah'
-                        ? 'Sekolah'
-                        : key === 'percetakan'
-                        ? 'Percetakan'
-                        : key === 'laundry'
-                        ? 'Laundry'
-                        : 'Toko';
-                    const active = STATE.pricingApp === key;
+            <!-- Storefront Toolbar: Category Filter + Search + Price Cycle -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-6">
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+                ${categoryTabs
+                  .map((tab) => {
+                    const active = STATE.landingCategory === tab.id;
                     return `
-                      <button type="button" data-pricing-app="${key}" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
-                        active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      <button type="button" data-cat-tab="${tab.id}" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300'
                       }">
-                        ${label}
+                        ${escapeHtml(tab.label)} <span class="${active ? 'text-slate-300' : 'text-slate-400'} ml-0.5 tabular-nums">${tab.count}</span>
                       </button>
                     `;
                   })
                   .join('')}
               </div>
 
-              <div class="inline-flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-1.5">
-                <button type="button" data-billing-cycle="monthly" class="text-xs sm:text-sm font-semibold transition-colors ${
-                  !isAnnual ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
-                }">Bulanan</button>
-                <button type="button" id="pricing-cycle-switch" role="switch" aria-checked="${isAnnual ? 'true' : 'false'}" class="relative inline-flex h-5 w-10 items-center rounded-full transition-colors ${
-                  isAnnual ? 'bg-emerald-600' : 'bg-slate-300'
-                }">
-                  <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                    isAnnual ? 'translate-x-5' : 'translate-x-1'
-                  }"></span>
-                </button>
-                <button type="button" data-billing-cycle="annual" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors ${
-                  isAnnual ? 'text-slate-900' : 'text-slate-500 hover:text-slate-800'
-                }">
-                  Tahunan
-                  ${
-                    savedMonths > 0
-                      ? `<span class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">(Hemat ${savedMonths} Bln)</span>`
-                      : ''
-                  }
-                </button>
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+                <!-- Search Input -->
+                <div class="relative flex-1 sm:w-56">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input
+                    type="search"
+                    id="catalog-search-input"
+                    value="${escapeHtml(STATE.landingSearch)}"
+                    placeholder="Cari aplikasi..."
+                    class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                  />
+                </div>
+
+                <!-- Bulanan / Tahunan Toggle -->
+                <div class="inline-flex items-center p-1 bg-white border border-slate-200 rounded-lg shrink-0">
+                  <button type="button" data-billing-cycle="monthly" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                    !isAnnual ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+                  }">Bulanan</button>
+                  <button type="button" data-billing-cycle="annual" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                    isAnnual ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:text-slate-900'
+                  }">Tahunan${savedMonths > 0 ? ' · -' + savedMonths + ' Bln' : ''}</button>
+                </div>
               </div>
             </div>
 
-            <!-- Kartu Closing Tunggal Fokus Konversi -->
-            <div class="mt-7 max-w-xl mx-auto rounded-2xl border-2 border-emerald-600 bg-white p-6 sm:p-8 shadow-xl shadow-emerald-900/5">
-              <div class="flex flex-wrap items-baseline justify-between gap-4 pb-5 border-b border-slate-100">
-                <div>
-                  <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">1 Aplikasi · ${escapeHtml(activeAppMeta.label)}</div>
-                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(activePlan.limit)}</div>
-                </div>
-                <div class="text-right">
-                  <div class="flex items-baseline gap-1 justify-end">
-                    <span class="font-mono text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">${displayPrice}</span>
-                    <span class="text-sm text-slate-500 font-medium">/bln</span>
-                  </div>
-                  <div class="text-xs text-slate-500 mt-0.5">${subNote}</div>
-                </div>
+            <!-- Product Cards Grid -->
+            <div id="catalog-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              ${renderProductGridHtml()}
+            </div>
+
+            <!-- Compact Single-Line Storefront Trust Strip -->
+            <div class="mt-8 pt-6 border-t border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-slate-600">
+              <div class="flex items-center gap-2">
+                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span><strong class="text-slate-900">QRIS 0%</strong> langsung ke rekening Anda</span>
               </div>
-
-              <ul class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5 text-xs sm:text-sm text-slate-700">
-                ${activePlan.features
-                  .slice(0, 6)
-                  .map(
-                    (f) => `
-                  <li class="flex items-start gap-2">
-                    <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-                    <span>${escapeHtml(f)}</span>
-                  </li>`
-                  )
-                  .join('')}
-              </ul>
-
-              <div class="mt-6 space-y-3">
-                <button type="button" id="pricing-subscribe-btn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-emerald-600 text-white text-sm sm:text-base font-extrabold hover:bg-emerald-700 transition-colors shadow-sm">
-                  Berlangganan ${escapeHtml(activeAppMeta.label)} — ${isAnnual ? formatRp(annualTotal) + '/thn' : formatRp(monthlyPrice) + '/bln'}
-                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-
-                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-500 pt-1">
-                  ${
-                    demoEnabled
-                      ? `<button type="button" data-demo-tenant="${activeAppMeta.demoTenantId}" class="font-bold text-slate-800 hover:text-emerald-700 underline underline-offset-2">Coba Demo ${escapeHtml(activeAppMeta.label)} dulu</button>`
-                      : ''
-                  }
-                  <button type="button" id="hero-wa-cta" class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800">
-                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                    Tanya Admin via WA
-                  </button>
-                </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="printer" class="w-4 h-4 text-slate-700 shrink-0"></i>
+                <span><strong class="text-slate-900">Struk 58mm</strong> &amp; nota A5/PDF</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span><strong class="text-slate-900">Kirim WA</strong> struk &amp; tagihan 1-klik</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="zap" class="w-4 h-4 text-slate-700 shrink-0"></i>
+                <span><strong class="text-slate-900">Aktif cepat</strong> di HP &amp; laptop</span>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- FAQ RINGKAS -->
-        <section id="faq" class="py-12 bg-slate-50 border-b border-slate-200">
+        <!-- SECTION 3: FAQ RINGKAS (COLLAPSED BY DEFAULT) -->
+        <section id="faq" class="py-10 bg-white border-t border-slate-200">
           <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight text-center mb-6">
-              Pertanyaan Singkat Sebelum Berlangganan
-            </h2>
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <h2 class="font-display font-bold text-lg text-slate-900">Pertanyaan Umum</h2>
+              <button type="button" id="faq-wa-btn" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap">Butuh bantuan? Chat WA</button>
+            </div>
 
-            <div class="space-y-2.5">
+            <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-white overflow-hidden">
               ${faqsList
                 .map((item, idx) => {
                   const isOpen = STATE.openFaqIndex === idx;
                   return `
-                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                      <button type="button" data-faq-toggle="${idx}" class="w-full px-5 py-3.5 text-left flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
-                        <span class="font-display font-bold text-sm text-slate-900">${escapeHtml(item.q)}</span>
-                        <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                    <div>
+                      <button type="button" data-faq-toggle="${idx}" class="w-full px-4 py-3 text-left flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
+                        <span class="font-semibold text-sm text-slate-900">${escapeHtml(item.q)}</span>
+                        <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400 shrink-0"></i>
                       </button>
                       ${
                         isOpen
-                          ? `<div class="px-5 pb-4 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100">${escapeHtml(item.a)}</div>`
+                          ? `<div class="px-4 pb-3.5 text-sm text-slate-600 leading-relaxed">${escapeHtml(item.a)}</div>`
                           : ''
                       }
                     </div>
@@ -1295,40 +1800,18 @@
           </div>
         </section>
 
-        <!-- CLOSING CTA BAR -->
-        <section class="bg-slate-900 text-white border-b border-slate-800">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-              <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white tracking-tight">
-                Siap rapikan kas &amp; operasional hari ini?
-              </h2>
-              <p class="text-sm text-slate-400 mt-1">
-                Coba demo 2 menit tanpa login, atau aktifkan 1 aplikasi pilihan Anda hanya ${formatRp(monthlyPrice)}/bulan.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-              ${
-                demoEnabled
-                  ? `<button type="button" id="closing-demo-btn" class="px-5 py-3 rounded-xl border border-slate-700 text-white text-sm font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">Coba Demo</button>`
-                  : ''
-              }
-              <button type="button" id="closing-buy-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-extrabold hover:bg-emerald-500 transition-colors whitespace-nowrap">
-                Berlangganan · ${shortPriceK}/bln
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        </section>
-
         <!-- FOOTER -->
         <footer class="bg-slate-950 text-slate-400">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>${UI.renderBrandLogo({ dark: true, size: 'md' })}</div>
-            <div class="flex flex-wrap items-center gap-4 text-xs">
-              <button type="button" data-demo-tenant="tenant-sdit-alhikmah" class="hover:text-white transition-colors">Demo Sekolah</button>
-              <button type="button" data-demo-tenant="tenant-bintang-printing" class="hover:text-white transition-colors">Demo Percetakan</button>
-              <button type="button" data-demo-tenant="tenant-toko-berkah" class="hover:text-white transition-colors">Demo Toko</button>
-              <button type="button" data-demo-tenant="tenant-bersih-kilat" class="hover:text-white transition-colors">Demo Laundry</button>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+              ${allProducts
+                .map(
+                  (p) =>
+                    `<button type="button" data-demo-tenant="${p.demoId}" class="hover:text-white transition-colors">Demo ${escapeHtml(BUKAS_CONFIG.appMeta[p.key] ? BUKAS_CONFIG.appMeta[p.key].short : p.title)}</button>`
+                )
+                .join('')}
+              <button type="button" id="footer-share-btn" class="hover:text-white transition-colors">Bagikan Web</button>
               <button type="button" id="footer-affiliate-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Program Affiliate</button>
             </div>
           </div>
@@ -1337,12 +1820,185 @@
         <!-- FLOATING WA BUTTON -->
         <button type="button" id="floating-wa-btn" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-600 text-white text-sm font-bold shadow-lg shadow-emerald-900/25 hover:bg-emerald-700 transition-all no-print">
           <i data-lucide="message-circle" class="w-5 h-5"></i>
-          <span class="hidden sm:inline">Berlangganan via WA</span>
+          <span class="hidden sm:inline">Chat Admin</span>
         </button>
       </div>
     `;
 
-    // Bindings: Mobile navbar
+    // Helper: bind interactive buttons inside #catalog-product-grid
+    const bindCatalogCardActions = (scopeEl) => {
+      if (!scopeEl) return;
+      scopeEl.querySelectorAll('[data-demo-tenant]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openTenantDemo(btn.getAttribute('data-demo-tenant'));
+        });
+      });
+      scopeEl.querySelectorAll('[data-buy-app]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const appKey = btn.getAttribute('data-buy-app');
+          const plan = BUKAS_CONFIG.pricing[appKey] || BUKAS_CONFIG.pricing.sekolah;
+          STATE.pricingApp = appKey;
+          openPlanOrderModal(appKey, plan);
+        });
+      });
+      scopeEl.querySelectorAll('[data-quickview-app]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openAppQuickViewModal(btn.getAttribute('data-quickview-app'));
+        });
+      });
+      const resetBtn = scopeEl.querySelector('#catalog-reset-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          STATE.landingSearch = '';
+          STATE.landingCategory = 'all';
+          renderLandingPage(root);
+          refreshIcons();
+        });
+      }
+    };
+
+    bindCatalogCardActions(document.getElementById('catalog-product-grid'));
+
+    // Footer & other demo buttons
+    root.querySelectorAll('footer [data-demo-tenant]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openTenantDemo(btn.getAttribute('data-demo-tenant'));
+      });
+    });
+
+    // Slide Banner Carousel Controller (in-place DOM transform, no full re-render)
+    const track = document.getElementById('hero-carousel-track');
+    const carousel = document.getElementById('hero-carousel');
+    const goToSlide = (nextIdx) => {
+      const total = slides.length;
+      STATE.landingBannerIndex = ((nextIdx % total) + total) % total;
+      if (track) {
+        track.style.transform = `translateX(-${STATE.landingBannerIndex * 100}%)`;
+      }
+      root.querySelectorAll('[data-slide-dot]').forEach((dot) => {
+        const dIdx = Number(dot.getAttribute('data-slide-dot'));
+        if (dIdx === STATE.landingBannerIndex) {
+          dot.className = 'h-1.5 w-6 rounded-full bg-white transition-all';
+        } else {
+          dot.className = 'h-1.5 w-2 rounded-full bg-white/50 hover:bg-white/80 transition-all';
+        }
+      });
+    };
+
+    const prevBtn = document.getElementById('carousel-prev');
+    const nextBtn = document.getElementById('carousel-next');
+    if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(STATE.landingBannerIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(STATE.landingBannerIndex + 1));
+
+    root.querySelectorAll('[data-slide-dot]').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        goToSlide(Number(dot.getAttribute('data-slide-dot')));
+      });
+    });
+
+    // Touch swipe for mobile carousel
+    if (carousel) {
+      let touchStartX = 0;
+      carousel.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+        },
+        { passive: true }
+      );
+      carousel.addEventListener(
+        'touchend',
+        (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 40) {
+            goToSlide(dx < 0 ? STATE.landingBannerIndex + 1 : STATE.landingBannerIndex - 1);
+          }
+        },
+        { passive: true }
+      );
+
+      // Autoplay every 5.5s, pause on hover, respect prefers-reduced-motion
+      const prefersReduced =
+        typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let carouselHovered = false;
+      carousel.addEventListener('mouseenter', () => {
+        carouselHovered = true;
+      });
+      carousel.addEventListener('mouseleave', () => {
+        carouselHovered = false;
+      });
+      if (!prefersReduced) {
+        landingBannerTimer = setInterval(() => {
+          if (STATE.mode !== 'landing') {
+            clearLandingBannerTimer();
+            return;
+          }
+          if (!carouselHovered) {
+            goToSlide(STATE.landingBannerIndex + 1);
+          }
+        }, 5500);
+      }
+    }
+
+    // Slide CTA buttons
+    root.querySelectorAll('[data-slide-cta]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-slide-cta') || '';
+        if (action === 'catalog') {
+          const el = document.getElementById('pilihan-aplikasi');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        } else if (action === 'annual') {
+          STATE.pricingAnnual = true;
+          renderLandingPage(root);
+          refreshIcons();
+          const el = document.getElementById('pilihan-aplikasi');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        } else if (action.startsWith('demo:')) {
+          openTenantDemo(action.slice(5));
+        } else if (action.startsWith('cat:')) {
+          STATE.landingCategory = action.slice(4);
+          renderLandingPage(root);
+          refreshIcons();
+          const el = document.getElementById('pilihan-aplikasi');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Category filter tabs
+    root.querySelectorAll('[data-cat-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        STATE.landingCategory = btn.getAttribute('data-cat-tab') || 'all';
+        renderLandingPage(root);
+        refreshIcons();
+      });
+    });
+
+    // Live search input (updates product grid in place to preserve cursor focus)
+    const searchInput = document.getElementById('catalog-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        STATE.landingSearch = e.target.value || '';
+        const gridEl = document.getElementById('catalog-product-grid');
+        if (gridEl) {
+          gridEl.innerHTML = renderProductGridHtml();
+          bindCatalogCardActions(gridEl);
+          refreshIcons();
+        }
+      });
+    }
+
+    // Billing cycle switch (Bulanan / Tahunan)
+    root.querySelectorAll('[data-billing-cycle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        STATE.pricingAnnual = btn.getAttribute('data-billing-cycle') === 'annual';
+        renderLandingPage(root);
+        refreshIcons();
+      });
+    });
+
+    // Mobile navbar toggle
     const mobileToggle = document.getElementById('landing-mobile-toggle');
     if (mobileToggle) {
       mobileToggle.addEventListener('click', () => {
@@ -1359,55 +2015,25 @@
       });
     });
 
-    const scrollToCatalog = () => {
-      STATE.landingMobileMenuOpen = false;
-      const panel = document.getElementById('landing-mobile-panel');
-      if (panel) panel.classList.add('hidden');
-      const el = document.getElementById('pilihan-aplikasi');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    };
-
-    const navDemo = document.getElementById('nav-demo-btn');
-    if (navDemo) navDemo.addEventListener('click', scrollToCatalog);
-    const navDemoMobile = document.getElementById('nav-demo-btn-mobile');
-    if (navDemoMobile) navDemoMobile.addEventListener('click', scrollToCatalog);
-    const heroDemo = document.getElementById('hero-demo-cta');
-    if (heroDemo) heroDemo.addEventListener('click', scrollToCatalog);
-    const closingDemo = document.getElementById('closing-demo-btn');
-    if (closingDemo) closingDemo.addEventListener('click', scrollToCatalog);
-
+    // WhatsApp consultation buttons
     const openConsultWa = () => {
+      const selectedAppPrice = getAppPrice(STATE.pricingApp, platform);
       UI.openWaModal({
         phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
         recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
         title: 'Berlangganan / Tanya ' + (platform.brand_name || 'mdigi.my.id') + ' via WhatsApp',
-        message:
-          `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya ingin langsung berlangganan aplikasi ${activeAppMeta.label} (${formatRp(monthlyPrice)}/bln). Mohon info aktivasi cepatnya!`,
+        message: `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya ingin tanya & berlangganan aplikasi ${activeAppMeta.label} (${formatRp(selectedAppPrice)}/bln).`,
       });
     };
 
-    const heroWa = document.getElementById('hero-wa-cta');
-    if (heroWa) heroWa.addEventListener('click', openConsultWa);
+    const navWa = document.getElementById('nav-wa-btn');
+    if (navWa) navWa.addEventListener('click', openConsultWa);
+    const navWaMobile = document.getElementById('nav-wa-btn-mobile');
+    if (navWaMobile) navWaMobile.addEventListener('click', openConsultWa);
+    const faqWa = document.getElementById('faq-wa-btn');
+    if (faqWa) faqWa.addEventListener('click', openConsultWa);
     const floatWa = document.getElementById('floating-wa-btn');
     if (floatWa) floatWa.addEventListener('click', openConsultWa);
-
-    // Demo tenant direct jumps
-    root.querySelectorAll('[data-demo-tenant]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tid = btn.getAttribute('data-demo-tenant');
-        openTenantDemo(tid);
-      });
-    });
-
-    // Direct buy button on each app card -> immediately opens order modal for that app
-    root.querySelectorAll('[data-buy-app]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const appKey = btn.getAttribute('data-buy-app');
-        const plan = BUKAS_CONFIG.pricing[appKey] || activePlan;
-        STATE.pricingApp = appKey;
-        openPlanOrderModal(appKey, plan);
-      });
-    });
 
     const clearRefBtn = document.getElementById('clear-ref-banner-btn');
     if (clearRefBtn) {
@@ -1418,62 +2044,23 @@
       });
     }
 
-    const footerCustLogin = document.getElementById('footer-customer-login-btn');
-    if (footerCustLogin) {
-      footerCustLogin.addEventListener('click', openSubdomainFinderModal);
+    const navShare = document.getElementById('nav-share-btn');
+    if (navShare) navShare.addEventListener('click', openShareWebModal);
+    const navShareMobile = document.getElementById('nav-share-btn-mobile');
+    if (navShareMobile) {
+      navShareMobile.addEventListener('click', () => {
+        STATE.landingMobileMenuOpen = false;
+        const panel = document.getElementById('landing-mobile-panel');
+        if (panel) panel.classList.add('hidden');
+        openShareWebModal();
+      });
     }
+    const footerShare = document.getElementById('footer-share-btn');
+    if (footerShare) footerShare.addEventListener('click', openShareWebModal);
 
     const footerAff = document.getElementById('footer-affiliate-btn');
     if (footerAff) {
       footerAff.addEventListener('click', openJoinAffiliateModal);
-    }
-
-    const footerSA = document.getElementById('footer-superadmin-btn');
-    if (footerSA) {
-      footerSA.addEventListener('click', () => {
-        openPlatformAdmin();
-      });
-    }
-
-    // Pricing app tabs
-    root.querySelectorAll('[data-pricing-app]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.pricingApp = btn.getAttribute('data-pricing-app');
-        renderLandingPage(root);
-        refreshIcons();
-      });
-    });
-
-    // Billing cycle switch
-    const cycleSwitch = document.getElementById('pricing-cycle-switch');
-    if (cycleSwitch) {
-      cycleSwitch.addEventListener('click', () => {
-        STATE.pricingAnnual = !STATE.pricingAnnual;
-        renderLandingPage(root);
-        refreshIcons();
-      });
-    }
-    root.querySelectorAll('[data-billing-cycle]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.pricingAnnual = btn.getAttribute('data-billing-cycle') === 'annual';
-        renderLandingPage(root);
-        refreshIcons();
-      });
-    });
-
-    // Subscribe single flat plan -> Order Modal
-    const subBtn = document.getElementById('pricing-subscribe-btn');
-    if (subBtn) {
-      subBtn.addEventListener('click', () => {
-        openPlanOrderModal(STATE.pricingApp, activePlan);
-      });
-    }
-
-    const closingBuy = document.getElementById('closing-buy-btn');
-    if (closingBuy) {
-      closingBuy.addEventListener('click', () => {
-        openPlanOrderModal(STATE.pricingApp, activePlan);
-      });
     }
 
     // FAQ accordion
@@ -1492,8 +2079,14 @@
      ======================================================================== */
   function openCreateTenantModal() {
     const platform = API.getPlatformConfig();
-    const monthlyPrice = Number(platform.price_monthly) || 29000;
-    const yearlyTotal = monthlyPrice * (Number(platform.yearly_months) || 10);
+    const yearlyMonths = Number(platform.yearly_months) || 10;
+    const pSekolah = getAppPrice('sekolah', platform);
+    const pPercetakan = getAppPrice('percetakan', platform);
+    const pToko = getAppPrice('toko', platform);
+    const pLaundry = getAppPrice('laundry', platform);
+    const pApotek = getAppPrice('apotek', platform);
+    const pKlinik = getAppPrice('klinik', platform);
+    const pBengkel = getAppPrice('bengkel', platform);
     const activeAffiliates = API.getAffiliates().filter((a) => a.status === 'active');
 
     UI.openModal(`
@@ -1501,7 +2094,7 @@
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">Tambah Tenant Baru</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Buat akun sekolah, percetakan, toko, atau laundry baru (${formatRp(monthlyPrice)}/bln all-in).</p>
+            <p class="text-xs text-slate-500 mt-0.5">Tarif bulanan otomatis mengikuti kategori aplikasi yang dipilih.</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -1509,22 +2102,25 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Usaha</label>
-              <input type="text" name="name" required placeholder="Contoh: SMK Nusantara / Laundry Cemerlang" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              <input type="text" name="name" required placeholder="Contoh: Apotek Harapan / Klinik Bunda / Bengkel Jaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Aplikasi</label>
               <select name="app_type" id="sa-new-app-type" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <option value="sekolah">mdigi Sekolah (${formatRp(monthlyPrice)}/bln)</option>
-                <option value="percetakan">mdigi Percetakan (${formatRp(monthlyPrice)}/bln)</option>
-                <option value="toko">mdigi Toko Umum (${formatRp(monthlyPrice)}/bln)</option>
-                <option value="laundry">mdigi Laundry (${formatRp(monthlyPrice)}/bln)</option>
+                <option value="sekolah">mdigi Sekolah (${formatRp(pSekolah)}/bln)</option>
+                <option value="toko">mdigi Toko Umum (${formatRp(pToko)}/bln)</option>
+                <option value="bengkel">mdigi Bengkel (${formatRp(pBengkel)}/bln)</option>
+                <option value="percetakan">mdigi Percetakan (${formatRp(pPercetakan)}/bln)</option>
+                <option value="laundry">mdigi Laundry (${formatRp(pLaundry)}/bln)</option>
+                <option value="apotek">mdigi Apotek (${formatRp(pApotek)}/bln)</option>
+                <option value="klinik">mdigi Klinik &amp; Bidan (${formatRp(pKlinik)}/bln)</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Masa Aktif Awal</label>
-              <select name="duration_days" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <option value="30" selected>30 Hari (${formatRp(monthlyPrice)})</option>
-                <option value="365">365 Hari / 1 Tahun (${formatRp(yearlyTotal)})</option>
+              <select name="duration_days" id="sa-new-duration-days" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="30" selected>30 Hari (${formatRp(pSekolah)})</option>
+                <option value="365">365 Hari / 1 Tahun (${formatRp(pSekolah * yearlyMonths)})</option>
               </select>
             </div>
             <div>
@@ -1563,6 +2159,16 @@
         </form>
       </div>
     `);
+
+    const appSelect = document.getElementById('sa-new-app-type');
+    const durSelect = document.getElementById('sa-new-duration-days');
+    if (appSelect && durSelect) {
+      appSelect.addEventListener('change', () => {
+        const chosenPrice = getAppPrice(appSelect.value, platform);
+        if (durSelect.options[0]) durSelect.options[0].textContent = `30 Hari (${formatRp(chosenPrice)})`;
+        if (durSelect.options[1]) durSelect.options[1].textContent = `365 Hari / 1 Tahun (${formatRp(chosenPrice * yearlyMonths)})`;
+      });
+    }
 
     const form = document.getElementById('sa-create-tenant-form');
     if (form) {
@@ -1761,12 +2367,22 @@
   }
 
   function openAffiliatePromoKitModal(aff) {
+    const platform = API.getPlatformConfig();
     const link = buildReferralUrl(aff.code);
+    const pMin = Math.min(
+      getAppPrice('sekolah', platform),
+      getAppPrice('toko', platform),
+      getAppPrice('bengkel', platform),
+      getAppPrice('percetakan', platform),
+      getAppPrice('laundry', platform),
+      getAppPrice('apotek', platform),
+      getAppPrice('klinik', platform)
+    );
     const scripts = {
       semua: [
-        `Halo Bapak/Ibu, kelola kasir & pembukuan *Sekolah, Percetakan, Toko, atau Laundry* makin rapi pakai aplikasi web ringan *mdigi.my.id*!`,
+        `Halo Bapak/Ibu, kelola kasir & pembukuan *Sekolah, Percetakan, Toko, Laundry, Apotek, Klinik, atau Bengkel* makin rapi pakai aplikasi web ringan *mdigi.my.id*!`,
         '',
-        `• Hanya *Rp 29.000/bulan per aplikasi* (semua fitur terbuka, tanpa batasan)`,
+        `• Mulai *${formatRp(pMin)}/bulan per aplikasi* (semua fitur terbuka, tanpa batasan)`,
         `• *QRIS Dinamis 0% potongan* (uang 100% langsung masuk rekening Anda)`,
         `• Cetak struk Thermal 58mm/A5 & tagih 1-klik ke WhatsApp`,
         `• Bisa langsung *Coba Demo Tanpa Login* dulu`,
@@ -1778,7 +2394,7 @@
       sekolah: [
         `Assalamu'alaikum Bapak/Ibu Bendahara & Kepala Sekolah,`,
         `Kenalkan *mdigi Sekolah* — aplikasi web ringan untuk SPP, Tabungan Siswa, Penggajian Guru, Portal Wali Murid cek NIS, dan BKU Read-Only.`,
-        `• Biaya flat hanya *Rp 29.000/bulan* (siswa unlimited)`,
+        `• Biaya hanya *${formatRp(getAppPrice('sekolah', platform))}/bulan* (siswa unlimited)`,
         `• Pembayaran SPP via QRIS Dinamis *0% potongan* langsung ke rekening sekolah`,
         '',
         `Coba demo langsung tanpa login di:`,
@@ -1790,7 +2406,7 @@
         `Biar hitung luas banner (P × L), stiker, brosur, DP & antrean produksi nggak berantakan lagi, cobain *mdigi Percetakan*:`,
         `• Kalkulator PxL & lembaran + biaya finishing otomatis`,
         `• Tracking Desain → Cetak → Siap Ambil + WA otomatis ke pelanggan`,
-        `• Flat *Rp 29.000/bulan*, unlimited nota & QRIS 0% potongan`,
+        `• Hanya *${formatRp(getAppPrice('percetakan', platform))}/bulan*, unlimited nota & QRIS 0% potongan`,
         '',
         `Langsung tes demo tanpa daftar di:`,
         link,
@@ -1801,7 +2417,7 @@
         `Mau kasir POS cepat di HP yang otomatis potong stok & hitung laba harian? Coba *mdigi Toko Umum*:`,
         `• Cetak struk Thermal Bluetooth 58mm & kirim struk via WA`,
         `• QRIS Dinamis 0% potongan langsung masuk rekening sendiri`,
-        `• Hanya *Rp 29.000/bulan* unlimited produk`,
+        `• Hanya *${formatRp(getAppPrice('toko', platform))}/bulan* unlimited produk`,
         '',
         `Coba demo gratis tanpa login:`,
         link,
@@ -1812,9 +2428,42 @@
         `Catat timbangan desimal (kg), satuan (bed cover/sepatu), parfum, sampai kabari WA cucian siap ambil cukup 1 klik pakai *mdigi Laundry*:`,
         `• Tracking 5 tahap cuci + fleksibel Lunas / DP / Bayar Saat Ambil`,
         `• Cetak nota 58mm & QRIS Dinamis 0% potongan`,
-        `• Hanya *Rp 29.000/bulan* unlimited nota`,
+        `• Hanya *${formatRp(getAppPrice('laundry', platform))}/bulan* unlimited nota`,
         '',
         `Coba demo langsung di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      apotek: [
+        `Halo Pemilik Apotek & Apoteker!`,
+        `Kelola kasir obat bebas (OTC), tebus resep dokter, kontrol nomor batch & peringatan obat hampir kedaluwarsa (ED) lebih rapi pakai *mdigi Apotek*:`,
+        `• Cetak struk 58mm, salinan resep A5 & kirim aturan pakai via WA`,
+        `• QRIS Dinamis 0% potongan langsung masuk rekening apotek`,
+        `• Hanya *${formatRp(getAppPrice('apotek', platform))}/bulan* unlimited SKU obat`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      klinik: [
+        `Halo Dokter, Bidan & Pemilik Klinik Pratama!`,
+        `Rapikan antrean pasien, rekam medis ringan (TTV, diagnosa, terapi), pengingat kontrol via WA, hingga kasir tindakan & obat pakai *mdigi Klinik & Bidan*:`,
+        `• Mendukung Poli Umum, KIA/Kehamilan Bidan, KB & Imunisasi`,
+        `• Cetak kwitansi 58mm/A5 & QRIS Dinamis 0% potongan`,
+        `• Hanya *${formatRp(getAppPrice('klinik', platform))}/bulan* unlimited pasien`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      bengkel: [
+        `Halo Pemilik Bengkel Motor & Mobil!`,
+        `Catat Work Order (No. Polisi, KM, Mekanik), potong stok oli & sparepart otomatis, sampai kabari WA saat kendaraan selesai pakai *mdigi Bengkel*:`,
+        `• Tracking 5 tahap servis + nota garansi Thermal 58mm & A5`,
+        `• Fleksibel Lunas / DP / Bayar Saat Ambil + QRIS 0% potongan`,
+        `• Hanya *${formatRp(getAppPrice('bengkel', platform))}/bulan* unlimited WO & sparepart`,
+        '',
+        `Coba demo gratis tanpa login di:`,
         link,
         `(Kode referensi: *${aff.code}*)`,
       ].join('\n'),
@@ -1837,6 +2486,9 @@
               { id: 'percetakan', label: 'Percetakan' },
               { id: 'toko', label: 'Toko' },
               { id: 'laundry', label: 'Laundry' },
+              { id: 'apotek', label: 'Apotek' },
+              { id: 'klinik', label: 'Klinik/Bidan' },
+              { id: 'bengkel', label: 'Bengkel' },
             ]
               .map(
                 (t, idx) => `
@@ -1911,13 +2563,23 @@
     const affSettings = API.getAffiliateSettings();
     const storageStats = API.getStorageStats();
 
-    const monthlyPrice = Number(platform.price_monthly) || 29000;
+    const allAppKeysSA = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppPricesSA = allAppKeysSA.map((k) => getAppPrice(k, platform));
+    const minAppPrice = Math.min.apply(null, allAppPricesSA);
+    const maxAppPrice = Math.max.apply(null, allAppPricesSA);
+    const monthlyPrice = minAppPrice;
     const yearlyMonths = Number(platform.yearly_months) || 10;
     const yearlyTotal = monthlyPrice * yearlyMonths;
     const warningDays = Number(platform.warning_days) || 5;
-    const enabledApps = platform.enabled_apps || { sekolah: true, percetakan: true, toko: true, laundry: true };
+    const priceRangeShort =
+      minAppPrice === maxAppPrice
+        ? `${formatRp(minAppPrice)}/bln`
+        : `${minAppPrice / 1000}rb–${maxAppPrice / 1000}rb/bln`;
+    const priceRangeFull =
+      minAppPrice === maxAppPrice ? formatRp(minAppPrice) : `${formatRp(minAppPrice)}–${formatRp(maxAppPrice)}`;
+    const enabledApps = platform.enabled_apps || { sekolah: true, percetakan: true, toko: true, laundry: true, apotek: true, klinik: true, bengkel: true };
     const appTaglines = platform.app_taglines || {};
-    const enabledAppCount = ['sekolah', 'percetakan', 'toko', 'laundry'].filter((k) => enabledApps[k] !== false).length;
+    const enabledAppCount = allAppKeysSA.filter((k) => enabledApps[k] !== false).length;
     const faqsList = Array.isArray(platform.faqs) ? platform.faqs : [];
 
     const activeItems = enriched.filter((x) => !x.status.locked);
@@ -1926,6 +2588,9 @@
     const activePercetakan = activeItems.filter((x) => x.tenant.app_type === 'percetakan').length;
     const activeToko = activeItems.filter((x) => x.tenant.app_type === 'toko').length;
     const activeLaundry = activeItems.filter((x) => x.tenant.app_type === 'laundry').length;
+    const activeApotek = activeItems.filter((x) => x.tenant.app_type === 'apotek').length;
+    const activeKlinik = activeItems.filter((x) => x.tenant.app_type === 'klinik').length;
+    const activeBengkel = activeItems.filter((x) => x.tenant.app_type === 'bengkel').length;
     const warningCount = enriched.filter((x) => x.status.code === 'warning').length;
     const lockedCount = enriched.filter((x) => x.status.locked).length;
     const attentionList = enriched.filter((x) => x.status.locked || x.status.code === 'warning');
@@ -1974,30 +2639,39 @@
       {
         label: 'Operasional',
         items: [
-          { id: 'overview', label: 'Ringkasan Platform', icon: 'layout-dashboard', count: '' },
-          { id: 'tenants', label: 'Manajemen Tenant', icon: 'building-2', count: String(tenants.length) },
+          { id: 'overview', label: 'Beranda Owner', shortLabel: 'Beranda', icon: 'layout-dashboard', count: '', countTone: '' },
+          {
+            id: 'tenants',
+            label: 'Kelola Tenant',
+            shortLabel: 'Tenant',
+            icon: 'building-2',
+            count: attentionList.length > 0 ? String(attentionList.length) : String(tenants.length),
+            countTone: attentionList.length > 0 ? 'text-amber-600 font-bold' : '',
+          },
           {
             id: 'affiliate',
-            label: 'Program Affiliate',
+            label: 'Mitra Affiliate',
+            shortLabel: 'Affiliate',
             icon: 'share-2',
-            count: pendingCommList.length > 0 ? pendingCommList.length + ' pending' : String(affiliates.length),
+            count: pendingCommList.length > 0 ? String(pendingCommList.length) : String(affiliates.length),
+            countTone: pendingCommList.length > 0 ? 'text-amber-600 font-bold' : '',
           },
         ],
       },
       {
-        label: 'Pengaturan Aplikasi',
+        label: 'Pengaturan Platform',
         items: [
-          { id: 'catalog', label: 'Harga & Katalog App', icon: 'tags', count: `${enabledAppCount}/4` },
-          { id: 'platform', label: 'Pembayaran & Identitas', icon: 'sliders-horizontal', count: '' },
-          { id: 'roles', label: 'User Role & Hak Akses', icon: 'shield-check', count: '5' },
-          { id: 'system', label: 'Data, FAQ & Sistem', icon: 'database', count: '' },
+          { id: 'catalog', label: 'Harga & Katalog', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/7`, countTone: '' },
+          { id: 'platform', label: 'QRIS & Identitas', shortLabel: 'QRIS', icon: 'sliders-horizontal', count: '', countTone: '' },
+          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: '8', countTone: '' },
+          { id: 'system', label: 'Backup, FAQ & Reset', shortLabel: 'Sistem', icon: 'database', count: '', countTone: '' },
         ],
       },
     ];
 
     const activePlatformRole = STATE.platformRole || 'owner';
     const activePlatformRoleObj =
-      (BUKAS_CONFIG.platformRoles || []).find((r) => r.id === activePlatformRole) || { id: 'owner', label: 'Owner / Super Admin' };
+      (BUKAS_CONFIG.platformRoles || []).find((r) => r.id === activePlatformRole) || { id: 'owner', label: 'Owner Platform' };
 
     const navGroups = rawNavGroups
       .map((grp) => ({
@@ -2006,7 +2680,8 @@
       }))
       .filter((grp) => grp.items.length > 0);
 
-    const allowedTabs = navGroups.flatMap((g) => g.items.map((i) => i.id));
+    const flatAllowedNav = navGroups.flatMap((g) => g.items);
+    const allowedTabs = flatAllowedNav.map((i) => i.id);
     if (allowedTabs.length === 0) {
       allowedTabs.push('overview');
     }
@@ -2015,58 +2690,61 @@
 
     const pageHeaderMeta = {
       overview: {
-        title: 'Ringkasan Eksekutif Platform',
-        desc: 'Pantau performa MRR, distribusi aplikasi vertikal, status konfigurasi, dan tenant yang memerlukan tindak lanjut.',
+        title: 'Beranda Owner',
+        desc: `Ringkasan performa ${tenants.length} tenant aktif & prioritas harian`,
       },
       tenants: {
-        title: 'Manajemen Langganan Multi-Tenant',
-        desc: 'Kelola akun sekolah, percetakan, toko, dan laundry — perpanjang masa aktif 1-klik, follow-up WA, atau kunci paywall.',
+        title: 'Kelola Tenant',
+        desc: 'Perpanjang langganan 1-klik, kirim pengingat WA, atau kelola paywall',
       },
       affiliate: {
-        title: 'Program Affiliate & Komisi Mitra',
-        desc: 'Kelola mitra sales, kode referral, skrip promosi WA, aturan komisi global, dan pencairan saldo mitra.',
+        title: 'Mitra Affiliate',
+        desc: 'Atur komisi referral, bagikan kit WA, dan cairkan saldo mitra',
       },
       catalog: {
-        title: 'Harga Langganan & Katalog Aplikasi',
-        desc: 'Atur harga tunggal bulanan/tahunan, masa tenggang peringatan, mode demo publik, dan aktivasi 4 modul vertikal.',
+        title: 'Harga & Katalog',
+        desc: 'Atur harga tunggal bulanan/tahunan serta visibilitas 7 aplikasi',
       },
       platform: {
-        title: 'Pembayaran Owner, QRIS & Identitas',
-        desc: 'Konfigurasi kontak WhatsApp Owner, rekening bank, QRIS statis perpanjangan, serta pengumuman global lintas halaman.',
+        title: 'QRIS & Identitas',
+        desc: 'Kontak WhatsApp Owner, rekening transfer, QRIS Dinamis & broadcast',
       },
       roles: {
-        title: 'Pengaturan Centang User Role & Hak Akses',
-        desc: 'Centang menu dan izin akses untuk peran Platform (Super Admin) serta 4 aplikasi vertikal (Sekolah, Percetakan, Toko, Laundry).',
+        title: 'Role & Hak Akses',
+        desc: 'Atur izin menu tim platform (/admin) serta default 7 aplikasi tenant',
       },
       system: {
-        title: 'Data, Backup JSON, FAQ & Sistem',
-        desc: 'Ekspor atau pulihkan cadangan database JSON, kelola daftar FAQ Landing Page, atau reset data demo ke setelan pabrik.',
+        title: 'Backup, FAQ & Sistem',
+        desc: 'Cadangan JSON, daftar FAQ halaman depan, dan reset data demo',
       },
     }[tab];
+
+    const canManageTenants = API.hasPermission('platform', activePlatformRole, 'tenants');
+    const canManageAff = API.hasPermission('platform', activePlatformRole, 'affiliate');
 
     const renderSidebarNav = () =>
       navGroups
         .map(
           (grp) => `
         <div class="pt-3 first:pt-1">
-          <div class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(grp.label)}</div>
-          <div class="space-y-1">
+          <div class="px-3 pb-1.5 text-[11px] font-semibold text-slate-400">${escapeHtml(grp.label)}</div>
+          <div class="space-y-0.5">
             ${grp.items
               .map((item) => {
                 const isAct = tab === item.id;
                 return `
-                  <button type="button" data-sa-tab="${item.id}" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm transition-colors text-left ${
+                  <button type="button" data-sa-tab="${item.id}" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm transition-colors text-left ${
                     isAct
-                      ? 'bg-slate-900 text-white font-semibold'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
+                      ? 'bg-emerald-50 text-emerald-700 font-bold'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
                   }">
                     <span class="flex items-center gap-2.5 min-w-0">
-                      <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isAct ? 'text-cyan-400' : 'text-slate-400'}"></i>
+                      <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isAct ? 'text-emerald-600' : 'text-slate-400'}"></i>
                       <span class="truncate">${escapeHtml(item.label)}</span>
                     </span>
                     ${
                       item.count
-                        ? `<span class="font-mono text-[11px] shrink-0 ${isAct ? 'text-cyan-300' : 'text-slate-400'}">${escapeHtml(item.count)}</span>`
+                        ? `<span class="font-mono text-[11px] tabular-nums shrink-0 ${isAct ? 'text-emerald-700 font-bold' : item.countTone || 'text-slate-400'}">${escapeHtml(item.count)}</span>`
                         : ''
                     }
                   </button>
@@ -2081,147 +2759,245 @@
 
     const loggedInPlatformUser = SESSION.platformUser;
     const sidebarFooterHtml = `
-      <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2 text-xs">
+      <div class="space-y-2.5 text-xs">
         ${
           loggedInPlatformUser
             ? `
-          <div class="pb-2 border-b border-slate-200">
-            <div class="font-bold text-slate-900 truncate">${escapeHtml(loggedInPlatformUser.name)}</div>
-            <div class="font-mono text-[11px] text-slate-500 truncate">${escapeHtml(loggedInPlatformUser.username)}</div>
+          <div class="flex items-center gap-2.5 px-1">
+            <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-display font-bold text-xs flex items-center justify-center shrink-0">
+              ${escapeHtml(String(loggedInPlatformUser.name || 'O').slice(0, 1).toUpperCase())}
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate">${escapeHtml(loggedInPlatformUser.name)}</div>
+              <div class="font-mono text-[11px] text-slate-400 truncate">${escapeHtml(loggedInPlatformUser.username)}</div>
+            </div>
           </div>
         `
             : ''
         }
-        <div class="flex items-center justify-between">
-          <span class="text-slate-500">Harga Aktif</span>
-          <span class="font-mono font-bold text-slate-900 tabular-nums">${formatRp(monthlyPrice)}/bln</span>
+        <div class="flex items-center justify-between px-1 pt-2 border-t border-slate-100 text-[11px]">
+          <span class="text-slate-500">Rentang Tarif</span>
+          <span class="font-mono font-bold text-slate-800 tabular-nums">Rp ${escapeHtml(priceRangeShort.replace(/^Rp\s*/, ''))}</span>
         </div>
-        <div class="flex items-center justify-between">
-          <span class="text-slate-500">Modul Aktif</span>
-          <span class="font-mono font-semibold text-emerald-700 tabular-nums">${enabledAppCount} / 4 App</span>
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <button type="button" data-sa-goto-landing class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-[11px] font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap">
+            <i data-lucide="store" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Katalog
+          </button>
+          <button type="button" data-sa-logout class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-rose-600 text-[11px] font-semibold hover:bg-rose-50 transition-colors whitespace-nowrap">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            Keluar
+          </button>
         </div>
-        <button type="button" data-sa-goto-landing class="w-full mt-1 pt-2 border-t border-slate-200 text-left text-[11px] font-semibold text-cyan-700 hover:text-cyan-900 inline-flex items-center justify-between">
-          <span>Lihat Landing Page Publik</span>
-          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-        </button>
-        <button type="button" data-sa-logout class="w-full pt-1.5 text-left text-[11px] font-semibold text-rose-600 hover:text-rose-800 inline-flex items-center justify-between">
-          <span>Keluar dari /admin</span>
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-        </button>
       </div>
     `;
 
     // Build main viewport content per active menu
     let mainContentHtml = '';
+    const appDist = [
+      { key: 'sekolah', label: 'Sekolah', fullLabel: 'mdigi Sekolah', active: activeSekolah, total: enriched.filter((x) => x.tenant.app_type === 'sekolah').length },
+      { key: 'percetakan', label: 'Percetakan', fullLabel: 'mdigi Percetakan', active: activePercetakan, total: enriched.filter((x) => x.tenant.app_type === 'percetakan').length },
+      { key: 'toko', label: 'Toko', fullLabel: 'mdigi Toko Umum', active: activeToko, total: enriched.filter((x) => x.tenant.app_type === 'toko').length },
+      { key: 'laundry', label: 'Laundry', fullLabel: 'mdigi Laundry', active: activeLaundry, total: enriched.filter((x) => x.tenant.app_type === 'laundry').length },
+      { key: 'apotek', label: 'Apotek', fullLabel: 'mdigi Apotek', active: activeApotek, total: enriched.filter((x) => x.tenant.app_type === 'apotek').length },
+      { key: 'klinik', label: 'Klinik', fullLabel: 'mdigi Klinik & Bidan', active: activeKlinik, total: enriched.filter((x) => x.tenant.app_type === 'klinik').length },
+      { key: 'bengkel', label: 'Bengkel', fullLabel: 'mdigi Bengkel', active: activeBengkel, total: enriched.filter((x) => x.tenant.app_type === 'bengkel').length },
+    ].map((d) => ({
+      ...d,
+      mrr: activeItems.filter((x) => x.tenant.app_type === d.key).reduce((s, x) => s + Number(x.tenant.price_monthly || 0), 0),
+      enabled: enabledApps[d.key] !== false,
+    }));
 
     if (tab === 'overview') {
-      const appDist = [
-        { key: 'sekolah', label: 'mdigi Sekolah', active: activeSekolah, total: enriched.filter((x) => x.tenant.app_type === 'sekolah').length, color: 'bg-cyan-600' },
-        { key: 'percetakan', label: 'mdigi Percetakan', active: activePercetakan, total: enriched.filter((x) => x.tenant.app_type === 'percetakan').length, color: 'bg-emerald-600' },
-        { key: 'toko', label: 'mdigi Toko Umum', active: activeToko, total: enriched.filter((x) => x.tenant.app_type === 'toko').length, color: 'bg-slate-800' },
-        { key: 'laundry', label: 'mdigi Laundry', active: activeLaundry, total: enriched.filter((x) => x.tenant.app_type === 'laundry').length, color: 'bg-sky-600' },
-      ];
+      const activeRatioPct = tenants.length > 0 ? Math.round((activeItems.length / tenants.length) * 100) : 0;
 
       mainContentHtml = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <!-- 1. YANG PERLU DITANGANI HARI INI (Seller Center Action Strip) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <h2 class="font-display font-bold text-sm text-slate-900">Yang Perlu Ditangani</h2>
+            <span class="text-[11px] text-slate-400">Klik item untuk langsung proses</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-100">
+            <button type="button" data-sa-tab="tenants" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+              <div class="font-mono text-2xl font-extrabold tabular-nums ${warningCount > 0 ? 'text-amber-600' : 'text-slate-900'} group-hover:translate-x-0.5 transition-transform">${warningCount}</div>
+              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
+                <span class="truncate">Hampir Habis (≤${warningDays} hr)</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Follow-up perpanjangan WA</div>
+            </button>
+
+            <button type="button" data-sa-tab="tenants" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+              <div class="font-mono text-2xl font-extrabold tabular-nums ${lockedCount > 0 ? 'text-rose-600' : 'text-slate-900'} group-hover:translate-x-0.5 transition-transform">${lockedCount}</div>
+              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
+                <span class="truncate">Terkunci Paywall</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Aktifkan kembali 1-klik</div>
+            </button>
+
+            <button type="button" data-sa-tab="affiliate" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+              <div class="font-mono text-2xl font-extrabold tabular-nums ${pendingCommList.length > 0 ? 'text-amber-600' : 'text-slate-900'} group-hover:translate-x-0.5 transition-transform">${pendingCommList.length}</div>
+              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
+                <span class="truncate">Komisi Siap Cair</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${formatRp(totalPendingComm)} · ${partnersAwaitingPayout} mitra</div>
+            </button>
+
+            <button type="button" data-sa-tab="tenants" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+              <div class="font-mono text-2xl font-extrabold tabular-nums text-emerald-600 group-hover:translate-x-0.5 transition-transform">${activeItems.length}</div>
+              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
+                <span class="truncate">Tenant Aktif</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Dari ${tenants.length} akun terdaftar</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. MENU CEPAT OWNER -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${
+            canManageTenants
+              ? `
+            <button type="button" data-sa-quick-add-tenant class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Tambah Tenant</div>
+                <div class="text-[11px] text-slate-400 truncate">Buat subdomain baru</div>
+              </div>
+            </button>`
+              : `
+            <button type="button" data-sa-tab="tenants" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Daftar Tenant</div>
+                <div class="text-[11px] text-slate-400 truncate">${tenants.length} akun terdaftar</div>
+              </div>
+            </button>`
+          }
+          <button type="button" data-sa-tab="affiliate" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+            <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Komisi Affiliate</div>
+              <div class="text-[11px] text-slate-400 truncate">${activeAffCount} mitra aktif</div>
+            </div>
+          </button>
+          <button type="button" data-sa-tab="catalog" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+            <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+              <i data-lucide="tags" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Harga &amp; Katalog</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(priceRangeShort)} · ${enabledAppCount}/7 app</div>
+            </div>
+          </button>
+          <button type="button" data-sa-tab="platform" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+            <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">QRIS &amp; Broadcast</div>
+              <div class="text-[11px] text-slate-400 truncate">Pembayaran &amp; info global</div>
+            </div>
+          </button>
+        </section>
+
+        <!-- 3. RINGKASAN PERFORMA BISNIS (Tabular KPI Cards) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="flex items-center justify-between text-xs font-medium text-slate-500">
               <span>Total MRR Aktif</span>
-              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
+              <span class="font-mono font-semibold text-emerald-700">${escapeHtml(priceRangeShort)}</span>
             </div>
-            <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${formatRp(totalMrr)}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Dari ${activeItems.length} tenant aktif · Tarif ${formatRp(monthlyPrice)}/bln</div>
+            <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-2">${formatRp(totalMrr)}</div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">Dari ${activeItems.length} langganan aktif berjalan</div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Tenant Aktif / Total</span>
-              <i data-lucide="building-2" class="w-4 h-4 text-cyan-600"></i>
+              <span>Rasio Tenant Aktif</span>
+              <span class="font-mono font-semibold text-slate-700 tabular-nums">${activeRatioPct}%</span>
             </div>
-            <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${activeItems.length} <span class="text-sm font-sans font-medium text-slate-500">/ ${tenants.length} tenant</span></div>
-            <div class="text-xs text-slate-500 mt-1.5">${warningCount} hampir habis · ${lockedCount} terkunci paywall</div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${activeItems.length} <span class="text-sm font-sans font-medium text-slate-400">/ ${tenants.length}</span></div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5"><div class="h-full bg-emerald-500 rounded-full" style="width:${activeRatioPct}%"></div></div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Komisi Affiliate Pending</span>
-              <i data-lucide="wallet" class="w-4 h-4 text-amber-500"></i>
+              <span>Omzet Affiliate</span>
+              <span class="font-mono font-semibold text-slate-700 tabular-nums">${commissions.length} trx</span>
             </div>
-            <div class="font-mono text-2xl font-bold ${totalPendingComm > 0 ? 'text-amber-600' : 'text-slate-900'} tabular-nums mt-2">${formatRp(totalPendingComm)}</div>
-            <div class="text-xs text-slate-500 mt-1.5">${activeAffCount} mitra aktif · Omzet ${formatRp(totalAffSales)}</div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${formatRp(totalAffSales)}</div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">Cair ${formatRp(totalPaidComm)} · Pending ${formatRp(totalPendingComm)}</div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Status Katalog &amp; Sistem</span>
-              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-600"></i>
+              <span>Katalog &amp; Penyimpanan</span>
+              <span class="font-mono font-semibold text-slate-700 tabular-nums">${storageStats.kb} KB</span>
             </div>
-            <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${enabledAppCount} / 4 <span class="text-sm font-sans font-medium text-slate-500">modul</span></div>
-            <div class="text-xs text-slate-500 mt-1.5">Demo publik: <strong>${platform.demo_public_enabled !== false ? 'Aktif' : 'Nonaktif'}</strong> · DB ${storageStats.kb} KB</div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${enabledAppCount} / 7 <span class="text-sm font-sans font-medium text-slate-400">app</span></div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">Demo publik: ${platform.demo_public_enabled !== false ? 'Aktif' : 'Nonaktif'} · ${faqsList.length} FAQ</div>
           </div>
-        </div>
+        </section>
 
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <!-- Distribusi Tenant per Aplikasi -->
-          <div class="xl:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
+        <!-- 4. GRAFIK MRR PER APLIKASI + TINDAK LANJUT PERPANJANGAN -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="font-display font-bold text-base text-slate-900">Distribusi Tenant &amp; Modul Vertikal</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Perbandingan tenant aktif &amp; status visibilitas pada katalog landing page.</p>
+                <h2 class="font-display font-bold text-sm text-slate-900">Performa MRR per Aplikasi</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Kontribusi pendapatan bulanan &amp; status tayang 7 modul vertikal</p>
               </div>
-              <button type="button" data-sa-tab="catalog" class="text-xs font-semibold text-cyan-700 hover:text-cyan-900 whitespace-nowrap shrink-0">Atur Katalog →</button>
+              <button type="button" data-sa-tab="catalog" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0">Atur Katalog →</button>
             </div>
-            <div class="space-y-4 pt-1">
+            <div class="h-56 relative w-full">
+              <canvas id="sa-app-mrr-chart"></canvas>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2.5 text-xs">
               ${appDist
-                .map((d) => {
-                  const pct = tenants.length > 0 ? Math.round((d.total / tenants.length) * 100) : 0;
-                  const isOn = enabledApps[d.key] !== false;
-                  const appMrr = activeItems
-                    .filter((x) => x.tenant.app_type === d.key)
-                    .reduce((s, x) => s + Number(x.tenant.price_monthly || 0), 0);
-                  return `
-                    <div class="space-y-1.5">
-                      <div class="flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2">
-                          <span class="font-semibold text-slate-900">${escapeHtml(d.label)}</span>
-                          <span class="text-slate-300">·</span>
-                          <span class="${isOn ? 'text-emerald-700' : 'text-slate-400'} font-medium">${isOn ? 'Tampil di Publik' : 'Disembunyikan'}</span>
-                        </div>
-                        <div class="font-mono text-slate-700 tabular-nums">${d.active}/${d.total} aktif · <strong>${formatRp(appMrr)}</strong></div>
-                      </div>
-                      <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full ${d.color} rounded-full" style="width: ${Math.max(4, pct)}%"></div>
-                      </div>
-                    </div>
-                  `;
-                })
+                .map(
+                  (d) => `
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <span class="truncate font-medium ${d.enabled ? 'text-slate-700' : 'text-slate-400 line-through'}">${escapeHtml(d.label)}</span>
+                  <span class="font-mono font-bold text-slate-900 tabular-nums shrink-0">${d.active}/${d.total}</span>
+                </div>`
+                )
                 .join('')}
             </div>
           </div>
 
-          <!-- Tindak Lanjut Prioritas: Tenant Hampir Habis / Terkunci -->
-          <div class="xl:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
-            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <h2 class="font-display font-bold text-base text-slate-900">Tindak Lanjut Perpanjangan</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Tenant dengan sisa masa aktif ≤ ${warningDays} hari atau sedang terkunci paywall.</p>
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="font-display font-bold text-sm text-slate-900 truncate">Tindak Lanjut Perpanjangan</h2>
+                <p class="text-xs text-slate-500 mt-0.5 truncate">Masa aktif ≤ ${warningDays} hari atau terkunci paywall</p>
               </div>
-              <button type="button" data-sa-tab="tenants" class="text-xs font-semibold text-cyan-700 hover:text-cyan-900 whitespace-nowrap shrink-0">Semua Tenant →</button>
+              <button type="button" data-sa-tab="tenants" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0">Semua →</button>
             </div>
             ${
               attentionList.length === 0
-                ? `<div class="p-8 text-center text-sm text-slate-500 flex-1 flex items-center justify-center">Semua tenant dalam status aktif sehat (masa aktif &gt; ${warningDays} hari).</div>`
+                ? `<div class="p-8 text-center text-xs sm:text-sm text-slate-500 flex-1 flex items-center justify-center">Semua tenant dalam status aktif sehat (masa aktif &gt; ${warningDays} hari).</div>`
                 : `
-              <div class="divide-y divide-slate-100">
+              <div class="divide-y divide-slate-100 flex-1 overflow-y-auto max-h-80">
                 ${attentionList
                   .map(({ tenant: t, status: st }) => {
                     const isLocked = st.locked;
                     return `
-                      <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70">
+                      <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70">
                         <div class="min-w-0">
-                          <div class="font-display font-bold text-sm text-slate-900 truncate">${escapeHtml(t.name)}</div>
+                          <div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(t.name)}</div>
                           <div class="text-xs mt-0.5 ${isLocked ? 'text-rose-600 font-semibold' : 'text-amber-700 font-semibold'}">
-                            ${escapeHtml(st.label)} · Expired ${formatDateID(t.expired_date)}
+                            ${escapeHtml(st.label)} · ${formatDateID(t.expired_date)}
                           </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -2230,7 +3006,7 @@
                             WA
                           </button>
                           <button type="button" data-sa-extend30="${t.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap shrink-0">
-                            +30 Hari
+                            +30 Hr
                           </button>
                         </div>
                       </div>
@@ -2241,110 +3017,97 @@
             `
             }
           </div>
-        </div>
+        </section>
 
-        <!-- Ringkasan Konfigurasi Keseluruhan Aplikasi -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 class="font-display font-bold text-base text-slate-900">Kontrol Konfigurasi Global Aktif</h2>
-            <span class="text-xs text-slate-500">Klik menu di sebelah kiri atau tautan cepat untuk mengubah pengaturan seluruh aplikasi.</span>
+        <!-- 5. RINGKASAN PENGATURAN PLATFORM (Flat Single Card, Hairline Dividers) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <h2 class="font-display font-bold text-sm text-slate-900">Ringkasan Pengaturan Global</h2>
+            <span class="text-[11px] text-slate-400">Berlaku otomatis untuk seluruh tenant &amp; katalog</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+          <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100 text-xs">
+            <div class="p-5 space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="font-display font-bold text-sm text-slate-900">Harga &amp; Kebijakan</span>
-                <button type="button" data-sa-tab="catalog" class="text-cyan-700 font-semibold hover:underline">Ubah</button>
+                <button type="button" data-sa-tab="catalog" class="text-emerald-700 font-semibold hover:text-emerald-800">Ubah →</button>
               </div>
-              <div class="text-slate-600 space-y-1">
-                <div>Bulanan: <span class="font-mono font-semibold text-slate-900">${formatRp(monthlyPrice)}</span> · Tahunan: <span class="font-mono font-semibold text-slate-900">${formatRp(yearlyTotal)}</span></div>
-                <div>Peringatan habis: <span class="font-mono font-semibold text-slate-900">${warningDays} hari</span> · Demo publik: <strong>${platform.demo_public_enabled !== false ? 'Aktif' : 'Off'}</strong></div>
-              </div>
+              <div class="text-slate-600">Tarif Bulanan <span class="font-mono font-semibold text-slate-900">${escapeHtml(priceRangeFull)}</span></div>
+              <div class="text-slate-500">${
+                calculateTax(minAppPrice, platform).enabled
+                  ? `PPN ${escapeHtml(String(calculateTax(minAppPrice, platform).rate))}% aktif`
+                  : 'PPN nonaktif'
+              } · Tahunan ${yearlyMonths} bln · Tenggang ${warningDays} hr</div>
             </div>
 
-            <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="p-5 space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="font-display font-bold text-sm text-slate-900">Pembayaran &amp; Identitas</span>
-                <button type="button" data-sa-tab="platform" class="text-cyan-700 font-semibold hover:underline">Ubah</button>
+                <span class="font-display font-bold text-sm text-slate-900">Pembayaran &amp; WA</span>
+                <button type="button" data-sa-tab="platform" class="text-emerald-700 font-semibold hover:text-emerald-800">Ubah →</button>
               </div>
-              <div class="text-slate-600 space-y-1">
-                <div class="truncate">Owner WA: <span class="font-mono font-semibold text-slate-900">${escapeHtml(platform.owner_wa || '-')}</span></div>
-                <div class="truncate">Bank: <strong class="text-slate-800">${escapeHtml(platform.owner_bank || '-')}</strong></div>
-              </div>
+              <div class="text-slate-600 truncate">WA Owner: <span class="font-mono font-semibold text-slate-900">${escapeHtml(platform.owner_wa || '-')}</span></div>
+              <div class="text-slate-500 truncate">${escapeHtml(platform.owner_bank || '-')}</div>
             </div>
 
-            <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="p-5 space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="font-display font-bold text-sm text-slate-900">Database &amp; FAQ Publik</span>
-                <button type="button" data-sa-tab="system" class="text-cyan-700 font-semibold hover:underline">Kelola</button>
+                <span class="font-display font-bold text-sm text-slate-900">Database &amp; FAQ</span>
+                <button type="button" data-sa-tab="system" class="text-emerald-700 font-semibold hover:text-emerald-800">Kelola →</button>
               </div>
-              <div class="text-slate-600 space-y-1">
-                <div>Penyimpanan lokal: <span class="font-mono font-semibold text-slate-900">${storageStats.kb} KB</span> (${storageStats.totalRecords} data modul)</div>
-                <div>Daftar FAQ Landing Page: <span class="font-mono font-semibold text-slate-900">${faqsList.length} pertanyaan</span></div>
-              </div>
+              <div class="text-slate-600">Penyimpanan <span class="font-mono font-semibold text-slate-900">${storageStats.kb} KB</span> (${storageStats.totalRecords} data)</div>
+              <div class="text-slate-500">${faqsList.length} pertanyaan FAQ aktif di halaman depan</div>
             </div>
           </div>
-        </div>
+        </section>
       `;
     } else if (tab === 'tenants') {
       mainContentHtml = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Total MRR (Pendapatan Bulanan)</span>
-              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
-            </div>
-            <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${formatRp(totalMrr)}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Akumulasi ${activeItems.length} tenant berstatus aktif</div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
+            <div class="text-xs font-medium text-slate-500">Total MRR Aktif</div>
+            <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-2">${formatRp(totalMrr)}</div>
+            <div class="text-xs text-slate-500 mt-1.5">${activeItems.length} tenant berstatus aktif</div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Tenant Aktif per Aplikasi</span>
-              <i data-lucide="building-2" class="w-4 h-4 text-cyan-600"></i>
-            </div>
-            <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${activeItems.length} <span class="text-sm font-sans font-medium text-slate-500">/ ${tenants.length} total</span></div>
-            <div class="text-xs text-slate-600 mt-1.5 font-medium">
-              Sekolah: <span class="font-mono font-bold">${activeSekolah}</span> · Cetak: <span class="font-mono font-bold">${activePercetakan}</span> · Toko: <span class="font-mono font-bold">${activeToko}</span> · Laundry: <span class="font-mono font-bold">${activeLaundry}</span>
-            </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
+            <div class="text-xs font-medium text-slate-500">Total Tenant</div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${activeItems.length} <span class="text-sm font-sans font-medium text-slate-400">/ ${tenants.length}</span></div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">7 kategori usaha aktif</div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Hampir Habis (≤ ${warningDays} Hari)</span>
-              <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
-            </div>
-            <div class="font-mono text-2xl font-bold ${warningCount > 0 ? 'text-amber-600' : 'text-slate-900'} tabular-nums mt-2">${warningCount}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Perlu follow-up perpanjangan via WA</div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
+            <div class="text-xs font-medium text-slate-500">Hampir Habis (≤ ${warningDays} hr)</div>
+            <div class="font-mono text-2xl font-extrabold ${warningCount > 0 ? 'text-amber-600' : 'text-slate-900'} tabular-nums mt-2">${warningCount}</div>
+            <div class="text-xs text-slate-500 mt-1.5">Perlu follow-up WA</div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Expired / Terkunci Paywall</span>
-              <i data-lucide="lock" class="w-4 h-4 text-rose-500"></i>
-            </div>
-            <div class="font-mono text-2xl font-bold ${lockedCount > 0 ? 'text-rose-600' : 'text-slate-900'} tabular-nums mt-2">${lockedCount}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Akses aplikasi otomatis terkunci sementara</div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
+            <div class="text-xs font-medium text-slate-500">Terkunci Paywall</div>
+            <div class="font-mono text-2xl font-extrabold ${lockedCount > 0 ? 'text-rose-600' : 'text-slate-900'} tabular-nums mt-2">${lockedCount}</div>
+            <div class="text-xs text-slate-500 mt-1.5">Akses terkunci sementara</div>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-display font-bold text-base text-slate-900">Daftar Tenant Terdaftar</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Klik <strong>+30 Hari</strong> atau <strong>+1 Tahun</strong> untuk memperpanjang sekaligus mencatat komisi recurring affiliate.</p>
+              <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Daftar Tenant Terdaftar</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Klik <strong>+30 Hari</strong> atau <strong>+1 Thn</strong> untuk memperpanjang sekaligus mencatat komisi affiliate.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="relative">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="sa-tenant-search" value="${escapeHtml(STATE.superAdminSearch)}" placeholder="Cari tenant / subdomain..." class="pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                <input type="text" id="sa-tenant-search" value="${escapeHtml(STATE.superAdminSearch)}" placeholder="Cari tenant / subdomain..." class="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
-              <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-lg text-xs">
+              <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
                 ${[
                   { id: 'all', label: 'Semua (' + tenants.length + ')' },
                   { id: 'sekolah', label: 'Sekolah' },
                   { id: 'percetakan', label: 'Percetakan' },
                   { id: 'toko', label: 'Toko' },
                   { id: 'laundry', label: 'Laundry' },
+                  { id: 'apotek', label: 'Apotek' },
+                  { id: 'klinik', label: 'Klinik/Bidan' },
+                  { id: 'bengkel', label: 'Bengkel' },
                 ]
                   .map(
                     (f) => `
@@ -2588,7 +3351,8 @@
                         .filter((c) => c.status === 'paid')
                         .reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
                       const myTenantsCount = tenants.filter((t) => t.referred_by === a.id).length;
-                      const estPerMonth = Math.round((monthlyPrice * (Number(a.commission_pct) || 20)) / 100);
+                      const estMinMonth = Math.round((minAppPrice * (Number(a.commission_pct) || 20)) / 100);
+                      const estMaxMonth = Math.round((maxAppPrice * (Number(a.commission_pct) || 20)) / 100);
                       const refUrl = buildReferralUrl(a.code);
 
                       return `
@@ -2614,7 +3378,7 @@
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
                             <div class="font-mono text-sm font-bold text-slate-900 tabular-nums">${a.commission_pct}%</div>
-                            <div class="font-mono text-[11px] text-slate-500 tabular-nums">${formatRp(estPerMonth)}/bln</div>
+                            <div class="font-mono text-[11px] text-slate-500 tabular-nums">${estMinMonth === estMaxMonth ? formatRp(estMinMonth) : `${formatRp(estMinMonth)}–${formatRp(estMaxMonth)}`}/bln</div>
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
                             <div class="font-mono text-xs font-semibold text-slate-900 tabular-nums">${myTenantsCount} tenant · ${myComms.length} trx</div>
@@ -2751,30 +3515,31 @@
         { key: 'percetakan', label: 'mdigi Percetakan', desc: 'Kalkulator Luas PxL, Tracking Produksi & Pelunasan DP' },
         { key: 'toko', label: 'mdigi Toko Umum', desc: 'Kasir POS Cepat, Stok Barang & Laba Kotor' },
         { key: 'laundry', label: 'mdigi Laundry', desc: 'Kasir Timbang Kiloan/Satuan, Parfum & Tracking Cucian' },
+        { key: 'apotek', label: 'mdigi Apotek', desc: 'Kasir Obat OTC & Resep Dokter, Batch & Peringatan ED' },
+        { key: 'klinik', label: 'mdigi Klinik & Bidan', desc: 'Antrean Pasien, Rekam Medis Ringan, Kontrol WA & Kasir' },
+        { key: 'bengkel', label: 'mdigi Bengkel', desc: 'Work Order No. Pol, Stok Sparepart, Mekanik & Garansi' },
       ];
       const savedMonths = Math.max(0, 12 - yearlyMonths);
+      const currentTaxRate = platform.tax_rate === undefined || platform.tax_rate === null ? 11 : Number(platform.tax_rate);
+      const taxActiveNow = platform.tax_enabled !== false && currentTaxRate > 0;
 
       mainContentHtml = `
-        <!-- Form 1: Harga Global & Kebijakan Langganan -->
+        <!-- Form 1: Kebijakan PPN, Paket Tahunan & Akses Demo -->
         <form id="sa-pricing-policy-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h2 class="font-display font-bold text-base text-slate-900">Kebijakan Harga Tunggal &amp; Akses Demo</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Perubahan harga langsung memperbarui Landing Page, Modal Order WA, dan pendaftaran tenant baru.</p>
+              <h2 class="font-display font-bold text-base text-slate-900">Kebijakan PPN, Paket Tahunan &amp; Akses Demo</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Aturan pajak &amp; diskon tahunan berlaku otomatis di Landing Page, Modal Order, QRIS Dinamis, dan Paywall.</p>
             </div>
-            <div class="text-right font-mono text-xs text-slate-600 tabular-nums">
-              Tahunan saat ini: <strong class="text-emerald-700">${formatRp(yearlyTotal)}</strong>${savedMonths > 0 ? ` (Hemat ${savedMonths} bln)` : ''}
+            <div class="text-right font-mono text-xs text-slate-600 tabular-nums space-y-0.5">
+              <div>Rentang: <strong class="text-emerald-700">${escapeHtml(priceRangeFull)}/bln</strong></div>
+              <div>${taxActiveNow ? `PPN ${escapeHtml(String(currentTaxRate))}% Aktif` : 'PPN Nonaktif'}${savedMonths > 0 ? ` · Tahunan Hemat ${savedMonths} bln` : ''}</div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Langganan Bulanan (Rp)</label>
-              <input type="number" name="price_monthly" min="1000" step="1000" required value="${monthlyPrice}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              <p class="text-[11px] text-slate-500 mt-1">Tarif bulanan per 1 aplikasi (berlaku sama untuk tiap pilihan aplikasi).</p>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Hitungan Paket Tahunan (Bulan)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Hitungan Paket Tahunan</label>
               <select name="yearly_months" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 ${[8, 9, 10, 11, 12]
                   .map(
@@ -2785,37 +3550,52 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Peringatan Masa Tenggang (Hari)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pajak PPN (%)</label>
+              <input type="number" name="tax_rate" min="0" max="30" step="0.5" required value="${currentTaxRate}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              <p class="text-[11px] text-slate-500 mt-1">Default PPN Indonesia 11%.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Masa Tenggang (Hari)</label>
               <input type="number" name="warning_days" min="1" max="30" required value="${warningDays}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              <p class="text-[11px] text-slate-500 mt-1">Banner peringatan muncul saat sisa aktif ≤ hari ini.</p>
+              <p class="text-[11px] text-slate-500 mt-1">Banner muncul saat sisa ≤ hari ini.</p>
             </div>
           </div>
 
-          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-            <input type="checkbox" name="demo_public_enabled" ${platform.demo_public_enabled !== false ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
-            <div class="text-xs">
-              <div class="font-semibold text-slate-900">Aktifkan Tombol Demo Aplikasi Tanpa Login di Landing Page</div>
-              <div class="text-slate-500 mt-0.5">Jika dinonaktifkan, pengunjung Landing Page akan langsung diarahkan ke tombol pendaftaran langganan tanpa akses demo publik.</div>
-            </div>
-          </label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" name="tax_enabled" ${platform.tax_enabled !== false ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
+              <div class="text-xs">
+                <div class="font-semibold text-slate-900">Terapkan PPN ${escapeHtml(String(currentTaxRate))}% pada Semua Pembayaran</div>
+                <div class="text-slate-500 mt-0.5">Otomatis ditambahkan ke checkout langganan, QRIS Dinamis, paywall perpanjangan &amp; pesan WA.</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" name="demo_public_enabled" ${platform.demo_public_enabled !== false ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
+              <div class="text-xs">
+                <div class="font-semibold text-slate-900">Aktifkan Tombol Demo Publik di Landing Page</div>
+                <div class="text-slate-500 mt-0.5">Jika nonaktif, pengunjung langsung diarahkan ke pendaftaran langganan tanpa demo publik.</div>
+              </div>
+            </label>
+          </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
             <button type="button" id="sa-sync-price-tenants-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              Sinkronkan Harga ke Semua ${tenants.length} Tenant
+              Sinkronkan Harga per Aplikasi ke ${tenants.length} Tenant
             </button>
             <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors">
               <i data-lucide="save" class="w-4 h-4"></i>
-              Simpan Kebijakan Harga
+              Simpan Kebijakan PPN &amp; Demo
             </button>
           </div>
         </form>
 
-        <!-- Form 2: Aktivasi & Tagline 4 Modul Vertikal -->
+        <!-- Form 2: Harga, Aktivasi & Tagline 7 Modul Vertikal -->
         <form id="sa-catalog-apps-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="border-b border-slate-100 pb-4">
-            <h2 class="font-display font-bold text-base text-slate-900">Kontrol Katalog 4 Aplikasi Vertikal</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Aktifkan atau sembunyikan modul dari Landing Page serta sesuaikan tagline singkat tiap aplikasi (minimal 1 aplikasi aktif).</p>
+            <h2 class="font-display font-bold text-base text-slate-900">Harga &amp; Katalog 7 Aplikasi Vertikal</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Atur harga bulanan (sebelum PPN), visibilitas di Landing Page, serta tagline singkat masing-masing aplikasi.</p>
           </div>
 
           <div class="divide-y divide-slate-100">
@@ -2823,17 +3603,24 @@
               .map((item) => {
                 const isOn = enabledApps[item.key] !== false;
                 const currentTag = appTaglines[item.key] || item.desc;
+                const appPrice = getAppPrice(item.key, platform);
+                const appTax = calculateTax(appPrice, platform);
                 const countT = tenants.filter((t) => t.app_type === item.key).length;
                 return `
                   <div class="py-4 first:pt-0 last:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                    <div class="lg:col-span-5 flex items-start gap-3">
+                    <div class="lg:col-span-4 flex items-start gap-3">
                       <input type="checkbox" name="enabled_${item.key}" ${isOn ? 'checked' : ''} class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
-                      <div>
+                      <div class="min-w-0">
                         <div class="font-display font-bold text-sm text-slate-900">${escapeHtml(item.label)}</div>
-                        <div class="text-xs text-slate-500 mt-0.5">${countT} tenant terdaftar · Status: <strong class="${isOn ? 'text-emerald-700' : 'text-slate-400'}">${isOn ? 'Tampil di Publik' : 'Tersembunyi'}</strong></div>
+                        <div class="text-xs text-slate-500 mt-0.5">${countT} tenant · <strong class="${isOn ? 'text-emerald-700' : 'text-slate-400'}">${isOn ? 'Tampil' : 'Tersembunyi'}</strong></div>
                       </div>
                     </div>
-                    <div class="lg:col-span-7">
+                    <div class="lg:col-span-3">
+                      <label class="block text-[11px] font-semibold text-slate-500 mb-1">Harga Bulanan (Rp)</label>
+                      <input type="number" name="price_${item.key}" min="1000" step="1000" required value="${appPrice}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                      ${appTax.enabled ? `<div class="text-[10px] font-mono text-emerald-700 mt-1 tabular-nums">+PPN ${appTax.rate}% = ${formatRp(appTax.total)}</div>` : ''}
+                    </div>
+                    <div class="lg:col-span-5">
                       <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tagline Singkat pada Kartu Katalog</label>
                       <input type="text" name="tagline_${item.key}" value="${escapeHtml(currentTag)}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                     </div>
@@ -2846,7 +3633,7 @@
           <div class="flex justify-end pt-3 border-t border-slate-100">
             <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-              Simpan Katalog Aplikasi
+              Simpan Harga &amp; Katalog Aplikasi
             </button>
           </div>
         </form>
@@ -2955,6 +3742,9 @@
         { id: 'percetakan', label: 'mdigi Percetakan', icon: 'printer' },
         { id: 'toko', label: 'mdigi Toko Umum', icon: 'store' },
         { id: 'laundry', label: 'mdigi Laundry', icon: 'washing-machine' },
+        { id: 'apotek', label: 'mdigi Apotek', icon: 'pill' },
+        { id: 'klinik', label: 'mdigi Klinik & Bidan', icon: 'stethoscope' },
+        { id: 'bengkel', label: 'mdigi Bengkel', icon: 'wrench' },
       ];
       const activeScope = roleScopes.some((s) => s.id === STATE.saRoleScope) ? STATE.saRoleScope : 'platform';
       STATE.saRoleScope = activeScope;
@@ -2971,14 +3761,14 @@
                 const scSchema = BUKAS_CONFIG.roleSchemas[sc.id];
                 const roleCount = scSchema ? scSchema.roles.length : 0;
                 return `
-                  <button type="button" data-sa-role-scope="${sc.id}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+                  <button type="button" data-sa-role-scope="${sc.id}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
                     isAct
-                      ? 'bg-slate-900 text-white shadow-sm'
+                      ? 'bg-emerald-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }">
-                    <i data-lucide="${sc.icon}" class="w-4 h-4 ${isAct ? 'text-cyan-400' : 'text-slate-500'}"></i>
+                    <i data-lucide="${sc.icon}" class="w-4 h-4 ${isAct ? 'text-emerald-100' : 'text-slate-500'}"></i>
                     <span>${escapeHtml(sc.label)}</span>
-                    <span class="font-mono text-[11px] ${isAct ? 'text-cyan-300' : 'text-slate-400'}">${roleCount} role</span>
+                    <span class="font-mono text-[11px] ${isAct ? 'text-emerald-100' : 'text-slate-400'}">${roleCount} role</span>
                   </button>
                 `;
               })
@@ -3114,32 +3904,32 @@
             <p class="text-xs text-slate-500 mt-0.5">Ekspor seluruh data tenant, transaksi BKU, pengaturan platform, dan affiliate ke file JSON atau pulihkan kapan saja.</p>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-slate-100 border-y border-slate-100 text-xs -mx-6">
+            <div class="px-6 py-3.5">
               <div class="text-slate-500">Ukuran Penyimpanan</div>
-              <div class="font-mono text-lg font-bold text-slate-900 tabular-nums mt-1">${storageStats.kb} KB</div>
+              <div class="font-mono text-lg font-extrabold text-slate-900 tabular-nums mt-1">${storageStats.kb} KB</div>
             </div>
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="px-6 py-3.5">
               <div class="text-slate-500">Total Tenant</div>
-              <div class="font-mono text-lg font-bold text-slate-900 tabular-nums mt-1">${storageStats.tenants}</div>
+              <div class="font-mono text-lg font-extrabold text-slate-900 tabular-nums mt-1">${storageStats.tenants}</div>
             </div>
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="px-6 py-3.5">
               <div class="text-slate-500">Entri Kas BKU</div>
-              <div class="font-mono text-lg font-bold text-slate-900 tabular-nums mt-1">${storageStats.totalCashflow}</div>
+              <div class="font-mono text-lg font-extrabold text-slate-900 tabular-nums mt-1">${storageStats.totalCashflow}</div>
             </div>
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="px-6 py-3.5">
               <div class="text-slate-500">Data Operasional</div>
-              <div class="font-mono text-lg font-bold text-slate-900 tabular-nums mt-1">${storageStats.totalRecords}</div>
+              <div class="font-mono text-lg font-extrabold text-slate-900 tabular-nums mt-1">${storageStats.totalRecords}</div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <button type="button" id="sa-export-json-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors">
+            <button type="button" id="sa-export-json-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm">
               <i data-lucide="download" class="w-4 h-4"></i>
               Unduh Backup JSON
             </button>
-            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer">
-              <i data-lucide="upload" class="w-4 h-4 text-cyan-700"></i>
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4 text-emerald-600"></i>
               Pulihkan dari File JSON
               <input type="file" id="sa-import-json-input" accept="application/json,.json" class="hidden" />
             </label>
@@ -3205,65 +3995,80 @@
     }
 
     // Header right primary action button (contextual per active menu & platform role permission)
-    const canManageTenants = API.hasPermission('platform', activePlatformRole, 'tenants');
-    const canManageAff = API.hasPermission('platform', activePlatformRole, 'affiliate');
     const headerPrimaryAction =
       tab === 'affiliate' && canManageAff
         ? `
-          <button type="button" id="sa-add-affiliate-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+          <button type="button" id="sa-add-affiliate-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
-            Tambah Mitra Affiliate
+            Tambah Mitra
           </button>`
         : (tab === 'overview' || tab === 'tenants') && canManageTenants
         ? `
-          <button type="button" id="sa-add-tenant-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+          <button type="button" id="sa-add-tenant-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            Tambah Tenant Baru
+            Tambah Tenant
           </button>`
         : `
-          <button type="button" data-sa-goto-landing class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
-            <i data-lucide="external-link" class="w-4 h-4 text-cyan-700"></i>
-            Pratinjau Landing Page
+          <button type="button" data-sa-goto-landing class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
+            <i data-lucide="store" class="w-4 h-4 text-emerald-600"></i>
+            Lihat Katalog
           </button>`;
 
+    const sidebarPrimaryCta = canManageTenants
+      ? `<button type="button" data-sa-quick-add-tenant class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Tambah Tenant Baru
+        </button>`
+      : canManageAff
+      ? `<button type="button" data-sa-tab="affiliate" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          Kelola Affiliate
+        </button>`
+      : '';
+
+    const mobileBottomItems = flatAllowedNav.slice(0, 4);
+
     root.innerHTML = `
-      <div class="flex-1 flex bg-slate-50 min-h-[calc(100vh-46px)]">
-        <!-- DESKTOP SUPER ADMIN SIDEBAR -->
-        <aside class="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200 shrink-0 no-print">
-          <div class="p-4 border-b border-slate-200 space-y-1">
+      <div class="flex-1 flex bg-[#F5F6F8] min-h-screen">
+        <!-- DESKTOP OWNER CENTER SIDEBAR (Seller Center Style) -->
+        <aside class="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200/90 shrink-0 no-print">
+          <div class="p-4 border-b border-slate-100 space-y-1">
             ${UI.renderBrandLogo({ dark: false, size: 'sm' })}
-            <div class="text-[11px] font-semibold text-cyan-700 pt-0.5">Panel Kontrol Super Admin</div>
+            <div class="text-[11px] font-semibold text-emerald-700 pt-0.5">Owner Center · ${escapeHtml(activePlatformRoleObj.label)}</div>
           </div>
 
-          <nav class="flex-1 px-3 py-2 overflow-y-auto space-y-2">
+          ${sidebarPrimaryCta ? `<div class="px-3 pt-3 pb-1">${sidebarPrimaryCta}</div>` : ''}
+
+          <nav class="flex-1 px-3 py-2 overflow-y-auto space-y-1">
             ${renderSidebarNav()}
           </nav>
 
-          <div class="p-3 border-t border-slate-200">
+          <div class="p-3 border-t border-slate-100">
             ${sidebarFooterHtml}
           </div>
         </aside>
 
-        <!-- MOBILE SUPER ADMIN DRAWER -->
+        <!-- MOBILE OWNER DRAWER -->
         ${
           STATE.superAdminMobileNavOpen
             ? `
           <div class="fixed inset-0 z-50 lg:hidden flex no-print">
-            <div class="fixed inset-0 bg-slate-900/50" id="sa-mobile-drawer-backdrop"></div>
+            <div class="fixed inset-0 bg-slate-900/45" id="sa-mobile-drawer-backdrop"></div>
             <div class="relative w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl">
-              <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
                 <div>
                   ${UI.renderBrandLogo({ dark: false, size: 'sm' })}
-                  <div class="text-[11px] font-semibold text-cyan-700 mt-0.5">Panel Super Admin</div>
+                  <div class="text-[11px] font-semibold text-emerald-700 mt-0.5">Owner Center</div>
                 </div>
-                <button type="button" id="sa-mobile-drawer-close" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100">
+                <button type="button" id="sa-mobile-drawer-close" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
                   <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
-              <nav class="flex-1 px-3 py-3 overflow-y-auto space-y-2">
+              ${sidebarPrimaryCta ? `<div class="px-3 pt-3 pb-1">${sidebarPrimaryCta}</div>` : ''}
+              <nav class="flex-1 px-3 py-2 overflow-y-auto space-y-1">
                 ${renderSidebarNav()}
               </nav>
-              <div class="p-3 border-t border-slate-200">
+              <div class="p-3 border-t border-slate-100">
                 ${sidebarFooterHtml}
               </div>
             </div>
@@ -3272,40 +4077,94 @@
             : ''
         }
 
-        <!-- MAIN SUPER ADMIN WORKSPACE -->
+        <!-- MAIN OWNER WORKSPACE -->
         <div class="flex-1 min-w-0 flex flex-col">
-          <!-- Workspace Sub-Header (Breadcrumb + Single Primary Action) -->
-          <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
-            <div class="flex items-center gap-3 min-w-0">
-              <button type="button" id="sa-mobile-nav-open" class="lg:hidden p-2 -ml-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50" aria-label="Buka menu Super Admin">
+          <!-- Sticky Contextual Breadcrumb Header -->
+          <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-4 sm:px-6 h-14 flex items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" id="sa-mobile-nav-open" class="lg:hidden p-2 -ml-1 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50" aria-label="Buka menu Owner">
                 <i data-lucide="menu" class="w-4 h-4"></i>
               </button>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 text-xs text-slate-500">
-                  <span>${escapeHtml(activePlatformRoleObj.label)}</span>
-                  <span>/</span>
-                  <span class="font-semibold text-slate-800">${escapeHtml(pageHeaderMeta.title)}</span>
+                <div class="flex items-center gap-1.5 text-xs sm:text-sm truncate">
+                  <span class="text-slate-400 font-medium hidden sm:inline">Owner Center</span>
+                  <span class="text-slate-300 hidden sm:inline">/</span>
+                  <span class="font-display font-bold text-slate-900 truncate">${escapeHtml(pageHeaderMeta.title)}</span>
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5 truncate max-w-2xl">${escapeHtml(pageHeaderMeta.desc)}</p>
               </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
               ${headerPrimaryAction}
             </div>
-          </div>
+          </header>
 
-          <div class="flex-1 p-4 sm:p-6 max-w-[1400px] w-full mx-auto space-y-6">
+          <main class="flex-1 p-4 sm:p-6 pb-24 lg:pb-8 max-w-[1360px] w-full mx-auto space-y-5">
             ${isAuthenticatedPlatformOwner() ? '<div id="owner-sim-toolbar" class="no-print"></div>' : ''}
             ${mainContentHtml}
-          </div>
+          </main>
         </div>
+
+        <!-- MOBILE BOTTOM NAVIGATION BAR -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-white border-t border-slate-200/90 flex items-center justify-around px-1 no-print" aria-label="Navigasi Owner">
+          ${mobileBottomItems
+            .map((item) => {
+              const isAct = tab === item.id;
+              return `
+                <button type="button" data-sa-tab="${item.id}" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 min-w-0 ${
+                  isAct ? 'text-emerald-600 font-bold' : 'text-slate-500 font-medium'
+                }">
+                  <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                  <span class="text-[10px] truncate max-w-[68px]">${escapeHtml(item.shortLabel || item.label)}</span>
+                </button>`;
+            })
+            .join('')}
+          <button type="button" id="sa-mobile-bottom-more" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 text-slate-500 font-medium">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span class="text-[10px]">Lainnya</span>
+          </button>
+        </nav>
       </div>
     `;
 
     const ownerSimToolbar = document.getElementById('owner-sim-toolbar');
     if (ownerSimToolbar) {
       renderSimControls(ownerSimToolbar, { embedded: true });
+    }
+
+    // Overview MRR Chart (registered via ChartRegistry for clean lifecycle)
+    if (tab === 'overview') {
+      const mrrCanvas = document.getElementById('sa-app-mrr-chart');
+      if (mrrCanvas && typeof window.Chart === 'function') {
+        ChartRegistry.register(
+          'sa-app-mrr-chart',
+          new window.Chart(mrrCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: appDist.map((d) => d.label),
+              datasets: [
+                {
+                  label: 'MRR Aktif (Rp)',
+                  data: appDist.map((d) => d.mrr),
+                  backgroundColor: '#059669',
+                  borderRadius: 6,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: { callback: (v) => 'Rp ' + Number(v).toLocaleString('id-ID') },
+                },
+              },
+            },
+          })
+        );
+      }
     }
 
     // Sidebar & Quick Tab Navigation
@@ -3315,6 +4174,13 @@
         STATE.superAdminMobileNavOpen = false;
         renderSuperAdmin(root);
         refreshIcons();
+      });
+    });
+
+    root.querySelectorAll('[data-sa-quick-add-tenant]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        STATE.superAdminMobileNavOpen = false;
+        openCreateTenantModal();
       });
     });
 
@@ -3345,6 +4211,14 @@
     const saOpenDrawer = document.getElementById('sa-mobile-nav-open');
     if (saOpenDrawer) {
       saOpenDrawer.addEventListener('click', () => {
+        STATE.superAdminMobileNavOpen = true;
+        renderSuperAdmin(root);
+        refreshIcons();
+      });
+    }
+    const saBottomMore = document.getElementById('sa-mobile-bottom-more');
+    if (saBottomMore) {
+      saBottomMore.addEventListener('click', () => {
         STATE.superAdminMobileNavOpen = true;
         renderSuperAdmin(root);
         refreshIcons();
@@ -3430,7 +4304,9 @@
         if (!t) return;
         const st = getTenantStatus(t);
         const appLabel = (BUKAS_CONFIG.appMeta[t.app_type] || {}).label || t.app_type;
-        const nom = Number(t.price_monthly) || monthlyPrice;
+        const nom = Number(t.price_monthly) || getAppPrice(t.app_type, platform);
+        const nomMonthTax = calculateTax(nom, platform);
+        const nomYearTax = calculateTax(nom * yearlyMonths, platform);
         UI.openWaModal({
           phone: (t.settings && t.settings.admin_wa) || platform.owner_wa,
           recipientName: t.name,
@@ -3440,7 +4316,12 @@
             '',
             `Kami dari *${platform.owner_name || 'mdigi.my.id'}* menginformasikan bahwa masa aktif aplikasi *${appLabel}* (${t.subdomain}.mdigi.my.id) saat ini berstatus *${st.label}* (berakhir ${formatDateID(t.expired_date)}).`,
             '',
-            `• Biaya Perpanjangan: *${formatRp(nom)}/bulan* atau *${formatRp(nom * yearlyMonths)}/tahun*`,
+            nomMonthTax.enabled
+              ? `• Perpanjangan Bulanan: ${formatRp(nomMonthTax.subtotal)} + PPN ${nomMonthTax.rate}% (${formatRp(nomMonthTax.taxAmount)}) = *${formatRp(nomMonthTax.total)}*`
+              : `• Perpanjangan Bulanan: *${formatRp(nomMonthTax.total)}*`,
+            nomYearTax.enabled
+              ? `• Paket Tahunan: ${formatRp(nomYearTax.subtotal)} + PPN ${nomYearTax.rate}% (${formatRp(nomYearTax.taxAmount)}) = *${formatRp(nomYearTax.total)}*`
+              : `• Paket Tahunan: *${formatRp(nomYearTax.total)}*`,
             `• Transfer ke: ${platform.owner_bank || BUKAS_CONFIG.ownerBank}`,
             '',
             'Balas pesan ini jika sudah melakukan transfer atau butuh QRIS Dinamis agar masa aktif langsung kami perpanjang. Terima kasih!',
@@ -3632,12 +4513,13 @@
         e.preventDefault();
         const fd = new FormData(pricingForm);
         API.updatePlatformConfig({
-          price_monthly: Number(fd.get('price_monthly')) || 29000,
           yearly_months: Number(fd.get('yearly_months')) || 10,
+          tax_rate: fd.get('tax_rate') !== null ? Number(fd.get('tax_rate')) : 11,
+          tax_enabled: fd.get('tax_enabled') === 'on',
           warning_days: Number(fd.get('warning_days')) || 5,
           demo_public_enabled: fd.get('demo_public_enabled') === 'on',
         });
-        UI.toast('Kebijakan harga global & mode demo berhasil disimpan.', 'success');
+        UI.toast('Kebijakan PPN, paket tahunan & mode demo berhasil disimpan.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -3646,10 +4528,8 @@
     const syncPriceBtn = document.getElementById('sa-sync-price-tenants-btn');
     if (syncPriceBtn) {
       syncPriceBtn.addEventListener('click', () => {
-        const priceInput = pricingForm ? pricingForm.querySelector('[name="price_monthly"]') : null;
-        const targetPrice = Number(priceInput ? priceInput.value : monthlyPrice) || 29000;
-        const res = API.syncAllTenantsPrice(targetPrice);
-        UI.toast(`Tarif ${formatRp(res.price)}/bln berhasil diterapkan ke ${res.count} tenant.`, 'success');
+        const res = API.syncAllTenantsPrice();
+        UI.toast(`Harga per kategori aplikasi berhasil disinkronkan ke ${res.count} tenant.`, 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -3665,22 +4545,38 @@
           percetakan: fd.get('enabled_percetakan') === 'on',
           toko: fd.get('enabled_toko') === 'on',
           laundry: fd.get('enabled_laundry') === 'on',
+          apotek: fd.get('enabled_apotek') === 'on',
+          klinik: fd.get('enabled_klinik') === 'on',
+          bengkel: fd.get('enabled_bengkel') === 'on',
         };
         if (!Object.values(nextEnabled).some(Boolean)) {
           UI.toast('Minimal 1 aplikasi vertikal harus tetap aktif.', 'error');
           return;
         }
+        const nextPrices = {
+          sekolah: Number(fd.get('price_sekolah')) || 29000,
+          percetakan: Number(fd.get('price_percetakan')) || 49000,
+          toko: Number(fd.get('price_toko')) || 39000,
+          laundry: Number(fd.get('price_laundry')) || 49000,
+          apotek: Number(fd.get('price_apotek')) || 69000,
+          klinik: Number(fd.get('price_klinik')) || 69000,
+          bengkel: Number(fd.get('price_bengkel')) || 39000,
+        };
         const nextTaglines = {
           sekolah: String(fd.get('tagline_sekolah') || '').trim(),
           percetakan: String(fd.get('tagline_percetakan') || '').trim(),
           toko: String(fd.get('tagline_toko') || '').trim(),
           laundry: String(fd.get('tagline_laundry') || '').trim(),
+          apotek: String(fd.get('tagline_apotek') || '').trim(),
+          klinik: String(fd.get('tagline_klinik') || '').trim(),
+          bengkel: String(fd.get('tagline_bengkel') || '').trim(),
         };
         API.updatePlatformConfig({
+          app_prices: nextPrices,
           enabled_apps: nextEnabled,
           app_taglines: nextTaglines,
         });
-        UI.toast('Katalog modul aplikasi & tagline Landing Page berhasil diperbarui.', 'success');
+        UI.toast('Harga & katalog 7 aplikasi vertikal berhasil diperbarui.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -3734,10 +4630,14 @@
       testQrisBtn.addEventListener('click', () => {
         const ta = document.getElementById('sa-owner-qris-input');
         const qrisStr = ta ? ta.value.trim() : platform.owner_qris_static;
+        const testTax = calculateTax(monthlyPrice, platform);
         UI.openQrisModal({
           title: 'Uji QRIS Dinamis Owner',
-          subtitle: `Simulasi tagihan langganan bulanan (${formatRp(monthlyPrice)})`,
-          amount: monthlyPrice,
+          subtitle: testTax.enabled
+            ? `Simulasi bulanan ${formatRp(testTax.subtotal)} + PPN ${testTax.rate}%`
+            : `Simulasi tagihan langganan bulanan (${formatRp(testTax.total)})`,
+          amount: testTax.total,
+          taxBreakdown: testTax,
           staticQris: qrisStr,
           merchantName: platform.owner_name || BUKAS_CONFIG.ownerName,
           bankAccount: platform.owner_bank || BUKAS_CONFIG.ownerBank,
@@ -3976,7 +4876,8 @@
      ======================================================================== */
   function openTenantRenewalModal(tenant) {
     const platform = API.getPlatformConfig();
-    const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : 29000;
+    const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : getAppPrice(tenant.app_type, platform);
+    const taxInfo = calculateTax(renewalNominal, platform);
     const appLabel = (BUKAS_CONFIG.appMeta[tenant.app_type] || {}).label || tenant.app_type;
 
     UI.openQrisModal({
@@ -3984,7 +4885,8 @@
       subtitle: `${appLabel} · Langganan Penuh (+30 Hari)`,
       merchantName: 'mdigi.my.id Subscription',
       staticQris: platform.owner_qris_static,
-      amount: renewalNominal,
+      amount: taxInfo.total,
+      taxBreakdown: taxInfo,
       waPhone: platform.owner_wa,
       waName: platform.owner_name,
       waMessage: [
@@ -3992,18 +4894,23 @@
         '',
         `• Tenant: *${tenant.name}* (${tenant.subdomain}.mdigi.my.id)`,
         `• Aplikasi: ${appLabel} (Langganan Penuh)`,
-        `• Nominal Transfer/QRIS: *${formatRp(renewalNominal)}* (Perpanjangan 30 Hari)`,
+        `• Subtotal (+30 Hari): ${formatRp(taxInfo.subtotal)}`,
+        taxInfo.enabled ? `• PPN (${taxInfo.rate}%): ${formatRp(taxInfo.taxAmount)}` : '',
+        `• Total Transfer/QRIS: *${formatRp(taxInfo.total)}*`,
         '',
         'Mohon segera diperpanjang masa aktifnya. Terima kasih!',
-      ].join('\n'),
+      ]
+        .filter(Boolean)
+        .join('\n'),
     });
   }
 
   function renderPaywallLock(root, tenant, status) {
     const platform = API.getPlatformConfig();
-    const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : 29000;
+    const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : getAppPrice(tenant.app_type, platform);
+    const taxInfo = calculateTax(renewalNominal, platform);
     const appLabel = (BUKAS_CONFIG.appMeta[tenant.app_type] || {}).label || tenant.app_type;
-    const qrisRes = QRISUtil.generateDynamicQRIS(platform.owner_qris_static, renewalNominal);
+    const qrisRes = QRISUtil.generateDynamicQRIS(platform.owner_qris_static, taxInfo.total);
 
     root.innerHTML = `
       <div class="flex-1 bg-slate-100 flex items-center justify-center p-4 sm:p-8">
@@ -4036,10 +4943,23 @@
                 }
               </div>
 
-              <div class="space-y-2 text-sm">
-                <div class="flex justify-between py-2 border-b border-slate-100">
+              <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between py-1.5 border-b border-slate-100">
                   <span class="text-slate-500">Biaya Perpanjangan (+30 Hr)</span>
-                  <span class="font-mono font-bold text-slate-900 tabular-nums">${formatRp(renewalNominal)}</span>
+                  <span class="font-mono font-semibold text-slate-800 tabular-nums">${formatRp(taxInfo.subtotal)}</span>
+                </div>
+                ${
+                  taxInfo.enabled
+                    ? `
+                <div class="flex justify-between py-1.5 border-b border-slate-100">
+                  <span class="text-slate-500">PPN (${escapeHtml(String(taxInfo.rate))}%)</span>
+                  <span class="font-mono font-semibold text-slate-800 tabular-nums">${formatRp(taxInfo.taxAmount)}</span>
+                </div>`
+                    : ''
+                }
+                <div class="flex justify-between py-2 border-b border-slate-200">
+                  <span class="font-bold text-slate-900">Total Pembayaran</span>
+                  <span class="font-mono font-extrabold text-emerald-700 tabular-nums">${formatRp(taxInfo.total)}</span>
                 </div>
                 <div class="py-2 border-b border-slate-100">
                   <div class="text-xs text-slate-500">Transfer Bank Owner mdigi.my.id</div>
@@ -4061,7 +4981,8 @@
 
             <div class="md:col-span-6 flex flex-col items-center text-center bg-slate-50 border border-slate-200 rounded-xl p-5">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500">QRIS Dinamis Perpanjangan</div>
-              <div class="font-mono text-xl font-extrabold text-slate-900 tabular-nums mt-1">${formatRp(renewalNominal)}</div>
+              <div class="font-mono text-xl font-extrabold text-slate-900 tabular-nums mt-1">${formatRp(taxInfo.total)}</div>
+              ${taxInfo.enabled ? `<div class="text-[11px] font-semibold text-emerald-700 mt-0.5">Termasuk PPN ${escapeHtml(String(taxInfo.rate))}% (${formatRp(taxInfo.taxAmount)})</div>` : ''}
               <div id="paywall-qris-box" class="mt-3 p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
               ${
                 !qrisRes.error
@@ -4095,10 +5016,14 @@
             '',
             `• Tenant: *${tenant.name}* (${tenant.subdomain}.mdigi.my.id)`,
             `• Aplikasi: ${appLabel} (Langganan Penuh)`,
-            `• Nominal Pembayaran: *${formatRp(renewalNominal)}* (+30 Hari)`,
+            `• Subtotal (+30 Hari): ${formatRp(taxInfo.subtotal)}`,
+            taxInfo.enabled ? `• PPN (${taxInfo.rate}%): ${formatRp(taxInfo.taxAmount)}` : '',
+            `• Total Pembayaran: *${formatRp(taxInfo.total)}*`,
             '',
             'Saya sudah melakukan transfer / scan QRIS Dinamis. Mohon dibantu buka akses aplikasi. Terima kasih!',
-          ].join('\n'),
+          ]
+            .filter(Boolean)
+            .join('\n'),
         });
       });
     }
@@ -4110,6 +5035,63 @@
         renderAll();
       });
     }
+  }
+
+  function getTenantNavMeta(tenant) {
+    const app = tenant.app_type;
+    const d = tenant.data || {};
+    const today = todayISO();
+    const counts = {};
+    let primaryTab = null;
+    let primaryLabel = '+ Transaksi Baru';
+    let primaryIcon = 'plus';
+
+    if (app === 'sekolah') {
+      primaryTab = 'spp';
+      primaryLabel = 'Loket SPP';
+      primaryIcon = 'receipt';
+      counts.spp = (d.bills || []).filter((b) => b.status !== 'lunas').length;
+    } else if (app === 'percetakan') {
+      primaryTab = 'kalkulator';
+      primaryLabel = 'Order Cetak';
+      primaryIcon = 'plus';
+      counts.tracking = (d.orders || []).filter((o) => o.status !== 'Selesai').length;
+    } else if (app === 'toko') {
+      primaryTab = 'pos';
+      primaryLabel = 'Kasir POS';
+      primaryIcon = 'shopping-cart';
+      counts.produk = (d.products || []).filter((p) => Number(p.stock || 0) < 5).length;
+    } else if (app === 'laundry') {
+      primaryTab = 'kasir';
+      primaryLabel = 'Terima Cucian';
+      primaryIcon = 'plus';
+      counts.tracking = (d.orders || []).filter((o) => o.status !== 'Selesai / Diambil').length;
+    } else if (app === 'apotek') {
+      primaryTab = 'kasir';
+      primaryLabel = 'Kasir & Resep';
+      primaryIcon = 'shopping-bag';
+      const lowOrEd = (d.medicines || []).filter((m) => {
+        if (Number(m.stock || 0) <= 10) return true;
+        if (m.exp_date) {
+          const diff = Math.ceil((new Date(m.exp_date + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+          if (diff <= 90) return true;
+        }
+        return false;
+      }).length;
+      counts.obat = lowOrEd;
+    } else if (app === 'klinik') {
+      primaryTab = 'antrean';
+      primaryLabel = 'Antrean Baru';
+      primaryIcon = 'user-plus';
+      counts.antrean = (d.visits || []).filter((v) => v.status === 'Menunggu' || v.status === 'Diperiksa').length;
+    } else if (app === 'bengkel') {
+      primaryTab = 'wo';
+      primaryLabel = 'Work Order';
+      primaryIcon = 'wrench';
+      counts.tracking = (d.orders || []).filter((o) => o.status !== 'Selesai / Diambil').length;
+      counts.stok = (d.parts || []).filter((p) => Number(p.stock || 0) <= 5).length;
+    }
+    return { counts, primaryTab, primaryLabel, primaryIcon };
   }
 
   function renderTenantWorkspace(root) {
@@ -4130,16 +5112,24 @@
 
     const mod = getAppModule(tenant.app_type);
     const meta = BUKAS_CONFIG.appMeta[tenant.app_type] || BUKAS_CONFIG.appMeta.sekolah;
+    syncSeoMeta({
+      title: `${tenant.name} — ${meta.label} | mdigi.my.id`,
+      description: `${tenant.name} menggunakan ${meta.label} dari mdigi.my.id — ${meta.tagline}.`,
+    });
     const navItems = mod && typeof mod.getNavItems === 'function' ? mod.getNavItems(STATE.role, tenant) : [];
     const activeRoleObj = meta.roles.find((r) => r.id === STATE.role) || meta.roles[0];
+    const activeNavItem = navItems.find((n) => n.id === STATE.activeTab) || navItems[0] || { id: 'dashboard', label: 'Beranda' };
     const isReadOnlyRole =
       !API.hasPermission(tenant.app_type, STATE.role, 'can_edit', tenant) &&
       !(tenant.app_type === 'sekolah' && STATE.role === 'wali');
 
+    const navMeta = getTenantNavMeta(tenant);
+    const canQuickPrimary = !isReadOnlyRole && navMeta.primaryTab && navItems.some((n) => n.id === navMeta.primaryTab);
+
     const safeWorkspaceLogo = sanitizeLogoUrl(tenant.settings && tenant.settings.logo);
     const logoBlock = safeWorkspaceLogo
-      ? `<img src="${escapeHtml(safeWorkspaceLogo)}" alt="${escapeHtml(tenant.name)}" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0" />`
-      : `<div class="w-10 h-10 rounded-lg bg-slate-900 text-cyan-400 font-display font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(
+      ? `<img src="${escapeHtml(safeWorkspaceLogo)}" alt="${escapeHtml(tenant.name)}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />`
+      : `<div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(
           tenant.name.slice(0, 2).toUpperCase()
         )}</div>`;
 
@@ -4148,11 +5138,11 @@
         ? `
           <div class="rounded-xl border border-amber-300 bg-amber-50 p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Masa Tenggang</span>
-              <span class="font-mono text-xs font-bold text-amber-800">Sisa ${status.days} hr</span>
+              <span class="text-[11px] font-bold text-amber-800">Masa Tenggang</span>
+              <span class="font-mono text-xs font-bold text-amber-800 tabular-nums">Sisa ${status.days} hr</span>
             </div>
             <div class="text-xs text-amber-900 leading-snug">
-              Langganan aktif berakhir ${formatDateID(tenant.expired_date)}.
+              Berakhir ${formatDateID(tenant.expired_date)}.
             </div>
             <button type="button" data-open-renew class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors">
               <i data-lucide="zap" class="w-3.5 h-3.5"></i>
@@ -4161,14 +5151,14 @@
           </div>
         `
         : `
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
+          <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-slate-700">Langganan Penuh</span>
-              <span class="font-mono font-bold text-emerald-700">Sisa ${status.days} hr</span>
+              <span class="font-semibold text-slate-700">Langganan Aktif</span>
+              <span class="font-mono font-bold text-emerald-700 tabular-nums">Sisa ${status.days} hr</span>
             </div>
-            <div class="text-[11px] text-slate-500">Aktif s.d. ${formatDateID(tenant.expired_date)}</div>
-            <button type="button" data-open-renew class="text-[11px] font-semibold text-cyan-700 hover:text-cyan-800 inline-flex items-center gap-1 pt-0.5">
-              Perpanjang Masa Aktif
+            <div class="text-[11px] text-slate-500">s.d. ${formatDateID(tenant.expired_date)}</div>
+            <button type="button" data-open-renew class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 pt-0.5">
+              Perpanjang
               <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
             </button>
           </div>
@@ -4178,39 +5168,65 @@
       navItems
         .map((item) => {
           const isActive = item.id === STATE.activeTab;
+          const cnt = navMeta.counts[item.id] || 0;
           return `
-            <button type="button" data-tenant-tab="${item.id}" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
+            <button type="button" data-tenant-tab="${item.id}" class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors text-left ${
               isActive
-                ? 'bg-slate-900 text-white font-semibold'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-emerald-50 text-emerald-800 font-semibold'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
             }">
-              <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-cyan-400' : 'text-slate-400'}"></i>
-              <span class="truncate">${escapeHtml(item.label)}</span>
+              <span class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-emerald-600' : 'text-slate-400'}"></i>
+                <span class="truncate">${escapeHtml(item.label)}</span>
+              </span>
+              ${
+                cnt > 0
+                  ? `<span class="font-mono text-xs font-bold tabular-nums shrink-0 ${isActive ? 'text-emerald-700' : 'text-amber-600'}">${cnt}</span>`
+                  : ''
+              }
             </button>
           `;
         })
         .join('');
 
+    // Mobile bottom bar items (up to 4 primary tabs + "Menu" drawer button if >4)
+    const mobileBarItems = navItems.slice(0, navItems.length > 5 ? 4 : 5);
+    const hasMoreMobileItems = navItems.length > 5;
+    const shortNavLabel = (label) => {
+      const cleaned = String(label || '').split(/[\s&/]+/)[0];
+      return cleaned.length > 10 ? cleaned.slice(0, 9) + '.' : cleaned;
+    };
+
     root.innerHTML = `
-      <div class="flex-1 flex bg-slate-50 min-h-[calc(100vh-46px)]">
-        <!-- DESKTOP SIDEBAR -->
-        <aside class="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200 shrink-0 no-print">
-          <div class="p-4 border-b border-slate-200 flex items-center gap-3">
+      <div class="flex-1 flex bg-[#F5F6F8] min-h-screen">
+        <!-- DESKTOP SIDEBAR (Tokopedia / Shopee Seller Center Style) -->
+        <aside class="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200/90 shrink-0 no-print">
+          <div class="p-4 border-b border-slate-100 flex items-center gap-3">
             ${logoBlock}
             <div class="min-w-0">
               <div class="font-display font-bold text-sm text-slate-900 truncate">${escapeHtml(tenant.name)}</div>
-              <div class="font-mono text-[11px] text-cyan-700 truncate">${escapeHtml(tenant.subdomain)}.mdigi.my.id</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(meta.label)}</div>
             </div>
           </div>
 
-          <div class="px-3 pt-3 pb-1">
-            <div class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(meta.label)}</div>
-          </div>
-          <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
+          ${
+            canQuickPrimary
+              ? `
+            <div class="px-3 pt-3.5 pb-1">
+              <button type="button" data-tenant-tab="${navMeta.primaryTab}" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap">
+                <i data-lucide="${navMeta.primaryIcon}" class="w-4 h-4"></i>
+                ${escapeHtml(navMeta.primaryLabel)}
+              </button>
+            </div>
+          `
+              : ''
+          }
+
+          <nav class="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
             ${renderNavList()}
           </nav>
 
-          <div class="p-3 border-t border-slate-200">
+          <div class="p-3 border-t border-slate-100">
             ${subCardHtml}
           </div>
         </aside>
@@ -4222,22 +5238,22 @@
           <div class="fixed inset-0 z-50 lg:hidden flex no-print">
             <div class="fixed inset-0 bg-slate-900/50" id="mobile-drawer-backdrop"></div>
             <div class="relative w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl">
-              <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   ${logoBlock}
                   <div class="min-w-0">
                     <div class="font-display font-bold text-sm text-slate-900 truncate">${escapeHtml(tenant.name)}</div>
-                    <div class="font-mono text-[11px] text-cyan-700 truncate">${escapeHtml(tenant.subdomain)}.mdigi.my.id</div>
+                    <div class="font-mono text-[11px] text-slate-500 truncate">${escapeHtml(tenant.subdomain)}.mdigi.my.id</div>
                   </div>
                 </div>
-                <button type="button" id="mobile-drawer-close" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100">
+                <button type="button" id="mobile-drawer-close" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup menu">
                   <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
               <nav class="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
                 ${renderNavList()}
               </nav>
-              <div class="p-3 border-t border-slate-200">
+              <div class="p-3 border-t border-slate-100">
                 ${subCardHtml}
               </div>
             </div>
@@ -4248,39 +5264,43 @@
 
         <!-- MAIN WORKSPACE COLUMN -->
         <div class="flex-1 min-w-0 flex flex-col">
-          <!-- Workspace Sub-Header -->
-          <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+          <!-- Sticky Seller-Center Header -->
+          <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 no-print">
             <div class="flex items-center gap-3 min-w-0">
-              <button type="button" id="mobile-nav-open-btn" class="lg:hidden p-2 -ml-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50" aria-label="Buka navigasi">
+              <button type="button" id="mobile-nav-open-btn" class="lg:hidden p-2 -ml-1 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0" aria-label="Buka navigasi">
                 <i data-lucide="menu" class="w-4 h-4"></i>
               </button>
               <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-display font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(tenant.name)}</span>
-                  <span class="text-slate-300">·</span>
-                  <span class="text-xs font-semibold ${meta.colorText}">${escapeHtml(meta.label)}</span>
+                <div class="flex items-center gap-1.5 text-sm min-w-0">
+                  <span class="font-display font-bold text-slate-900 truncate">${escapeHtml(tenant.name)}</span>
+                  <span class="text-slate-300 shrink-0">/</span>
+                  <span class="font-semibold text-emerald-700 truncate">${escapeHtml(activeNavItem.label)}</span>
                 </div>
-                <div class="text-xs text-slate-500">
+                <div class="text-[11px] text-slate-500 truncate">
                   ${
                     SESSION.tenantUsers[tenant.id] && !SESSION.tenantUsers[tenant.id].isDemo
-                      ? `Akun: <strong class="text-slate-700">${escapeHtml(SESSION.tenantUsers[tenant.id].name)}</strong> · `
+                      ? `${escapeHtml(SESSION.tenantUsers[tenant.id].name)} · `
                       : ''
-                  }Peran Aktif: <strong class="text-slate-700">${escapeHtml(activeRoleObj.label)}</strong> · Rekening: ${escapeHtml(tenant.settings.bank_account || '-')}
+                  }${escapeHtml(activeRoleObj.label)} · ${escapeHtml(tenant.subdomain)}.mdigi.my.id
                 </div>
               </div>
             </div>
 
-            <div class="flex items-center gap-3 shrink-0">
-              <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-                QRIS 0% Potongan Aktif
-              </span>
-              <button type="button" id="tenant-logout-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 hover:text-rose-700 transition-colors whitespace-nowrap shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
+              ${
+                canQuickPrimary && STATE.activeTab !== navMeta.primaryTab
+                  ? `<button type="button" data-tenant-tab="${navMeta.primaryTab}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+                      <i data-lucide="${navMeta.primaryIcon}" class="w-3.5 h-3.5"></i>
+                      ${escapeHtml(navMeta.primaryLabel)}
+                    </button>`
+                  : ''
+              }
+              <button type="button" id="tenant-logout-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 hover:text-rose-700 transition-colors whitespace-nowrap shrink-0">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                <span>Keluar</span>
+                <span class="hidden sm:inline">Keluar</span>
               </button>
             </div>
-          </div>
+          </header>
 
           ${renderAnnouncementStrip(API.getPlatformConfig())}
 
@@ -4288,15 +5308,14 @@
           ${
             status.code === 'warning'
               ? `
-            <div class="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
-              <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-900">
+            <div class="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 no-print">
+              <div class="flex items-center gap-2 text-xs text-amber-900">
                 <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
                 <span>
-                  <strong>Peringatan Masa Langganan:</strong> Langganan untuk <strong>${escapeHtml(tenant.name)}</strong> tersisa <strong>${status.days} hari</strong> (berakhir ${formatDateID(tenant.expired_date)}). Segera perpanjang agar aplikasi tidak terkunci.
+                  <strong>Masa aktif tersisa ${status.days} hari</strong> (berakhir ${formatDateID(tenant.expired_date)}). Perpanjang agar akses tidak terkunci.
                 </span>
               </div>
-              <button type="button" data-open-renew class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors whitespace-nowrap shrink-0">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+              <button type="button" data-open-renew class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors whitespace-nowrap shrink-0">
                 Perpanjang via QRIS / WA
               </button>
             </div>
@@ -4304,21 +5323,47 @@
               : ''
           }
 
-          <!-- Banner Khusus Mode Read-Only (berdasarkan centang izin edit user role) -->
+          <!-- Banner Khusus Mode Read-Only -->
           ${
             isReadOnlyRole
               ? `
-            <div class="bg-cyan-50 border-b border-cyan-200 px-4 sm:px-6 py-2.5 flex items-center gap-2 text-xs text-cyan-900 no-print">
-              <i data-lucide="eye" class="w-4 h-4 text-cyan-700 shrink-0"></i>
-              <span><strong>Mode Read-Only (${escapeHtml(activeRoleObj.label)}):</strong> Anda dapat memantau data, grafik, dan mencetak laporan PDF tanpa mengubah atau menghapus transaksi.</span>
+            <div class="bg-cyan-50 border-b border-cyan-200 px-4 sm:px-6 py-2 flex items-center gap-2 text-xs text-cyan-900 no-print">
+              <i data-lucide="eye" class="w-3.5 h-3.5 text-cyan-700 shrink-0"></i>
+              <span><strong>Mode Pantau (${escapeHtml(activeRoleObj.label)}):</strong> Anda dapat melihat seluruh data, grafik, dan cetak laporan PDF.</span>
             </div>
           `
               : ''
           }
 
           <!-- Active Module Content Container -->
-          <div id="tenant-module-content" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto"></div>
+          <main id="tenant-module-content" class="flex-1 p-4 sm:p-6 pb-24 lg:pb-8 max-w-[1400px] w-full mx-auto"></main>
         </div>
+
+        <!-- MOBILE BOTTOM TAB BAR (Familiar Indonesian Online Shop App UX) -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-white/95 backdrop-blur border-t border-slate-200 px-1 flex items-center justify-around no-print" aria-label="Navigasi Utama">
+          ${mobileBarItems
+            .map((item) => {
+              const isActive = item.id === STATE.activeTab;
+              return `
+                <button type="button" data-tenant-tab="${item.id}" class="flex-1 flex flex-col items-center justify-center gap-1 py-1.5 rounded-lg transition-colors min-w-0 ${
+                  isActive ? 'text-emerald-600' : 'text-slate-500'
+                }">
+                  <i data-lucide="${item.icon}" class="w-5 h-5 shrink-0"></i>
+                  <span class="text-[10px] font-semibold truncate max-w-[64px]">${escapeHtml(shortNavLabel(item.label))}</span>
+                </button>
+              `;
+            })
+            .join('')}
+          ${
+            hasMoreMobileItems
+              ? `
+            <button type="button" id="mobile-bottom-more-btn" class="flex-1 flex flex-col items-center justify-center gap-1 py-1.5 rounded-lg text-slate-500 min-w-0">
+              <i data-lucide="grid-2x2" class="w-5 h-5 shrink-0"></i>
+              <span class="text-[10px] font-semibold">Lainnya</span>
+            </button>`
+              : ''
+          }
+        </nav>
       </div>
     `;
 
@@ -4344,13 +5389,15 @@
       });
     }
 
+    const openDrawerHandler = () => {
+      STATE.mobileNavOpen = true;
+      renderTenantWorkspace(root);
+    };
     const openDrawer = document.getElementById('mobile-nav-open-btn');
-    if (openDrawer) {
-      openDrawer.addEventListener('click', () => {
-        STATE.mobileNavOpen = true;
-        renderTenantWorkspace(root);
-      });
-    }
+    if (openDrawer) openDrawer.addEventListener('click', openDrawerHandler);
+    const mobileMoreBtn = document.getElementById('mobile-bottom-more-btn');
+    if (mobileMoreBtn) mobileMoreBtn.addEventListener('click', openDrawerHandler);
+
     const closeDrawer = document.getElementById('mobile-drawer-close');
     if (closeDrawer) {
       closeDrawer.addEventListener('click', () => {
@@ -4890,6 +5937,7 @@
   }
 
   function renderAll() {
+    clearLandingBannerTimer();
     ChartRegistry.destroyAll();
     renderSimTopbar();
     const root = document.getElementById('app-root');

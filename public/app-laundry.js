@@ -284,117 +284,69 @@
       const readyCount = orders.filter((o) => o.status === 'Siap Diambil').length;
       const countByStatus = LAUNDRY_STATUSES.map((st) => orders.filter((o) => o.status === st).length);
 
-      container.innerHTML = `
-        <div class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Dashboard Operasional Laundry</h2>
-              <p class="text-sm text-slate-500 mt-0.5">Pantau omzet kiloan &amp; satuan, piutang belum lunas, dan status antrean cuci hingga siap ambil.</p>
-            </div>
-            ${
-              !isOperator
-                ? `<button type="button" id="lnd-goto-kasir" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 whitespace-nowrap shrink-0">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    Terima Cucian Baru
-                  </button>`
-                : ''
-            }
-          </div>
+      const unpaidOrdersCount = orders.filter((o) => Number(o.total) - Number(o.paid) > 0).length;
+      const activeListHtml =
+        activeOrders.length === 0
+          ? ''
+          : activeOrders
+              .slice(0, 6)
+              .map((o) => {
+                const rem = Math.max(0, Number(o.total) - Number(o.paid));
+                return `
+                  <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(o.customer_name)} <span class="font-mono text-xs text-slate-400 font-normal">· ${escapeHtml(o.order_no)}</span></div>
+                      <div class="text-xs text-slate-500 truncate">${escapeHtml(o.status)} · ${(o.items || []).map((i) => `${escapeHtml(i.service_name)} (${formatQtyUnit(i.qty, i.unit)})`).join(', ')}</div>
+                    </div>
+                    <div class="text-right shrink-0 flex items-center gap-2.5">
+                      <span class="font-mono text-xs font-bold tabular-nums ${rem > 0 ? 'text-amber-600' : 'text-emerald-700'}">${rem > 0 ? formatRp(rem) : 'LUNAS'}</span>
+                      <button type="button" data-dash-wa="${o.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA
+                      </button>
+                    </div>
+                  </div>`;
+              })
+              .join('');
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Omzet Bulan Ini</div>
-              <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${formatRp(omzetBulan)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">Dari ${orders.length} nota cucian terdaftar</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Cucian Masuk Hari Ini</div>
-              <div class="font-mono text-2xl font-bold text-cyan-700 tabular-nums mt-2">${totalKgToday.toFixed(1)} kg</div>
-              <div class="text-xs text-slate-500 mt-1.5">${ordersToday.length} nota masuk (${formatDateID(today)})</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Piutang (DP / Bayar Nanti)</div>
-              <div class="font-mono text-2xl font-bold ${totalPiutang > 0 ? 'text-amber-600' : 'text-emerald-600'} tabular-nums mt-2">${formatRp(totalPiutang)}</div>
-              <div class="text-xs text-slate-500 mt-1.5">${orders.filter((o) => Number(o.total) - Number(o.paid) > 0).length} nota menunggu pelunasan</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Cucian Dalam Proses</div>
-              <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${activeOrders.length} nota</div>
-              <div class="text-xs ${readyCount > 0 ? 'text-emerald-700 font-semibold' : 'text-slate-500'} mt-1.5">${readyCount} nota sudah siap diambil</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-display font-bold text-sm text-slate-900 mb-1">Status Antrean Cucian</h3>
-              <p class="text-xs text-slate-500 mb-4">Distribusi nota dari masuk timbangan sampai diambil pelanggan.</p>
-              <div class="h-56">
-                <canvas id="lnd-status-chart"></canvas>
-              </div>
-            </div>
-
-            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
-              <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-                <div>
-                  <h3 class="font-display font-bold text-sm text-slate-900">Cucian Aktif &amp; Siap Diambil</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Klik tombol WA untuk mengabari pelanggan saat cucian siap.</p>
-                </div>
-                <button type="button" id="lnd-goto-tracking" class="text-xs font-semibold text-cyan-700 hover:text-cyan-800 whitespace-nowrap">
-                  Buka Tracking →
-                </button>
-              </div>
-              <div class="overflow-x-auto flex-1">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
-                    <tr>
-                      <th class="py-3 px-4">Nota &amp; Pelanggan</th>
-                      <th class="py-3 px-4">Status</th>
-                      <th class="py-3 px-4 text-right">Sisa Bayar</th>
-                      <th class="py-3 px-4 text-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${
-                      activeOrders.length === 0
-                        ? `<tr><td colspan="4" class="py-8 text-center text-slate-400">Semua cucian sudah selesai diambil.</td></tr>`
-                        : activeOrders
-                            .map((o) => {
-                              const rem = Math.max(0, Number(o.total) - Number(o.paid));
-                              const stColor =
-                                o.status === 'Siap Diambil'
-                                  ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                                  : o.status === 'Setrika & Packing'
-                                  ? 'text-cyan-700 bg-cyan-50 border-cyan-200'
-                                  : 'text-amber-700 bg-amber-50 border-amber-200';
-                              return `
-                                <tr class="hover:bg-slate-50/70">
-                                  <td class="py-3 px-4">
-                                    <div class="font-bold text-slate-900">${escapeHtml(o.customer_name)} <span class="font-mono text-slate-400 font-normal">· ${escapeHtml(o.order_no)}</span></div>
-                                    <div class="text-slate-500 mt-0.5">${(o.items || []).map((i) => `${escapeHtml(i.service_name)} (${formatQtyUnit(i.qty, i.unit)})`).join(', ')}</div>
-                                  </td>
-                                  <td class="py-3 px-4 whitespace-nowrap">
-                                    <span class="inline-flex px-2 py-0.5 rounded border text-[11px] font-semibold ${stColor}">${escapeHtml(o.status)}</span>
-                                  </td>
-                                  <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap ${rem > 0 ? 'text-amber-600' : 'text-emerald-700'}">
-                                    ${rem > 0 ? formatRp(rem) : 'LUNAS'}
-                                  </td>
-                                  <td class="py-3 px-4 text-right whitespace-nowrap">
-                                    <button type="button" data-dash-wa="${o.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">
-                                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA
-                                    </button>
-                                  </td>
-                                </tr>
-                              `;
-                            })
-                            .join('')
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      UI.renderSellerDashboard(container, {
+        title: `Beranda Laundry — ${tenant.name}`,
+        subtitle: `${activeOrders.length} cucian aktif · ${totalKgToday.toFixed(1)} kg masuk hari ini`,
+        primaryAction: !isOperator ? { id: 'lnd-goto-kasir', label: 'Terima Cucian', icon: 'plus', tab: 'kasir' } : null,
+        todoTitle: 'Status Cucian Hari Ini',
+        todos: [
+          { label: 'Sedang Diproses', value: activeOrders.length, tone: activeOrders.length > 0 ? 'cyan' : 'neutral', tab: 'tracking', hint: 'Cuci & setrika' },
+          { label: 'Siap Diambil', value: readyCount, tone: readyCount > 0 ? 'emerald' : 'neutral', tab: 'tracking', hint: 'Kabari via WA' },
+          { label: 'Menunggu Pelunasan', value: unpaidOrdersCount, tone: unpaidOrdersCount > 0 ? 'amber' : 'emerald', tab: 'tracking', hint: formatRp(totalPiutang) },
+          { label: 'Masuk Hari Ini', value: `${ordersToday.length} Nota`, tone: 'neutral', tab: 'kasir', hint: `${totalKgToday.toFixed(1)} kg` },
+        ],
+        shortcuts: !isOperator
+          ? [
+              { label: 'Terima Cucian', sub: 'Timbang & Nota', icon: 'scale', tab: 'kasir', accent: 'bg-emerald-50 text-emerald-700' },
+              { label: 'Tracking Cuci', sub: `${activeOrders.length} aktif`, icon: 'list-checks', tab: 'tracking', accent: 'bg-cyan-50 text-cyan-700' },
+              { label: 'Tarif Layanan', sub: 'Kiloan & Satuan', icon: 'tags', tab: 'layanan', accent: 'bg-slate-100 text-slate-700' },
+              { label: 'Arus Kas', sub: 'Kas & Pengeluaran', icon: 'wallet', tab: 'aruskas', accent: 'bg-amber-50 text-amber-700' },
+            ]
+          : [],
+        kpis: [
+          { label: 'Omzet Bulan Ini', value: formatRp(omzetBulan), sub: `${orders.length} nota cucian`, tone: 'neutral' },
+          { label: 'Cucian Masuk Hari Ini', value: `${totalKgToday.toFixed(1)} kg`, sub: `${ordersToday.length} nota (${formatDateID(today)})`, tone: 'cyan' },
+          { label: 'Piutang Belum Lunas', value: formatRp(totalPiutang), sub: `${unpaidOrdersCount} nota menunggu lunas`, tone: totalPiutang > 0 ? 'amber' : 'emerald' },
+          { label: 'Cucian Siap Diambil', value: `${readyCount} Nota`, sub: `${activeOrders.length} total dalam proses`, tone: readyCount > 0 ? 'emerald' : 'neutral' },
+        ],
+        chart: {
+          id: 'lnd-status-chart',
+          title: 'Distribusi Status Antrean Cucian',
+          subtitle: 'Jumlah nota dari timbangan hingga selesai diambil',
+        },
+        list: {
+          title: 'Cucian Aktif & Siap Diambil',
+          subtitle: 'Klik WA untuk kabari pelanggan',
+          actionLabel: 'Buka Tracking →',
+          actionTab: 'tracking',
+          emptyText: 'Semua cucian sudah selesai diambil.',
+          bodyHtml: activeListHtml,
+        },
+      });
 
       refreshIcons();
 

@@ -27,6 +27,15 @@
   const SAMPLE_STATIC_QRIS_LAUNDRY =
     '00020101021126610014COM.GO-JEK.WWW01189360091430000554040210G0000554040303UMI51440014ID.CO.QRIS.WWW0215ID10230005544040303UMI5204721053033605802ID5920BERSIH KILAT LAUNDRY6009TANGERANG61051511162070703A016304';
 
+  const SAMPLE_STATIC_QRIS_APOTEK =
+    '00020101021126610014COM.GO-JEK.WWW01189360091430000445050210G0000445050303UMI51440014ID.CO.QRIS.WWW0215ID10230004455050303UMI5204591253033605802ID5920APOTEK SEHAT SENTOSA6005BOGOR61051611162070703A016304';
+
+  const SAMPLE_STATIC_QRIS_KLINIK =
+    '00020101021126610014COM.GO-JEK.WWW01189360091430000336060210G0000336060303UMI51440014ID.CO.QRIS.WWW0215ID10230003366060303UMI5204801153033605802ID5918KLINIK BUNDA SEHAT6008SEMARANG61055011162070703A016304';
+
+  const SAMPLE_STATIC_QRIS_BENGKEL =
+    '00020101021126610014COM.GO-JEK.WWW01189360091430000227070210G0000227070303UMI51440014ID.CO.QRIS.WWW0215ID10230002277070303UMI5204753853033605802ID5917BENGKEL MAJU JAYA6008SURABAYA61056011162070703A016304';
+
   // Helper date generators relative to today so demo statuses always match requirements
   function offsetDateISO(daysDelta) {
     const d = new Date();
@@ -411,10 +420,15 @@
           : '';
       return {
         hero: base + '/src/assets/images/hero_bukas_workspace_1795599390294.jpg',
+        bannerApotekKlinik: base + '/src/assets/images/banner_apotek_klinik_1795718222063.jpg',
+        bannerBengkelUmkm: base + '/src/assets/images/banner_bengkel_umkm_1795718223657.jpg',
         sekolah: base + '/src/assets/images/app_bukas_sekolah_1795599391355.jpg',
         percetakan: base + '/src/assets/images/app_bukas_percetakan_1795599391421.jpg',
         toko: base + '/src/assets/images/app_bukas_toko_1795599393658.jpg',
         laundry: base + '/src/assets/images/app_bukas_laundry_1795604524155.jpg',
+        apotek: base + '/src/assets/images/app_bukas_apotek_1795716801815.jpg',
+        klinik: base + '/src/assets/images/app_bukas_klinik_1795716802790.jpg',
+        bengkel: base + '/src/assets/images/app_bukas_bengkel_1795716803014.jpg',
       };
     })(),
 
@@ -468,6 +482,42 @@
           { id: 'operator', label: 'Operator Cuci & Setrika' },
         ],
       },
+      apotek: {
+        label: 'mdigi Apotek',
+        short: 'Apotek',
+        tagline: 'Kasir Obat Bebas & Resep Dokter, Pantau Batch & Kedaluwarsa (ED), Etiket WA',
+        colorText: 'text-teal-700',
+        colorBg: 'bg-teal-50',
+        demoTenantId: 'tenant-apotek-sehat',
+        roles: [
+          { id: 'apoteker', label: 'Apoteker / Owner' },
+          { id: 'kasir', label: 'Kasir / TTK' },
+        ],
+      },
+      klinik: {
+        label: 'mdigi Klinik & Bidan',
+        short: 'Klinik & Bidan',
+        tagline: 'Antrean Pasien, Rekam Medis Ringan Dokter/Bidan, Jadwal Kontrol WA & Kasir',
+        colorText: 'text-indigo-700',
+        colorBg: 'bg-indigo-50',
+        demoTenantId: 'tenant-klinik-bunda',
+        roles: [
+          { id: 'dokter', label: 'Dokter / Bidan Owner' },
+          { id: 'resepsionis', label: 'Admin / Pendaftaran' },
+        ],
+      },
+      bengkel: {
+        label: 'mdigi Bengkel',
+        short: 'Bengkel',
+        tagline: 'Kasir Work Order (No. Pol), Stok Sparepart & Oli, Tracking Mekanik & Garansi',
+        colorText: 'text-amber-700',
+        colorBg: 'bg-amber-50',
+        demoTenantId: 'tenant-bengkel-maju',
+        roles: [
+          { id: 'admin', label: 'Admin / Service Advisor' },
+          { id: 'mekanik', label: 'Mekanik' },
+        ],
+      },
     },
 
     platformRoles: [
@@ -489,7 +539,7 @@
           { id: 'overview', label: 'Ringkasan Platform & MRR', group: 'Operasional' },
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang, Kunci)', group: 'Operasional' },
           { id: 'affiliate', label: 'Program Affiliate & Cairkan Komisi', group: 'Operasional' },
-          { id: 'catalog', label: 'Harga & Katalog 4 Aplikasi', group: 'Pengaturan' },
+          { id: 'catalog', label: 'Harga & Katalog 7 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -570,6 +620,60 @@
         ],
         lockedCells: { admin: ['pengaturan'] },
       },
+      apotek: {
+        label: 'mdigi Apotek',
+        desc: 'Centang menu dan izin akses untuk Apoteker/Owner dan Kasir/TTK.',
+        roles: [
+          { id: 'apoteker', label: 'Apoteker / Owner' },
+          { id: 'kasir', label: 'Kasir / TTK' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Apotek & Alert ED', group: 'Menu' },
+          { id: 'kasir', label: 'Kasir Obat OTC & Tebus Resep', group: 'Menu' },
+          { id: 'obat', label: 'Stok Obat, Batch & Kedaluwarsa', group: 'Menu' },
+          { id: 'riwayat', label: 'Riwayat Penjualan & Resep', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Apotek & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input Transaksi & Ubah Stok', group: 'Hak Aksi' },
+        ],
+        lockedCells: { apoteker: ['pengaturan'] },
+      },
+      klinik: {
+        label: 'mdigi Klinik & Bidan',
+        desc: 'Centang menu dan izin akses untuk Dokter/Bidan Owner dan Admin Pendaftaran.',
+        roles: [
+          { id: 'dokter', label: 'Dokter / Bidan' },
+          { id: 'resepsionis', label: 'Admin / Pendaftaran' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Klinik & Kontrol', group: 'Menu' },
+          { id: 'antrean', label: 'Antrean, Pemeriksaan RM & Kasir', group: 'Menu' },
+          { id: 'pasien', label: 'Data Pasien & Riwayat RM', group: 'Menu' },
+          { id: 'tindakan', label: 'Tarif Tindakan, Poli & Obat', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Klinik & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input RM & Transaksi', group: 'Hak Aksi' },
+        ],
+        lockedCells: { dokter: ['pengaturan'] },
+      },
+      bengkel: {
+        label: 'mdigi Bengkel',
+        desc: 'Centang menu dan izin akses untuk Admin/Service Advisor dan Mekanik.',
+        roles: [
+          { id: 'admin', label: 'Admin / Advisor' },
+          { id: 'mekanik', label: 'Mekanik' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Bengkel', group: 'Menu' },
+          { id: 'wo', label: 'Kasir Work Order (WO) Servis', group: 'Menu' },
+          { id: 'tracking', label: 'Tracking Servis & Pelunasan', group: 'Menu' },
+          { id: 'stok', label: 'Jasa Servis & Stok Sparepart', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Bengkel & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input WO & Update Status', group: 'Hak Aksi' },
+        ],
+        lockedCells: { admin: ['pengaturan'] },
+      },
     },
 
     defaultRolePermissions: {
@@ -594,6 +698,18 @@
       laundry: {
         admin: { dashboard: true, kasir: true, tracking: true, layanan: true, aruskas: true, pengaturan: true, can_edit: true },
         operator: { dashboard: true, kasir: false, tracking: true, layanan: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      apotek: {
+        apoteker: { dashboard: true, kasir: true, obat: true, riwayat: true, aruskas: true, pengaturan: true, can_edit: true },
+        kasir: { dashboard: false, kasir: true, obat: false, riwayat: true, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      klinik: {
+        dokter: { dashboard: true, antrean: true, pasien: true, tindakan: true, aruskas: true, pengaturan: true, can_edit: true },
+        resepsionis: { dashboard: true, antrean: true, pasien: true, tindakan: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      bengkel: {
+        admin: { dashboard: true, wo: true, tracking: true, stok: true, aruskas: true, pengaturan: true, can_edit: true },
+        mekanik: { dashboard: true, wo: false, tracking: true, stok: false, aruskas: false, pengaturan: false, can_edit: true },
       },
     },
 
@@ -622,7 +738,7 @@
       percetakan: {
         plan: 'Langganan Penuh',
         audience: 'Untuk usaha digital printing, sablon & percetakan',
-        monthly: 29000,
+        monthly: 49000,
         limit: 'Semua Fitur · Unlimited Nota',
         demoTitle: 'Bintang Digital Printing (5 bahan, 4 order)',
         demoHighlights: [
@@ -643,7 +759,7 @@
       toko: {
         plan: 'Langganan Penuh',
         audience: 'Untuk toko sembako, warung, retail & minimarket',
-        monthly: 29000,
+        monthly: 39000,
         limit: 'Semua Fitur · Unlimited Produk & Stok',
         demoTitle: 'Toko Sembako Berkah (8 produk, riwayat POS)',
         demoHighlights: [
@@ -664,7 +780,7 @@
       laundry: {
         plan: 'Langganan Penuh',
         audience: 'Untuk laundry kiloan, express, satuan & sepatu',
-        monthly: 29000,
+        monthly: 49000,
         limit: 'Semua Fitur · Unlimited Nota Cucian',
         demoTitle: 'Bersih Kilat Laundry (6 layanan, 4 nota)',
         demoHighlights: [
@@ -680,6 +796,69 @@
           'Fleksibel bayar Lunas, DP, atau Bayar Saat Ambil (QRIS 0%)',
           'Kabari pelanggan 1-klik ke WA saat cucian siap diambil',
           'Cetak nota Thermal 58mm/A5, peran Operator & Arus Kas BKU',
+        ],
+      },
+      apotek: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk apotek mandiri, toko obat & farmasi lokal',
+        monthly: 69000,
+        limit: 'Semua Fitur · Unlimited SKU Obat & Resep',
+        demoTitle: 'Apotek Sehat Sentosa (7 obat, alert ED & resep)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Uji kasir obat bebas (OTC) & tebus resep dokter + jasa racik',
+          'Pantau peringatan otomatis obat mendekati kedaluwarsa (ED)',
+          'Cetak struk 58mm + salinan resep A5 & kirim aturan pakai WA',
+        ],
+        features: [
+          'SKU obat, alkes & transaksi penjualan tanpa batas (Unlimited)',
+          'Mode kasir Penjualan Bebas (OTC) & Tebus Resep + embalase',
+          'Kontrol nomor batch & peringatan otomatis obat hampir/lewat ED',
+          'Pemotongan stok otomatis, estimasi laba & QRIS Dinamis 0%',
+          'Cetak struk Thermal 58mm, Salinan Resep A5 & aturan pakai WA',
+          'Peran terpisah Apoteker/Owner & Kasir TTK + Arus Kas BKU',
+        ],
+      },
+      klinik: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk klinik pratama, praktek dokter umum & bidan (PMB)',
+        monthly: 69000,
+        limit: 'Semua Fitur · Unlimited Pasien & Rekam Medis',
+        demoTitle: 'Klinik & PMB Bunda Sehat (4 pasien, antrean & RM)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Uji pendaftaran antrean Poli Umum, KIA Bidan, KB & Imunisasi',
+          'Catat TTV, diagnosa, resep ringan & jadwal kontrol berikutnya',
+          'Cetak kwitansi medis 58mm/A5 & kirim pengingat kontrol WA',
+        ],
+        features: [
+          'Database pasien (No. RM) & riwayat kunjungan tanpa batas',
+          'Antrean pasien lintas Poli Umum, KIA/Bidan, KB & Imunisasi',
+          'Rekam medis ringan (Keluhan, TTV, Diagnosa, Terapi & Alergi)',
+          'Kasir tindakan + obat klinik dengan QRIS Dinamis 0% potongan',
+          'Pengingat jadwal kontrol 1-klik ke WhatsApp & cetak kwitansi A5',
+          'Peran Dokter/Bidan Owner & Admin Pendaftaran + Arus Kas BKU',
+        ],
+      },
+      bengkel: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk bengkel motor, mobil, ganti oli & servis kendaraan',
+        monthly: 39000,
+        limit: 'Semua Fitur · Unlimited Work Order & Sparepart',
+        demoTitle: 'Bengkel Maju Jaya Motor (5 sparepart, 4 WO aktif)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Uji kasir Work Order (No. Polisi, KM, Mekanik, Jasa + Part)',
+          'Pantau tracking 5 tahap servis & kabari WA saat unit selesai',
+          'Cetak nota servis + garansi 58mm/A5 & pelunasan QRIS Dinamis',
+        ],
+        features: [
+          'Work Order (WO), jasa servis & stok sparepart tanpa batas',
+          'Catat No. Polisi, tipe kendaraan, odometer KM, mekanik & garansi',
+          'Potong stok oli & sparepart otomatis saat Work Order dibuat',
+          'Tracking 5 tahap: Antrean → Cek → Kerja → Siap Ambil → Selesai',
+          'Kabari WA otomatis saat kendaraan selesai + QRIS Dinamis 0%',
+          'Peran terpisah Admin/Service Advisor & Mekanik + Arus Kas BKU',
         ],
       },
     },
@@ -703,7 +882,7 @@
       },
       {
         q: 'Kenapa tidak ada fitur upload foto bukti transfer di dalam aplikasi?',
-        a: 'Untuk menjaga aplikasi tetap ringan, cepat, dan biaya langganan super terjangkau (cukup Rp 29.000/bulan per aplikasi), seluruh konfirmasi transfer diarahkan langsung ke WhatsApp Bendahara/Admin yang sudah otomatis terisi rincian tagihannya.',
+        a: 'Untuk menjaga aplikasi tetap ringan, cepat, dan biaya langganan tetap terjangkau (mulai Rp 29.000/bulan per aplikasi), seluruh konfirmasi transfer diarahkan langsung ke WhatsApp Bendahara/Admin yang sudah otomatis terisi rincian tagihannya.',
       },
     ],
   };
@@ -730,7 +909,18 @@
         owner_bank: BUKAS_CONFIG.ownerBank,
         owner_qris_static: BUKAS_CONFIG.ownerQrisStatic,
         price_monthly: 29000,
+        app_prices: {
+          sekolah: 29000,
+          percetakan: 49000,
+          toko: 39000,
+          laundry: 49000,
+          apotek: 69000,
+          klinik: 69000,
+          bengkel: 39000,
+        },
         yearly_months: 10,
+        tax_enabled: true,
+        tax_rate: 11,
         warning_days: 5,
         demo_public_enabled: true,
         announcement_enabled: false,
@@ -741,12 +931,18 @@
           percetakan: true,
           toko: true,
           laundry: true,
+          apotek: true,
+          klinik: true,
+          bengkel: true,
         },
         app_taglines: {
           sekolah: BUKAS_CONFIG.appMeta.sekolah.tagline,
           percetakan: BUKAS_CONFIG.appMeta.percetakan.tagline,
           toko: BUKAS_CONFIG.appMeta.toko.tagline,
           laundry: BUKAS_CONFIG.appMeta.laundry.tagline,
+          apotek: BUKAS_CONFIG.appMeta.apotek.tagline,
+          klinik: BUKAS_CONFIG.appMeta.klinik.tagline,
+          bengkel: BUKAS_CONFIG.appMeta.bengkel.tagline,
         },
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
         role_permissions: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultRolePermissions)),
@@ -978,7 +1174,7 @@
           subdomain: 'bintangprinting',
           app_type: 'percetakan',
           plan: 'Langganan Penuh',
-          price_monthly: 29000,
+          price_monthly: 49000,
           referred_by: 'aff-sari',
           referred_code: 'SARIUMKM',
           expired_date: offsetDateISO(42),
@@ -1101,7 +1297,7 @@
           subdomain: 'sembakoberkah',
           app_type: 'toko',
           plan: 'Langganan Penuh',
-          price_monthly: 29000,
+          price_monthly: 39000,
           referred_by: 'aff-sari',
           referred_code: 'SARIUMKM',
           expired_date: offsetDateISO(3), // Hampir habis sisa 3 hari!
@@ -1264,7 +1460,7 @@
           subdomain: 'bersihkilat',
           app_type: 'laundry',
           plan: 'Langganan Penuh',
-          price_monthly: 29000,
+          price_monthly: 49000,
           referred_by: 'aff-rizky',
           referred_code: 'RIZKYPRO',
           expired_date: offsetDateISO(28),
@@ -1367,6 +1563,320 @@
             ],
           },
         },
+        /* ---------------- TENANT 6: APOTEK SEHAT SENTOSA (Apotek - Aktif) ---------------- */
+        {
+          id: 'tenant-apotek-sehat',
+          name: 'Apotek Sehat Sentosa',
+          subdomain: 'apoteksehat',
+          app_type: 'apotek',
+          plan: 'Langganan Penuh',
+          price_monthly: 69000,
+          referred_by: 'aff-sari',
+          referred_code: 'SARIUMKM',
+          expired_date: offsetDateISO(32),
+          suspended: false,
+          created_at: offsetDateISO(-25),
+          settings: {
+            address: 'Jl. Pajajaran No. 88, Bogor, Jawa Barat',
+            admin_wa: '6281899001122',
+            bank_account: 'BCA 0953-2211-88 a.n. Apotek Sehat Sentosa',
+            logo: '',
+            qris_static: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_APOTEK),
+          },
+          cashflow: [
+            { id: 'cf-a1', date: d2, type: 'out', category: 'Kulakan PBF Obat', description: 'Restok Paracetamol, Amoxicillin & Vitamin C dari PBF', amount: 1450000, ref: 'PBF-001' },
+            { id: 'cf-a2', date: d1, type: 'in', category: 'Tebus Resep Apotek', description: 'Nota APT-0001 - Ibu Nining Suryani (QRIS)', amount: 94000, ref: 'APT-0001' },
+            { id: 'cf-a3', date: d0, type: 'in', category: 'Penjualan Obat Apotek', description: 'Nota APT-0002 - Bpk. Agus Salim (Tunai)', amount: 52000, ref: 'APT-0002' },
+          ],
+          data: {
+            medicines: [
+              { id: 'med-1', code: 'OBT-001', name: 'Paracetamol 500mg Kaplet', category: 'Obat Bebas', unit: 'strip', cost: 4500, price: 8000, stock: 45, batch_no: 'PCT-26A', exp_date: offsetDateISO(420), default_dosage: '3x1 kaplet sesudah makan' },
+              { id: 'med-2', code: 'OBT-002', name: 'Amoxicillin 500mg Kapsul', category: 'Obat Keras / Resep', unit: 'strip', cost: 7500, price: 13000, stock: 28, batch_no: 'AMX-26B', exp_date: offsetDateISO(310), default_dosage: '3x1 kapsul harus dihabiskan' },
+              { id: 'med-3', code: 'OBT-003', name: 'Antasida Doen Tablet Kunyah', category: 'Obat Bebas', unit: 'strip', cost: 4000, price: 7500, stock: 8, batch_no: 'ANT-25C', exp_date: offsetDateISO(55), default_dosage: '3x1 tablet kunyah sebelum makan' },
+              { id: 'med-4', code: 'OBT-004', name: 'Cetirizine 10mg Tablet', category: 'Obat Keras / Resep', unit: 'strip', cost: 6000, price: 11000, stock: 22, batch_no: 'CTZ-26D', exp_date: offsetDateISO(280), default_dosage: '1x1 tablet malam hari' },
+              { id: 'med-5', code: 'OBT-005', name: 'Vitamin C 500mg + Zinc', category: 'Vitamin & Suplemen', unit: 'botol', cost: 24000, price: 36000, stock: 16, batch_no: 'VTC-26E', exp_date: offsetDateISO(490), default_dosage: '1x1 tablet pagi sesudah makan' },
+              { id: 'med-6', code: 'OBT-006', name: 'OBH Combi Batuk Berdahak 100ml', category: 'Bebas Terbatas', unit: 'botol', cost: 16500, price: 24000, stock: 6, batch_no: 'OBH-25F', exp_date: offsetDateISO(42), default_dosage: '3x1 sendok takar sesudah makan' },
+              { id: 'med-7', code: 'ALK-001', name: 'Termometer Digital Medis', category: 'Alat Kesehatan', unit: 'pcs', cost: 28000, price: 45000, stock: 9, batch_no: 'TRM-26G', exp_date: offsetDateISO(900), default_dosage: '' },
+            ],
+            sales: [
+              {
+                id: 'apt-tx-2',
+                receipt_no: 'APT-0002',
+                date: d0,
+                tx_mode: 'otc',
+                patient_name: 'Bpk. Agus Salim',
+                patient_wa: '6281277001122',
+                doctor_name: '',
+                recipe_no: '',
+                items: [
+                  { medicine_id: 'med-1', code: 'OBT-001', name: 'Paracetamol 500mg Kaplet', unit: 'strip', cost: 4500, price: 8000, qty: 2, dosage: '3x1 kaplet sesudah makan' },
+                  { medicine_id: 'med-5', code: 'OBT-005', name: 'Vitamin C 500mg + Zinc', unit: 'botol', cost: 24000, price: 36000, qty: 1, dosage: '1x1 tablet pagi' },
+                ],
+                subtotal: 52000,
+                embalase: 0,
+                discount: 0,
+                total: 52000,
+                profit: 19000,
+                method: 'Tunai',
+                cash_received: 60000,
+              },
+              {
+                id: 'apt-tx-1',
+                receipt_no: 'APT-0001',
+                date: d1,
+                tx_mode: 'resep',
+                patient_name: 'Ibu Nining Suryani',
+                patient_wa: '6281277001133',
+                doctor_name: 'dr. Hendra Wijaya',
+                recipe_no: 'R/2026-041',
+                items: [
+                  { medicine_id: 'med-2', code: 'OBT-002', name: 'Amoxicillin 500mg Kapsul', unit: 'strip', cost: 7500, price: 13000, qty: 2, dosage: '3x1 kapsul dihabiskan' },
+                  { medicine_id: 'med-4', code: 'OBT-004', name: 'Cetirizine 10mg Tablet', unit: 'strip', cost: 6000, price: 11000, qty: 1, dosage: '1x1 malam hari' },
+                  { medicine_id: 'med-6', code: 'OBT-006', name: 'OBH Combi Batuk Berdahak 100ml', unit: 'botol', cost: 16500, price: 24000, qty: 2, dosage: '3x1 sendok takar' },
+                ],
+                subtotal: 85000,
+                embalase: 9000,
+                discount: 0,
+                total: 94000,
+                profit: 40000,
+                method: 'QRIS',
+                cash_received: 94000,
+              },
+            ],
+          },
+        },
+        /* ---------------- TENANT 7: KLINIK & PMB BUNDA SEHAT (Klinik & Bidan - Aktif) ---------------- */
+        {
+          id: 'tenant-klinik-bunda',
+          name: 'Klinik & PMB Bunda Sehat',
+          subdomain: 'bundasehat',
+          app_type: 'klinik',
+          plan: 'Langganan Penuh',
+          price_monthly: 69000,
+          referred_by: 'aff-rizky',
+          referred_code: 'RIZKYPRO',
+          expired_date: offsetDateISO(40),
+          suspended: false,
+          created_at: offsetDateISO(-20),
+          settings: {
+            address: 'Jl. Pandanaran No. 32, Semarang, Jawa Tengah',
+            admin_wa: '6281911223344',
+            bank_account: 'BRI 0325-01-009912-50-4 a.n. Klinik Bunda Sehat',
+            logo: '',
+            qris_static: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_KLINIK),
+          },
+          cashflow: [
+            { id: 'cf-k1', date: d2, type: 'out', category: 'Alkes & BHP Klinik', description: 'Pembelian spuit, sarung tangan medis & strip gula darah', amount: 480000, ref: 'BHP-01' },
+            { id: 'cf-k2', date: d1, type: 'in', category: 'Layanan Klinik / Bidan', description: 'Kunjungan ANT-001 - Ibu Rina Kartika (KIA & Kehamilan, QRIS)', amount: 150000, ref: 'ANT-001' },
+            { id: 'cf-k3', date: d0, type: 'in', category: 'Layanan Klinik / Bidan', description: 'Kunjungan ANT-002 - Bpk. Slamet Riyadi (Poli Umum, Tunai)', amount: 85000, ref: 'ANT-002' },
+          ],
+          data: {
+            practitioners: ['dr. Ratna Dewi', 'Bidan Siti Rahma, S.Tr.Keb'],
+            services: [
+              { id: 'ksv-1', name: 'Konsultasi & Pemeriksaan Dokter Umum', category: 'Poli Umum / Dokter', price: 50000 },
+              { id: 'ksv-2', name: 'Pemeriksaan Kehamilan (ANC) Bidan', category: 'KIA & Kehamilan (Bidan)', price: 65000 },
+              { id: 'ksv-3', name: 'USG 2D Kehamilan + Print', category: 'KIA & Kehamilan (Bidan)', price: 85000 },
+              { id: 'ksv-4', name: 'Layanan Suntik KB 3 Bulan', category: 'KB & Kesehatan Ibu', price: 45000 },
+              { id: 'ksv-5', name: 'Imunisasi Dasar Bayi / Anak', category: 'Imunisasi & Anak', price: 60000 },
+              { id: 'ksv-6', name: 'Cek Gula Darah / Asam Urat / Kolesterol', category: 'Cek Lab Ringan', price: 30000 },
+              { id: 'ksv-7', name: 'Paket Obat Oral Klinik (3 Hari)', category: 'Obat Klinik', price: 35000 },
+            ],
+            patients: [
+              { id: 'pat-1', rm_no: 'RM-0001', name: 'Ibu Rina Kartika', age: 29, gender: 'P', wa: '6281399001101', allergy: 'Tidak ada' },
+              { id: 'pat-2', rm_no: 'RM-0002', name: 'Bpk. Slamet Riyadi', age: 44, gender: 'L', wa: '6281399001102', allergy: 'Alergi Penisilin' },
+              { id: 'pat-3', rm_no: 'RM-0003', name: 'Ibu Ayu Puspita', age: 26, gender: 'P', wa: '6281399001103', allergy: 'Tidak ada' },
+              { id: 'pat-4', rm_no: 'RM-0004', name: 'An. Rafa Pratama', age: 4, gender: 'L', wa: '6281399001104', allergy: 'Tidak ada' },
+            ],
+            visits: [
+              {
+                id: 'vis-3',
+                queue_no: 'ANT-003',
+                date: d0,
+                patient_id: 'pat-3',
+                patient_rm: 'RM-0003',
+                patient_name: 'Ibu Ayu Puspita',
+                patient_wa: '6281399001103',
+                poli: 'KB & Kesehatan Ibu',
+                practitioner: 'Bidan Siti Rahma, S.Tr.Keb',
+                complaint: 'Jadwal suntik KB rutin 3 bulan',
+                bp: '115/75',
+                temp: '36.5°C',
+                weight: '54 kg',
+                diagnosis: 'Akseptor KB Suntik 3 Bulan',
+                prescription_notes: 'Kontrol ulang 12 minggu lagi',
+                next_control: offsetDateISO(84),
+                items: [{ service_id: 'ksv-4', name: 'Layanan Suntik KB 3 Bulan', price: 45000, qty: 1 }],
+                total: 45000,
+                payment_status: 'belum',
+                payment_method: '',
+                status: 'Menunggu Bayar',
+              },
+              {
+                id: 'vis-2',
+                queue_no: 'ANT-002',
+                date: d0,
+                patient_id: 'pat-2',
+                patient_rm: 'RM-0002',
+                patient_name: 'Bpk. Slamet Riyadi',
+                patient_wa: '6281399001102',
+                poli: 'Poli Umum / Dokter',
+                practitioner: 'dr. Ratna Dewi',
+                complaint: 'Demam, batuk ringan & pusing 2 hari',
+                bp: '130/85',
+                temp: '37.8°C',
+                weight: '71 kg',
+                diagnosis: 'ISPA Ringan',
+                prescription_notes: 'Paracetamol 3x1, Vitamin B Kompleks 1x1, banyak minum air hangat',
+                next_control: offsetDateISO(5),
+                items: [
+                  { service_id: 'ksv-1', name: 'Konsultasi & Pemeriksaan Dokter Umum', price: 50000, qty: 1 },
+                  { service_id: 'ksv-7', name: 'Paket Obat Oral Klinik (3 Hari)', price: 35000, qty: 1 },
+                ],
+                total: 85000,
+                payment_status: 'lunas',
+                payment_method: 'Tunai',
+                status: 'Selesai',
+              },
+              {
+                id: 'vis-1',
+                queue_no: 'ANT-001',
+                date: d1,
+                patient_id: 'pat-1',
+                patient_rm: 'RM-0001',
+                patient_name: 'Ibu Rina Kartika',
+                patient_wa: '6281399001101',
+                poli: 'KIA & Kehamilan (Bidan)',
+                practitioner: 'Bidan Siti Rahma, S.Tr.Keb',
+                complaint: 'Kontrol ANC rutin kehamilan 28 minggu',
+                bp: '110/70',
+                temp: '36.6°C',
+                weight: '61 kg',
+                diagnosis: 'G1P0A0 Hamil 28 Minggu Sehat, DJJ 144x/mnt',
+                prescription_notes: 'Tablet Tambah Darah 1x1 malam, Kalsium 1x1 pagi',
+                next_control: offsetDateISO(14),
+                items: [
+                  { service_id: 'ksv-2', name: 'Pemeriksaan Kehamilan (ANC) Bidan', price: 65000, qty: 1 },
+                  { service_id: 'ksv-3', name: 'USG 2D Kehamilan + Print', price: 85000, qty: 1 },
+                ],
+                total: 150000,
+                payment_status: 'lunas',
+                payment_method: 'QRIS',
+                status: 'Selesai',
+              },
+            ],
+          },
+        },
+        /* ---------------- TENANT 8: BENGKEL MAJU JAYA MOTOR (Bengkel - Aktif) ---------------- */
+        {
+          id: 'tenant-bengkel-maju',
+          name: 'Bengkel Maju Jaya Motor',
+          subdomain: 'majujayamotor',
+          app_type: 'bengkel',
+          plan: 'Langganan Penuh',
+          price_monthly: 39000,
+          referred_by: 'aff-dedi',
+          referred_code: 'DEDISALES',
+          expired_date: offsetDateISO(35),
+          suspended: false,
+          created_at: offsetDateISO(-18),
+          settings: {
+            address: 'Jl. Raya Darmo No. 74, Surabaya, Jawa Timur',
+            admin_wa: '6281566778899',
+            bank_account: 'Mandiri 142-00-8811223-4 a.n. Bengkel Maju Jaya Motor',
+            logo: '',
+            qris_static: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_BENGKEL),
+          },
+          cashflow: [
+            { id: 'cf-b1', date: d4, type: 'out', category: 'Kulakan Sparepart & Oli', description: 'Stok Oli MPX2, Kampas Rem & Busi NGK', amount: 1850000, ref: 'SUP-B01' },
+            { id: 'cf-b2', date: d1, type: 'in', category: 'Servis & Sparepart Bengkel', description: 'WO-001 - L 4821 XZ (Bpk. Wahyu, QRIS)', amount: 140000, ref: 'WO-001' },
+            { id: 'cf-b3', date: d0, type: 'in', category: 'DP Servis Bengkel', description: 'WO-002 - L 2190 AB (Sdr. Kevin, Tunai)', amount: 100000, ref: 'WO-002' },
+          ],
+          data: {
+            mechanics: ['Bang Rudi', 'Mas Agus', 'Pak Joko'],
+            services: [
+              { id: 'bsv-1', name: 'Servis Ringan + Cek Rem & Rantai', price: 45000 },
+              { id: 'bsv-2', name: 'Servis CVT & Bersihkan Injektor', price: 75000 },
+              { id: 'bsv-3', name: 'Jasa Ganti Oli & Filter', price: 15000 },
+              { id: 'bsv-4', name: 'Jasa Ganti Kampas Rem / Ban', price: 25000 },
+              { id: 'bsv-5', name: 'Tune Up Mobil / Cek Kelistrikan', price: 150000 },
+            ],
+            parts: [
+              { id: 'prt-1', sku: 'OLI-001', name: 'Oli Mesin AHM MPX2 0.8L Matic', cost: 44000, price: 60000, stock: 24 },
+              { id: 'prt-2', sku: 'OLI-002', name: 'Oli Gardan Matic 120ml', cost: 13000, price: 20000, stock: 18 },
+              { id: 'prt-3', sku: 'REM-001', name: 'Kampas Rem Depan Cakram Ori', cost: 38000, price: 55000, stock: 4 },
+              { id: 'prt-4', sku: 'CVT-001', name: 'V-Belt + Roller Set Matic', cost: 115000, price: 155000, stock: 5 },
+              { id: 'prt-5', sku: 'BSI-001', name: 'Busi NGK Standar', cost: 16000, price: 25000, stock: 15 },
+            ],
+            orders: [
+              {
+                id: 'wo-3',
+                wo_no: 'WO-003',
+                date: d0,
+                plate_no: 'L 5518 KL',
+                vehicle_model: 'Yamaha NMAX 155',
+                odometer: '18.400',
+                customer_name: 'Ibu Lestari',
+                customer_wa: '6281233445511',
+                mechanic: 'Mas Agus',
+                warranty: '14 Hari',
+                complaint: 'Servis berkala & rem depan agak dalam',
+                items: [
+                  { ref_id: 'bsv-1', kind: 'service', name: 'Servis Ringan + Cek Rem & Rantai', price: 45000, qty: 1, subtotal: 45000 },
+                  { ref_id: 'prt-3', kind: 'part', name: 'Kampas Rem Depan Cakram Ori', price: 55000, qty: 1, subtotal: 55000 },
+                ],
+                total: 100000,
+                paid: 0,
+                payment_method: 'Bayar Nanti',
+                status: 'Dikerjakan',
+              },
+              {
+                id: 'wo-2',
+                wo_no: 'WO-002',
+                date: d0,
+                plate_no: 'L 2190 AB',
+                vehicle_model: 'Honda Vario 160',
+                odometer: '32.100',
+                customer_name: 'Sdr. Kevin Pratama',
+                customer_wa: '6281233445522',
+                mechanic: 'Bang Rudi',
+                warranty: '14 Hari',
+                complaint: 'Tarikan CVT gredek saat macet, ganti V-Belt & oli',
+                items: [
+                  { ref_id: 'bsv-2', kind: 'service', name: 'Servis CVT & Bersihkan Injektor', price: 75000, qty: 1, subtotal: 75000 },
+                  { ref_id: 'prt-4', kind: 'part', name: 'V-Belt + Roller Set Matic', price: 155000, qty: 1, subtotal: 155000 },
+                  { ref_id: 'prt-1', kind: 'part', name: 'Oli Mesin AHM MPX2 0.8L Matic', price: 60000, qty: 1, subtotal: 60000 },
+                ],
+                total: 290000,
+                paid: 100000,
+                payment_method: 'Tunai',
+                status: 'Siap Diambil',
+              },
+              {
+                id: 'wo-1',
+                wo_no: 'WO-001',
+                date: d1,
+                plate_no: 'L 4821 XZ',
+                vehicle_model: 'Honda Beat Street',
+                odometer: '12.600',
+                customer_name: 'Bpk. Wahyu Hidayat',
+                customer_wa: '6281233445533',
+                mechanic: 'Pak Joko',
+                warranty: '7 Hari',
+                complaint: 'Ganti oli mesin, oli gardan & servis rutin',
+                items: [
+                  { ref_id: 'bsv-1', kind: 'service', name: 'Servis Ringan + Cek Rem & Rantai', price: 45000, qty: 1, subtotal: 45000 },
+                  { ref_id: 'prt-1', kind: 'part', name: 'Oli Mesin AHM MPX2 0.8L Matic', price: 60000, qty: 1, subtotal: 60000 },
+                  { ref_id: 'prt-2', kind: 'part', name: 'Oli Gardan Matic 120ml', price: 20000, qty: 1, subtotal: 20000 },
+                  { ref_id: 'bsv-3', kind: 'service', name: 'Jasa Ganti Oli & Filter', price: 15000, qty: 1, subtotal: 15000 },
+                ],
+                total: 140000,
+                paid: 140000,
+                payment_method: 'QRIS',
+                status: 'Selesai / Diambil',
+              },
+            ],
+          },
+        },
       ],
     };
   }
@@ -1406,13 +1916,24 @@
         }
         const parsed = JSON.parse(raw);
         let dirty = false;
-        // Auto-migrate: ensure demo laundry tenant is present for existing localStorage sessions
-        if (parsed && Array.isArray(parsed.tenants) && !parsed.tenants.some((t) => t.id === 'tenant-bersih-kilat')) {
-          const seed = createSeedDatabase();
-          const laundrySeed = seed.tenants.find((t) => t.id === 'tenant-bersih-kilat');
-          if (laundrySeed) {
-            parsed.tenants.push(laundrySeed);
-            dirty = true;
+        // Auto-migrate: ensure demo tenants for laundry, apotek, klinik & bengkel exist in legacy localStorage sessions
+        if (parsed && Array.isArray(parsed.tenants)) {
+          const demoIdsToEnsure = [
+            'tenant-bersih-kilat',
+            'tenant-apotek-sehat',
+            'tenant-klinik-bunda',
+            'tenant-bengkel-maju',
+          ];
+          const missingIds = demoIdsToEnsure.filter((id) => !parsed.tenants.some((t) => t.id === id));
+          if (missingIds.length > 0) {
+            const seed = createSeedDatabase();
+            missingIds.forEach((id) => {
+              const found = seed.tenants.find((t) => t.id === id);
+              if (found) {
+                parsed.tenants.push(found);
+                dirty = true;
+              }
+            });
           }
         }
         // Auto-migrate: normalize legacy Starter/Pro tenants to single flat plan without overriding custom Super Admin pricing
@@ -1441,11 +1962,15 @@
               dirty = true;
             }
             const defaults = createSeedDatabase().platform_config;
+            const hadAppPrices = Boolean(pc.app_prices && typeof pc.app_prices === 'object');
             const keysToBackfill = [
               'brand_name',
               'owner_email',
               'price_monthly',
+              'app_prices',
               'yearly_months',
+              'tax_enabled',
+              'tax_rate',
               'warning_days',
               'demo_public_enabled',
               'announcement_enabled',
@@ -1463,11 +1988,48 @@
                 dirty = true;
               }
             });
+            // Ensure all 7 app_prices keys exist and migrate legacy flat-29rb tenants when upgrading to tiered app_prices
+            ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'].forEach((appKey) => {
+              if (pc.app_prices && !(Number(pc.app_prices[appKey]) > 0)) {
+                pc.app_prices[appKey] = defaults.app_prices[appKey];
+                dirty = true;
+              }
+            });
+            if (!hadAppPrices && Array.isArray(parsed.tenants)) {
+              parsed.tenants.forEach((t) => {
+                const tiered = defaults.app_prices[t.app_type];
+                if (tiered && Number(t.price_monthly) === 29000 && tiered !== 29000) {
+                  t.price_monthly = tiered;
+                  dirty = true;
+                }
+              });
+            }
+            // Backfill newly added verticals (apotek, klinik, bengkel) into enabled_apps, app_taglines & role_permissions
+            ['apotek', 'klinik', 'bengkel'].forEach((appKey) => {
+              if (pc.enabled_apps && pc.enabled_apps[appKey] === undefined) {
+                pc.enabled_apps[appKey] = true;
+                dirty = true;
+              }
+              if (pc.app_taglines && !pc.app_taglines[appKey]) {
+                pc.app_taglines[appKey] = BUKAS_CONFIG.appMeta[appKey].tagline;
+                dirty = true;
+              }
+              if (pc.role_permissions && !pc.role_permissions[appKey]) {
+                pc.role_permissions[appKey] = JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultRolePermissions[appKey]));
+                dirty = true;
+              }
+            });
             if (Array.isArray(pc.faqs)) {
               pc.faqs.forEach((item) => {
-                if (item && typeof item.a === 'string' && item.a.includes('untuk semua aplikasi')) {
-                  item.a = item.a.replace('untuk semua aplikasi', 'per aplikasi');
-                  dirty = true;
+                if (item && typeof item.a === 'string') {
+                  if (item.a.includes('untuk semua aplikasi')) {
+                    item.a = item.a.replace('untuk semua aplikasi', 'per aplikasi');
+                    dirty = true;
+                  }
+                  if (item.a.includes('(cukup Rp 29.000/bulan per aplikasi)')) {
+                    item.a = item.a.replace('(cukup Rp 29.000/bulan per aplikasi)', '(mulai Rp 29.000/bulan per aplikasi)');
+                    dirty = true;
+                  }
                 }
               });
             }
@@ -1565,15 +2127,42 @@
       if (partial.price_monthly !== undefined) {
         next.price_monthly = Math.max(1000, Math.round(Number(partial.price_monthly) || 29000));
       }
+      if (partial.app_prices && typeof partial.app_prices === 'object') {
+        const mergedPrices = Object.assign({}, cur.app_prices || createSeedDatabase().platform_config.app_prices);
+        Object.keys(partial.app_prices).forEach((k) => {
+          const val = Number(partial.app_prices[k]);
+          if (Number.isFinite(val) && val >= 1000) {
+            mergedPrices[k] = Math.round(val);
+          }
+        });
+        next.app_prices = mergedPrices;
+        const vals = Object.values(mergedPrices).filter((v) => Number(v) > 0);
+        if (vals.length > 0) next.price_monthly = Math.min.apply(null, vals);
+      }
       if (partial.yearly_months !== undefined) {
         next.yearly_months = Math.min(12, Math.max(6, Math.round(Number(partial.yearly_months) || 10)));
       }
       if (partial.warning_days !== undefined) {
         next.warning_days = Math.min(30, Math.max(1, Math.round(Number(partial.warning_days) || 5)));
       }
+      if (partial.tax_enabled !== undefined) {
+        next.tax_enabled = Boolean(partial.tax_enabled);
+      }
+      if (partial.tax_rate !== undefined) {
+        const parsedRate = Number(partial.tax_rate);
+        next.tax_rate = Number.isFinite(parsedRate) ? Math.min(30, Math.max(0, Math.round(parsedRate * 100) / 100)) : 11;
+      }
       db.platform_config = next;
       this._write(db);
       return next;
+    },
+
+    getAppPrice(appKey, cfg) {
+      return getAppPrice(appKey, cfg || this.getPlatformConfig());
+    },
+
+    calculateTax(subtotal, cfg) {
+      return calculateTax(subtotal, cfg || this.getPlatformConfig());
     },
 
     getRolePermissions(scope, tenant) {
@@ -1924,17 +2513,36 @@
       return { ok: true, user: { id: matched.id, username: matched.username, name: matched.name, role: matched.role } };
     },
 
-    syncAllTenantsPrice(newMonthlyPrice) {
+    syncAllTenantsPrice(newPriceOrMap) {
       const db = this._read();
-      const price = Math.max(1000, Math.round(Number(newMonthlyPrice) || Number((db.platform_config || {}).price_monthly) || 29000));
+      const pc = db.platform_config || createSeedDatabase().platform_config;
       let count = 0;
+      if (newPriceOrMap && typeof newPriceOrMap === 'object') {
+        pc.app_prices = Object.assign({}, pc.app_prices || {}, newPriceOrMap);
+        db.platform_config = pc;
+        (db.tenants || []).forEach((t) => {
+          t.price_monthly = getAppPrice(t.app_type, pc);
+          count += 1;
+        });
+        this._write(db);
+        return { mode: 'per_app', count };
+      }
+      if (typeof newPriceOrMap === 'number' && newPriceOrMap >= 1000) {
+        const price = Math.round(newPriceOrMap);
+        (db.tenants || []).forEach((t) => {
+          t.price_monthly = price;
+          count += 1;
+        });
+        if (db.platform_config) db.platform_config.price_monthly = price;
+        this._write(db);
+        return { mode: 'flat', price, count };
+      }
       (db.tenants || []).forEach((t) => {
-        t.price_monthly = price;
+        t.price_monthly = getAppPrice(t.app_type, pc);
         count += 1;
       });
-      if (db.platform_config) db.platform_config.price_monthly = price;
       this._write(db);
-      return { price, count };
+      return { mode: 'per_app', count };
     },
 
     deleteTenant(id) {
@@ -1987,7 +2595,7 @@
           }
         });
 
-        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry'];
+        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
         const cleanTenants = [];
         const seenSubs = new Set();
         for (let i = 0; i < parsed.tenants.length; i++) {
@@ -2083,6 +2691,12 @@
           ? SAMPLE_STATIC_QRIS_PERCETAKAN
           : app_type === 'laundry'
           ? SAMPLE_STATIC_QRIS_LAUNDRY
+          : app_type === 'apotek'
+          ? SAMPLE_STATIC_QRIS_APOTEK
+          : app_type === 'klinik'
+          ? SAMPLE_STATIC_QRIS_KLINIK
+          : app_type === 'bengkel'
+          ? SAMPLE_STATIC_QRIS_BENGKEL
           : SAMPLE_STATIC_QRIS_TOKO;
 
       let appData = {};
@@ -2124,6 +2738,38 @@
           ],
           orders: [],
         };
+      } else if (app_type === 'apotek') {
+        appData = {
+          medicines: [
+            { id: 'med-init-1', code: 'OBT-001', name: 'Paracetamol 500mg Kaplet', category: 'Obat Bebas', unit: 'strip', cost: 4500, price: 8000, stock: 30, batch_no: 'PCT-01', exp_date: offsetDateISO(365), default_dosage: '3x1 sesudah makan' },
+            { id: 'med-init-2', code: 'OBT-002', name: 'Vitamin C 500mg', category: 'Vitamin & Suplemen', unit: 'botol', cost: 20000, price: 32000, stock: 15, batch_no: 'VTC-01', exp_date: offsetDateISO(400), default_dosage: '1x1 pagi hari' },
+          ],
+          sales: [],
+        };
+      } else if (app_type === 'klinik') {
+        appData = {
+          practitioners: ['dr. Pemeriksa Utama', 'Bidan Pelaksana'],
+          services: [
+            { id: 'ksv-init-1', name: 'Konsultasi Dokter Umum', category: 'Poli Umum / Dokter', price: 50000 },
+            { id: 'ksv-init-2', name: 'Pemeriksaan Kehamilan (ANC) Bidan', category: 'KIA & Kehamilan (Bidan)', price: 65000 },
+            { id: 'ksv-init-3', name: 'Paket Obat Oral Klinik', category: 'Obat Klinik', price: 35000 },
+          ],
+          patients: [],
+          visits: [],
+        };
+      } else if (app_type === 'bengkel') {
+        appData = {
+          mechanics: ['Mekanik 1', 'Mekanik 2'],
+          services: [
+            { id: 'bsv-init-1', name: 'Servis Ringan Berkala', price: 45000 },
+            { id: 'bsv-init-2', name: 'Jasa Ganti Oli', price: 15000 },
+          ],
+          parts: [
+            { id: 'prt-init-1', sku: 'OLI-001', name: 'Oli Mesin Matic 0.8L', cost: 44000, price: 60000, stock: 20 },
+            { id: 'prt-init-2', sku: 'REM-001', name: 'Kampas Rem Depan', cost: 35000, price: 50000, stock: 10 },
+          ],
+          orders: [],
+        };
       } else {
         appData = {
           products: [
@@ -2140,7 +2786,7 @@
       const days = Number(duration_days) || 30;
 
       const pc = db.platform_config || {};
-      const globalMonthly = Number(pc.price_monthly) || matched.monthly || 29000;
+      const globalMonthly = getAppPrice(app_type, pc);
       const yearlyMonths = Number(pc.yearly_months) || 10;
 
       const newTenant = {
@@ -2218,7 +2864,7 @@
         const aff = (db.affiliates || []).find((a) => a.id === tenant.referred_by && a.status === 'active');
         if (aff) {
           const isYear = addDays >= 365;
-          const monthlyPrice = Number(tenant.price_monthly) || Number((db.platform_config || {}).price_monthly) || 29000;
+          const monthlyPrice = Number(tenant.price_monthly) || getAppPrice(tenant.app_type, db.platform_config);
           const saleAmount = isYear ? monthlyPrice * yearlyMonths : monthlyPrice;
           const pct = Number(aff.commission_pct) || Number(affSettings.default_commission_pct) || 20;
           const commAmount = Math.round((saleAmount * pct) / 100);
@@ -2813,12 +3459,33 @@
     /**
      * Dynamic QRIS Payment Modal (Generates EMVCo Tag 54 + CRC16-CCITT)
      */
-    openQrisModal({ title, subtitle, merchantName, staticQris, amount, waPhone, waName, waMessage, onConfirmPaid }) {
-      const result = QRISUtil.generateDynamicQRIS(staticQris, amount);
+    openQrisModal({ title, subtitle, merchantName, staticQris, amount, taxBreakdown, waPhone, waName, waMessage, onConfirmPaid }) {
+      const hasTax = Boolean(taxBreakdown && taxBreakdown.enabled && Number(taxBreakdown.rate) > 0);
+      const effectiveAmount = hasTax && Number(taxBreakdown.total) > 0 ? Number(taxBreakdown.total) : amount;
+      const result = QRISUtil.generateDynamicQRIS(staticQris, effectiveAmount);
       if (result.error) {
         UI.toast(result.error, 'error');
         return;
       }
+
+      const taxRowsHtml = hasTax
+        ? `
+          <div class="w-full mt-3 pt-2.5 border-t border-slate-200/80 text-xs space-y-1 text-left">
+            <div class="flex items-center justify-between text-slate-500">
+              <span>Subtotal</span>
+              <span class="font-mono font-semibold text-slate-700 tabular-nums">${formatRp(taxBreakdown.subtotal)}</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-500">
+              <span>PPN (${escapeHtml(String(taxBreakdown.rate))}%)</span>
+              <span class="font-mono font-semibold text-slate-700 tabular-nums">${formatRp(taxBreakdown.taxAmount)}</span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-200/80 text-slate-900 font-bold">
+              <span>Total Bayar</span>
+              <span class="font-mono text-emerald-700 tabular-nums">${formatRp(result.nominal)}</span>
+            </div>
+          </div>
+        `
+        : '';
 
       const modalHtml = `
         <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
@@ -2835,16 +3502,18 @@
             <div class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center">
               <div class="text-xs font-semibold text-slate-500">${escapeHtml(merchantName || 'Merchant QRIS')}</div>
               <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-1">${formatRp(result.nominal)}</div>
+              ${hasTax ? `<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">Termasuk PPN ${escapeHtml(String(taxBreakdown.rate))}%</div>` : ''}
               <div id="dynamic-qris-canvas" class="mt-4 p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
               <div class="mt-3 text-xs text-slate-500 flex items-center gap-2">
                 <span>QRIS Dinamis (010212)</span>
                 <span aria-hidden="true">·</span>
                 <span class="font-mono text-slate-700">CRC16: ${result.checksum}</span>
               </div>
+              ${taxRowsHtml}
             </div>
 
             <div class="w-full text-left bg-cyan-50/70 border border-cyan-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
-              Nominal <strong class="font-mono">${formatRp(result.nominal)}</strong> otomatis terkunci saat dipindai aplikasi bank atau e-wallet. Uang masuk 100% langsung ke rekening merchant tanpa potongan platform.
+              Nominal <strong class="font-mono">${formatRp(result.nominal)}</strong>${hasTax ? ` (sudah termasuk PPN ${escapeHtml(String(taxBreakdown.rate))}%)` : ''} otomatis terkunci saat dipindai aplikasi bank atau e-wallet. Uang masuk 100% langsung ke rekening merchant tanpa potongan platform.
             </div>
 
             <div class="w-full flex flex-col gap-2">
@@ -3789,6 +4458,215 @@
         });
       }
     },
+
+    /**
+     * Unified Indonesian Online-Shop Seller Center Dashboard Layout
+     * Used across all 7 tenant vertical apps for a familiar, action-first UX.
+     */
+    renderSellerDashboard(container, cfg) {
+      const {
+        title,
+        subtitle,
+        noticeBannerHtml = '',
+        primaryAction = null, // { id, label, icon, tab }
+        secondaryAction = null, // { id, label, icon, tab }
+        todoTitle = 'Yang Perlu Dilakukan',
+        todos = [], // [{ label, value, tone: 'neutral'|'emerald'|'amber'|'rose', tab, hint }]
+        shortcuts = [], // [{ label, icon, tab, accent }]
+        kpis = [], // [{ label, value, sub, tone, progressPct }]
+        chart = null, // { id, title, subtitle, heightClass }
+        list = null, // { title, subtitle, countLabel, actionLabel, actionTab, emptyText, bodyHtml }
+        onNavigate = null,
+      } = cfg || {};
+
+      const navTo = (tabId) => {
+        if (!tabId) return;
+        if (typeof onNavigate === 'function') {
+          onNavigate(tabId);
+        } else if (global.BukasApp && typeof global.BukasApp.setActiveTab === 'function') {
+          global.BukasApp.setActiveTab(tabId);
+        }
+      };
+
+      const toneValClass = (tone) => {
+        if (tone === 'emerald') return 'text-emerald-600';
+        if (tone === 'amber') return 'text-amber-600';
+        if (tone === 'rose') return 'text-rose-600';
+        if (tone === 'cyan') return 'text-cyan-700';
+        return 'text-slate-900';
+      };
+
+      const kpiCols =
+        kpis.length <= 2
+          ? 'grid-cols-1 sm:grid-cols-2'
+          : kpis.length === 3
+          ? 'grid-cols-1 sm:grid-cols-3'
+          : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4';
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          ${noticeBannerHtml}
+
+          <!-- Compact Storefront-Style Header -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight truncate">${escapeHtml(title || 'Beranda')}</h1>
+              ${subtitle ? `<p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">${escapeHtml(subtitle)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${
+                secondaryAction
+                  ? `<button type="button" id="${escapeHtml(secondaryAction.id || 'seller-dash-sec-btn')}" ${
+                      secondaryAction.tab ? `data-seller-nav="${escapeHtml(secondaryAction.tab)}"` : ''
+                    } class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
+                      ${secondaryAction.icon ? `<i data-lucide="${escapeHtml(secondaryAction.icon)}" class="w-4 h-4 text-slate-500"></i>` : ''}
+                      ${escapeHtml(secondaryAction.label)}
+                    </button>`
+                  : ''
+              }
+              ${
+                primaryAction
+                  ? `<button type="button" id="${escapeHtml(primaryAction.id || 'seller-dash-pri-btn')}" ${
+                      primaryAction.tab ? `data-seller-nav="${escapeHtml(primaryAction.tab)}"` : ''
+                    } class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
+                      ${primaryAction.icon ? `<i data-lucide="${escapeHtml(primaryAction.icon)}" class="w-4 h-4"></i>` : ''}
+                      ${escapeHtml(primaryAction.label)}
+                    </button>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <!-- 1. YANG PERLU DILAKUKAN (Seller Center Action Strip) -->
+          ${
+            todos.length > 0
+              ? `
+            <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+                <h2 class="font-display font-bold text-sm text-slate-900">${escapeHtml(todoTitle)}</h2>
+                <span class="text-[11px] text-slate-400">Klik item untuk langsung proses</span>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-100">
+                ${todos
+                  .map(
+                    (t) => `
+                  <button type="button" ${
+                    t.tab ? `data-seller-nav="${escapeHtml(t.tab)}"` : ''
+                  } class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group focus:outline-none">
+                    <div class="font-mono text-2xl font-extrabold tabular-nums ${toneValClass(t.tone)} group-hover:translate-x-0.5 transition-transform">${escapeHtml(String(t.value))}</div>
+                    <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
+                      <span class="truncate">${escapeHtml(t.label)}</span>
+                      ${t.tab ? `<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0 transition-colors"></i>` : ''}
+                    </div>
+                    ${t.hint ? `<div class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(t.hint)}</div>` : ''}
+                  </button>`
+                  )
+                  .join('')}
+              </div>
+            </section>`
+              : ''
+          }
+
+          <!-- 2. MENU CEPAT (GoBiz / Tokopedia Seller Shortcut Row) -->
+          ${
+            shortcuts.length > 0
+              ? `
+            <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${shortcuts
+                .map(
+                  (sc) => `
+                <button type="button" data-seller-nav="${escapeHtml(sc.tab)}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+                  <div class="w-9 h-9 rounded-lg ${sc.accent || 'bg-emerald-50 text-emerald-700'} flex items-center justify-center shrink-0">
+                    <i data-lucide="${escapeHtml(sc.icon)}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">${escapeHtml(sc.label)}</div>
+                    ${sc.sub ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(sc.sub)}</div>` : ''}
+                  </div>
+                </button>`
+                )
+                .join('')}
+            </section>`
+              : ''
+          }
+
+          <!-- 3. RINGKASAN PERFORMA (Tabular KPI Cards) -->
+          ${
+            kpis.length > 0
+              ? `
+            <section class="grid ${kpiCols} gap-4">
+              ${kpis
+                .map(
+                  (k) => `
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+                  <div class="flex items-center justify-between gap-2 text-xs font-medium text-slate-500">
+                    <span class="truncate">${escapeHtml(k.label)}</span>
+                    ${k.metaRight ? `<span class="font-mono font-semibold text-slate-700 shrink-0">${escapeHtml(k.metaRight)}</span>` : ''}
+                  </div>
+                  <div class="font-mono text-xl sm:text-2xl font-extrabold tabular-nums mt-2 ${toneValClass(k.tone)}">${escapeHtml(String(k.value))}</div>
+                  ${
+                    typeof k.progressPct === 'number'
+                      ? `<div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5"><div class="h-full bg-emerald-500 rounded-full" style="width:${Math.max(0, Math.min(100, k.progressPct))}%"></div></div>`
+                      : ''
+                  }
+                  ${k.sub ? `<div class="text-xs text-slate-500 mt-1.5 truncate">${escapeHtml(k.sub)}</div>` : ''}
+                </div>`
+                )
+                .join('')}
+            </section>`
+              : ''
+          }
+
+          <!-- 4. GRAFIK PERFORMA + DAFTAR PRIORITAS -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            ${
+              chart
+                ? `
+              <div class="${list ? 'lg:col-span-7' : 'lg:col-span-12'} bg-white rounded-2xl border border-slate-200/90 p-5">
+                <div class="mb-4">
+                  <h2 class="font-display font-bold text-sm text-slate-900">${escapeHtml(chart.title)}</h2>
+                  ${chart.subtitle ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(chart.subtitle)}</p>` : ''}
+                </div>
+                <div class="${chart.heightClass || 'h-64'} relative w-full">
+                  <canvas id="${escapeHtml(chart.id)}"></canvas>
+                </div>
+              </div>`
+                : ''
+            }
+
+            ${
+              list
+                ? `
+              <div class="${chart ? 'lg:col-span-5' : 'lg:col-span-12'} bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <h2 class="font-display font-bold text-sm text-slate-900 truncate">${escapeHtml(list.title)}</h2>
+                    ${list.subtitle ? `<p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(list.subtitle)}</p>` : ''}
+                  </div>
+                  ${
+                    list.actionTab && list.actionLabel
+                      ? `<button type="button" data-seller-nav="${escapeHtml(list.actionTab)}" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0">${escapeHtml(list.actionLabel)}</button>`
+                      : list.countLabel
+                      ? `<span class="font-mono text-xs font-semibold text-slate-500 shrink-0">${escapeHtml(list.countLabel)}</span>`
+                      : ''
+                  }
+                </div>
+                <div class="divide-y divide-slate-100 flex-1 overflow-y-auto max-h-80">
+                  ${list.bodyHtml || `<div class="p-8 text-center text-xs sm:text-sm text-slate-500">${escapeHtml(list.emptyText || 'Belum ada data.')}</div>`}
+                </div>
+              </div>`
+                : ''
+            }
+          </section>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-seller-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navTo(btn.getAttribute('data-seller-nav'));
+        });
+      });
+    },
   };
 
   // Close open print modal or dialog with Escape key
@@ -3807,6 +4685,26 @@
     });
   }
 
+  function getAppPrice(appKey, cfg) {
+    const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
+    const map = platformCfg.app_prices || {};
+    if (appKey && Number(map[appKey]) > 0) return Math.round(Number(map[appKey]));
+    const def = BUKAS_CONFIG.pricing[appKey];
+    if (def && Number(def.monthly) > 0) return Math.round(Number(def.monthly));
+    return Math.round(Number(platformCfg.price_monthly) || 29000);
+  }
+
+  function calculateTax(subtotal, cfg) {
+    const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
+    const base = Math.max(0, Math.round(Number(subtotal) || 0));
+    const rawRate = platformCfg.tax_rate === undefined || platformCfg.tax_rate === null ? 11 : Number(platformCfg.tax_rate);
+    const enabled = platformCfg.tax_enabled !== false && Number.isFinite(rawRate) && rawRate > 0;
+    const rate = enabled ? Math.min(30, Math.max(0, Math.round(rawRate * 100) / 100)) : 0;
+    const taxAmount = enabled ? Math.round((base * rate) / 100) : 0;
+    const total = base + taxAmount;
+    return { subtotal: base, enabled, rate, taxAmount, total };
+  }
+
   // Expose globally for modular scripts
   global.BUKAS_CONFIG = BUKAS_CONFIG;
   global.AuthUtil = AuthUtil;
@@ -3816,6 +4714,8 @@
   global.ChartRegistry = ChartRegistry;
   global.UI = UI;
   global.formatRp = formatRp;
+  global.getAppPrice = getAppPrice;
+  global.calculateTax = calculateTax;
   global.formatDateID = formatDateID;
   global.daysRemaining = daysRemaining;
   global.getTenantStatus = getTenantStatus;
@@ -3825,5 +4725,6 @@
   global.sanitizeLogoUrl = sanitizeLogoUrl;
   global.refreshIcons = refreshIcons;
   global.todayISO = todayISO;
+  global.offsetDateISO = offsetDateISO;
   global.currentMonthISO = currentMonthISO;
 })(window);
