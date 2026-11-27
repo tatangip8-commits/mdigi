@@ -17,15 +17,15 @@ DirectoryIndex index.html
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Jangan ubah aset hilang (.js/.css/gambar) menjadi HTML agar tidak terjadi layar putih
-  RewriteRule \.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|json)$ - [R=404,L,NC]
+  # Jangan ubah aset hilang (.js/.css/gambar/manifest) menjadi HTML agar tidak terjadi layar putih
+  RewriteRule \.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|json|webmanifest)$ - [R=404,L,NC]
 
   # Arahkan semua rute SPA (/admin, /login, /s/<subdomain>) ke index.html
   RewriteRule ^ index.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "^index\.html$">
+  <FilesMatch "^(index\.html|sw\.js|registerSW\.js|manifest\.webmanifest)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"

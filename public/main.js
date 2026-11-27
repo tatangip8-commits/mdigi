@@ -381,6 +381,380 @@
     } catch (e) {}
   }
 
+  /* ========================================================================
+     PWA MULTI-TENANT CONTROLLER (Manifest Dinamis, Prompt Install & Offline)
+     ======================================================================== */
+  const PWA = (() => {
+    let deferredPrompt = null;
+    let isInstalled = false;
+    let isIOS = false;
+    let isOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+    let activeBlobUrl = '';
+    let initialized = false;
+
+    function detectStandalone() {
+      try {
+        return (
+          (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+          Boolean(window.navigator && window.navigator.standalone === true)
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function detectIOS() {
+      try {
+        const ua = String((window.navigator && window.navigator.userAgent) || '').toLowerCase();
+        return /iphone|ipad|ipod/.test(ua);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function makeShortName(name) {
+      const clean = String(name || 'mdigi.my.id').trim();
+      if (clean.length <= 12) return clean;
+      const words = clean.split(/\s+/).filter(Boolean);
+      let out = '';
+      for (let i = 0; i < words.length; i++) {
+        const next = out ? out + ' ' + words[i] : words[i];
+        if (next.length <= 12) out = next;
+        else break;
+      }
+      if (out && out.length >= 4) return out;
+      return clean.slice(0, 12).trim();
+    }
+
+    function getTenantStartUrl(tenant) {
+      try {
+        const origin =
+          window.location && /^https?:/i.test(window.location.origin)
+            ? window.location.origin
+            : 'https://mdigi.my.id';
+        const appBase = String(window.__MDIGI_APP_BASE__ || '').replace(/\/+$/, '');
+        if (!tenant || !tenant.subdomain) return origin + (appBase || '') + '/';
+        return origin + appBase + '/s/' + encodeURIComponent(tenant.subdomain);
+      } catch (e) {
+        return '/';
+      }
+    }
+
+    function ensureManifestLink() {
+      if (!document.head) return null;
+      let link = document.querySelector('link[rel="manifest"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.setAttribute('rel', 'manifest');
+        document.head.appendChild(link);
+      }
+      return link;
+    }
+
+    function setAppleTitle(title) {
+      if (!document.head) return;
+      let meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'apple-mobile-web-app-title');
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', title);
+    }
+
+    function syncManifestForTenant(tenant) {
+      if (!tenant) {
+        resetManifestToDefault();
+        return;
+      }
+      try {
+        const meta = BUKAS_CONFIG.appMeta[tenant.app_type] || BUKAS_CONFIG.appMeta.sekolah;
+        const shortName = makeShortName(tenant.name);
+        const startUrl = getTenantStartUrl(tenant);
+        const origin =
+          window.location && /^https?:/i.test(window.location.origin)
+            ? window.location.origin
+            : 'https://mdigi.my.id';
+        const assetBase = String(window.__MDIGI_ASSET_BASE__ || '').replace(/\/+$/, '');
+        const iconPrefix = origin + assetBase;
+
+        const manifestObj = {
+          id: '/s/' + tenant.subdomain,
+          name: `${tenant.name} — ${meta.label}`,
+          short_name: shortName,
+          description: `${tenant.name} (${meta.label}) — ${meta.tagline}`,
+          start_url: startUrl,
+          scope: origin + '/',
+          display: 'standalone',
+          theme_color: '#059669',
+          background_color: '#f8fafc',
+          lang: 'id',
+          icons: [
+            {
+              src: iconPrefix + '/pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: iconPrefix + '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: iconPrefix + '/pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        };
+
+        if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+          if (activeBlobUrl) {
+            try {
+              URL.revokeObjectURL(activeBlobUrl);
+            } catch (e) {}
+          }
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          activeBlobUrl = URL.createObjectURL(blob);
+          const link = ensureManifestLink();
+          if (link) link.setAttribute('href', activeBlobUrl);
+        }
+        setAppleTitle(shortName);
+      } catch (e) {}
+    }
+
+    function resetManifestToDefault() {
+      try {
+        if (activeBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+          URL.revokeObjectURL(activeBlobUrl);
+          activeBlobUrl = '';
+        }
+        const assetBase = String(window.__MDIGI_ASSET_BASE__ || '').replace(/\/+$/, '');
+        const link = ensureManifestLink();
+        if (link) link.setAttribute('href', assetBase + '/manifest.webmanifest');
+        setAppleTitle('mdigi.my.id');
+      } catch (e) {}
+    }
+
+    function renderOfflineIndicator() {
+      const host = document.getElementById('offline-indicator-root');
+      if (!host) return;
+      if (isOnline) {
+        host.innerHTML = '';
+        return;
+      }
+      host.innerHTML = `
+        <div class="fixed bottom-20 lg:bottom-4 left-4 z-[70] flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg">
+          <span class="h-2 w-2 rounded-full bg-white animate-pulse shrink-0"></span>
+          <span>Mode Offline — Menggunakan data lokal tersimpan</span>
+        </div>
+      `;
+    }
+
+    function openInstallGuideModal(tenant) {
+      const appName = tenant ? tenant.name : 'mdigi.my.id';
+      const appSub = tenant ? `${tenant.subdomain}.mdigi.my.id` : 'mdigi.my.id';
+      const appUrl = tenant ? getTenantStartUrl(tenant) : getPublicShareUrl();
+      const canNativeInstall = Boolean(deferredPrompt);
+
+      UI.openModal(`
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
+          <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="smartphone" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base text-slate-900 truncate">Pasang Aplikasi ${escapeHtml(appName)}</h3>
+                <p class="text-[11px] font-mono text-slate-500 truncate">${escapeHtml(appSub)}</p>
+              </div>
+            </div>
+            <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="p-6 space-y-4">
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Pasang <strong>${escapeHtml(appName)}</strong> ke layar utama HP atau laptop agar pelanggan &amp; staf bisa membuka aplikasi dalam <strong>1 ketukan</strong> seperti aplikasi native, tampil penuh tanpa address bar, dan tetap cepat walau sinyal lemah.
+            </p>
+
+            ${
+              canNativeInstall
+                ? `
+              <button type="button" id="pwa-modal-install-now" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Pasang Sekarang (1-Klik)
+              </button>
+            `
+                : ''
+            }
+
+            ${
+              isIOS
+                ? `
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2.5 text-xs text-slate-700">
+                <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                  <i data-lucide="compass" class="w-4 h-4 text-emerald-700"></i>
+                  Panduan Pasang di iPhone / iPad (Safari)
+                </div>
+                <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+                  <li>Ketuk tombol <strong>Bagikan (Share)</strong> di bilah bawah Safari (ikon kotak dengan panah ke atas).</li>
+                  <li>Gulir ke bawah lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</li>
+                  <li>Ketuk <strong>Tambah (Add)</strong> — ikon <strong>${escapeHtml(makeShortName(appName))}</strong> langsung muncul di layar HP Anda.</li>
+                </ol>
+              </div>
+            `
+                : `
+              <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5 text-xs text-slate-700">
+                <div class="font-bold text-slate-900">Cara Pasang di HP Android &amp; Laptop</div>
+                <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+                  <li><strong>Android (Chrome):</strong> Ketuk ikon menu <strong>⋮</strong> di pojok kanan atas, lalu pilih <strong>Pasang aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
+                  <li><strong>iPhone / iPad (Safari):</strong> Ketuk tombol <strong>Bagikan</strong> → pilih <strong>Tambahkan ke Layar Utama</strong>.</li>
+                  <li><strong>Laptop (Chrome / Edge):</strong> Klik ikon <strong>Install</strong> di ujung kanan kolom alamat browser.</li>
+                </ol>
+              </div>
+            `
+            }
+
+            <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
+              <button type="button" id="pwa-copy-tenant-link" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors">
+                <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                Salin Link Aplikasi
+              </button>
+              <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
+                Mengerti
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      const installNowBtn = document.getElementById('pwa-modal-install-now');
+      if (installNowBtn) {
+        installNowBtn.addEventListener('click', async () => {
+          const accepted = await triggerNativePrompt();
+          if (accepted) UI.closeModal();
+        });
+      }
+
+      const copyLinkBtn = document.getElementById('pwa-copy-tenant-link');
+      if (copyLinkBtn) {
+        copyLinkBtn.addEventListener('click', () => {
+          copyTextToClipboard(appUrl, `Link aplikasi ${appName} disalin! Buka di Chrome/Safari untuk memasang.`);
+        });
+      }
+    }
+
+    async function triggerNativePrompt() {
+      if (!deferredPrompt) return false;
+      try {
+        await deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          isInstalled = true;
+          deferredPrompt = null;
+          UI.toast('Aplikasi sedang dipasang ke layar utama perangkat Anda!', 'success');
+          if (STATE.mode === 'tenant' || STATE.mode === 'tenant-login') {
+            renderAll();
+          }
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function promptInstall(tenant) {
+      if (isInstalled) {
+        UI.toast('Aplikasi sudah terpasang dan berjalan dalam mode aplikasi.', 'info');
+        return;
+      }
+      if (deferredPrompt && !isIOS) {
+        const accepted = await triggerNativePrompt();
+        if (accepted) return;
+      }
+      openInstallGuideModal(tenant);
+    }
+
+    function init() {
+      if (initialized) return;
+      initialized = true;
+      isInstalled = detectStandalone();
+      isIOS = detectIOS();
+      isOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (STATE.mode === 'tenant' || STATE.mode === 'tenant-login') {
+          const btnEls = document.querySelectorAll('[data-pwa-badge-ready]');
+          btnEls.forEach((el) => {
+            el.textContent = '1-Klik';
+          });
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        isInstalled = true;
+        deferredPrompt = null;
+        UI.toast('Aplikasi berhasil dipasang ke layar utama!', 'success');
+        if (STATE.mode === 'tenant' || STATE.mode === 'tenant-login') {
+          renderAll();
+        }
+      });
+
+      window.addEventListener('online', () => {
+        isOnline = true;
+        renderOfflineIndicator();
+        UI.toast('Koneksi internet kembali tersambung.', 'success');
+      });
+
+      window.addEventListener('offline', () => {
+        isOnline = false;
+        renderOfflineIndicator();
+      });
+
+      renderOfflineIndicator();
+
+      // Register SW if not already registered by vite-plugin-pwa registerSW.js
+      try {
+        if (
+          typeof navigator !== 'undefined' &&
+          'serviceWorker' in navigator &&
+          window.location &&
+          (/^https:/i.test(window.location.protocol) || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname))
+        ) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker
+              .getRegistration()
+              .then((reg) => {
+                if (!reg) {
+                  const base = String(window.__MDIGI_ASSET_BASE__ || '').replace(/\/+$/, '');
+                  navigator.serviceWorker.register(base + '/sw.js').catch(() => {});
+                }
+              })
+              .catch(() => {});
+          });
+        }
+      } catch (e) {}
+    }
+
+    return {
+      init,
+      isInstalled: () => isInstalled,
+      isInstallable: () => Boolean(deferredPrompt),
+      isIOS: () => isIOS,
+      isOnline: () => isOnline,
+      syncManifestForTenant,
+      resetManifestToDefault,
+      promptInstall,
+      openInstallGuideModal,
+    };
+  })();
+
   function getPublicShareUrl() {
     let base = 'https://mdigi.my.id/';
     try {
@@ -1310,6 +1684,7 @@
 
   function renderLandingPage(root) {
     clearLandingBannerTimer();
+    PWA.resetManifestToDefault();
     syncSeoMeta({
       title: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM Mulai 29rb',
       description:
@@ -5112,6 +5487,7 @@
 
     const mod = getAppModule(tenant.app_type);
     const meta = BUKAS_CONFIG.appMeta[tenant.app_type] || BUKAS_CONFIG.appMeta.sekolah;
+    PWA.syncManifestForTenant(tenant);
     syncSeoMeta({
       title: `${tenant.name} — ${meta.label} | mdigi.my.id`,
       description: `${tenant.name} menggunakan ${meta.label} dari mdigi.my.id — ${meta.tagline}.`,
@@ -5163,6 +5539,23 @@
             </button>
           </div>
         `;
+
+    const pwaInstallCardHtml = PWA.isInstalled()
+      ? ''
+      : `
+        <button type="button" data-pwa-install class="w-full mb-2.5 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 text-left transition-colors group">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold text-emerald-900 truncate">Pasang Aplikasi (PWA)</span>
+              <span class="block text-[10px] text-emerald-700 truncate">Buka 1-klik dari layar HP</span>
+            </span>
+          </span>
+          <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-700 shrink-0 group-hover:translate-y-0.5 transition-transform"></i>
+        </button>
+      `;
 
     const renderNavList = () =>
       navItems
@@ -5227,6 +5620,7 @@
           </nav>
 
           <div class="p-3 border-t border-slate-100">
+            ${pwaInstallCardHtml}
             ${subCardHtml}
           </div>
         </aside>
@@ -5254,6 +5648,7 @@
                 ${renderNavList()}
               </nav>
               <div class="p-3 border-t border-slate-100">
+                ${pwaInstallCardHtml}
                 ${subCardHtml}
               </div>
             </div>
@@ -5287,6 +5682,14 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+              ${
+                !PWA.isInstalled()
+                  ? `<button type="button" data-pwa-install class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0" title="Pasang aplikasi ke layar utama HP/laptop">
+                      <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                      <span class="hidden sm:inline">Pasang App</span>
+                    </button>`
+                  : ''
+              }
               ${
                 canQuickPrimary && STATE.activeTab !== navMeta.primaryTab
                   ? `<button type="button" data-tenant-tab="${navMeta.primaryTab}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
@@ -5378,6 +5781,13 @@
 
     root.querySelectorAll('[data-open-renew]').forEach((btn) => {
       btn.addEventListener('click', () => openTenantRenewalModal(tenant));
+    });
+
+    root.querySelectorAll('[data-pwa-install]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        STATE.mobileNavOpen = false;
+        PWA.promptInstall(tenant);
+      });
     });
 
     const tenantLogoutBtn = document.getElementById('tenant-logout-btn');
@@ -5679,6 +6089,11 @@
     STATE.tenantId = tenant.id;
     STATE.requestedSubdomain = tenant.subdomain;
     const meta = BUKAS_CONFIG.appMeta[tenant.app_type] || BUKAS_CONFIG.appMeta.sekolah;
+    PWA.syncManifestForTenant(tenant);
+    syncSeoMeta({
+      title: `Login ${tenant.name} — ${meta.label} | mdigi.my.id`,
+      description: `Masuk ke aplikasi ${tenant.name} (${meta.label}). Pasang ke layar utama HP untuk akses lebih cepat.`,
+    });
     const primaryRole = meta.roles[0];
     const tAuth = API.getTenantAuth(tenant.id);
     const isSetup = !tAuth.initialized;
@@ -5800,6 +6215,17 @@
                   : ''
               }
 
+              ${
+                !PWA.isInstalled()
+                  ? `
+                <button type="button" data-pwa-install class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900 text-xs font-bold hover:bg-emerald-100/70 transition-colors">
+                  <i data-lucide="smartphone" class="w-4 h-4 text-emerald-700"></i>
+                  Pasang Aplikasi ${escapeHtml(tenant.name)} ke Layar HP
+                </button>
+              `
+                  : ''
+              }
+
               <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                 ${
                   demoEnabled
@@ -5840,6 +6266,10 @@
         openTenantDemo(tenant.id, 'wali', 'wali');
       });
     }
+
+    root.querySelectorAll('[data-pwa-install]').forEach((btn) => {
+      btn.addEventListener('click', () => PWA.promptInstall(tenant));
+    });
 
     const togglePw = document.getElementById('tl-toggle-pw');
     const pwInput = document.getElementById('tl-password-input');
@@ -5971,6 +6401,7 @@
 
   global.BukasApp = {
     state: STATE,
+    pwa: PWA,
     renderAll,
     openTenantDemo,
     openTenantLogin,
@@ -6027,6 +6458,7 @@
     HAS_BOOTSTRAPPED = true;
     try {
       API.init();
+      PWA.init();
       try {
         const params = new URLSearchParams(window.location.search);
         const refParam = (params.get('ref') || '').trim().toUpperCase();

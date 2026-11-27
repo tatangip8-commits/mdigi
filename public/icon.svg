@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <!-- Geometric crisp M monogram -->
+  <path
+    d="M116 364V162c0-14 11-25 25-25h18c10 0 19 6 23 15l74 146 74-146c4-9 13-15 23-15h18c14 0 25 11 25 25v202c0 14-11 25-25 25h-16c-14 0-25-11-25-25V246l-52 102c-4 9-13 14-22 14s-18-5-22-14l-52-102v118c0 14-11 25-25 25h-16c-14 0-25-11-25-25z"
+    fill="#ffffff"
+  />
+  <circle cx="384" cy="126" r="24" fill="#67e8f9" />
+</svg>
