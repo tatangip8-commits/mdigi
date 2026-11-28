@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM',
           short_name: 'mdigi.my.id',
           description:
-            'Aplikasi kasir POS & pembukuan online untuk Apotek, Klinik, Bengkel, Toko, Laundry, Percetakan & Sekolah dengan QRIS Dinamis 0% potongan.',
+            '16 aplikasi kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
           theme_color: '#059669',
           background_color: '#f8fafc',
           display: 'standalone',
@@ -55,9 +55,98 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
+            // 1. Data Laporan Keuangan (GET): NetworkFirst agar selalu segar saat online,
+            //    otomatis fallback ke cache lokal saat offline + broadcast update ke tab aktif.
+            {
+              urlPattern:
+                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
+              method: 'GET',
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mdigi-financial-reports-cache',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 hari
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+                broadcastUpdate: {
+                  channelName: 'mdigi-financial-reports-updates',
+                  options: {
+                    headersToCheck: ['content-length', 'etag', 'last-modified', 'x-mdigi-cached-at'],
+                  },
+                },
+              },
+            },
+            // 2. Sinkronisasi Otomatis Laporan Keuangan (POST/PUT/PATCH):
+            //    Antre otomatis di IndexedDB saat offline dan kirim ulang saat koneksi pulih.
+            {
+              urlPattern:
+                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
+              method: 'POST',
+              handler: 'NetworkOnly',
+              options: {
+                backgroundSync: {
+                  name: 'mdigi-financial-reports-sync-queue',
+                  options: {
+                    maxRetentionTime: 24 * 60, // Simpan antrean hingga 24 jam
+                  },
+                },
+              },
+            },
+            {
+              urlPattern:
+                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
+              method: 'PUT',
+              handler: 'NetworkOnly',
+              options: {
+                backgroundSync: {
+                  name: 'mdigi-financial-reports-sync-queue',
+                  options: {
+                    maxRetentionTime: 24 * 60,
+                  },
+                },
+              },
+            },
+            {
+              urlPattern:
+                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
+              method: 'PATCH',
+              handler: 'NetworkOnly',
+              options: {
+                backgroundSync: {
+                  name: 'mdigi-financial-reports-sync-queue',
+                  options: {
+                    maxRetentionTime: 24 * 60,
+                  },
+                },
+              },
+            },
+            // 3. Snapshot JSON Laporan Keuangan & App Bundle (StaleWhileRevalidate):
+            //    Akses instan dari cache saat offline sambil memperbarui diam-diam saat online.
+            {
+              urlPattern:
+                /\/(?:mdigi-bundle\.js|data\/.*(?:laporan|report|keuangan|bku|cashflow).*\.json)$/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'mdigi-financial-exports-cache',
+                expiration: {
+                  maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
@@ -133,6 +222,7 @@ export default defineConfig(() => {
           const publicDir = path.resolve(__dirname, 'public');
           const scriptOrder = [
             'config.js',
+            'app-enterprise.js',
             'app-sekolah.js',
             'app-percetakan.js',
             'app-toko.js',
@@ -140,6 +230,15 @@ export default defineConfig(() => {
             'app-apotek.js',
             'app-klinik.js',
             'app-bengkel.js',
+            'app-bimbel.js',
+            'app-pesantren.js',
+            'app-paud.js',
+            'app-cucimobil.js',
+            'app-barbershop.js',
+            'app-servishp.js',
+            'app-rental.js',
+            'app-tokoonline.js',
+            'app-undangan.js',
             'main.js',
           ];
           server.middlewares.use((req, res, next) => {
@@ -166,8 +265,8 @@ export default defineConfig(() => {
             // Also serve any public/*.js directly from disk in case watch:null missed newly added files
             const cleanName = rawUrl.replace(/^\/(?:public\/)?/, '');
             if (scriptOrder.includes(cleanName)) {
-              const fp = path.join(publicDir, cleanName);
-              if (fs.existsSync(fp)) {
+              const fp = path.resolve(publicDir, cleanName);
+              if (fp.startsWith(publicDir + path.sep) && fs.existsSync(fp)) {
                 res.statusCode = 200;
                 res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
                 res.setHeader('Cache-Control', 'no-store');
@@ -186,6 +285,7 @@ export default defineConfig(() => {
           const distDir = path.resolve(__dirname, 'dist');
           const scriptOrder = [
             'config.js',
+            'app-enterprise.js',
             'app-sekolah.js',
             'app-percetakan.js',
             'app-toko.js',
@@ -193,6 +293,15 @@ export default defineConfig(() => {
             'app-apotek.js',
             'app-klinik.js',
             'app-bengkel.js',
+            'app-bimbel.js',
+            'app-pesantren.js',
+            'app-paud.js',
+            'app-cucimobil.js',
+            'app-barbershop.js',
+            'app-servishp.js',
+            'app-rental.js',
+            'app-tokoonline.js',
+            'app-undangan.js',
             'main.js',
           ];
           if (fs.existsSync(distDir)) {

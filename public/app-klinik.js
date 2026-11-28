@@ -24,6 +24,13 @@
 
   const VISIT_STATUSES = ['Menunggu', 'Diperiksa', 'Menunggu Bayar', 'Selesai'];
 
+  function safeNonNegInt(val, maxVal) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    const rounded = Math.round(n);
+    return typeof maxVal === 'number' ? Math.min(maxVal, rounded) : rounded;
+  }
+
   function buildKlinikReceiptHtml(tenant, visit) {
     const items = visit.items || [];
     const safeLogo = sanitizeLogoUrl(tenant.settings.logo);
@@ -239,6 +246,9 @@
       const monthPaid = visits
         .filter((v) => String(v.date || '').startsWith(monthPrefix) && v.payment_status === 'lunas')
         .reduce((s, v) => s + Number(v.total || 0), 0);
+      const monthCashIn = (tenant.cashflow || []).filter((c) => c.type === 'in' && String(c.date || '').startsWith(monthPrefix)).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const monthCashOut = (tenant.cashflow || []).filter((c) => c.type === 'out' && String(c.date || '').startsWith(monthPrefix)).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const monthNetCash = monthCashIn - monthCashOut;
       const activeQueue = visits.filter((v) => v.status === 'Menunggu' || v.status === 'Diperiksa');
       const unpaidVisits = visits.filter((v) => v.payment_status !== 'lunas');
       const upcomingControls = visits.filter((v) => v.next_control && v.next_control >= today).slice(0, 5);
@@ -285,8 +295,13 @@
         ],
         kpis: [
           { label: 'Pendapatan Bulan Ini', value: formatRp(monthPaid), tone: 'emerald', sub: 'Dari kunjungan berstatus Lunas' },
-          { label: 'Antrean Aktif', value: `${activeQueue.length} pasien`, tone: activeQueue.length > 0 ? 'cyan' : 'neutral', sub: `${todayVisits.length} kunjungan hari ini` },
-          { label: 'Menunggu Pembayaran', value: `${unpaidVisits.length} tagihan`, tone: unpaidVisits.length > 0 ? 'amber' : 'neutral', sub: 'Bayar via Tunai / QRIS Dinamis' },
+          {
+            label: monthNetCash < 0 ? 'Rugi Kas Bulan Ini (Minus)' : 'Laba Kas Bulan Ini',
+            value: formatSignedRp(monthNetCash),
+            tone: monthNetCash < 0 ? 'rose' : 'emerald',
+            sub: `Masuk ${formatRp(monthCashIn)} · Keluar ${formatRp(monthCashOut)}`,
+          },
+          { label: 'Menunggu Pembayaran', value: `${unpaidVisits.length} tagihan`, tone: unpaidVisits.length > 0 ? 'amber' : 'neutral', sub: `${activeQueue.length} antrean aktif · ${todayVisits.length} hr ini` },
           { label: 'Database Pasien (RM)', value: `${patients.length} RM`, sub: `${upcomingControls.length} jadwal kontrol mendatang` },
         ],
         chart: {
@@ -481,6 +496,10 @@
         const newBtn = document.getElementById('kln-new-visit-btn');
         if (newBtn) {
           newBtn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin mendaftarkan pasien.', 'error');
+              return;
+            }
             UI.openModal(`
               <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
                 <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -550,6 +569,7 @@
 
             document.getElementById('kln-visit-form').addEventListener('submit', (e) => {
               e.preventDefault();
+              if (readOnly) return;
               const fd = new FormData(e.target);
               let patId = String(fd.get('patient_id') || '');
               let patObj = patients.find((p) => p.id === patId);
@@ -566,7 +586,7 @@
                   rm_no: nextRm,
                   name: newName,
                   wa: String(fd.get('new_wa') || '').trim(),
-                  age: Number(fd.get('new_age') || 0),
+                  age: safeNonNegInt(fd.get('new_age'), 120),
                   gender: String(fd.get('new_gender') || 'P'),
                   address: '',
                   allergy: 'Tidak ada',
@@ -619,6 +639,10 @@
 
         container.querySelectorAll('[data-kln-exam]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin mengubah rekam medis.', 'error');
+              return;
+            }
             const v = visits.find((x) => x.id === btn.getAttribute('data-kln-exam'));
             if (!v) return;
             const selectedIds = new Set((v.items || []).map((i) => i.service_id));
@@ -732,6 +756,10 @@
 
         container.querySelectorAll('[data-kln-pay]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin memproses pembayaran.', 'error');
+              return;
+            }
             const v = visits.find((x) => x.id === btn.getAttribute('data-kln-pay'));
             if (!v) return;
             const settle = (method) => {
@@ -900,6 +928,10 @@
       const addBtn = document.getElementById('kln-add-patient-btn');
       if (addBtn) {
         addBtn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin menambah pasien.', 'error');
+            return;
+          }
           UI.openModal(`
             <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
               <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -942,6 +974,7 @@
 
           document.getElementById('kln-patient-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (readOnly) return;
             const fd = new FormData(e.target);
             const nextRm = 'RM-' + String(patients.length + 1).padStart(4, '0');
             API.updateTenant(tenant.id, (t) => {
@@ -950,7 +983,7 @@
                 id: 'pat-' + Date.now(),
                 rm_no: nextRm,
                 name: String(fd.get('name') || '').trim(),
-                age: Number(fd.get('age') || 0),
+                age: safeNonNegInt(fd.get('age'), 120),
                 gender: String(fd.get('gender') || 'P'),
                 wa: String(fd.get('wa') || '').trim(),
                 allergy: String(fd.get('allergy') || 'Tidak ada').trim(),
@@ -1062,6 +1095,10 @@
       const addBtn = document.getElementById('kln-add-svc-btn');
       if (addBtn) {
         addBtn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin menambah tarif.', 'error');
+            return;
+          }
           UI.openModal(`
             <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
               <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -1094,6 +1131,7 @@
 
           document.getElementById('kln-svc-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (readOnly) return;
             const fd = new FormData(e.target);
             API.updateTenant(tenant.id, (t) => {
               t.data.services = t.data.services || [];
@@ -1101,7 +1139,7 @@
                 id: 'ksv-' + Date.now(),
                 name: String(fd.get('name') || '').trim(),
                 category: String(fd.get('category') || KLINIK_POLIS[0]),
-                price: Number(fd.get('price') || 0),
+                price: safeNonNegInt(fd.get('price'), 1000000000),
               });
             });
             UI.closeModal();
@@ -1113,6 +1151,10 @@
 
       container.querySelectorAll('[data-kln-del-svc]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin menghapus tarif.', 'error');
+            return;
+          }
           const id = btn.getAttribute('data-kln-del-svc');
           API.updateTenant(tenant.id, (t) => {
             t.data.services = (t.data.services || []).filter((s) => s.id !== id);

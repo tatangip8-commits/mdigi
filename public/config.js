@@ -419,9 +419,9 @@
           ? global.__MDIGI_ASSET_BASE__.replace(/\/+$/, '')
           : '';
       return {
-        hero: base + '/src/assets/images/hero_bukas_workspace_1795599390294.jpg',
-        bannerApotekKlinik: base + '/src/assets/images/banner_apotek_klinik_1795718222063.jpg',
-        bannerBengkelUmkm: base + '/src/assets/images/banner_bengkel_umkm_1795718223657.jpg',
+        hero: base + '/src/assets/images/hero_mdigi_office_1795852905991.jpg',
+        bannerApotekKlinik: base + '/src/assets/images/banner_mdigi_kesehatan_1795852908122.jpg',
+        bannerBengkelUmkm: base + '/src/assets/images/banner_mdigi_ekosistem_1795852908965.jpg',
         sekolah: base + '/src/assets/images/app_bukas_sekolah_1795599391355.jpg',
         percetakan: base + '/src/assets/images/app_bukas_percetakan_1795599391421.jpg',
         toko: base + '/src/assets/images/app_bukas_toko_1795599393658.jpg',
@@ -429,6 +429,21 @@
         apotek: base + '/src/assets/images/app_bukas_apotek_1795716801815.jpg',
         klinik: base + '/src/assets/images/app_bukas_klinik_1795716802790.jpg',
         bengkel: base + '/src/assets/images/app_bukas_bengkel_1795716803014.jpg',
+        bimbel: base + '/src/assets/images/app_mdigi_bimbel_1795850001982.jpg',
+        pesantren: base + '/src/assets/images/app_mdigi_pesantren_1795850004049.jpg',
+        paud: base + '/src/assets/images/app_mdigi_paud_1795850004884.jpg',
+        cucimobil: base + '/src/assets/images/app_mdigi_cucimobil_1795862775390.jpg',
+        barbershop: base + '/src/assets/images/app_mdigi_barbershop_1795862775947.jpg',
+        servishp: base + '/src/assets/images/app_mdigi_servishp_1795862778176.jpg',
+        rental: base + '/src/assets/images/app_mdigi_rental_1795862778092.jpg',
+        tokoonline: base + '/src/assets/images/app_mdigi_tokoonline_1795865325422.jpg',
+        prdKopiGayo: base + '/src/assets/images/prd_kopi_gayo_1795865325661.jpg',
+        prdKeripikPisang: base + '/src/assets/images/prd_keripik_pisang_1795865325908.jpg',
+        prdMaduHutan: base + '/src/assets/images/prd_madu_hutan_1795865328388.jpg',
+        prdSambalRoast: base + '/src/assets/images/prd_sambal_roast_1795865331068.jpg',
+        undangan: base + '/src/assets/images/app_mdigi_undangan_1795870566512.jpg',
+        undanganWedding: base + '/src/assets/images/undangan_wedding_floral_1795870568343.jpg',
+        undanganInstansi: base + '/src/assets/images/undangan_instansi_hall_1795870570592.jpg',
       };
     })(),
 
@@ -518,6 +533,438 @@
           { id: 'mekanik', label: 'Mekanik' },
         ],
       },
+      bimbel: {
+        label: 'mdigi Bimbel & Kursus',
+        short: 'Bimbel',
+        tagline: 'Absensi Potong Kuota Otomatis, Perpanjangan Paket QRIS 0% & Hitung Honor Tentor',
+        colorText: 'text-blue-700',
+        colorBg: 'bg-blue-50',
+        demoTenantId: 'tenant-bimbel-cerdas',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Bimbel' },
+          { id: 'tentor', label: 'Tentor / Pengajar' },
+        ],
+      },
+      pesantren: {
+        label: 'mdigi Pesantren & Tahfidz',
+        short: 'Pesantren',
+        tagline: 'Syahriah Pondok, Buku Mutabaah Tahfidz, Uang Saku Cashless & Portal Wali Santri',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-pondok-tahfidz',
+        roles: [
+          { id: 'pengasuh', label: 'Pengasuh / Bendahara' },
+          { id: 'ustadz', label: 'Ustadz / Musyrif' },
+          { id: 'wali', label: 'Portal Wali Santri' },
+        ],
+      },
+      paud: {
+        label: 'mdigi PAUD & Daycare',
+        short: 'PAUD & Daycare',
+        tagline: 'Buku Penghubung Harian ke WA Ortu, Antar-Jemput + Denda Telat & SPP Catering',
+        colorText: 'text-rose-700',
+        colorBg: 'bg-rose-50',
+        demoTenantId: 'tenant-paud-ceria',
+        roles: [
+          { id: 'owner', label: 'Kepala / Owner PAUD' },
+          { id: 'bunda', label: 'Bunda / Guru Kelas' },
+        ],
+      },
+      cucimobil: {
+        label: 'mdigi Cuci Mobil & Motor',
+        short: 'Cuci Mobil',
+        tagline: 'Kasir Plat Nomor, Antrean 4 Tahap, Komisi Tukang Cuci & Kartu Loyalitas 5x Gratis 1x',
+        colorText: 'text-sky-700',
+        colorBg: 'bg-sky-50',
+        demoTenantId: 'tenant-kilat-doorsmeer',
+        roles: [
+          { id: 'owner', label: 'Owner / Kasir' },
+          { id: 'pencuci', label: 'Tim Pencuci' },
+        ],
+      },
+      barbershop: {
+        label: 'mdigi Barbershop & Salon',
+        short: 'Barbershop',
+        tagline: 'Kasir Jasa + Produk Retail, Komisi Capster Terpisah, Booking Kursi & WA Repeat Order',
+        colorText: 'text-amber-800',
+        colorBg: 'bg-amber-50',
+        demoTenantId: 'tenant-barber-raja',
+        roles: [
+          { id: 'owner', label: 'Owner / Kasir' },
+          { id: 'capster', label: 'Capster / Terapis' },
+        ],
+      },
+      servishp: {
+        label: 'mdigi Servis HP & Elektronik',
+        short: 'Servis HP',
+        tagline: 'Terima Unit & IMEI, Konfirmasi Biaya WA, Stok Sparepart, Garansi & Laba Bersih Otomatis',
+        colorText: 'text-cyan-700',
+        colorBg: 'bg-cyan-50',
+        demoTenantId: 'tenant-dokter-gadget',
+        roles: [
+          { id: 'admin', label: 'Owner / Front Desk' },
+          { id: 'teknisi', label: 'Teknisi Servis' },
+        ],
+      },
+      rental: {
+        label: 'mdigi Rental & Sewa',
+        short: 'Rental & Sewa',
+        tagline: 'Kalender Anti Double-Booking, Jaminan KTP & Deposit, Denda Telat Otomatis & ROI Unit',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-nusantara-rental',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Rental' },
+          { id: 'petugas', label: 'Petugas Serah-Terima' },
+        ],
+      },
+      tokoonline: {
+        label: 'mdigi Toko Online UMKM',
+        short: 'Toko Online',
+        tagline: 'Etalase Web + Keranjang WA, Auto-Kompres WebP ≤60 KB, Mode CDN R2 & 0-EP Static JSON',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-kopi-nusantara',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Toko' },
+          { id: 'cs', label: 'Admin CS / Packing' },
+          { id: 'pembeli', label: 'Etalase Pembeli' },
+        ],
+      },
+      undangan: {
+        label: 'mdigi Undangan & Event',
+        short: 'Undangan Digital',
+        tagline: 'Undangan Resmi Instansi & Pernikahan, Unduh Kartu Gambar Anti-Phishing, QR Check-In & RSVP',
+        icon: 'mail-open',
+        colorText: 'text-amber-700',
+        colorBg: 'bg-amber-50',
+        demoTenantId: 'tenant-undangan-raya',
+        roles: [
+          { id: 'owner', label: 'Owner / WO / Admin Instansi' },
+          { id: 'panitia', label: 'Panitia Registrasi & Check-In' },
+        ],
+      },
+    },
+
+    seo: {
+      siteName: 'mdigi.my.id',
+      rootDomain: 'mdigi.my.id',
+      defaultOrigin: 'https://mdigi.my.id',
+      locale: 'id_ID',
+      defaultImageKey: 'hero',
+      defaultRobots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      privateRobots: 'noindex, nofollow',
+      views: {
+        landing: {
+          title: 'mdigi.my.id — 16 Aplikasi Kasir, Toko Online, Undangan Digital & Jasa Mulai 29rb',
+          description:
+            'Kelola Undangan Digital Resmi Instansi & Pernikahan (Unduh Gambar Anti-Link), Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Laundry & Percetakan. QRIS 0%!',
+          keywords:
+            'aplikasi undangan digital pernikahan, undangan resmi instansi gambar png, undangan anti phishing tanpa link, qr check in tamu, aplikasi toko online umkm, aplikasi kasir, aplikasi pembukuan umkm, cuci mobil, barbershop, servis hp, rental, sekolah spp, bimbel, pesantren, paud, apotek, klinik, bengkel, laundry, percetakan, qris dinamis 0 persen, mdigi.my.id',
+          canonicalPath: '/',
+          ogType: 'website',
+          imageKey: 'hero',
+          imageAlt: 'Kantor mdigi.my.id — Platform 16 Aplikasi Kasir, Toko Online, Undangan Digital & Pembukuan UMKM Indonesia',
+          robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+        },
+        landingCategories: {
+          jasa: {
+            title: 'Aplikasi Bisnis Jasa: Cuci Mobil, Barbershop, Servis HP & Rental — mdigi.my.id',
+            description:
+              'Kelola antrean doorsmeer, komisi tukang cuci & capster, tiket servis HP/laptop + garansi, dan jadwal rental anti double-booking dengan QRIS 0% & nota WA.',
+            keywords:
+              'aplikasi cuci mobil doorsmeer, aplikasi barbershop salon, aplikasi servis hp elektronik, aplikasi rental mobil kamera, hitung komisi otomatis, mdigi.my.id',
+            imageKey: 'cucimobil',
+          },
+          pendidikan: {
+            title: 'Aplikasi Pendidikan: Sekolah, Bimbel, Pesantren & PAUD — mdigi.my.id',
+            description:
+              'Digitalisasi administrasi SPP sekolah, kuota pertemuan bimbel, syahriah & tahfidz pesantren, serta buku penghubung PAUD/Daycare dengan QRIS 0% potongan.',
+            keywords:
+              'aplikasi spp sekolah, aplikasi bimbel kursus, aplikasi pesantren tahfidz, aplikasi paud daycare, buku penghubung orang tua, qris pendidikan, mdigi.my.id',
+            imageKey: 'sekolah',
+          },
+          kesehatan: {
+            title: 'Aplikasi Apotek & Klinik Bidan Online — mdigi.my.id',
+            description:
+              'Atur stok obat batch & kedaluwarsa (ED), tebus resep, antrean poli, rekam medis ringan, dan pengingat kontrol pasien via WhatsApp untuk Apotek & Klinik.',
+            keywords:
+              'aplikasi apotek, aplikasi stok obat batch ed, aplikasi klinik bidan, rekam medis ringan, antrean poli pasien, kasir kesehatan, mdigi.my.id',
+            imageKey: 'bannerApotekKlinik',
+          },
+          retail: {
+            title: 'Aplikasi Toko Online UMKM, Kasir Toko, Bengkel, Laundry & Percetakan — mdigi.my.id',
+            description:
+              'Bangun toko online UMKM hemat storage (WebP & CDN 0-EP), kasir POS toko, work order bengkel, tracking laundry & percetakan dengan struk 58mm & QRIS 0% potongan.',
+            keywords:
+              'aplikasi toko online umkm, katalog produk whatsapp, aplikasi kasir toko, aplikasi bengkel work order, aplikasi laundry kiloan, aplikasi percetakan digital, struk thermal 58mm, qris umkm, mdigi.my.id',
+            imageKey: 'tokoonline',
+          },
+        },
+        'platform-login': {
+          title: 'Login Super Admin Platform — mdigi.my.id',
+          description:
+            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog aplikasi, langganan, dan program affiliate.',
+          keywords: 'login admin mdigi.my.id, panel super admin saas',
+          canonicalPath: '/admin',
+          ogType: 'website',
+          imageKey: 'hero',
+          robots: 'noindex, nofollow',
+        },
+        superadmin: {
+          title: 'Panel Super Admin — mdigi.my.id',
+          titleWithTabTemplate: '{tabLabel} · Super Admin — mdigi.my.id',
+          description:
+            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk pemantauan MRR, manajemen tenant aktif, pengaturan harga, dan komisi affiliate.',
+          keywords: 'dashboard super admin mdigi.my.id, manajemen tenant saas',
+          canonicalPath: '/admin',
+          ogType: 'website',
+          imageKey: 'hero',
+          robots: 'noindex, nofollow',
+          tabs: {
+            overview: 'Ringkasan Platform',
+            tenants: 'Manajemen Tenant',
+            affiliate: 'Program Affiliate',
+            catalog: 'Katalog & Harga Aplikasi',
+            platform: 'Pengaturan Platform',
+            roles: 'Role & Hak Akses',
+            system: 'Backup & Sistem',
+          },
+        },
+        'tenant-not-found': {
+          title: 'Subdomain Tidak Ditemukan — mdigi.my.id',
+          description:
+            'Alamat subdomain yang Anda akses belum terdaftar di ekosistem mdigi.my.id. Pilih subdomain terdaftar atau daftar aplikasi baru sekarang.',
+          keywords: 'subdomain mdigi.my.id, login pelanggan mdigi',
+          canonicalPath: '/',
+          ogType: 'website',
+          imageKey: 'hero',
+          robots: 'noindex, nofollow',
+        },
+        'tenant-public': {
+          titleTemplate: '{tenantName} — {appShort} Resmi ({subdomain}.mdigi.my.id)',
+          descriptionTemplate:
+            'Halaman resmi {tenantName} ({subdomain}.mdigi.my.id). Lihat katalog produk, daftar harga layanan, jam operasional, dan pesan langsung via WhatsApp atau QRIS 0%.',
+          ogType: 'website',
+          robots: 'index, follow, max-image-preview:large',
+        },
+        'tenant-login': {
+          titleTemplate: 'Login Admin {tenantName} — {appLabel}',
+          descriptionTemplate:
+            'Portal login resmi {tenantName} berbasis {appLabel} ({subdomain}.mdigi.my.id). Masuk dengan cepat dari HP atau komputer untuk mengelola operasional harian.',
+          ogType: 'website',
+          robots: 'noindex, nofollow',
+        },
+        'tenant-paywall': {
+          titleTemplate: 'Perpanjangan Langganan {tenantName} — {appLabel}',
+          descriptionTemplate:
+            'Masa aktif layanan {appLabel} untuk {tenantName} sedang dikunci sementara. Perpanjang langganan via QRIS Dinamis untuk membuka kembali seluruh data.',
+          ogType: 'website',
+          robots: 'noindex, nofollow',
+        },
+        tenant: {
+          titleTemplate: '{tenantName} — {appLabel}',
+          titleWithTabTemplate: '{tabLabel} · {tenantName} ({appShort})',
+          descriptionTemplate:
+            '{tenantName} menggunakan {appLabel} di {subdomain}.mdigi.my.id untuk {tagline}. Dilengkapi QRIS Dinamis 0% potongan, cetak struk 58mm & laporan otomatis.',
+          ogType: 'website',
+          robots: 'index, follow, max-image-preview:large',
+        },
+      },
+      apps: {
+        sekolah: {
+          titleSuffix: 'mdigi Sekolah',
+          defaultTitle: 'mdigi Sekolah — Aplikasi SPP, Tabungan & BKU',
+          descriptionTemplate:
+            'Kelola pembayaran SPP, tabungan siswa, penggajian guru, portal wali murid & BKU {tenantName} secara transparan dengan {appLabel} (QRIS 0% & cetak struk).',
+          loginDescriptionTemplate:
+            'Portal login Bendahara, Kepala Sekolah & Wali Murid {tenantName}. Cek tagihan SPP, tabungan siswa, dan laporan keuangan sekolah via {appLabel}.',
+          keywords:
+            'aplikasi spp sekolah, tabungan siswa, penggajian guru, buku kas umum sekolah, portal wali murid, {tenantName}, mdigi sekolah',
+          schemaCategory: 'EducationalApplication',
+          imageKey: 'sekolah',
+        },
+        bimbel: {
+          titleSuffix: 'mdigi Bimbel & Kursus',
+          defaultTitle: 'mdigi Bimbel — Absensi Kuota & Honor Tentor',
+          descriptionTemplate:
+            'Atur absensi potong kuota pertemuan otomatis, perpanjangan paket belajar QRIS 0%, dan perhitungan honor tentor {tenantName} bersama {appLabel}.',
+          loginDescriptionTemplate:
+            'Masuk ke sistem {tenantName} ({appLabel}) untuk absensi siswa, pantau sisa kuota belajar, dan kelola jadwal serta honor tentor secara akurat.',
+          keywords:
+            'aplikasi bimbel, aplikasi kursus, absensi potong kuota pertemuan, honor tentor otomatis, tagihan paket les, {tenantName}, mdigi bimbel',
+          schemaCategory: 'EducationalApplication',
+          imageKey: 'bimbel',
+        },
+        pesantren: {
+          titleSuffix: 'mdigi Pesantren & Tahfidz',
+          defaultTitle: 'mdigi Pesantren — Syahriah, Tahfidz & Uang Saku',
+          descriptionTemplate:
+            'Digitalisasi syahriah pondok, buku mutabaah setoran tahfidz, dompet uang saku cashless & portal wali santri {tenantName} dengan {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Pengasuh, Ustadz/Musyrif & Wali Santri {tenantName}. Pantau hafalan tahfidz, syahriah, dan saldo uang saku santri via {appLabel}.',
+          keywords:
+            'aplikasi pesantren, aplikasi tahfidz, pembayaran syahriah pondok, uang saku cashless santri, portal wali santri, {tenantName}, mdigi pesantren',
+          schemaCategory: 'EducationalApplication',
+          imageKey: 'pesantren',
+        },
+        paud: {
+          titleSuffix: 'mdigi PAUD & Daycare',
+          defaultTitle: 'mdigi PAUD & Daycare — Buku Penghubung & SPP',
+          descriptionTemplate:
+            'Kirim buku penghubung harian anak ke WA orang tua, catat absensi antar-jemput & denda telat, serta tagih SPP catering {tenantName} via {appLabel}.',
+          loginDescriptionTemplate:
+            'Masuk ke aplikasi {tenantName} ({appLabel}) untuk mengisi buku penghubung harian anak, absensi jemput, dan laporan SPP PAUD & Daycare.',
+          keywords:
+            'aplikasi paud, aplikasi daycare, buku penghubung harian anak, absensi antar jemput tk, spp catering daycare, {tenantName}, mdigi paud',
+          schemaCategory: 'EducationalApplication',
+          imageKey: 'paud',
+        },
+        percetakan: {
+          titleSuffix: 'mdigi Percetakan',
+          defaultTitle: 'mdigi Percetakan — Kalkulator Cetak & Tracking',
+          descriptionTemplate:
+            'Hitung order cetak per m2 (P x L) & lembaran, kelola DP/pelunasan, pantau progres produksi & kirim nota WA {tenantName} dengan {appLabel}.',
+          loginDescriptionTemplate:
+            'Masuk ke kasir & papan produksi {tenantName} ({appLabel}) untuk kalkulator harga cetak otomatis, antrean mesin, dan pelunasan piutang pelanggan.',
+          keywords:
+            'aplikasi percetakan, kalkulator cetak m2 banner, kasir digital printing, tracking produksi percetakan, nota dp pelunasan, {tenantName}, mdigi percetakan',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'percetakan',
+        },
+        toko: {
+          titleSuffix: 'mdigi Toko Umum',
+          defaultTitle: 'mdigi Toko Umum — Kasir POS, Stok & Laba Rugi',
+          descriptionTemplate:
+            'Layani transaksi kasir POS cepat, pantau stok & HPP modal, cetak struk thermal 58mm, dan cek laba harian {tenantName} menggunakan {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Owner & Kasir {tenantName} ({appLabel}). Catat penjualan retail, stok barang, pembayaran QRIS 0%, dan laporan laba rugi harian.',
+          keywords:
+            'aplikasi kasir toko, pos retail umkm, manajemen stok barang, cetak struk bluetooth 58mm, laporan laba rugi toko, {tenantName}, mdigi toko',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'toko',
+        },
+        laundry: {
+          titleSuffix: 'mdigi Laundry',
+          defaultTitle: 'mdigi Laundry — Kasir Kiloan & Notifikasi WA',
+          descriptionTemplate:
+            'Kelola kasir timbang laundry kiloan & satuan, tracking status cuci-setrika-selesai, serta kirim notifikasi WA siap ambil {tenantName} via {appLabel}.',
+          loginDescriptionTemplate:
+            'Masuk ke sistem kasir & operator {tenantName} ({appLabel}) untuk mencatat order cucian kiloan/satuan, tracking proses, dan nota WhatsApp.',
+          keywords:
+            'aplikasi kasir laundry, laundry kiloan dan satuan, tracking status cucian, notifikasi wa laundry siap ambil, {tenantName}, mdigi laundry',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'laundry',
+        },
+        apotek: {
+          titleSuffix: 'mdigi Apotek',
+          defaultTitle: 'mdigi Apotek — Kasir Obat, Batch & Alert ED',
+          descriptionTemplate:
+            'Kelola penjualan obat OTC & tebus resep dokter, pantau nomor batch & peringatan kedaluwarsa (ED), serta cetak etiket {tenantName} dengan {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Apoteker & Kasir {tenantName} ({appLabel}) untuk transaksi obat bebas/resep, kontrol stok batch/ED, dan pembukuan apotek.',
+          keywords:
+            'aplikasi apotek, kasir obat resep otc, manajemen stok batch obat, alert kedaluwarsa obat ed, etiket obat, {tenantName}, mdigi apotek',
+          schemaCategory: 'MedicalApplication',
+          imageKey: 'apotek',
+        },
+        klinik: {
+          titleSuffix: 'mdigi Klinik & Bidan',
+          defaultTitle: 'mdigi Klinik & Bidan — Antrean & Rekam Medis',
+          descriptionTemplate:
+            'Atur antrean poli pasien, rekam medis ringan dokter/bidan, pengingat jadwal kontrol via WhatsApp, dan kasir tindakan {tenantName} dengan {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Dokter, Bidan & Admin Pendaftaran {tenantName} ({appLabel}) untuk mengelola antrean pasien, rekam medis, dan kasir klinik.',
+          keywords:
+            'aplikasi klinik bidan, antrean poli pasien, rekam medis ringan klinik, jadwal kontrol pasien wa, kasir tindakan medis, {tenantName}, mdigi klinik',
+          schemaCategory: 'MedicalApplication',
+          imageKey: 'klinik',
+        },
+        bengkel: {
+          titleSuffix: 'mdigi Bengkel',
+          defaultTitle: 'mdigi Bengkel — Work Order, Sparepart & Mekanik',
+          descriptionTemplate:
+            'Catat Work Order servis (No. Polisi & KM), kelola stok sparepart/oli, tracking pengerjaan mekanik & garansi servis {tenantName} via {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Service Advisor & Mekanik {tenantName} ({appLabel}) untuk work order kendaraan, stok suku cadang, dan nota servis bengkel.',
+          keywords:
+            'aplikasi bengkel, kasir work order bengkel, stok sparepart dan oli, tracking servis mekanik, garansi bengkel motor mobil, {tenantName}, mdigi bengkel',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'bengkel',
+        },
+        cucimobil: {
+          titleSuffix: 'mdigi Cuci Mobil & Motor',
+          defaultTitle: 'mdigi Cuci Mobil — Kasir Plat Nomor, Antrean & Komisi',
+          descriptionTemplate:
+            'Kelola kasir plat nomor, antrean 4 tahap doorsmeer, komisi tukang cuci otomatis, kartu loyalitas 5x gratis 1x & notifikasi WA {tenantName} via {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Owner, Kasir & Tim Pencuci {tenantName} ({appLabel}) untuk antrean cuci mobil/motor, komisi pencuci, dan kartu member loyalitas.',
+          keywords:
+            'aplikasi cuci mobil, aplikasi doorsmeer, kasir steam motor mobil, komisi tukang cuci, kartu loyalitas cuci mobil, {tenantName}, mdigi cuci mobil',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'cucimobil',
+        },
+        barbershop: {
+          titleSuffix: 'mdigi Barbershop & Salon',
+          defaultTitle: 'mdigi Barbershop — Kasir Jasa, Produk & Komisi Capster',
+          descriptionTemplate:
+            'Kelola kasir jasa cukur + produk grooming, hitung komisi capster terpisah, antrean booking kursi & pengingat WA repeat order {tenantName} via {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Owner, Kasir & Capster {tenantName} ({appLabel}) untuk transaksi pangkas/salon, stok pomade, booking kursi, dan rekap komisi.',
+          keywords:
+            'aplikasi barbershop, aplikasi salon kecantikan, kasir pangkas rambut, komisi capster otomatis, booking kursi barbershop, {tenantName}, mdigi barbershop',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'barbershop',
+        },
+        servishp: {
+          titleSuffix: 'mdigi Servis HP & Elektronik',
+          defaultTitle: 'mdigi Servis HP — Tanda Terima IMEI, Sparepart & Garansi',
+          descriptionTemplate:
+            'Catat tanda terima servis HP/laptop (IMEI/SN), kirim konfirmasi biaya via WA, pantau stok sparepart, garansi & hitung laba bersih {tenantName} via {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Front Desk & Teknisi {tenantName} ({appLabel}) untuk tiket servis gadget, stok LCD/baterai, garansi servis, dan komisi teknisi.',
+          keywords:
+            'aplikasi servis hp, aplikasi servis laptop elektronik, tanda terima imei, stok sparepart lcd baterai, garansi servis hp, {tenantName}, mdigi servis hp',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'servishp',
+        },
+        rental: {
+          titleSuffix: 'mdigi Rental & Sewa',
+          defaultTitle: 'mdigi Rental — Anti Double-Booking, Deposit & Denda Telat',
+          descriptionTemplate:
+            'Kelola jadwal sewa anti double-booking, jaminan KTP & deposit, kalkulator denda keterlambatan otomatis & ROI per unit {tenantName} via {appLabel}.',
+          loginDescriptionTemplate:
+            'Portal login Admin & Petugas {tenantName} ({appLabel}) untuk kontrak sewa mobil/motor/kamera/PS, tracking unit keluar, deposit, dan pengingat WA.',
+          keywords:
+            'aplikasi rental mobil motor, aplikasi sewa kamera ps outdoor, anti double booking, denda telat sewa otomatis, manajemen deposit rental, {tenantName}, mdigi rental',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'rental',
+        },
+        tokoonline: {
+          titleSuffix: 'mdigi Toko Online UMKM',
+          defaultTitle: 'mdigi Toko Online UMKM — Etalase Web, Auto-WebP & Checkout WA',
+          descriptionTemplate:
+            'Belanja langsung di {tenantName} ({subdomain}.mdigi.my.id) — etalase toko online UMKM berbasis {appLabel} dengan keranjang belanja, QRIS Dinamis 0%, checkout WhatsApp & pelacakan resi.',
+          loginDescriptionTemplate:
+            'Portal login Owner, CS & Etalase Pembeli {tenantName} ({appLabel}). Kelola katalog produk auto-WebP, pesanan online, nomor resi, dan mode hemat hosting 0-EP.',
+          keywords:
+            'toko online umkm, katalog whatsapp, etalase toko online ringan, auto kompres webp, cloudflare r2 umkm, checkout qris 0 persen, {tenantName}, mdigi toko online',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'tokoonline',
+        },
+        undangan: {
+          titleSuffix: 'mdigi Undangan Digital & Event',
+          defaultTitle: 'mdigi Undangan Digital — Resmi Instansi, Pernikahan & Kartu Gambar Anti-Link',
+          descriptionTemplate:
+            'Undangan resmi {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Unduh kartu undangan gambar PNG/JPG (anti-link/anti-phishing), RSVP real-time, QR Check-In & Amplop Digital QRIS 0%.',
+          loginDescriptionTemplate:
+            'Portal login Panitia, WO & Admin {tenantName} ({appLabel}). Kelola daftar tamu, cetak kartu undangan gambar personal, scan QR check-in hari-H, dan rekap RSVP/angpao.',
+          keywords:
+            'undangan digital pernikahan, undangan resmi instansi dinas, undangan gambar png anti penipuan, qr code check in tamu, rsvp katering, amplop digital qris, {tenantName}, mdigi undangan',
+          schemaCategory: 'LifestyleApplication',
+          imageKey: 'undangan',
+        },
+      },
     },
 
     platformRoles: [
@@ -539,7 +986,7 @@
           { id: 'overview', label: 'Ringkasan Platform & MRR', group: 'Operasional' },
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang, Kunci)', group: 'Operasional' },
           { id: 'affiliate', label: 'Program Affiliate & Cairkan Komisi', group: 'Operasional' },
-          { id: 'catalog', label: 'Harga & Katalog 7 Aplikasi', group: 'Pengaturan' },
+          { id: 'catalog', label: 'Harga & Katalog 15 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -674,6 +1121,178 @@
         ],
         lockedCells: { admin: ['pengaturan'] },
       },
+      bimbel: {
+        label: 'mdigi Bimbel & Kursus',
+        desc: 'Centang menu dan izin akses untuk Owner/Admin Bimbel dan Tentor Pengajar.',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin' },
+          { id: 'tentor', label: 'Tentor / Pengajar' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Bimbel & Analitik', group: 'Menu' },
+          { id: 'absensi', label: 'Absensi & Potong Kuota Otomatis', group: 'Menu' },
+          { id: 'siswa', label: 'Data Siswa & Perpanjangan Paket', group: 'Menu' },
+          { id: 'tentor', label: 'Data Tentor & Hitung Honor', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Bimbel & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input Absensi & Transaksi', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
+      pesantren: {
+        label: 'mdigi Pesantren & Tahfidz',
+        desc: 'Centang menu dan izin akses untuk Pengasuh/Bendahara, Ustadz/Musyrif, dan Wali Santri.',
+        roles: [
+          { id: 'pengasuh', label: 'Pengasuh / Bendahara' },
+          { id: 'ustadz', label: 'Ustadz / Musyrif' },
+          { id: 'wali', label: 'Wali Santri' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Pondok & Analitik', group: 'Menu' },
+          { id: 'syahriah', label: 'Syahriah & Tagihan Pondok', group: 'Menu' },
+          { id: 'tahfidz', label: 'Buku Mutabaah Tahfidz', group: 'Menu' },
+          { id: 'saku', label: 'Dompet Uang Saku Cashless', group: 'Menu' },
+          { id: 'izin', label: 'Perizinan & Kedisiplinan Santri', group: 'Menu' },
+          { id: 'wali', label: 'Portal Wali Santri (Cek NIS)', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Pondok & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input Data & Transaksi', group: 'Hak Aksi' },
+        ],
+        lockedCells: { pengasuh: ['pengaturan'] },
+      },
+      paud: {
+        label: 'mdigi PAUD & Daycare',
+        desc: 'Centang menu dan izin akses untuk Kepala/Owner PAUD dan Bunda/Guru Kelas.',
+        roles: [
+          { id: 'owner', label: 'Kepala / Owner PAUD' },
+          { id: 'bunda', label: 'Bunda / Guru Kelas' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard PAUD & Analitik', group: 'Menu' },
+          { id: 'penghubung', label: 'Buku Penghubung Harian & WA', group: 'Menu' },
+          { id: 'antarjemput', label: 'Antar-Jemput & Denda Telat', group: 'Menu' },
+          { id: 'tagihan', label: 'Tagihan SPP & Catering', group: 'Menu' },
+          { id: 'anak', label: 'Data Anak, Alergi & Penjemput', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan PAUD & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input Laporan & Tagihan', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
+      cucimobil: {
+        label: 'mdigi Cuci Mobil & Motor',
+        desc: 'Centang menu dan izin akses untuk Owner/Kasir dan Tim Pencuci.',
+        roles: [
+          { id: 'owner', label: 'Owner / Kasir' },
+          { id: 'pencuci', label: 'Tim Pencuci' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Cuci & Analitik', group: 'Menu' },
+          { id: 'kasir', label: 'Kasir Masuk Plat Nomor', group: 'Menu' },
+          { id: 'antrean', label: 'Papan Antrean 4 Tahap', group: 'Menu' },
+          { id: 'komisi', label: 'Komisi Pencuci & Paket', group: 'Menu' },
+          { id: 'member', label: 'Member Loyalitas (5x Gratis 1x)', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Doorsmeer & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input Order & Update Status', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
+      barbershop: {
+        label: 'mdigi Barbershop & Salon',
+        desc: 'Centang menu dan izin akses untuk Owner/Kasir dan Capster/Terapis.',
+        roles: [
+          { id: 'owner', label: 'Owner / Kasir' },
+          { id: 'capster', label: 'Capster / Terapis' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Barber & Analitik', group: 'Menu' },
+          { id: 'kasir', label: 'Kasir Jasa & Produk Retail', group: 'Menu' },
+          { id: 'antrean', label: 'Booking & Antrean Kursi', group: 'Menu' },
+          { id: 'capster', label: 'Komisi Capster & Katalog', group: 'Menu' },
+          { id: 'pelanggan', label: 'Pelanggan & WA Repeat Order', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Barbershop & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input Transaksi & Antrean', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
+      servishp: {
+        label: 'mdigi Servis HP & Elektronik',
+        desc: 'Centang menu dan izin akses untuk Owner/Front Desk dan Teknisi Servis.',
+        roles: [
+          { id: 'admin', label: 'Owner / Front Desk' },
+          { id: 'teknisi', label: 'Teknisi Servis' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Servis & Analitik', group: 'Menu' },
+          { id: 'terima', label: 'Terima Unit & Tanda Terima IMEI', group: 'Menu' },
+          { id: 'progres', label: 'Papan Progres & Garansi', group: 'Menu' },
+          { id: 'sparepart', label: 'Stok Sparepart & Modal', group: 'Menu' },
+          { id: 'teknisi', label: 'Teknisi & Rekap Komisi', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Konter & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input Tiket & Update Progres', group: 'Hak Aksi' },
+        ],
+        lockedCells: { admin: ['pengaturan'] },
+      },
+      rental: {
+        label: 'mdigi Rental & Sewa',
+        desc: 'Centang menu dan izin akses untuk Owner/Admin Rental dan Petugas Serah-Terima.',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Rental' },
+          { id: 'petugas', label: 'Petugas Serah-Terima' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Rental & Analitik', group: 'Menu' },
+          { id: 'sewa', label: 'Sewa Baru (Anti Double-Booking)', group: 'Menu' },
+          { id: 'transaksi', label: 'Unit Keluar, Kembali & Denda', group: 'Menu' },
+          { id: 'unit', label: 'Katalog Unit Aset & ROI', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Rental & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Buat Kontrak & Terima Kembali', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
+      tokoonline: {
+        label: 'mdigi Toko Online UMKM',
+        desc: 'Centang menu dan hak akses untuk Owner/Admin Toko, CS/Packing, dan Etalase Pembeli.',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Toko' },
+          { id: 'cs', label: 'Admin CS / Packing' },
+          { id: 'pembeli', label: 'Etalase Pembeli' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Toko & Analitik Owner', group: 'Menu' },
+          { id: 'etalase', label: 'Etalase Pembeli (Storefront & Keranjang)', group: 'Menu' },
+          { id: 'pesanan', label: 'Pesanan Masuk, Resi & Label 58mm', group: 'Menu' },
+          { id: 'produk', label: 'Katalog Produk & Auto-Kompres WebP', group: 'Menu' },
+          { id: 'media', label: 'Storage Guard, Cloudflare R2 & 0-EP JSON', group: 'Menu' },
+          { id: 'aruskas', label: 'Arus Kas / BKU', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Toko & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Edit Produk, Order & Pengaturan', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'], pembeli: ['etalase'] },
+      },
+      undangan: {
+        label: 'mdigi Undangan & Event',
+        desc: 'Centang menu dan hak akses untuk Owner/WO/Admin Instansi dan Panitia Registrasi Hari-H.',
+        roles: [
+          { id: 'owner', label: 'Owner / WO / Admin Instansi' },
+          { id: 'panitia', label: 'Panitia Registrasi & Check-In' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Beranda, Statistik RSVP & Analitik', group: 'Menu' },
+          { id: 'kartu', label: 'Studio Kartu Gambar (Anti-Phishing)', group: 'Menu' },
+          { id: 'tamu', label: 'Daftar Tamu, Impor Massal & Ekspor CSV', group: 'Menu' },
+          { id: 'checkin', label: 'Pos Check-In QR & Suvenir Hari-H', group: 'Menu' },
+          { id: 'acara', label: 'Editor Acara, Mode Instansi/Nikah & Galeri WebP', group: 'Menu' },
+          { id: 'aruskas', label: 'Rekap Angpao & Kas Acara (BKU)', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Subdomain, Logo & QRIS', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Edit Acara, Tamu & Check-In', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
     },
 
     defaultRolePermissions: {
@@ -710,6 +1329,44 @@
       bengkel: {
         admin: { dashboard: true, wo: true, tracking: true, stok: true, aruskas: true, pengaturan: true, can_edit: true },
         mekanik: { dashboard: true, wo: false, tracking: true, stok: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      bimbel: {
+        owner: { dashboard: true, absensi: true, siswa: true, tentor: true, aruskas: true, pengaturan: true, can_edit: true },
+        tentor: { dashboard: true, absensi: true, siswa: true, tentor: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      pesantren: {
+        pengasuh: { dashboard: true, syahriah: true, tahfidz: true, saku: true, izin: true, wali: true, aruskas: true, pengaturan: true, can_edit: true },
+        ustadz: { dashboard: true, syahriah: false, tahfidz: true, saku: true, izin: true, wali: true, aruskas: false, pengaturan: false, can_edit: true },
+        wali: { dashboard: false, syahriah: false, tahfidz: false, saku: false, izin: false, wali: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      paud: {
+        owner: { dashboard: true, penghubung: true, antarjemput: true, tagihan: true, anak: true, aruskas: true, pengaturan: true, can_edit: true },
+        bunda: { dashboard: true, penghubung: true, antarjemput: true, tagihan: false, anak: true, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      cucimobil: {
+        owner: { dashboard: true, kasir: true, antrean: true, komisi: true, member: true, aruskas: true, pengaturan: true, can_edit: true },
+        pencuci: { dashboard: true, kasir: false, antrean: true, komisi: false, member: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      barbershop: {
+        owner: { dashboard: true, kasir: true, antrean: true, capster: true, pelanggan: true, aruskas: true, pengaturan: true, can_edit: true },
+        capster: { dashboard: true, kasir: false, antrean: true, capster: false, pelanggan: true, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      servishp: {
+        admin: { dashboard: true, terima: true, progres: true, sparepart: true, teknisi: true, aruskas: true, pengaturan: true, can_edit: true },
+        teknisi: { dashboard: true, terima: false, progres: true, sparepart: true, teknisi: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      rental: {
+        owner: { dashboard: true, sewa: true, transaksi: true, unit: true, aruskas: true, pengaturan: true, can_edit: true },
+        petugas: { dashboard: true, sewa: true, transaksi: true, unit: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      tokoonline: {
+        owner: { dashboard: true, etalase: true, pesanan: true, produk: true, media: true, aruskas: true, pengaturan: true, can_edit: true },
+        cs: { dashboard: true, etalase: true, pesanan: true, produk: true, media: false, aruskas: false, pengaturan: false, can_edit: true },
+        pembeli: { dashboard: false, etalase: true, pesanan: false, produk: false, media: false, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      undangan: {
+        owner: { dashboard: true, kartu: true, tamu: true, checkin: true, acara: true, aruskas: true, pengaturan: true, can_edit: true },
+        panitia: { dashboard: true, kartu: true, tamu: true, checkin: true, acara: false, aruskas: false, pengaturan: false, can_edit: true },
       },
     },
 
@@ -861,6 +1518,195 @@
           'Peran terpisah Admin/Service Advisor & Mekanik + Arus Kas BKU',
         ],
       },
+      bimbel: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk lembaga bimbel, les privat, kursus bahasa, coding & musik',
+        monthly: 49000,
+        limit: 'Semua Fitur · Siswa, Paket & Tentor Unlimited',
+        demoTitle: 'Bimbel Cerdas Nusantara (5 siswa, 4 paket, 3 tentor)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Uji absen hadir yang otomatis memotong kuota paket pertemuan',
+          'Kirim WA otomatis sisa kuota belajar & materi ke orang tua',
+          'Hitung & bayar honor tentor otomatis dari sesi mengajar ke BKU',
+        ],
+        features: [
+          'Sistem paket berbasis kuota (4x, 8x, 12x pertemuan) potong otomatis',
+          'Alert otomatis siswa sisa kuota ≤2x untuk perpanjangan cepat',
+          'Perpanjangan paket via Tunai, Transfer & QRIS Dinamis 0% potongan',
+          'Hitung honor tentor otomatis per sesi mengajar + cetak slip honor',
+          'Kirim laporan materi & kehadiran belajar 1-klik ke WA orang tua',
+          'Peran Owner/Admin & Tentor + Grafik Analitik Owner & Arus Kas BKU',
+        ],
+      },
+      pesantren: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk pondok pesantren, rumah tahfidz, TPQ & boarding school',
+        monthly: 69000,
+        limit: 'Semua Fitur · Santri Unlimited + Portal Wali',
+        demoTitle: 'Pondok Tahfidz Al-Falah (5 santri, mutabaah & saku cashless)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Uji Buku Mutabaah Tahfidz (Ziyadah/Murajaah) + kirim WA wali',
+          'Kelola dompet uang saku cashless santri terpisah dari kas pondok',
+          'Uji Portal Wali Santri (cek NIS, bayar Syahriah QRIS 0% & cek hafalan)',
+        ],
+        features: [
+          'Loket Syahriah / SPP pondok & uang makan dengan QRIS Dinamis 0%',
+          'Buku Mutabaah Tahfidz digital (Ziyadah, Murajaah, Juz & Predikat)',
+          'Dompet uang saku cashless santri (top-up wali & jajan kantin aman)',
+          'Catat perizinan santri pulang/sakit & kirim surat izin resmi ke WA',
+          'Portal Wali Santri mandiri (cek NIS: tagihan, tahfidz & saldo saku)',
+          'Peran Pengasuh/Bendahara, Ustadz/Musyrif & Wali + Arus Kas BKU',
+        ],
+      },
+      paud: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk PAUD, Kelompok Bermain (KB), TK & Daycare (Penitipan Anak)',
+        monthly: 69000,
+        limit: 'Semua Fitur · Anak Didik Unlimited + Buku Penghubung',
+        demoTitle: 'PAUD & Daycare Ceria Kids (5 anak, buku penghubung & antar-jemput)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Isi Buku Penghubung Harian (mood, makan, tidur, suhu °C) & kirim WA',
+          'Uji check-in/out antar-jemput dengan hitung denda telat otomatis',
+          'Kelola SPP, catering, info alergi anak & daftar penjemput resmi',
+        ],
+        features: [
+          'Buku Penghubung Digital harian (mood, makan, tidur siang, suhu °C)',
+          '1-klik kirim laporan perkembangan anak yang hangat ke WA orang tua',
+          'Absensi antar-jemput aman (catat pengantar, penjemput & denda telat)',
+          'Profil anak lengkap dengan peringatan alergi & penjemput resmi',
+          'Tagihan SPP, catering & denda otomatis via QRIS Dinamis 0% + kuitansi',
+          'Peran Kepala/Owner PAUD & Bunda Kelas + Grafik Analitik & BKU',
+        ],
+      },
+      cucimobil: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk usaha cuci mobil hidrolik, steam motor, auto detailing & doorsmeer',
+        monthly: 49000,
+        limit: 'Semua Fitur · Kendaraan & Komisi Unlimited',
+        demoTitle: 'Kilat Doorsmeer & Auto Wash (4 pencuci, 5 antrean & kartu loyalitas)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Uji kasir cepat berbasis Plat Nomor + deteksi kartu loyalitas 5x gratis 1x',
+          'Coba papan antrean 4 tahap & kabari pelanggan via WA saat mobil kinclong',
+          'Hitung & cairkan komisi tukang cuci (% atau flat/unit) langsung ke BKU',
+        ],
+        features: [
+          'Kasir masuk cepat berbasis Plat Nomor, ukuran kendaraan & add-on waxing',
+          'Kartu member loyalitas otomatis per plat nomor (Cuci 5x Gratis 1x)',
+          'Papan antrean 4 tahap (Antre → Dicuci → Vakum/Wax → Siap Ambil)',
+          'Hitung komisi tukang cuci otomatis (% atau flat per unit) + slip ke BKU',
+          'Notifikasi WA 1-klik saat kendaraan selesai + QRIS Dinamis 0% & struk 58mm',
+          'Peran Owner/Kasir & Tim Pencuci + Grafik Analitik Owner & Arus Kas BKU',
+        ],
+      },
+      barbershop: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk barbershop modern, pangkas rambut, salon kecantikan, spa & refleksi',
+        monthly: 49000,
+        limit: 'Semua Fitur · Capster, Jasa & Produk Unlimited',
+        demoTitle: 'Raja Barbershop & Grooming (3 capster, jasa + pomade & antrean)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Uji kasir gabungan Jasa Cukur + Produk Pomade dengan potong stok otomatis',
+          'Lihat hitung komisi capster terpisah (% jasa vs % penjualan produk)',
+          'Coba booking antrean kursi & pengingat WA pelanggan yang belum balik ≥21 hari',
+        ],
+        features: [
+          'Kasir gabungan Jasa Cukur/Treatment + Produk Retail (pomade, serum, clay)',
+          'Hitung komisi capster/terapis terpisah (% jasa vs % upsell produk) ke BKU',
+          'Booking slot & antrean kursi per capster agar pelanggan tidak menunggu lama',
+          'Riwayat gaya potong pelanggan + pengingat WA repeat order otomatis (≥21 hr)',
+          'QRIS Dinamis 0% potongan, struk thermal 58mm & estimasi laba bersih',
+          'Peran Owner/Kasir & Capster/Terapis + Grafik Analitik Owner & BKU',
+        ],
+      },
+      servishp: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk konter servis HP, laptop, komputer, AC & reparasi elektronik',
+        monthly: 49000,
+        limit: 'Semua Fitur · Tiket Servis, IMEI & Sparepart Unlimited',
+        demoTitle: 'Dokter Gadget & Laptop Care (3 teknisi, stok LCD/Baterai & garansi)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Cetak Tanda Terima Servis 58mm/A5 lengkap dengan IMEI/SN & kelengkapan',
+          'Kirim persetujuan (ACC) estimasi biaya ke WA pelanggan sebelum pengerjaan',
+          'Hitung laba bersih otomatis (Biaya − Modal Sparepart − Komisi Teknisi)',
+        ],
+        features: [
+          'Form terima servis lengkap (Merk/Tipe, IMEI/SN, keluhan, kelengkapan & DP)',
+          'Papan progres 5 tahap + tombol WA minta ACC biaya & kabari unit selesai',
+          'Manajemen stok sparepart (LCD, baterai, IC, SSD) potong otomatis per tiket',
+          'Kalkulator laba bersih & komisi teknisi otomatis langsung cair ke BKU',
+          'Pelacak masa garansi otomatis (7/14/30/90 hari) + QRIS Dinamis 0%',
+          'Peran Owner/Front Desk & Teknisi Servis + Grafik Analitik Owner & BKU',
+        ],
+      },
+      rental: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk rental mobil/motor, sewa kamera, PlayStation, alat camping & tenda',
+        monthly: 59000,
+        limit: 'Semua Fitur · Unit Aset & Kontrak Sewa Unlimited',
+        demoTitle: 'Nusantara Rent Car & Gear (6 unit armada/kamera, anti double-booking)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar & tanpa login',
+          'Uji validasi Anti Double-Booking yang menolak bentrok jadwal per unit',
+          'Coba pengembalian unit dengan kalkulator denda telat & potong deposit otomatis',
+          'Pantau laporan ROI & frekuensi sewa tiap unit aset + pengingat WA jatuh tempo',
+        ],
+        features: [
+          'Kalender & validasi Anti Double-Booking agar 1 unit tidak ter-order 2 kali',
+          'Catat jaminan identitas (E-KTP/SIM/STNK), uang deposit & kondisi unit',
+          'Alert unit terlambat kembali + kalkulator denda keterlambatan per jam otomatis',
+          'Pengembalian deposit otomatis dipotong denda/kerusakan + nota kontrak 58mm',
+          'Laporan performa & ROI pendapatan per unit + tombol Mode Servis armada',
+          'Pengingat WA jatuh tempo 1-klik, QRIS Dinamis 0% & Grafik Analitik Owner',
+        ],
+      },
+      tokoonline: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk toko online UMKM, brand lokal, kuliner kemasan, fashion & reseller',
+        monthly: 49000,
+        limit: 'Semua Fitur · Anti Penuh Storage & 0-EP Ready',
+        demoTitle: 'Kopi & Cemilan Nusantara Store (5 produk, etalase, auto-WebP & resi)',
+        demoHighlights: [
+          'Langsung buka tanpa daftar — coba peran Owner, CS & Etalase Pembeli',
+          'Uji belanja di Etalase: pilih varian, keranjang, ongkir otomatis & checkout WA/QRIS',
+          'Uji Auto-Kompresi Foto WebP (≤60 KB) di browser & Mode URL Cloudflare R2 (0 KB)',
+          'Download catalog.json (Static 0-EP Mode) & cetak label pengiriman 58mm',
+        ],
+        features: [
+          'Etalase Toko Online modern + filter kategori, varian, keranjang & pelacakan pesanan',
+          'Auto-Kompresi Foto ke WebP ≤60 KB langsung di browser (hemat hingga 98% storage)',
+          'Mode Link Gambar CDN / Cloudflare R2 (0 KB disk) + Export Static JSON (0 Entry Process)',
+          'Checkout QRIS Dinamis 0% potongan, Transfer Bank, COD & kirim order 1-klik ke WA',
+          'Pipeline Pesanan (Bayar → Packing → Input Resi WA → Selesai) + Cetak Label 58mm',
+          'Potong stok otomatis, hitung laba HPP, Buku Kas Umum (BKU) & Grafik Analitik Owner',
+        ],
+      },
+      undangan: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Wedding Organizer (WO), EO, Instansi Pemerintah/Dinas, Kampus & Pasangan Pengantin',
+        monthly: 39000,
+        limit: 'Semua Fitur · Tamu Unlimited & Unduh Gambar HD',
+        demoTitle: 'Raka & Nadia / Acara Resmi Instansi (Kartu Gambar PNG, QR Check-In & RSVP)',
+        demoHighlights: [
+          'Unduh Kartu Undangan Gambar PNG/JPG per nama tamu — kirim WA aman tanpa link/APK',
+          'Bisa beralih 1-klik antara Mode Pernikahan Elegan & Mode Surat Resmi Instansi (Kop + No. Surat)',
+          'Pos Check-In QR & Penukaran Suvenir Hari-H + Ekspor CSV Manifes Katering',
+          'Halaman publik subdomain (?to=Nama+Tamu), Countdown, RSVP, Wishes Wall & Amplop QRIS 0%',
+        ],
+        features: [
+          'Studio Kartu Undangan Gambar HD (1080×1440 & Story) anti-phishing tanpa harus klik link',
+          '2 Mode Instan: Pernikahan (4 tema premium) & Acara Resmi Instansi (Kop Surat, No. Surat, NIP)',
+          'Generator Teks WA Aman Tanpa Link + Impor Massal Tamu & Unduh Gambar PNG per Tamu',
+          'Pos Check-In QR Hari-H, tanda VIP/Nomor Meja & pelacak pengambilan suvenir/seminar kit',
+          'Halaman Publik Subdomain (?to=Nama+Tamu), Countdown, Google Maps, Simpan Kalender (.ics) & RSVP',
+          'Amplop Digital QRIS Dinamis 0% + Galeri Auto-Kompres WebP ≤60 KB & Static JSON 0-EP',
+        ],
+      },
     },
 
     faqs: [
@@ -917,6 +1763,15 @@
           apotek: 69000,
           klinik: 69000,
           bengkel: 39000,
+          bimbel: 49000,
+          pesantren: 69000,
+          paud: 69000,
+          cucimobil: 49000,
+          barbershop: 49000,
+          servishp: 49000,
+          rental: 59000,
+          tokoonline: 49000,
+          undangan: 39000,
         },
         yearly_months: 10,
         tax_enabled: true,
@@ -934,6 +1789,15 @@
           apotek: true,
           klinik: true,
           bengkel: true,
+          bimbel: true,
+          pesantren: true,
+          paud: true,
+          cucimobil: true,
+          barbershop: true,
+          servishp: true,
+          rental: true,
+          tokoonline: true,
+          undangan: true,
         },
         app_taglines: {
           sekolah: BUKAS_CONFIG.appMeta.sekolah.tagline,
@@ -943,6 +1807,15 @@
           apotek: BUKAS_CONFIG.appMeta.apotek.tagline,
           klinik: BUKAS_CONFIG.appMeta.klinik.tagline,
           bengkel: BUKAS_CONFIG.appMeta.bengkel.tagline,
+          bimbel: BUKAS_CONFIG.appMeta.bimbel.tagline,
+          pesantren: BUKAS_CONFIG.appMeta.pesantren.tagline,
+          paud: BUKAS_CONFIG.appMeta.paud.tagline,
+          cucimobil: BUKAS_CONFIG.appMeta.cucimobil.tagline,
+          barbershop: BUKAS_CONFIG.appMeta.barbershop.tagline,
+          servishp: BUKAS_CONFIG.appMeta.servishp.tagline,
+          rental: BUKAS_CONFIG.appMeta.rental.tagline,
+          tokoonline: BUKAS_CONFIG.appMeta.tokoonline.tagline,
+          undangan: BUKAS_CONFIG.appMeta.undangan.tagline,
         },
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
         role_permissions: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultRolePermissions)),
@@ -955,6 +1828,8 @@
         default_commission_pct: 20,
         commission_mode: 'recurring', // 'recurring' | 'first_only'
         min_payout: 50000,
+        registration_open: true,
+        closed_message: '',
       },
       affiliates: [
         {
@@ -1877,6 +2752,899 @@
             ],
           },
         },
+        {
+          id: 'tenant-bimbel-cerdas',
+          name: 'Bimbel Cerdas Nusantara',
+          subdomain: 'bimbelcerdas',
+          app_type: 'bimbel',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          expired_date: offsetDateISO(180),
+          locked_manual: false,
+          referred_by: 'aff-rizky',
+          settings: {
+            admin_wa: '6281234567890',
+            address: 'Jl. Diponegoro No. 45, Kota Bandung',
+            footer_note: 'Bimbel Cerdas Nusantara — Belajar Terarah, Prestasi Melesat',
+            logo: '',
+            qris_static: SAMPLE_STATIC_QRIS_SEKOLAH,
+          },
+          cashflow: [
+            { id: 'bcf-1', date: d9, type: 'in', category: 'Paket Bimbel', description: 'Paket 12x Intensif UTBK - Naufal Pratama (Transfer)', amount: 750000, ref: 'BIM-001' },
+            { id: 'bcf-2', date: d6, type: 'in', category: 'Paket Bimbel', description: 'Paket 8x Matematika SMP - Aulia Zahra (QRIS)', amount: 450000, ref: 'BIM-002' },
+            { id: 'bcf-3', date: d4, type: 'in', category: 'Paket Bimbel', description: 'Paket 8x English Conversation - Keira Putri (Tunai)', amount: 480000, ref: 'BIM-003' },
+            { id: 'bcf-4', date: d2, type: 'out', category: 'Honor Tentor', description: 'Honor Kak Nadia, S.Pd. (6 sesi mengajar)', amount: 330000, ref: 'HNR-001' },
+            { id: 'bcf-5', date: d1, type: 'in', category: 'Paket Bimbel', description: 'Paket 12x Privat SD - Fathan Alfarizi (QRIS)', amount: 680000, ref: 'BIM-004' },
+            { id: 'bcf-6', date: d0, type: 'in', category: 'Paket Bimbel', description: 'Paket 8x Coding Kids - Darren Wijaya (Transfer)', amount: 520000, ref: 'BIM-005' },
+          ],
+          data: {
+            packages: [
+              { id: 'pkg-1', name: 'Paket 8x Matematika & IPA', program: 'SMP / SD', sessions: 8, price: 450000 },
+              { id: 'pkg-2', name: 'Paket 12x Intensif UTBK', program: 'SMA / SNBT', sessions: 12, price: 750000 },
+              { id: 'pkg-3', name: 'Paket 8x English Conversation', program: 'Bahasa Inggris', sessions: 8, price: 480000 },
+              { id: 'pkg-4', name: 'Paket 8x Coding & Logika', program: 'Teknologi Kids', sessions: 8, price: 520000 },
+            ],
+            students: [
+              { id: 'bstu-1', name: 'Naufal Pratama', level: 'SMA Kelas 12', program: 'SMA / SNBT', package_name: 'Paket 12x Intensif UTBK', quota_total: 12, quota_remaining: 2, parent_name: 'Bpk. Gunawan', parent_wa: '6281234567891' },
+              { id: 'bstu-2', name: 'Aulia Zahra', level: 'SMP Kelas 9', program: 'SMP / SD', package_name: 'Paket 8x Matematika & IPA', quota_total: 8, quota_remaining: 1, parent_name: 'Ibu Rahmawati', parent_wa: '6281234567892' },
+              { id: 'bstu-3', name: 'Keira Putri', level: 'SMP Kelas 7', program: 'Bahasa Inggris', package_name: 'Paket 8x English Conversation', quota_total: 8, quota_remaining: 6, parent_name: 'Ibu Melisa', parent_wa: '6281234567893' },
+              { id: 'bstu-4', name: 'Fathan Alfarizi', level: 'SD Kelas 6', program: 'SMP / SD', package_name: 'Paket 8x Matematika & IPA', quota_total: 8, quota_remaining: 5, parent_name: 'Bpk. Farhan', parent_wa: '6281234567894' },
+              { id: 'bstu-5', name: 'Darren Wijaya', level: 'SD Kelas 5', program: 'Teknologi Kids', package_name: 'Paket 8x Coding & Logika', quota_total: 8, quota_remaining: 0, parent_name: 'Ibu Sherly', parent_wa: '6281234567895' },
+            ],
+            tutors: [
+              { id: 'tut-1', name: 'Kak Nadia, S.Pd.', subject: 'Matematika & Fisika', rate_per_session: 55000, wa: '6281300001001' },
+              { id: 'tut-2', name: 'Mr. Bagas, S.S.', subject: 'English Conversation', rate_per_session: 60000, wa: '6281300001002' },
+              { id: 'tut-3', name: 'Kak Reza, S.Kom.', subject: 'Coding & Penalaran UTBK', rate_per_session: 65000, wa: '6281300001003' },
+            ],
+            sessions: [
+              { id: 'ses-1', date: d0, student_id: 'bstu-1', tutor_id: 'tut-3', tutor_name: 'Kak Reza, S.Kom.', status: 'Hadir', topic: 'Penalaran Kuantitatif UTBK (Skor Tryout 720)', quota_after: 2, tutor_fee: 65000, paid_to_tutor: false },
+              { id: 'ses-2', date: d0, student_id: 'bstu-2', tutor_id: 'tut-1', tutor_name: 'Kak Nadia, S.Pd.', status: 'Hadir', topic: 'Persamaan Kuadrat & Latihan Soal UN', quota_after: 1, tutor_fee: 55000, paid_to_tutor: false },
+              { id: 'ses-3', date: d1, student_id: 'bstu-3', tutor_id: 'tut-2', tutor_name: 'Mr. Bagas, S.S.', status: 'Hadir', topic: 'Daily Speaking & Pronunciation Drill', quota_after: 6, tutor_fee: 60000, paid_to_tutor: false },
+              { id: 'ses-4', date: d2, student_id: 'bstu-4', tutor_id: 'tut-1', tutor_name: 'Kak Nadia, S.Pd.', status: 'Hadir', topic: 'Pecahan & Bangun Ruang SD', quota_after: 5, tutor_fee: 55000, paid_to_tutor: true },
+            ],
+            payments: [
+              { id: 'bpay-1', date: d0, receipt_no: 'BIM-005', student_id: 'bstu-5', student_name: 'Darren Wijaya', parent_wa: '6281234567895', package_name: 'Paket 8x Coding & Logika', sessions: 8, quota_after: 8, amount: 520000, method: 'Transfer' },
+              { id: 'bpay-2', date: d1, receipt_no: 'BIM-004', student_id: 'bstu-4', student_name: 'Fathan Alfarizi', parent_wa: '6281234567894', package_name: 'Paket 8x Matematika & IPA', sessions: 8, quota_after: 8, amount: 680000, method: 'QRIS' },
+              { id: 'bpay-3', date: d4, receipt_no: 'BIM-003', student_id: 'bstu-3', student_name: 'Keira Putri', parent_wa: '6281234567893', package_name: 'Paket 8x English Conversation', sessions: 8, quota_after: 8, amount: 480000, method: 'Tunai' },
+              { id: 'bpay-4', date: d6, receipt_no: 'BIM-002', student_id: 'bstu-2', student_name: 'Aulia Zahra', parent_wa: '6281234567892', package_name: 'Paket 8x Matematika & IPA', sessions: 8, quota_after: 8, amount: 450000, method: 'QRIS' },
+              { id: 'bpay-5', date: d9, receipt_no: 'BIM-001', student_id: 'bstu-1', student_name: 'Naufal Pratama', parent_wa: '6281234567891', package_name: 'Paket 12x Intensif UTBK', sessions: 12, quota_after: 12, amount: 750000, method: 'Transfer' },
+            ],
+            tutor_payouts: [
+              { id: 'tp-1', slip_no: 'HNR-001', date: d2, tutor_id: 'tut-1', tutor_name: 'Kak Nadia, S.Pd.', tutor_wa: '6281300001001', subject: 'Matematika & Fisika', session_count: 6, amount: 330000 },
+            ],
+          },
+        },
+        {
+          id: 'tenant-pondok-tahfidz',
+          name: 'Pondok Tahfidz Al-Falah',
+          subdomain: 'pondokalfalah',
+          app_type: 'pesantren',
+          plan: 'Langganan Penuh',
+          price_monthly: 69000,
+          expired_date: offsetDateISO(180),
+          locked_manual: false,
+          referred_by: null,
+          settings: {
+            admin_wa: '6281234567890',
+            address: 'Jl. Pesantren Raya No. 18, Sleman, Yogyakarta',
+            footer_note: 'Pondok Tahfidz Al-Falah — Mencetak Generasi Qurani Berakhlak Mulia',
+            logo: '',
+            qris_static: SAMPLE_STATIC_QRIS_SEKOLAH,
+          },
+          cashflow: [
+            { id: 'pcf-1', date: d9, type: 'in', category: 'Syahriah Bulanan', description: 'Syahriah & Makan - Abdullah Azzam (Transfer)', amount: 850000, ref: 'SYH-001' },
+            { id: 'pcf-2', date: d6, type: 'in', category: 'Syahriah Bulanan', description: 'Syahriah & Makan - Fatimah Az-Zahra (QRIS)', amount: 850000, ref: 'SYH-002' },
+            { id: 'pcf-3', date: d4, type: 'out', category: 'Dapur & Konsumsi', description: 'Belanja beras & lauk dapur santri pekan 1', amount: 620000, ref: 'DPR-001' },
+            { id: 'pcf-4', date: d2, type: 'in', category: 'Kitab & Seragam', description: 'Kitab Tahfidz & Mushaf - Umar Al-Farizi (Tunai)', amount: 350000, ref: 'SYH-003' },
+            { id: 'pcf-5', date: d0, type: 'in', category: 'Syahriah Bulanan', description: 'Syahriah & Makan - Aisyah Humaira (QRIS)', amount: 850000, ref: 'SYH-004' },
+          ],
+          data: {
+            santri: [
+              { id: 'snt-1', nis: 'SNT-01', name: 'Abdullah Azzam', kamar: 'Asrama Abu Bakar 1', halaqah: 'Ust. Ahmad Hafidz', current_juz: 8, wali: 'Bpk. H. Sulaiman', wa: '6281234567901' },
+              { id: 'snt-2', nis: 'SNT-02', name: 'Fatimah Az-Zahra', kamar: 'Asrama Khadijah 2', halaqah: 'Ustadzah Halimah', current_juz: 12, wali: 'Ibu Hj. Aminah', wa: '6281234567902' },
+              { id: 'snt-3', nis: 'SNT-03', name: 'Umar Al-Farizi', kamar: 'Asrama Abu Bakar 2', halaqah: 'Ust. Ahmad Hafidz', current_juz: 5, wali: 'Bpk. Ridwan', wa: '6281234567903' },
+              { id: 'snt-4', nis: 'SNT-04', name: 'Aisyah Humaira', kamar: 'Asrama Khadijah 1', halaqah: 'Ustadzah Halimah', current_juz: 15, wali: 'Bpk. Syamsuddin', wa: '6281234567904' },
+              { id: 'snt-5', nis: 'SNT-05', name: 'Salman Al-Farisi', kamar: 'Asrama Umar 1', halaqah: 'Ust. Luqman', current_juz: 4, wali: 'Ibu Kartini', wa: '6281234567905' },
+            ],
+            bills: [
+              { id: 'pb-1', santri_id: 'snt-1', title: 'Syahriah & Uang Makan ' + m, kind: 'Syahriah Bulanan', amount: 850000, status: 'lunas', paid_at: d9, method: 'Transfer', receipt_no: 'SYH-001' },
+              { id: 'pb-2', santri_id: 'snt-2', title: 'Syahriah & Uang Makan ' + m, kind: 'Syahriah Bulanan', amount: 850000, status: 'lunas', paid_at: d6, method: 'QRIS', receipt_no: 'SYH-002' },
+              { id: 'pb-3', santri_id: 'snt-3', title: 'Syahriah & Uang Makan ' + m, kind: 'Syahriah Bulanan', amount: 850000, status: 'belum', paid_at: null, method: null, receipt_no: null },
+              { id: 'pb-4', santri_id: 'snt-4', title: 'Syahriah & Uang Makan ' + m, kind: 'Syahriah Bulanan', amount: 850000, status: 'lunas', paid_at: d0, method: 'QRIS', receipt_no: 'SYH-004' },
+              { id: 'pb-5', santri_id: 'snt-5', title: 'Syahriah & Uang Makan ' + m, kind: 'Syahriah Bulanan', amount: 850000, status: 'belum', paid_at: null, method: null, receipt_no: null },
+            ],
+            tahfidz: [
+              { id: 'thf-1', date: d0, santri_id: 'snt-1', type: 'Ziyadah', juz: 8, surah: 'QS. Al-Anfal ayat 1–25', grade: 'Mumtaz', ustadz: 'Ust. Ahmad Hafidz', note: 'Tajwid rapi, bacaan tartil' },
+              { id: 'thf-2', date: d0, santri_id: 'snt-2', type: 'Muraja\'ah', juz: 12, surah: 'QS. Yusuf ayat 1–50', grade: 'Mumtaz', ustadz: 'Ustadzah Halimah', note: 'Sangat lancar tanpa teguran' },
+              { id: 'thf-3', date: d1, santri_id: 'snt-3', type: 'Ziyadah', juz: 5, surah: 'QS. An-Nisa ayat 24–40', grade: 'Jayyid Jiddan', ustadz: 'Ust. Ahmad Hafidz', note: 'Perhatikan panjang mad wajib' },
+              { id: 'thf-4', date: d1, santri_id: 'snt-4', type: 'Ziyadah', juz: 15, surah: 'QS. Al-Isra ayat 1–30', grade: 'Mumtaz', ustadz: 'Ustadzah Halimah', note: 'MasyaAllah sangat kuat hafalannya' },
+            ],
+            wallet_tx: [
+              { id: 'wtx-1', date: d6, santri_id: 'snt-1', type: 'topup', amount: 200000, note: 'Titipan uang saku bulanan dari wali' },
+              { id: 'wtx-2', date: d2, santri_id: 'snt-1', type: 'spend', amount: 25000, note: 'Belanja kantin & sabun mandi' },
+              { id: 'wtx-3', date: d6, santri_id: 'snt-2', type: 'topup', amount: 150000, note: 'Titipan uang saku wali' },
+              { id: 'wtx-4', date: d1, santri_id: 'snt-2', type: 'spend', amount: 18000, note: 'Jajan koperasi pondok' },
+              { id: 'wtx-5', date: d4, santri_id: 'snt-3', type: 'topup', amount: 100000, note: 'Titipan uang saku' },
+              { id: 'wtx-6', date: d0, santri_id: 'snt-3', type: 'spend', amount: 85000, note: 'Laundry & perlengkapan alat tulis' },
+              { id: 'wtx-7', date: d4, santri_id: 'snt-4', type: 'topup', amount: 250000, note: 'Titipan uang saku wali' },
+              { id: 'wtx-8', date: d2, santri_id: 'snt-5', type: 'topup', amount: 120000, note: 'Titipan uang saku wali' },
+            ],
+            permits: [
+              { id: 'prm-1', santri_id: 'snt-5', reason: 'Izin kontrol gigi & acara keluarga', picker: 'Ibu Kartini (Ibu Kandung)', date_out: d1, date_return: offsetDateISO(1), status: 'Di Luar Pondok' },
+              { id: 'prm-2', santri_id: 'snt-1', reason: 'Izin menghadiri walimah kakak', picker: 'Bpk. H. Sulaiman', date_out: d6, date_return: d4, status: 'Sudah Kembali' },
+            ],
+          },
+        },
+        {
+          id: 'tenant-paud-ceria',
+          name: 'PAUD & Daycare Ceria Kids',
+          subdomain: 'paudceria',
+          app_type: 'paud',
+          plan: 'Langganan Penuh',
+          price_monthly: 69000,
+          expired_date: offsetDateISO(180),
+          locked_manual: false,
+          referred_by: null,
+          settings: {
+            admin_wa: '6281234567890',
+            address: 'Jl. Melati Indah No. 9, Bintaro, Tangerang Selatan',
+            footer_note: 'PAUD & Daycare Ceria Kids — Tumbuh Ceria, Aman & Penuh Kasih',
+            logo: '',
+            qris_static: SAMPLE_STATIC_QRIS_SEKOLAH,
+          },
+          cashflow: [
+            { id: 'dcf-1', date: d9, type: 'in', category: 'SPP Bulanan', description: 'SPP Full Daycare - Arka Ramadhan (Transfer)', amount: 1250000, ref: 'PAUD-001' },
+            { id: 'dcf-2', date: d6, type: 'in', category: 'SPP Bulanan', description: 'SPP & Catering - Alesha Kirana (QRIS)', amount: 1450000, ref: 'PAUD-002' },
+            { id: 'dcf-3', date: d4, type: 'out', category: 'Dapur & Catering', description: 'Belanja sayur organik, buah & susu anak', amount: 540000, ref: 'CAT-001' },
+            { id: 'dcf-4', date: d2, type: 'in', category: 'Catering Makan Siang', description: 'Catering Sehat - Kenzo Mahendra (QRIS)', amount: 350000, ref: 'PAUD-003' },
+            { id: 'dcf-5', date: d0, type: 'in', category: 'SPP Bulanan', description: 'SPP Playgroup - Mikayla Putri (Transfer)', amount: 850000, ref: 'PAUD-004' },
+          ],
+          data: {
+            pickup_cutoff: '17:00',
+            late_fee_per_hour: 25000,
+            children: [
+              { id: 'ch-1', name: 'Arka Ramadhan', group: 'Toddler (1.5-3 thn)', age: '2.5 Tahun', parent_name: 'Ibu Maya', parent_wa: '6281234567911', authorized_pickups: 'Ibu Maya, Ayah Dimas, Nenek Ratna', allergies: 'Alergi Udang & Kacang', monthly_fee: 1250000 },
+              { id: 'ch-2', name: 'Alesha Kirana', group: 'Playgroup / KB', age: '3.5 Tahun', parent_name: 'Ibu Dinda', parent_wa: '6281234567912', authorized_pickups: 'Ibu Dinda, Ayah Reza', allergies: 'Tidak ada', monthly_fee: 1450000 },
+              { id: 'ch-3', name: 'Kenzo Mahendra', group: 'Daycare Bayi (6-18 bln)', age: '14 Bulan', parent_name: 'Ibu Clara', parent_wa: '6281234567913', authorized_pickups: 'Ibu Clara, Ayah Kevin, Mbak Siti', allergies: 'Intoleransi Susu Sapi (Pakai Soya)', monthly_fee: 1500000 },
+              { id: 'ch-4', name: 'Mikayla Putri', group: 'Playgroup / KB', age: '4 Tahun', parent_name: 'Ibu Nisa', parent_wa: '6281234567914', authorized_pickups: 'Ibu Nisa, Ayah Wahyu', allergies: 'Tidak ada', monthly_fee: 850000 },
+              { id: 'ch-5', name: 'Rayyan Malik', group: 'TK A / TK B', age: '5 Tahun', parent_name: 'Bpk. Hendra', parent_wa: '6281234567915', authorized_pickups: 'Bpk. Hendra, Ibu Lestari', allergies: 'Tidak ada', monthly_fee: 950000 },
+            ],
+            daily_logs: [
+              { id: 'log-1', date: d0, child_id: 'ch-1', mood: 'Ceria & Aktif', temp_c: 36.5, meal: 'Habis 100% (Lahap)', nap: '13:00 - 14:45 (Pulas)', activity: 'Finger painting pelangi, menyusun balok & senam ceria', note: 'Hari ini Arka sudah mau berbagi mainan dengan teman!' },
+              { id: 'log-2', date: d0, child_id: 'ch-2', mood: 'Tenang & Nyaman', temp_c: 36.6, meal: 'Habis 75%', nap: '13:15 - 14:30 (Nyenyak)', activity: 'Storytelling fabel, mencocokkan bentuk geometri & bernyanyi', note: 'Mohon besok bawakan botol minum cadangan ya Bunda.' },
+              { id: 'log-3', date: d0, child_id: 'ch-3', mood: 'Ceria & Aktif', temp_c: 36.7, meal: 'Habis 100% (Lahap)', nap: '12:30 - 14:30 (2 Jam)', activity: 'Stimulasi motorik halus, tummy time & musik klasik bayi', note: 'MPASI bubur ayam brokoli habis bersih, BAB normal 1x.' },
+            ],
+            pickups: [
+              { id: 'pk-1', date: d0, child_id: 'ch-1', check_in: '07:45', dropped_by: 'Ayah Dimas', check_out: '', picked_by: '', late_minutes: 0, late_fee: 0, billed: false },
+              { id: 'pk-2', date: d0, child_id: 'ch-2', check_in: '08:00', dropped_by: 'Ibu Dinda', check_out: '', picked_by: '', late_minutes: 0, late_fee: 0, billed: false },
+              { id: 'pk-3', date: d0, child_id: 'ch-3', check_in: '07:30', dropped_by: 'Ibu Clara', check_out: '17:35', picked_by: 'Ayah Kevin', late_minutes: 35, late_fee: 25000, billed: true },
+            ],
+            bills: [
+              { id: 'db-1', child_id: 'ch-1', title: 'SPP Full Daycare ' + m, kind: 'SPP Bulanan', amount: 1250000, status: 'lunas', paid_at: d9, method: 'Transfer', receipt_no: 'PAUD-001' },
+              { id: 'db-2', child_id: 'ch-2', title: 'SPP & Catering ' + m, kind: 'SPP Bulanan', amount: 1450000, status: 'lunas', paid_at: d6, method: 'QRIS', receipt_no: 'PAUD-002' },
+              { id: 'db-3', child_id: 'ch-3', title: 'SPP Daycare Bayi ' + m, kind: 'SPP Bulanan', amount: 1500000, status: 'belum', paid_at: null, method: null, receipt_no: null },
+              { id: 'db-4', child_id: 'ch-3', title: 'Denda Telat Jemput (' + formatDateID(d0) + ' · 17:35)', kind: 'Denda Telat Jemput', amount: 25000, status: 'belum', paid_at: null, method: null, receipt_no: null },
+              { id: 'db-5', child_id: 'ch-4', title: 'SPP Playgroup ' + m, kind: 'SPP Bulanan', amount: 850000, status: 'lunas', paid_at: d0, method: 'Transfer', receipt_no: 'PAUD-004' },
+              { id: 'db-6', child_id: 'ch-5', title: 'SPP & Catering TK ' + m, kind: 'SPP Bulanan', amount: 950000, status: 'belum', paid_at: null, method: null, receipt_no: null },
+            ],
+          },
+        },
+        {
+          id: 'tenant-kilat-doorsmeer',
+          name: 'Kilat Doorsmeer & Auto Wash',
+          subdomain: 'kilat-wash',
+          app_type: 'cucimobil',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          admin_wa: '6281277001122',
+          expiry_date: offsetDateISO(58),
+          is_locked: false,
+          referred_by: 'aff-rizky',
+          created_at: offsetDateISO(-18),
+          settings: {
+            logo: '',
+            address: 'Jl. Raya Margonda No. 118, Depok',
+            qris_static: SAMPLE_STATIC_QRIS_BENGKEL,
+            footer: 'Terima kasih telah mencuci di Kilat Doorsmeer · Cuci 5x Gratis 1x!',
+          },
+          cashflow: [
+            { id: 'cf-cw-1', date: d9, type: 'in', category: 'Jasa Cuci Kendaraan', desc: 'CW-10201 · B 1824 KJA (Avanza Veloz) [QRIS]', amount: 65000 },
+            { id: 'cf-cw-2', date: d6, type: 'in', category: 'Jasa Cuci Kendaraan', desc: 'CW-10202 · B 2290 TZR (Fortuner VRZ) + Wax [Transfer]', amount: 115000 },
+            { id: 'cf-cw-3', date: d4, type: 'in', category: 'Jasa Cuci Kendaraan', desc: 'CW-10203 · B 4412 EFG (Honda PCX 160) [Tunai]', amount: 25000 },
+            { id: 'cf-cw-4', date: d2, type: 'in', category: 'Jasa Cuci Kendaraan', desc: 'CW-10204 · B 1455 RFT (Honda Brio RS) + Fogging [QRIS]', amount: 90000 },
+            { id: 'cf-cw-5', date: d1, type: 'out', category: 'Belanja Bahan Cuci', desc: 'Restok Snow Wash Shampoo 20L & Semir Ban', amount: 185000 },
+            { id: 'cf-cw-6', date: d0, type: 'in', category: 'Jasa Cuci Kendaraan', desc: 'CW-10205 · B 1998 JKT (Innova Zenix) + Wax [QRIS]', amount: 95000 },
+          ],
+          data: {
+            loyalty_target: 5,
+            washers: [
+              { id: 'wsh-1', name: 'Bang Dedi', role: 'Tim Hidrolik 1', commission_type: 'percent', commission_value: 25 },
+              { id: 'wsh-2', name: 'Mas Agus', role: 'Tim Hidrolik 2', commission_type: 'percent', commission_value: 25 },
+              { id: 'wsh-3', name: 'Ujang', role: 'Tim Steam Motor', commission_type: 'flat', commission_value: 8000 },
+              { id: 'wsh-4', name: 'Rian', role: 'Detailer & Wax', commission_type: 'percent', commission_value: 30 },
+            ],
+            services: [
+              { id: 'cws-1', name: 'Cuci Steam Motor Standar', size: 'Motor', price: 20000, is_addon: false, desc: 'Cuci salju + semir ban' },
+              { id: 'cws-2', name: 'Cuci Motor Premium Wax', size: 'Motor', price: 30000, is_addon: false, desc: 'Cuci salju + polish bodi & helm' },
+              { id: 'cws-3', name: 'Cuci Hidrolik City Car', size: 'City Car / Small', price: 45000, is_addon: false, desc: 'Bodi + kolong + vakum interior' },
+              { id: 'cws-4', name: 'Cuci Hidrolik MPV / Medium', size: 'MPV / Medium', price: 55000, is_addon: false, desc: 'Bodi + kolong + vakum 3 baris' },
+              { id: 'cws-5', name: 'Cuci Hidrolik SUV / Big', size: 'SUV / Big', price: 65000, is_addon: false, desc: 'Cuci menyeluruh + semir ban premium' },
+              { id: 'cws-6', name: 'Add-On Waxing Body Kilap', size: 'Semua', price: 40000, is_addon: true, desc: 'Coating kilap & efek daun talas' },
+              { id: 'cws-7', name: 'Add-On Fogging Disinfektan Kabin', size: 'Semua', price: 45000, is_addon: true, desc: 'Hilangkan bau apek & bakteri AC' },
+              { id: 'cws-8', name: 'Add-On Jamur Kaca Full', size: 'Semua', price: 75000, is_addon: true, desc: 'Pembersihan kerak air kaca mobil' },
+            ],
+            members: [
+              { id: 'cwm-1', plate_no: 'B 1998 JKT', vehicle_name: 'Toyota Innova Zenix', vehicle_size: 'MPV / Medium', name: 'Pak Hendra Wijaya', wa: '6281299110022', stamps: 4, total_visits: 9, total_spent: 540000, last_visit: d0 },
+              { id: 'cwm-2', plate_no: 'B 1455 RFT', vehicle_name: 'Honda Brio RS', vehicle_size: 'City Car / Small', name: 'Mba Nadia Putri', wa: '6281388220033', stamps: 5, total_visits: 5, total_spent: 265000, last_visit: d2 },
+              { id: 'cwm-3', plate_no: 'B 2290 TZR', vehicle_name: 'Toyota Fortuner VRZ', vehicle_size: 'SUV / Big', name: 'Pak Ardiansyah', wa: '6281177330044', stamps: 2, total_visits: 7, total_spent: 620000, last_visit: d6 },
+              { id: 'cwm-4', plate_no: 'B 4412 EFG', vehicle_name: 'Honda PCX 160', vehicle_size: 'Motor', name: 'Mas Fajar', wa: '6285611440055', stamps: 3, total_visits: 3, total_spent: 75000, last_visit: d4 },
+            ],
+            orders: [
+              {
+                id: 'cwo-1', receipt_no: 'CW-10205', date: d0, time: '09:15', plate_no: 'B 1998 JKT', vehicle_size: 'MPV / Medium', vehicle_name: 'Toyota Innova Zenix',
+                customer_name: 'Pak Hendra Wijaya', customer_wa: '6281299110022', washer_id: 'wsh-1', washer_name: 'Bang Dedi', commission_amount: 23750, commission_paid: false,
+                items: [{ id: 'cws-4', name: 'Cuci Hidrolik MPV / Medium', price: 55000, is_addon: false }, { id: 'cws-6', name: 'Add-On Waxing Body Kilap', price: 40000, is_addon: true }],
+                discount_loyalty: 0, used_free_wash: false, total: 95000, paid: 95000, method: 'QRIS', stage: 'Siap Ambil', note: 'Lap kaca dalam ekstra bersih',
+              },
+              {
+                id: 'cwo-2', receipt_no: 'CW-10206', date: d0, time: '10:05', plate_no: 'B 2711 PQR', vehicle_size: 'SUV / Big', vehicle_name: 'Mitsubishi Pajero Sport',
+                customer_name: 'Pak Wahyu', customer_wa: '6281288007766', washer_id: 'wsh-2', washer_name: 'Mas Agus', commission_amount: 27500, commission_paid: false,
+                items: [{ id: 'cws-5', name: 'Cuci Hidrolik SUV / Big', price: 65000, is_addon: false }, { id: 'cws-7', name: 'Add-On Fogging Disinfektan Kabin', price: 45000, is_addon: true }],
+                discount_loyalty: 0, used_free_wash: false, total: 110000, paid: 0, method: 'Belum Bayar', stage: 'Dicuci', note: 'Kolong berlumpur habis keluar kota',
+              },
+              {
+                id: 'cwo-3', receipt_no: 'CW-10207', date: d0, time: '10:30', plate_no: 'B 5590 KLM', vehicle_size: 'Motor', vehicle_name: 'Yamaha NMAX Turbo',
+                customer_name: 'Mas Dimas', customer_wa: '6285712349988', washer_id: 'wsh-3', washer_name: 'Ujang', commission_amount: 8000, commission_paid: false,
+                items: [{ id: 'cws-2', name: 'Cuci Motor Premium Wax', price: 30000, is_addon: false }],
+                discount_loyalty: 0, used_free_wash: false, total: 30000, paid: 30000, method: 'Tunai', stage: 'Antre', note: '',
+              },
+              {
+                id: 'cwo-4', receipt_no: 'CW-10204', date: d2, time: '14:20', plate_no: 'B 1455 RFT', vehicle_size: 'City Car / Small', vehicle_name: 'Honda Brio RS',
+                customer_name: 'Mba Nadia Putri', customer_wa: '6281388220033', washer_id: 'wsh-4', washer_name: 'Rian', commission_amount: 27000, commission_paid: false,
+                items: [{ id: 'cws-3', name: 'Cuci Hidrolik City Car', price: 45000, is_addon: false }, { id: 'cws-7', name: 'Add-On Fogging Disinfektan Kabin', price: 45000, is_addon: true }],
+                discount_loyalty: 0, used_free_wash: false, total: 90000, paid: 90000, method: 'QRIS', stage: 'Selesai', note: '',
+              },
+              {
+                id: 'cwo-5', receipt_no: 'CW-10202', date: d6, time: '11:10', plate_no: 'B 2290 TZR', vehicle_size: 'SUV / Big', vehicle_name: 'Toyota Fortuner VRZ',
+                customer_name: 'Pak Ardiansyah', customer_wa: '6281177330044', washer_id: 'wsh-1', washer_name: 'Bang Dedi', commission_amount: 28750, commission_paid: true,
+                items: [{ id: 'cws-5', name: 'Cuci Hidrolik SUV / Big', price: 65000, is_addon: false }, { id: 'cws-6', name: 'Add-On Waxing Body Kilap', price: 50000, is_addon: true }],
+                discount_loyalty: 0, used_free_wash: false, total: 115000, paid: 115000, method: 'Transfer', stage: 'Selesai', note: '',
+              },
+            ],
+            commission_payouts: [],
+          },
+        },
+        {
+          id: 'tenant-barber-raja',
+          name: 'Raja Barbershop & Grooming',
+          subdomain: 'raja-barber',
+          app_type: 'barbershop',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          admin_wa: '6281377889900',
+          expiry_date: offsetDateISO(52),
+          is_locked: false,
+          referred_by: 'aff-sari',
+          created_at: offsetDateISO(-16),
+          settings: {
+            logo: '',
+            address: 'Jl. Kemang Selatan Raya No. 45, Jakarta Selatan',
+            qris_static: SAMPLE_STATIC_QRIS_TOKO,
+            footer: 'Tampil rapi & percaya diri bersama Raja Barbershop!',
+          },
+          cashflow: [
+            { id: 'cf-bb-1', date: d9, type: 'in', category: 'Transaksi Barbershop', desc: 'BRB-20101 · Gentlemen Cut + Pomade [QRIS]', amount: 115000 },
+            { id: 'cf-bb-2', date: d6, type: 'in', category: 'Transaksi Barbershop', desc: 'BRB-20102 · Fade Haircut + Creambath [Tunai]', amount: 95000 },
+            { id: 'cf-bb-3', date: d4, type: 'in', category: 'Transaksi Barbershop', desc: 'BRB-20103 · Full Grooming Package [QRIS]', amount: 135000 },
+            { id: 'cf-bb-4', date: d2, type: 'out', category: 'Belanja Produk Retail', desc: 'Restok Waterbased Pomade & Hair Powder', amount: 320000 },
+            { id: 'cf-bb-5', date: d1, type: 'in', category: 'Transaksi Barbershop', desc: 'BRB-20104 · Gentlemen Cut + Hair Powder [QRIS]', amount: 105000 },
+            { id: 'cf-bb-6', date: d0, type: 'in', category: 'Transaksi Barbershop', desc: 'BRB-20105 · Gentlemen Cut + Beard Trim + Clay [QRIS]', amount: 145000 },
+          ],
+          data: {
+            capsters: [
+              { id: 'cap-1', name: 'Bro Randy', specialty: 'Master Fade & Pompadour', service_comm_pct: 40, product_comm_pct: 10 },
+              { id: 'cap-2', name: 'Bro Gilang', specialty: 'Classic Cut & Hair Tattoo', service_comm_pct: 35, product_comm_pct: 10 },
+              { id: 'cap-3', name: 'Bro Kevin', specialty: 'Coloring & Korean Perm', service_comm_pct: 40, product_comm_pct: 12 },
+            ],
+            services: [
+              { id: 'bsv-1', name: 'Gentlemen Cut + Wash + Massage', category: 'Haircut', duration: '45 mnt', price: 55000 },
+              { id: 'bsv-2', name: 'Skin Fade / Taper Premium', category: 'Haircut', duration: '45 mnt', price: 65000 },
+              { id: 'bsv-3', name: 'Beard Trim & Hot Towel Shave', category: 'Grooming', duration: '25 mnt', price: 30000 },
+              { id: 'bsv-4', name: 'Creambath Mint & Scalp Tonic', category: 'Treatment', duration: '35 mnt', price: 45000 },
+              { id: 'bsv-5', name: 'Kids Haircut (<12 Th)', category: 'Haircut', duration: '30 mnt', price: 40000 },
+              { id: 'bsv-6', name: 'Full Grooming VIP Package', category: 'Paket', duration: '75 mnt', price: 120000 },
+            ],
+            products: [
+              { id: 'bpr-1', name: 'Waterbased Pomade 100g', cost: 35000, price: 65000, stock: 14 },
+              { id: 'bpr-2', name: 'Matte Hair Clay Natural 80g', cost: 38000, price: 70000, stock: 9 },
+              { id: 'bpr-3', name: 'Volumizing Hair Powder', cost: 26000, price: 50000, stock: 11 },
+              { id: 'bpr-4', name: 'Beard Growth Oil Serum 30ml', cost: 42000, price: 80000, stock: 3 },
+            ],
+            bookings: [
+              { id: 'bk-1', date: d0, slot_time: '11:00', customer_name: 'Mas Bagas Pratama', customer_wa: '6281234009911', capster_id: 'cap-1', capster_name: 'Bro Randy', service_id: 'bsv-2', service_name: 'Skin Fade / Taper Premium', status: 'Dilayani' },
+              { id: 'bk-2', date: d0, slot_time: '13:30', customer_name: 'Pak Reza Kurniawan', customer_wa: '6281355661122', capster_id: 'cap-2', capster_name: 'Bro Gilang', service_id: 'bsv-1', service_name: 'Gentlemen Cut + Wash + Massage', status: 'Menunggu' },
+              { id: 'bk-3', date: d0, slot_time: '15:00', customer_name: 'Mas Alvin Saputra', customer_wa: '6285677882233', capster_id: 'cap-3', capster_name: 'Bro Kevin', service_id: 'bsv-6', service_name: 'Full Grooming VIP Package', status: 'Menunggu' },
+            ],
+            customers: [
+              { id: 'bbc-1', name: 'Mas Farhan Hakim', wa: '6281290001122', favorite_capster: 'Bro Randy', last_style: 'Mid Fade + Comma Hair', last_visit: d0, visits: 8, total_spent: 780000 },
+              { id: 'bbc-2', name: 'Pak Anton Susilo', wa: '6281380003344', favorite_capster: 'Bro Gilang', last_style: 'Executive Side Part (No. 2)', last_visit: offsetDateISO(-26), visits: 5, total_spent: 425000 },
+              { id: 'bbc-3', name: 'Mas Yoga Permana', wa: '6285790005566', favorite_capster: 'Bro Randy', last_style: 'Two Block French Crop', last_visit: offsetDateISO(-31), visits: 4, total_spent: 310000 },
+              { id: 'bbc-4', name: 'Mas Dika Ramadhan', wa: '6281180007788', favorite_capster: 'Bro Kevin', last_style: 'Low Taper + Hair Powder', last_visit: d1, visits: 6, total_spent: 540000 },
+            ],
+            transactions: [
+              {
+                id: 'btx-1', receipt_no: 'BRB-20105', date: d0, time: '10:10', capster_id: 'cap-1', capster_name: 'Bro Randy', customer_name: 'Mas Farhan Hakim', customer_wa: '6281290001122',
+                style_note: 'Mid Fade + Comma Hair',
+                items: [
+                  { id: 'bsv-1', kind: 'service', name: 'Gentlemen Cut + Wash + Massage', price: 55000, cost: 0, qty: 1, subtotal: 55000 },
+                  { id: 'bsv-3', kind: 'service', name: 'Beard Trim & Hot Towel Shave', price: 30000, cost: 0, qty: 1, subtotal: 30000 },
+                  { id: 'bpr-2', kind: 'product', name: 'Matte Hair Clay Natural 80g', price: 60000, cost: 38000, qty: 1, subtotal: 60000 },
+                ],
+                service_total: 85000, product_total: 60000, commission_service: 34000, commission_product: 6000, commission_total: 40000, commission_paid: false,
+                total: 145000, profit: 67000, method: 'QRIS',
+              },
+              {
+                id: 'btx-2', receipt_no: 'BRB-20104', date: d1, time: '16:40', capster_id: 'cap-3', capster_name: 'Bro Kevin', customer_name: 'Mas Dika Ramadhan', customer_wa: '6281180007788',
+                style_note: 'Low Taper + Hair Powder',
+                items: [
+                  { id: 'bsv-1', kind: 'service', name: 'Gentlemen Cut + Wash + Massage', price: 55000, cost: 0, qty: 1, subtotal: 55000 },
+                  { id: 'bpr-3', kind: 'product', name: 'Volumizing Hair Powder', price: 50000, cost: 26000, qty: 1, subtotal: 50000 },
+                ],
+                service_total: 55000, product_total: 50000, commission_service: 22000, commission_product: 6000, commission_total: 28000, commission_paid: false,
+                total: 105000, profit: 51000, method: 'QRIS',
+              },
+              {
+                id: 'btx-3', receipt_no: 'BRB-20103', date: d4, time: '14:15', capster_id: 'cap-2', capster_name: 'Bro Gilang', customer_name: 'Mas Bima', customer_wa: '6281233445566',
+                style_note: 'Full Grooming',
+                items: [{ id: 'bsv-6', kind: 'service', name: 'Full Grooming VIP Package', price: 135000, cost: 0, qty: 1, subtotal: 135000 }],
+                service_total: 135000, product_total: 0, commission_service: 47250, commission_product: 0, commission_total: 47250, commission_paid: true,
+                total: 135000, profit: 87750, method: 'QRIS',
+              },
+              {
+                id: 'btx-4', receipt_no: 'BRB-20101', date: d9, time: '18:05', capster_id: 'cap-1', capster_name: 'Bro Randy', customer_name: 'Mas Farhan Hakim', customer_wa: '6281290001122',
+                style_note: 'Mid Fade',
+                items: [
+                  { id: 'bsv-2', kind: 'service', name: 'Skin Fade / Taper Premium', price: 65000, cost: 0, qty: 1, subtotal: 65000 },
+                  { id: 'bpr-1', kind: 'product', name: 'Waterbased Pomade 100g', price: 50000, cost: 35000, qty: 1, subtotal: 50000 },
+                ],
+                service_total: 65000, product_total: 50000, commission_service: 26000, commission_product: 5000, commission_total: 31000, commission_paid: true,
+                total: 115000, profit: 49000, method: 'QRIS',
+              },
+            ],
+          },
+        },
+        {
+          id: 'tenant-dokter-gadget',
+          name: 'Dokter Gadget & Laptop Care',
+          subdomain: 'dokter-gadget',
+          app_type: 'servishp',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          admin_wa: '6281255443322',
+          expiry_date: offsetDateISO(61),
+          is_locked: false,
+          referred_by: 'aff-rizky',
+          created_at: offsetDateISO(-15),
+          settings: {
+            logo: '',
+            address: 'ITC Roxy Mas Lt. 2 Blok C No. 18, Jakarta Pusat',
+            qris_static: SAMPLE_STATIC_QRIS_BENGKEL,
+            footer: 'Garansi berlaku sesuai nota & segel utuh · Dokter Gadget Care',
+          },
+          cashflow: [
+            { id: 'cf-sh-1', date: d9, type: 'in', category: 'Pelunasan Servis', desc: 'SRV-30101 · iPhone 13 Pro (Ganti LCD OLED) [Transfer]', amount: 1450000 },
+            { id: 'cf-sh-2', date: d6, type: 'out', category: 'Belanja Sparepart', desc: 'Stok LCD iPhone, Baterai Original & SSD NVMe', amount: 1650000 },
+            { id: 'cf-sh-3', date: d4, type: 'in', category: 'Pelunasan Servis', desc: 'SRV-30102 · Asus ROG Strix (Upgrade SSD + Repaste) [QRIS]', amount: 850000 },
+            { id: 'cf-sh-4', date: d1, type: 'in', category: 'Pelunasan Servis', desc: 'SRV-30103 · Samsung A54 (Ganti Baterai + Port Charger) [QRIS]', amount: 425000 },
+            { id: 'cf-sh-5', date: d0, type: 'in', category: 'DP Servis Elektronik', desc: 'DP SRV-30104 · MacBook Air M1 (Layar Bergaris)', amount: 500000 },
+          ],
+          data: {
+            technicians: [
+              { id: 'tech-1', name: 'Mas Hendro', specialty: 'Spesialis iPhone & Board Level (IC)', comm_pct: 30 },
+              { id: 'tech-2', name: 'Mas Arif', specialty: 'Spesialis Android & LCD/Baterai', comm_pct: 25 },
+              { id: 'tech-3', name: 'Mas Teguh', specialty: 'Spesialis Laptop & MacBook', comm_pct: 30 },
+            ],
+            parts: [
+              { id: 'prt-1', sku: 'LCD-IP13', name: 'LCD OLED iPhone 13 / 13 Pro', cost: 720000, price: 1150000, stock: 5 },
+              { id: 'prt-2', sku: 'BAT-SAM54', name: 'Baterai Original Samsung A54', cost: 135000, price: 250000, stock: 8 },
+              { id: 'prt-3', sku: 'SSD-512', name: 'SSD NVMe 512GB Gen3', cost: 420000, price: 620000, stock: 4 },
+              { id: 'prt-4', sku: 'LCD-IP11', name: 'LCD Incell iPhone 11', cost: 240000, price: 450000, stock: 2 },
+              { id: 'prt-5', sku: 'CHG-USBC', name: 'Flexible Port Charger Type-C Universal', cost: 45000, price: 120000, stock: 12 },
+            ],
+            tickets: [
+              {
+                id: 'srv-1', ticket_no: 'SRV-30104', date: d0, customer_name: 'Ibu Karina Dewi', customer_wa: '6281299881122', category: 'Laptop',
+                device_model: 'MacBook Air M1 2020', serial_no: 'C02F9182Q6L4', accessories: 'Unit + Charger MagSafe',
+                issue: 'Layar bergaris vertikal & engsel agak kendor', tech_id: 'tech-3', tech_name: 'Mas Teguh', tech_comm_pct: 30,
+                estimated_cost: 2400000, final_cost: 2400000, part_id: '', part_name: '', part_cost: 1400000, tech_commission: 300000, commission_paid: false,
+                dp_amount: 500000, paid: 500000, method: 'Transfer', stage: 'Konfirmasi Biaya', warranty_days: 90, warranty_until: '', completed_at: '',
+              },
+              {
+                id: 'srv-2', ticket_no: 'SRV-30105', date: d0, customer_name: 'Mas Ilham Jaya', customer_wa: '6281377665544', category: 'Smartphone',
+                device_model: 'iPhone 11 128GB', serial_no: '356789012345671', accessories: 'Unit Saja (Tanpa SIM)',
+                issue: 'LCD retak habis jatuh, touchscreen ghost touch', tech_id: 'tech-1', tech_name: 'Mas Hendro', tech_comm_pct: 30,
+                estimated_cost: 550000, final_cost: 550000, part_id: 'prt-4', part_name: 'LCD Incell iPhone 11', part_cost: 240000, tech_commission: 93000, commission_paid: false,
+                dp_amount: 0, paid: 0, method: 'Belum Bayar', stage: 'Siap Ambil', warranty_days: 30, warranty_until: '', completed_at: '',
+              },
+              {
+                id: 'srv-3', ticket_no: 'SRV-30106', date: d0, customer_name: 'Mba Rina Astuti', customer_wa: '6285611223344', category: 'Smartphone',
+                device_model: 'Xiaomi Redmi Note 12', serial_no: '864219054321987', accessories: 'Unit + Case Hitam',
+                issue: 'Tidak mau mengecas, konektor kendor', tech_id: 'tech-2', tech_name: 'Mas Arif', tech_comm_pct: 25,
+                estimated_cost: 185000, final_cost: 185000, part_id: 'prt-5', part_name: 'Flexible Port Charger Type-C Universal', part_cost: 45000, tech_commission: 35000, commission_paid: false,
+                dp_amount: 0, paid: 0, method: 'Belum Bayar', stage: 'Pengerjaan', warranty_days: 14, warranty_until: '', completed_at: '',
+              },
+              {
+                id: 'srv-4', ticket_no: 'SRV-30103', date: d1, customer_name: 'Pak Budi Santoso', customer_wa: '6281244556677', category: 'Smartphone',
+                device_model: 'Samsung Galaxy A54 5G', serial_no: '354433221100998', accessories: 'Unit Saja',
+                issue: 'Baterai kembung & boros', tech_id: 'tech-2', tech_name: 'Mas Arif', tech_comm_pct: 25,
+                estimated_cost: 425000, final_cost: 425000, part_id: 'prt-2', part_name: 'Baterai Original Samsung A54', part_cost: 135000, tech_commission: 72500, commission_paid: false,
+                dp_amount: 0, paid: 425000, method: 'QRIS', stage: 'Selesai', warranty_days: 30, warranty_until: offsetDateISO(29), completed_at: d1,
+              },
+              {
+                id: 'srv-5', ticket_no: 'SRV-30102', date: d4, customer_name: 'Mas Raka Pratama', customer_wa: '6281199008877', category: 'Laptop',
+                device_model: 'Asus ROG Strix G15', serial_no: 'M9NRKD00129384', accessories: 'Unit + Adaptor + Tas',
+                issue: 'Upgrade SSD 512GB, instal ulang & ganti thermal paste', tech_id: 'tech-3', tech_name: 'Mas Teguh', tech_comm_pct: 30,
+                estimated_cost: 850000, final_cost: 850000, part_id: 'prt-3', part_name: 'SSD NVMe 512GB Gen3', part_cost: 420000, tech_commission: 129000, commission_paid: false,
+                dp_amount: 200000, paid: 850000, method: 'QRIS', stage: 'Selesai', warranty_days: 30, warranty_until: offsetDateISO(26), completed_at: d4,
+              },
+              {
+                id: 'srv-6', ticket_no: 'SRV-30101', date: d9, customer_name: 'Ibu Sinta Maharani', customer_wa: '6281211335577', category: 'Smartphone',
+                device_model: 'iPhone 13 Pro 256GB', serial_no: '358877665544332', accessories: 'Unit Saja',
+                issue: 'Layar green screen, ganti LCD OLED', tech_id: 'tech-1', tech_name: 'Mas Hendro', tech_comm_pct: 30,
+                estimated_cost: 1450000, final_cost: 1450000, part_id: 'prt-1', part_name: 'LCD OLED iPhone 13 / 13 Pro', part_cost: 720000, tech_commission: 219000, commission_paid: true,
+                dp_amount: 500000, paid: 1450000, method: 'Transfer', stage: 'Selesai', warranty_days: 30, warranty_until: offsetDateISO(21), completed_at: d9,
+              },
+            ],
+          },
+        },
+        {
+          id: 'tenant-nusantara-rental',
+          name: 'Nusantara Rent Car & Gear',
+          subdomain: 'nusantara-rent',
+          app_type: 'rental',
+          plan: 'Langganan Penuh',
+          price_monthly: 59000,
+          admin_wa: '6281288776655',
+          expiry_date: offsetDateISO(64),
+          is_locked: false,
+          referred_by: 'aff-sari',
+          created_at: offsetDateISO(-14),
+          settings: {
+            logo: '',
+            address: 'Jl. Setiabudi No. 82, Bandung',
+            qris_static: SAMPLE_STATIC_QRIS_BENGKEL,
+            footer: 'Berkendara & berkarya aman bersama Nusantara Rent Car & Gear',
+          },
+          cashflow: [
+            { id: 'cf-rt-1', date: d9, type: 'in', category: 'Pendapatan Sewa', desc: 'RNT-40101 · Toyota Innova Reborn (3 hr) — Pak Darmawan [Transfer]', amount: 1650000 },
+            { id: 'cf-rt-2', date: d6, type: 'in', category: 'Pendapatan Sewa', desc: 'RNT-40102 · Sony A7 IV + Lensa 24-70mm (2 hr) — Studio Kreatif [QRIS]', amount: 700000 },
+            { id: 'cf-rt-3', date: d4, type: 'out', category: 'Perawatan Armada', desc: 'Servis berkala & ganti oli Toyota Avanza', amount: 480000 },
+            { id: 'cf-rt-4', date: d2, type: 'in', category: 'Pendapatan Sewa', desc: 'RNT-40103 · Honda Brio Satya AT (2 hr) — Mba Chika [QRIS]', amount: 650000 },
+            { id: 'cf-rt-5', date: d1, type: 'in', category: 'Pendapatan Sewa', desc: 'RNT-40104 · Toyota Avanza Veloz AT (3 hr) — Pak Ferry [Transfer]', amount: 1200000 },
+            { id: 'cf-rt-6', date: d0, type: 'in', category: 'Pendapatan Sewa', desc: 'RNT-40105 · PlayStation 5 Disc + 2 Stik (2 hr) — Mas Andre [QRIS]', amount: 300000 },
+          ],
+          data: {
+            units: [
+              { id: 'unt-1', code: 'D 1842 ABC', name: 'Toyota Innova Reborn Diesel AT', category: 'Mobil', daily_rate: 550000, late_fee_per_hour: 55000, default_deposit: 500000, status: 'Tersedia' },
+              { id: 'unt-2', code: 'D 1490 VZ', name: 'Toyota Avanza Veloz AT 2024', category: 'Mobil', daily_rate: 400000, late_fee_per_hour: 40000, default_deposit: 400000, status: 'Tersedia' },
+              { id: 'unt-3', code: 'D 1122 BR', name: 'Honda Brio Satya AT', category: 'Mobil', daily_rate: 325000, late_fee_per_hour: 35000, default_deposit: 300000, status: 'Tersedia' },
+              { id: 'unt-4', code: 'CAM-A74', name: 'Sony A7 IV + Lensa 24-70mm GM', category: 'Kamera & Lensa', daily_rate: 350000, late_fee_per_hour: 45000, default_deposit: 500000, status: 'Tersedia' },
+              { id: 'unt-5', code: 'PS5-001', name: 'PlayStation 5 Disc + 2 DualSense', category: 'PlayStation / Konsol', daily_rate: 150000, late_fee_per_hour: 20000, default_deposit: 200000, status: 'Tersedia' },
+              { id: 'unt-6', code: 'D 5510 NMX', name: 'Yamaha NMAX 155 Connected', category: 'Motor', daily_rate: 125000, late_fee_per_hour: 15000, default_deposit: 150000, status: 'Servis' },
+            ],
+            rentals: [
+              {
+                id: 'rnt-1', code: 'RNT-40104', date: d1, unit_id: 'unt-2', unit_name: 'Toyota Avanza Veloz AT 2024', unit_code: 'D 1490 VZ', category: 'Mobil',
+                daily_rate: 400000, late_fee_per_hour: 40000, start_date: d1, end_date: offsetDateISO(2), end_time: '18:00', days: 3,
+                customer_name: 'Pak Ferry Gunawan', customer_wa: '6281290112233', collateral: 'E-KTP + SIM A Asli', deposit: 400000,
+                total: 1200000, paid: 1200000, late_hours: 0, late_fee: 0, damage_fee: 0, method: 'Transfer', status: 'Disewa',
+                condition_note: 'BBM penuh 8/8, bodi mulus, dongkrak lengkap', returned_at: '',
+              },
+              {
+                id: 'rnt-2', code: 'RNT-40103', date: d2, unit_id: 'unt-3', unit_name: 'Honda Brio Satya AT', unit_code: 'D 1122 BR', category: 'Mobil',
+                daily_rate: 325000, late_fee_per_hour: 35000, start_date: d2, end_date: d1, end_time: '17:00', days: 2,
+                customer_name: 'Mba Chika Amelia', customer_wa: '6281388990011', collateral: 'E-KTP + Kartu Pegawai', deposit: 300000,
+                total: 650000, paid: 650000, late_hours: 0, late_fee: 0, damage_fee: 0, method: 'QRIS', status: 'Disewa',
+                condition_note: 'Unit belum kembali (overdue — uji hitung denda otomatis)', returned_at: '',
+              },
+              {
+                id: 'rnt-3', code: 'RNT-40105', date: d0, unit_id: 'unt-5', unit_name: 'PlayStation 5 Disc + 2 DualSense', unit_code: 'PS5-001', category: 'PlayStation / Konsol',
+                daily_rate: 150000, late_fee_per_hour: 20000, start_date: d0, end_date: offsetDateISO(2), end_time: '20:00', days: 2,
+                customer_name: 'Mas Andre Wijaya', customer_wa: '6285711229900', collateral: 'E-KTP Asli', deposit: 200000,
+                total: 300000, paid: 300000, late_hours: 0, late_fee: 0, damage_fee: 0, method: 'QRIS', status: 'Disewa',
+                condition_note: 'Kabel HDMI, 2 stik normal, game FC25 & GTA V terpasang', returned_at: '',
+              },
+              {
+                id: 'rnt-4', code: 'RNT-40102', date: d6, unit_id: 'unt-4', unit_name: 'Sony A7 IV + Lensa 24-70mm GM', unit_code: 'CAM-A74', category: 'Kamera & Lensa',
+                daily_rate: 350000, late_fee_per_hour: 45000, start_date: d6, end_date: d4, end_time: '19:00', days: 2,
+                customer_name: 'Studio Kreatif Bandung', customer_wa: '6281122334455', collateral: 'E-KTP + NPWP Perusahaan', deposit: 500000,
+                total: 700000, paid: 700000, late_hours: 0, late_fee: 0, damage_fee: 0, method: 'QRIS', status: 'Selesai',
+                condition_note: 'Kembali tepat waktu, sensor bersih', returned_at: d4,
+              },
+              {
+                id: 'rnt-5', code: 'RNT-40101', date: d9, unit_id: 'unt-1', unit_name: 'Toyota Innova Reborn Diesel AT', unit_code: 'D 1842 ABC', category: 'Mobil',
+                daily_rate: 550000, late_fee_per_hour: 55000, start_date: d9, end_date: d6, end_time: '18:00', days: 3,
+                customer_name: 'Pak Darmawan', customer_wa: '6281277665544', collateral: 'E-KTP + SIM A', deposit: 500000,
+                total: 1650000, paid: 1650000, late_hours: 0, late_fee: 0, damage_fee: 0, method: 'Transfer', status: 'Selesai',
+                condition_note: 'Kembali mulus, BBM penuh', returned_at: d6,
+              },
+            ],
+          },
+        },
+        {
+          id: 'tenant-kopi-nusantara',
+          name: 'Kopi & Cemilan Nusantara Store',
+          subdomain: 'kopi-nusantara',
+          app_type: 'tokoonline',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          admin_wa: '6281299887766',
+          expired_date: offsetDateISO(180),
+          suspended: false,
+          referred_by: 'aff-rizky',
+          created_at: offsetDateISO(-18),
+          settings: {
+            logo: '',
+            address: 'Jl. Kemang Raya No. 45, Jakarta Selatan',
+            admin_wa: '6281299887766',
+            bank_account: 'BCA 5210-8833-19 a.n. Kopi Nusantara UMKM',
+            qris_static: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_TOKO),
+            footer: 'Terima kasih telah mendukung produk asli UMKM Nusantara!',
+          },
+          cashflow: [
+            { id: 'cf-to-1', date: d9, type: 'in', category: 'Penjualan Toko Online', description: 'ORD-70101 · Ibu Nadia Rahma [QRIS Dinamis]', amount: 235000, ref: 'ORD-70101' },
+            { id: 'cf-to-2', date: d6, type: 'in', category: 'Penjualan Toko Online', description: 'ORD-70102 · Pak Hendra Gunawan [Transfer Bank]', amount: 310000, ref: 'ORD-70102' },
+            { id: 'cf-to-3', date: d4, type: 'out', category: 'Kemasan & Packing', description: 'Beli kardus packing, bubble wrap & stiker thermal 58mm', amount: 145000, ref: 'EXP-PACK' },
+            { id: 'cf-to-4', date: d2, type: 'in', category: 'Penjualan Toko Online', description: 'ORD-70103 · Kak Dinda Permata [QRIS Dinamis]', amount: 185000, ref: 'ORD-70103' },
+            { id: 'cf-to-5', date: d1, type: 'in', category: 'Penjualan Toko Online', description: 'ORD-70104 · Mas Fajar Siddiq [QRIS Dinamis]', amount: 263000, ref: 'ORD-70104' },
+            { id: 'cf-to-6', date: d0, type: 'in', category: 'Penjualan Toko Online', description: 'ORD-70105 · Ibu Kartini Sari [Transfer Bank]', amount: 175000, ref: 'ORD-70105' },
+          ],
+          data: {
+            store_config: {
+              tagline: 'Kopi specialty roasting segar, madu hutan murni & cemilan UMKM Nusantara — siap kirim hari yang sama!',
+              open_hours: '08:00 – 21:00 WIB',
+              free_shipping_min: 150000,
+              local_courier_fee: 10000,
+              expedition_fee: 18000,
+              allow_cod: true,
+            },
+            media_config: {
+              max_width: 800,
+              webp_quality: 0.75,
+              target_max_kb: 60,
+              quota_kb: 2048,
+              r2_public_base_url: 'https://media.kopi-nusantara.mdigi.my.id',
+              r2_upload_worker_url: '',
+              static_catalog_mode: true,
+            },
+            products: [
+              {
+                id: 'to-prd-1',
+                sku: 'KOP-GAYO-250',
+                name: 'Kopi Arabika Aceh Gayo Specialty 250g',
+                category: 'Kopi & Minuman',
+                cost: 52000,
+                price: 89000,
+                compare_price: 105000,
+                stock: 28,
+                weight_gram: 250,
+                variants: ['Biji Utuh (Whole Bean)', 'Giling Halus (Tubruk/Espresso)', 'Giling Sedang (V60/Filter)'],
+                description: 'Single origin Dataran Tinggi Takengon, roasting medium-dark dengan aroma cokelat hitam dan rempah lembut.',
+                image: BUKAS_CONFIG.images.prdKopiGayo,
+                active: true,
+              },
+              {
+                id: 'to-prd-2',
+                sku: 'SNK-PISANG-150',
+                name: 'Keripik Pisang Cokelat Lumer Lampung 150g',
+                category: 'Cemilan & Kue',
+                cost: 16000,
+                price: 32000,
+                compare_price: 38000,
+                stock: 42,
+                weight_gram: 150,
+                variants: ['Cokelat Dark', 'Matcha Greentea', 'Keju Susu'],
+                description: 'Irisan pisang kepok pilihan dibalut cokelat premium tebal, renyah tanpa pengawet, kemasan pouch zip-lock.',
+                image: BUKAS_CONFIG.images.prdKeripikPisang,
+                active: true,
+              },
+              {
+                id: 'to-prd-3',
+                sku: 'MDU-HUTAN-350',
+                name: 'Madu Hutan Liar Sumbawa Murni 350ml',
+                category: 'Madu & Herbal',
+                cost: 68000,
+                price: 115000,
+                compare_price: 135000,
+                stock: 19,
+                weight_gram: 550,
+                variants: ['Jar Kaca 350ml', 'Botol Hemat 500ml'],
+                description: '100% madu hutan asli panen lestari Sumbawa, kaya enzim alami tanpa campuran gula tambahan.',
+                image: BUKAS_CONFIG.images.prdMaduHutan,
+                active: true,
+              },
+              {
+                id: 'to-prd-4',
+                sku: 'SMB-CHILI-300',
+                name: 'Sambal Chili Oil Bawang Rempah 300ml',
+                category: 'Sambal & Bumbu',
+                cost: 24000,
+                price: 45000,
+                compare_price: 0,
+                stock: 34,
+                weight_gram: 380,
+                variants: ['Pedas Sedang', 'Extra Pedas Rawit'],
+                description: 'Chili oil homemade dengan cabai pilihan, bawang putih goreng renyah dan minyak nabati aromatik.',
+                image: BUKAS_CONFIG.images.prdSambalRoast,
+                active: true,
+              },
+              {
+                id: 'to-prd-5',
+                sku: 'HMP-NUSANTARA',
+                name: 'Paket Hampers Kopi Gayo + Madu + Keripik',
+                category: 'Paket Hampers',
+                cost: 135000,
+                price: 215000,
+                compare_price: 249000,
+                stock: 4,
+                weight_gram: 1100,
+                variants: ['Box Eksklusif + Kartu Ucapan'],
+                description: 'Hampers kado elegan berisi 1 Kopi Gayo 250g, 1 Madu Hutan 350ml & 1 Keripik Pisang Cokelat.',
+                image: BUKAS_CONFIG.images.tokoonline,
+                active: true,
+              },
+            ],
+            orders: [
+              {
+                id: 'to-ord-6',
+                order_no: 'ORD-70106',
+                date: d0,
+                customer_name: 'Ibu Ratna Dewi',
+                customer_wa: '6281377889922',
+                shipping_address: 'Jl. Tebet Barat Dalam IV No. 12, Jakarta Selatan',
+                shipping_method: 'Kurir Lokal',
+                shipping_cost: 0,
+                tracking_no: '',
+                courier_name: '',
+                payment_method: 'QRIS Dinamis',
+                subtotal: 178000,
+                total: 178000,
+                cost_total: 104000,
+                profit: 74000,
+                paid: 0,
+                status: 'Menunggu Bayar',
+                cashflow_logged: false,
+                note: 'Giling halus untuk tubruk ya kak',
+                items: [
+                  { product_id: 'to-prd-1', name: 'Kopi Arabika Aceh Gayo Specialty 250g', variant: 'Giling Halus (Tubruk/Espresso)', qty: 2, price: 89000, cost: 52000, subtotal: 178000 },
+                ],
+              },
+              {
+                id: 'to-ord-5',
+                order_no: 'ORD-70105',
+                date: d0,
+                customer_name: 'Ibu Kartini Sari',
+                customer_wa: '6281288991100',
+                shipping_address: 'Komplek Bintaro Jaya Sektor 7 Blok B4, Tangerang Selatan',
+                shipping_method: 'Kurir Lokal',
+                shipping_cost: 0,
+                tracking_no: '',
+                courier_name: '',
+                payment_method: 'Transfer Bank',
+                subtotal: 175000,
+                total: 175000,
+                cost_total: 100000,
+                profit: 75000,
+                paid: 175000,
+                status: 'Diproses',
+                cashflow_logged: true,
+                note: 'Packing aman bubble wrap',
+                items: [
+                  { product_id: 'to-prd-3', name: 'Madu Hutan Liar Sumbawa Murni 350ml', variant: 'Jar Kaca 350ml', qty: 1, price: 115000, cost: 68000, subtotal: 115000 },
+                  { product_id: 'to-prd-2', name: 'Keripik Pisang Cokelat Lumer Lampung 150g', variant: 'Cokelat Dark', qty: 1, price: 32000, cost: 16000, subtotal: 32000 },
+                  { product_id: 'to-prd-4', name: 'Sambal Chili Oil Bawang Rempah 300ml', variant: 'Pedas Sedang', qty: 1, price: 28000, cost: 16000, subtotal: 28000 },
+                ],
+              },
+              {
+                id: 'to-ord-4',
+                order_no: 'ORD-70104',
+                date: d1,
+                customer_name: 'Mas Fajar Siddiq',
+                customer_wa: '6285712349988',
+                shipping_address: 'Jl. Buah Batu No. 119, Bandung',
+                shipping_method: 'Ekspedisi Reguler',
+                shipping_cost: 0,
+                tracking_no: 'JP8841209341',
+                courier_name: 'J&T Express',
+                payment_method: 'QRIS Dinamis',
+                subtotal: 263000,
+                total: 263000,
+                cost_total: 159000,
+                profit: 104000,
+                paid: 263000,
+                status: 'Dikirim',
+                cashflow_logged: true,
+                note: '',
+                items: [
+                  { product_id: 'to-prd-5', name: 'Paket Hampers Kopi Gayo + Madu + Keripik', variant: 'Box Eksklusif + Kartu Ucapan', qty: 1, price: 215000, cost: 135000, subtotal: 215000 },
+                  { product_id: 'to-prd-4', name: 'Sambal Chili Oil Bawang Rempah 300ml', variant: 'Extra Pedas Rawit', qty: 1, price: 48000, cost: 24000, subtotal: 48000 },
+                ],
+              },
+              {
+                id: 'to-ord-3',
+                order_no: 'ORD-70103',
+                date: d2,
+                customer_name: 'Kak Dinda Permata',
+                customer_wa: '6281199882233',
+                shipping_address: 'Jl. Darmo Permai Timur III No. 8, Surabaya',
+                shipping_method: 'Ekspedisi Reguler',
+                shipping_cost: 0,
+                tracking_no: 'JN9920182734',
+                courier_name: 'JNE Reguler',
+                payment_method: 'QRIS Dinamis',
+                subtotal: 185000,
+                total: 185000,
+                cost_total: 100000,
+                profit: 85000,
+                paid: 185000,
+                status: 'Selesai',
+                cashflow_logged: true,
+                note: '',
+                items: [
+                  { product_id: 'to-prd-1', name: 'Kopi Arabika Aceh Gayo Specialty 250g', variant: 'Biji Utuh (Whole Bean)', qty: 1, price: 89000, cost: 52000, subtotal: 89000 },
+                  { product_id: 'to-prd-2', name: 'Keripik Pisang Cokelat Lumer Lampung 150g', variant: 'Cokelat Dark', qty: 3, price: 32000, cost: 16000, subtotal: 96000 },
+                ],
+              },
+              {
+                id: 'to-ord-2',
+                order_no: 'ORD-70102',
+                date: d6,
+                customer_name: 'Pak Hendra Gunawan',
+                customer_wa: '6281234455667',
+                shipping_address: 'Jl. Kaliurang KM 7, Sleman, Yogyakarta',
+                shipping_method: 'Ekspedisi Reguler',
+                shipping_cost: 0,
+                tracking_no: 'SC0019283746',
+                courier_name: 'SiCepat',
+                payment_method: 'Transfer Bank',
+                subtotal: 310000,
+                total: 310000,
+                cost_total: 187000,
+                profit: 123000,
+                paid: 310000,
+                status: 'Selesai',
+                cashflow_logged: true,
+                note: '',
+                items: [
+                  { product_id: 'to-prd-3', name: 'Madu Hutan Liar Sumbawa Murni 350ml', variant: 'Jar Kaca 350ml', qty: 2, price: 115000, cost: 68000, subtotal: 230000 },
+                  { product_id: 'to-prd-4', name: 'Sambal Chili Oil Bawang Rempah 300ml', variant: 'Extra Pedas Rawit', qty: 2, price: 40000, cost: 25500, subtotal: 80000 },
+                ],
+              },
+              {
+                id: 'to-ord-1',
+                order_no: 'ORD-70101',
+                date: d9,
+                customer_name: 'Ibu Nadia Rahma',
+                customer_wa: '6281390011223',
+                shipping_address: 'Jl. Margonda Raya No. 201, Depok',
+                shipping_method: 'Kurir Lokal',
+                shipping_cost: 0,
+                tracking_no: 'GK-220193',
+                courier_name: 'Kurir Toko / GoSend',
+                payment_method: 'QRIS Dinamis',
+                subtotal: 235000,
+                total: 235000,
+                cost_total: 136000,
+                profit: 99000,
+                paid: 235000,
+                status: 'Selesai',
+                cashflow_logged: true,
+                note: '',
+                items: [
+                  { product_id: 'to-prd-1', name: 'Kopi Arabika Aceh Gayo Specialty 250g', variant: 'Giling Sedang (V60/Filter)', qty: 2, price: 89000, cost: 52000, subtotal: 178000 },
+                  { product_id: 'to-prd-2', name: 'Keripik Pisang Cokelat Lumer Lampung 150g', variant: 'Matcha Greentea', qty: 2, price: 28500, cost: 16000, subtotal: 57000 },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          id: 'tenant-undangan-raya',
+          name: 'Undangan Raya WO & Event Official',
+          subdomain: 'undangan-raya',
+          app_type: 'undangan',
+          plan: 'Langganan Penuh',
+          price_monthly: 39000,
+          admin_wa: '6281234569911',
+          expired_date: offsetDateISO(180),
+          suspended: false,
+          referred_by: 'aff-rizky',
+          created_at: offsetDateISO(-10),
+          settings: {
+            logo: '',
+            address: 'Ballroom Graha Nusantara, Jl. Merdeka No. 18, Bandung',
+            admin_wa: '6281234569911',
+            bank_account: 'BCA 7740128945 a.n. Raka Pratama / BSI 7198204411 a.n. Nadia Kusuma',
+            operating_hours: 'Layanan Tamu & Protokol 08:00 – 21:00 WIB',
+            public_bio: 'Undangan digital pernikahan & acara resmi instansi dengan kartu gambar anti-phishing (tanpa link) dan QR Check-In.',
+            public_page_enabled: true,
+            qris_static: BUKAS_CONFIG.sampleStaticQris,
+          },
+          cashflow: [
+            { id: 'und-cf-1', date: d6, type: 'in', category: 'Amplop Digital QRIS', amount: 1500000, note: 'Tanda kasih H. Ahmad Subagyo & Rekan' },
+            { id: 'und-cf-2', date: d4, type: 'in', category: 'Amplop Digital Transfer', amount: 2250000, note: 'Transfer kolektif Divisi Proyek' },
+            { id: 'und-cf-3', date: d2, type: 'out', category: 'Suvenir & Cetak Name Tag', amount: 650000, note: 'Pelunasan 100 pcs suvenir VIP' },
+            { id: 'und-cf-4', date: d1, type: 'in', category: 'Amplop Digital QRIS', amount: 850000, note: 'Tanda kasih tamu luar kota' },
+            { id: 'und-cf-5', date: d0, type: 'in', category: 'Amplop Digital Transfer', amount: 1200000, note: 'Kiriman keluarga besar Surabaya' },
+          ],
+          data: {
+            event_config: {
+              mode: 'wedding',
+              theme: 'royal-ivory',
+              title: 'Pernikahan Raka & Nadia',
+              subtitle: 'Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri hari bahagia kami:',
+              event_date: offsetDateISO(14),
+              start_time: '09:00',
+              end_time: '14:00',
+              timezone: 'WIB',
+              venue_name: 'Ballroom Graha Nusantara',
+              venue_address: 'Jl. Merdeka No. 18, Sumur Bandung, Kota Bandung',
+              maps_url: 'https://maps.google.com/?q=Gedung+Merdeka+Bandung',
+              dresscode: 'Batik Elegan / Busana Muslim / Formal Pastel',
+              cover_image: BUKAS_CONFIG.images.undanganWedding,
+              groom_name: 'Raka Pratama, S.T.',
+              groom_short: 'Raka',
+              groom_parents: 'Putra pertama dari Bpk. H. Hendra Wijaya & Ibu Hj. Siti Aminah',
+              bride_name: 'Nadia Kusuma, S.Psi.',
+              bride_short: 'Nadia',
+              bride_parents: 'Putri kedua dari Bpk. Drs. Bambang Kusuma & Ibu Ratna Dewi',
+              instansi_name: 'PEMERINTAH KABUPATEN BANDUNG',
+              instansi_unit: 'DINAS KOMUNIKASI, INFORMATIKA DAN STATISTIK',
+              instansi_address: 'Jl. Raya Soreang KM. 17, Kab. Bandung · Telp. (022) 5891234',
+              letter_no: '005 / 1428 / DISKOMINFO / 2026',
+              letter_nature: 'Penting / Resmi',
+              letter_attachment: '1 (Satu) Lembar Susunan Acara',
+              letter_subject: 'Undangan Rapat Koordinasi & Peluncuran Layanan Digital Daerah',
+              signer_role: 'Kepala Dinas Komunikasi & Informatika',
+              signer_name: 'Dr. H. Arifin Hidayat, M.Si.',
+              signer_nip: 'NIP. 19740512 199903 1 004',
+              sessions: [
+                { id: 'ses-1', title: 'Akad Nikah', date: offsetDateISO(14), time: '08:00 – 10:00 WIB', location: 'Masjid Al-Ikhlas Graha Nusantara' },
+                { id: 'ses-2', title: 'Resepsi Pernikahan', date: offsetDateISO(14), time: '11:00 – 14:00 WIB', location: 'Ballroom Utama Graha Nusantara' },
+              ],
+              stories: [
+                { year: '2022', title: 'Pertemuan Pertama', text: 'Dipertemukan dalam proyek pengembangan komunitas di Bandung.' },
+                { year: '2025', title: 'Khittbah & Lamaran', text: 'Kedua keluarga besar bersilaturahmi dan memantapkan niat suci.' },
+              ],
+              gift_enabled: true,
+              gift_accounts: [
+                { bank: 'BCA', number: '7740128945', holder: 'Raka Pratama' },
+                { bank: 'BSI', number: '7198204411', holder: 'Nadia Kusuma' },
+              ],
+              gift_address: 'Jl. Melati Indah No. 12, Buah Batu, Bandung 40286',
+            },
+            gallery: [
+              { id: 'gal-1', caption: 'Dekorasi Conservatory & Floral Archway', url: BUKAS_CONFIG.images.undanganWedding },
+              { id: 'gal-2', caption: 'Kartu Undangan & QR Check-In Pass', url: BUKAS_CONFIG.images.undangan },
+              { id: 'gal-3', caption: 'Auditorium Acara Resmi Instansi', url: BUKAS_CONFIG.images.undanganInstansi },
+            ],
+            guests: [
+              { id: 'g-1', name: 'Bpk. H. Ahmad Subagyo & Ibu', org: 'Kepala Dinas Pendidikan Kab. Bandung', wa: '6281222334455', category: 'VIP', table_no: 'VIP-01', ticket_code: 'RYN-101', rsvp_status: 'Hadir', pax: 2, checked_in: true, checkin_time: '09:12', souvenir_taken: true },
+              { id: 'g-2', name: 'Ibu Dr. Ratna Sari, M.Pd.', org: 'Universitas Padjadjaran', wa: '6281333445566', category: 'VIP', table_no: 'VIP-02', ticket_code: 'RYN-102', rsvp_status: 'Hadir', pax: 2, checked_in: true, checkin_time: '09:24', souvenir_taken: false },
+              { id: 'g-3', name: 'Bpk. Ir. Budi Santoso & Keluarga', org: 'Bappeda Jawa Barat', wa: '6281555667788', category: 'Instansi', table_no: 'A-04', ticket_code: 'RYN-103', rsvp_status: 'Hadir', pax: 4, checked_in: false, checkin_time: '', souvenir_taken: false },
+              { id: 'g-4', name: 'Sdr. Dimas Pratama & Partner', org: 'Alumni ITB 2018', wa: '6281777889900', category: 'Umum', table_no: 'B-08', ticket_code: 'RYN-104', rsvp_status: 'Hadir', pax: 2, checked_in: false, checkin_time: '', souvenir_taken: false },
+              { id: 'g-5', name: 'Keluarga Besar Bpk. H. Ridwan', org: 'Keluarga Mempelai', wa: '6281999112233', category: 'Keluarga', table_no: 'VIP-03', ticket_code: 'RYN-105', rsvp_status: 'Ragu', pax: 3, checked_in: false, checkin_time: '', souvenir_taken: false },
+              { id: 'g-6', name: 'Ibu Siti Rahmawati', org: 'PT Nusantara Energi', wa: '6281666778899', category: 'Instansi', table_no: 'A-07', ticket_code: 'RYN-106', rsvp_status: 'Tidak Hadir', pax: 0, checked_in: false, checkin_time: '', souvenir_taken: false },
+            ],
+            wishes: [
+              { id: 'w-1', name: 'Bpk. H. Ahmad Subagyo & Ibu', status: 'Hadir', message: 'Barakallahu lakuma wa baraka alaikuma. Semoga menjadi keluarga sakinah, mawaddah, warahmah. Sangat suka undangan gambarnya, aman tanpa link!', date: d1 },
+              { id: 'w-2', name: 'Ibu Dr. Ratna Sari, M.Pd.', status: 'Hadir', message: 'Selamat menempuh hidup baru Raka & Nadia. InsyaAllah hadir tepat waktu di Ballroom Graha Nusantara.', date: d1 },
+              { id: 'w-3', name: 'Sdr. Dimas Pratama & Partner', status: 'Hadir', message: 'Lancar sampai hari-H bro! QR e-ticket sudah disimpan di galeri HP.', date: d0 },
+              { id: 'w-4', name: 'Ibu Siti Rahmawati', status: 'Tidak Hadir', message: 'Mohon maaf sedang dinas luar kota, tanda kasih sudah dikirimkan via QRIS. Doa terbaik selalu!', date: d0 },
+            ],
+            media_config: { max_kb: 60, max_width: 800, r2_public_url: '' },
+          },
+        },
       ],
     };
   }
@@ -1923,6 +3691,15 @@
             'tenant-apotek-sehat',
             'tenant-klinik-bunda',
             'tenant-bengkel-maju',
+            'tenant-bimbel-cerdas',
+            'tenant-pondok-tahfidz',
+            'tenant-paud-ceria',
+            'tenant-kilat-doorsmeer',
+            'tenant-barber-raja',
+            'tenant-dokter-gadget',
+            'tenant-nusantara-rental',
+            'tenant-kopi-nusantara',
+            'tenant-undangan-raya',
           ];
           const missingIds = demoIdsToEnsure.filter((id) => !parsed.tenants.some((t) => t.id === id));
           if (missingIds.length > 0) {
@@ -1988,8 +3765,8 @@
                 dirty = true;
               }
             });
-            // Ensure all 7 app_prices keys exist and migrate legacy flat-29rb tenants when upgrading to tiered app_prices
-            ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'].forEach((appKey) => {
+            // Ensure all 16 app_prices keys exist and migrate legacy flat-29rb tenants when upgrading to tiered app_prices
+            ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan'].forEach((appKey) => {
               if (pc.app_prices && !(Number(pc.app_prices[appKey]) > 0)) {
                 pc.app_prices[appKey] = defaults.app_prices[appKey];
                 dirty = true;
@@ -2004,8 +3781,8 @@
                 }
               });
             }
-            // Backfill newly added verticals (apotek, klinik, bengkel) into enabled_apps, app_taglines & role_permissions
-            ['apotek', 'klinik', 'bengkel'].forEach((appKey) => {
+            // Backfill newly added verticals into enabled_apps, app_taglines & role_permissions
+            ['apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan'].forEach((appKey) => {
               if (pc.enabled_apps && pc.enabled_apps[appKey] === undefined) {
                 pc.enabled_apps[appKey] = true;
                 dirty = true;
@@ -2057,6 +3834,17 @@
             });
           }
           dirty = true;
+        }
+        // Auto-migrate: ensure affiliate registration_open & closed_message keys exist
+        if (parsed && parsed.affiliate_settings && typeof parsed.affiliate_settings === 'object') {
+          if (typeof parsed.affiliate_settings.registration_open !== 'boolean') {
+            parsed.affiliate_settings.registration_open = true;
+            dirty = true;
+          }
+          if (typeof parsed.affiliate_settings.closed_message !== 'string') {
+            parsed.affiliate_settings.closed_message = '';
+            dirty = true;
+          }
         }
         // Auto-migrate: fix legacy 5919BERSIH KILAT LAUNDRY length -> 5920
         if (parsed && Array.isArray(parsed.tenants)) {
@@ -2198,7 +3986,7 @@
 
     hasPermission(scope, roleId, permId, tenant) {
       const matrix = this.getRolePermissions(scope, tenant);
-      if (!matrix[roleId]) return true;
+      if (!matrix || !Object.prototype.hasOwnProperty.call(matrix, roleId)) return false;
       return Boolean(matrix[roleId][permId]);
     },
 
@@ -2595,7 +4383,7 @@
           }
         });
 
-        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan'];
         const cleanTenants = [];
         const seenSubs = new Set();
         for (let i = 0; i < parsed.tenants.length; i++) {
@@ -2620,11 +4408,72 @@
           return { error: 'Tidak ada data tenant valid yang ditemukan di file backup.' };
         }
         parsed.tenants = cleanTenants;
+        const seedDb = createSeedDatabase();
         if (!parsed.platform_config || typeof parsed.platform_config !== 'object') {
-          parsed.platform_config = createSeedDatabase().platform_config;
+          parsed.platform_config = seedDb.platform_config;
+        } else {
+          const pc = parsed.platform_config;
+          const seedPc = seedDb.platform_config;
+          const cleanPrices = Object.assign({}, seedPc.app_prices);
+          if (pc.app_prices && typeof pc.app_prices === 'object') {
+            allowedApps.forEach((k) => {
+              const v = Number(pc.app_prices[k]);
+              if (Number.isFinite(v) && v >= 1000 && v <= 50000000) {
+                cleanPrices[k] = Math.round(v);
+              }
+            });
+          }
+          pc.app_prices = cleanPrices;
+          const priceVals = Object.values(cleanPrices).filter((v) => Number(v) > 0);
+          pc.price_monthly = priceVals.length > 0 ? Math.min.apply(null, priceVals) : seedPc.price_monthly;
+          const impYearly = Number(pc.yearly_months);
+          pc.yearly_months = Number.isFinite(impYearly) ? Math.min(12, Math.max(6, Math.round(impYearly))) : seedPc.yearly_months;
+          const impWarn = Number(pc.warning_days);
+          pc.warning_days = Number.isFinite(impWarn) ? Math.min(30, Math.max(1, Math.round(impWarn))) : seedPc.warning_days;
+          pc.tax_enabled = pc.tax_enabled !== false;
+          const impTax = Number(pc.tax_rate);
+          pc.tax_rate = Number.isFinite(impTax) ? Math.min(30, Math.max(0, Math.round(impTax * 100) / 100)) : seedPc.tax_rate;
+          if (pc.owner_wa !== undefined) pc.owner_wa = normalizePhone(pc.owner_wa) || seedPc.owner_wa;
+          if (pc.owner_qris_static !== undefined) {
+            pc.owner_qris_static = QRISUtil.finalizeStatic(String(pc.owner_qris_static || '')) || seedPc.owner_qris_static;
+          }
         }
         // Preserve existing platform auth credentials so backup import cannot hijack /admin accounts
         parsed.platform_config.auth = currentPlatformAuth;
+
+        // Normalize & clamp affiliate settings and affiliates list
+        const rawAffSet = parsed.affiliate_settings && typeof parsed.affiliate_settings === 'object' ? parsed.affiliate_settings : {};
+        const impCommPct = Number(rawAffSet.default_commission_pct);
+        const impMinPay = Number(rawAffSet.min_payout);
+        parsed.affiliate_settings = {
+          default_commission_pct: Number.isFinite(impCommPct) ? Math.min(80, Math.max(1, Math.round(impCommPct))) : 20,
+          commission_mode: rawAffSet.commission_mode === 'first_only' ? 'first_only' : 'recurring',
+          min_payout: Number.isFinite(impMinPay) && impMinPay >= 0 ? Math.min(100000000, Math.round(impMinPay)) : 50000,
+          registration_open: rawAffSet.registration_open !== false,
+          closed_message: String(rawAffSet.closed_message || '').trim().slice(0, 240),
+        };
+        if (Array.isArray(parsed.affiliates)) {
+          parsed.affiliates = parsed.affiliates
+            .filter((a) => a && typeof a === 'object' && a.name && a.code)
+            .map((a, idx) => {
+              const pct = Number(a.commission_pct);
+              return {
+                id: String(a.id || 'aff-imp-' + idx).slice(0, 64),
+                name: String(a.name || '').trim().slice(0, 120),
+                code: String(a.code || '')
+                  .toUpperCase()
+                  .replace(/[^A-Z0-9]+/g, '')
+                  .slice(0, 14) || 'MITRA' + idx,
+                wa: normalizePhone(a.wa || ''),
+                bank: String(a.bank || 'Belum diisi').trim().slice(0, 160),
+                commission_pct: Number.isFinite(pct) ? Math.min(80, Math.max(1, Math.round(pct))) : 20,
+                status: a.status === 'inactive' ? 'inactive' : 'active',
+                clicks: Number.isFinite(Number(a.clicks)) && Number(a.clicks) >= 0 ? Math.round(Number(a.clicks)) : 0,
+                joined_at: String(a.joined_at || todayISO()).slice(0, 24),
+                note: String(a.note || '').trim().slice(0, 200),
+              };
+            });
+        }
 
         this._write(parsed);
         const normalized = this._read();
@@ -2770,6 +4619,184 @@
           ],
           orders: [],
         };
+      } else if (app_type === 'bimbel') {
+        appData = {
+          packages: [
+            { id: 'pkg-init-1', name: 'Paket 8x Pertemuan Reguler', program: 'Umum', sessions: 8, price: 400000 },
+            { id: 'pkg-init-2', name: 'Paket 12x Intensif', program: 'Intensif', sessions: 12, price: 650000 },
+          ],
+          students: [
+            { id: 'bstu-init-1', name: 'Siswa Contoh Pertama', level: 'SMP Kelas 8', program: 'Umum', package_name: 'Paket 8x Pertemuan Reguler', quota_total: 8, quota_remaining: 8, parent_name: 'Orang Tua Siswa', parent_wa: admin_wa || '6281200000001' },
+          ],
+          tutors: [
+            { id: 'tut-init-1', name: 'Tentor Utama', subject: 'Matematika & IPA', rate_per_session: 50000, wa: admin_wa || '6281200000001' },
+          ],
+          sessions: [],
+          payments: [],
+          tutor_payouts: [],
+        };
+      } else if (app_type === 'pesantren') {
+        appData = {
+          santri: [
+            { id: 'snt-init-1', nis: 'SNT-01', name: 'Santri Contoh Pertama', kamar: 'Asrama 1', halaqah: 'Ust. Pembimbing', current_juz: 1, wali: 'Wali Santri', wa: admin_wa || '6281200000001' },
+          ],
+          bills: [
+            { id: 'pb-init-1', santri_id: 'snt-init-1', title: 'Syahriah Bulan ' + currentMonthISO(), kind: 'Syahriah Bulanan', amount: 750000, status: 'belum', paid_at: null, method: null, receipt_no: null },
+          ],
+          tahfidz: [],
+          wallet_tx: [],
+          permits: [],
+        };
+      } else if (app_type === 'paud') {
+        appData = {
+          pickup_cutoff: '17:00',
+          late_fee_per_hour: 25000,
+          children: [
+            { id: 'ch-init-1', name: 'Anak Contoh Pertama', group: 'Playgroup / KB', age: '3 Tahun', parent_name: 'Orang Tua Anak', parent_wa: admin_wa || '6281200000001', authorized_pickups: 'Orang Tua Anak', allergies: 'Tidak ada', monthly_fee: 850000 },
+          ],
+          daily_logs: [],
+          pickups: [],
+          bills: [
+            { id: 'db-init-1', child_id: 'ch-init-1', title: 'SPP PAUD Bulan ' + currentMonthISO(), kind: 'SPP Bulanan', amount: 850000, status: 'belum', paid_at: null, method: null, receipt_no: null },
+          ],
+        };
+      } else if (app_type === 'cucimobil') {
+        appData = {
+          loyalty_target: 5,
+          washers: [
+            { id: 'wsh-init-1', name: 'Pencuci 1', role: 'Tim Hidrolik', commission_type: 'percent', commission_value: 25 },
+          ],
+          services: [
+            { id: 'cws-init-1', name: 'Cuci Steam Motor', size: 'Motor', price: 20000, is_addon: false, desc: 'Cuci salju + semir ban' },
+            { id: 'cws-init-2', name: 'Cuci Hidrolik Mobil MPV', size: 'MPV / Medium', price: 55000, is_addon: false, desc: 'Bodi + kolong + vakum' },
+            { id: 'cws-init-3', name: 'Add-On Waxing Body', size: 'Semua', price: 40000, is_addon: true, desc: 'Kilap daun talas' },
+          ],
+          members: [],
+          orders: [],
+          commission_payouts: [],
+        };
+      } else if (app_type === 'barbershop') {
+        appData = {
+          capsters: [
+            { id: 'cap-init-1', name: 'Capster Utama', specialty: 'Fade & Classic Cut', service_comm_pct: 40, product_comm_pct: 10 },
+          ],
+          services: [
+            { id: 'bsv-init-1', name: 'Gentlemen Cut + Wash', category: 'Haircut', duration: '45 mnt', price: 50000 },
+            { id: 'bsv-init-2', name: 'Beard Trim & Shave', category: 'Grooming', duration: '25 mnt', price: 25000 },
+          ],
+          products: [
+            { id: 'bpr-init-1', name: 'Waterbased Pomade 100g', cost: 35000, price: 65000, stock: 10 },
+          ],
+          bookings: [],
+          customers: [],
+          transactions: [],
+        };
+      } else if (app_type === 'servishp') {
+        appData = {
+          technicians: [
+            { id: 'tech-init-1', name: 'Teknisi Utama', specialty: 'Smartphone & Laptop', comm_pct: 25 },
+          ],
+          parts: [
+            { id: 'prt-init-1', sku: 'LCD-001', name: 'LCD Replacement Standar', cost: 250000, price: 450000, stock: 5 },
+            { id: 'prt-init-2', sku: 'BAT-001', name: 'Baterai Original OEM', cost: 120000, price: 225000, stock: 8 },
+          ],
+          tickets: [],
+        };
+      } else if (app_type === 'rental') {
+        appData = {
+          units: [
+            { id: 'unt-init-1', code: 'UNIT-01', name: 'Unit Sewa Contoh 1', category: 'Mobil', daily_rate: 350000, late_fee_per_hour: 35000, default_deposit: 300000, status: 'Tersedia' },
+          ],
+          rentals: [],
+        };
+      } else if (app_type === 'tokoonline') {
+        appData = {
+          store_config: {
+            tagline: 'Belanja langsung dari UMKM lokal — fresh, asli & kirim cepat',
+            open_hours: '08:00 – 21:00 WIB',
+            free_shipping_min: 150000,
+            local_courier_fee: 10000,
+            expedition_fee: 18000,
+            allow_cod: true,
+          },
+          media_config: {
+            max_width: 800,
+            webp_quality: 0.75,
+            target_max_kb: 60,
+            quota_kb: 2048,
+            r2_public_base_url: '',
+            r2_upload_worker_url: '',
+            static_catalog_mode: true,
+          },
+          products: [
+            {
+              id: 'to-init-1',
+              sku: 'SKU-001',
+              name: 'Produk Unggulan Pertama',
+              category: 'Kopi & Minuman',
+              cost: 30000,
+              price: 55000,
+              compare_price: 65000,
+              stock: 25,
+              weight_gram: 250,
+              variants: ['Original', 'Varian Spesial'],
+              description: 'Produk contoh siap jual di etalase toko online Anda. Edit atau ganti foto WebP kapan saja.',
+              image: BUKAS_CONFIG.images.prdKopiGayo,
+              active: true,
+            },
+          ],
+          orders: [],
+        };
+      } else if (app_type === 'undangan') {
+        const cleanName = String(name || 'Undangan & Event').trim();
+        appData = {
+          event_config: {
+            mode: 'wedding',
+            theme: 'royal-ivory',
+            title: cleanName,
+            subtitle: 'Dengan memohon rahmat dan ridho Tuhan YME, kami mengundang Bapak/Ibu/Saudara/i:',
+            event_date: offsetDateISO(14),
+            start_time: '09:00',
+            end_time: '14:00',
+            timezone: 'WIB',
+            venue_name: 'Gedung / Ballroom Utama',
+            venue_address: 'Alamat acara (ubah di Editor Acara)',
+            maps_url: 'https://maps.google.com/',
+            dresscode: 'Batik / Formal Elegan',
+            cover_image: BUKAS_CONFIG.images.undanganWedding,
+            groom_name: 'Mempelai Pria',
+            groom_short: 'Pria',
+            groom_parents: 'Putra dari Bpk. ... & Ibu ...',
+            bride_name: 'Mempelai Wanita',
+            bride_short: 'Wanita',
+            bride_parents: 'Putri dari Bpk. ... & Ibu ...',
+            instansi_name: cleanName.toUpperCase(),
+            instansi_unit: 'PANITIA PENYELENGGARA ACARA RESMI',
+            instansi_address: 'Alamat Instansi',
+            letter_no: '005 / 001 / UND / 2026',
+            letter_nature: 'Penting / Resmi',
+            letter_attachment: '-',
+            letter_subject: 'Undangan Resmi ' + cleanName,
+            signer_role: 'Ketua Panitia / Pimpinan',
+            signer_name: 'Nama Pejabat Penandatangan',
+            signer_nip: '',
+            sessions: [
+              { id: 'ses-init-1', title: 'Sesi Utama Acara', date: offsetDateISO(14), time: '09:00 – 13:00 WIB', location: 'Gedung Utama' },
+            ],
+            stories: [],
+            gift_enabled: true,
+            gift_accounts: [],
+            gift_address: '',
+          },
+          gallery: [
+            { id: 'gal-init-1', caption: 'Sampul Acara', url: BUKAS_CONFIG.images.undanganWedding },
+          ],
+          guests: [
+            { id: 'g-init-1', name: 'Bpk. Tamu Kehormatan & Ibu', org: 'Tamu VIP', wa: '', category: 'VIP', table_no: 'VIP-01', ticket_code: 'UND-101', rsvp_status: 'Hadir', pax: 2, checked_in: false, checkin_time: '', souvenir_taken: false },
+          ],
+          wishes: [],
+          media_config: { max_kb: 60, max_width: 800, r2_public_url: '' },
+        };
       } else {
         appData = {
           products: [
@@ -2900,16 +4927,39 @@
     /* ---------------- AFFILIATE PROGRAM CRUD (SUPER ADMIN OWNER) ---------------- */
     getAffiliateSettings() {
       const db = this._read();
-      return db.affiliate_settings || { default_commission_pct: 20, commission_mode: 'recurring', min_payout: 50000 };
+      const s = db.affiliate_settings && typeof db.affiliate_settings === 'object' ? db.affiliate_settings : {};
+      return {
+        default_commission_pct: Number.isFinite(Number(s.default_commission_pct)) ? Math.min(80, Math.max(1, Math.round(Number(s.default_commission_pct)))) : 20,
+        commission_mode: s.commission_mode === 'first_only' ? 'first_only' : 'recurring',
+        min_payout: Number.isFinite(Number(s.min_payout)) && Number(s.min_payout) >= 0 ? Math.round(Number(s.min_payout)) : 50000,
+        registration_open: s.registration_open !== false,
+        closed_message: String(s.closed_message || '').trim(),
+      };
     },
 
     updateAffiliateSettings(partial) {
       const db = this._read();
-      db.affiliate_settings = Object.assign(
-        { default_commission_pct: 20, commission_mode: 'recurring', min_payout: 50000 },
-        db.affiliate_settings || {},
-        partial
-      );
+      const cur = this.getAffiliateSettings();
+      const p = partial && typeof partial === 'object' ? partial : {};
+      const next = Object.assign({}, cur);
+      if (p.default_commission_pct !== undefined) {
+        const pct = Number(p.default_commission_pct);
+        next.default_commission_pct = Number.isFinite(pct) ? Math.min(80, Math.max(1, Math.round(pct))) : cur.default_commission_pct;
+      }
+      if (p.commission_mode !== undefined) {
+        next.commission_mode = p.commission_mode === 'first_only' ? 'first_only' : 'recurring';
+      }
+      if (p.min_payout !== undefined) {
+        const mp = Number(p.min_payout);
+        next.min_payout = Number.isFinite(mp) && mp >= 0 ? Math.min(100000000, Math.round(mp)) : cur.min_payout;
+      }
+      if (p.registration_open !== undefined) {
+        next.registration_open = Boolean(p.registration_open);
+      }
+      if (p.closed_message !== undefined) {
+        next.closed_message = String(p.closed_message || '').trim().slice(0, 240);
+      }
+      db.affiliate_settings = next;
       this._write(db);
       return db.affiliate_settings;
     },
@@ -3086,6 +5136,12 @@
     return (val < 0 ? '-Rp ' : 'Rp ') + abs;
   }
 
+  function formatSignedRp(num) {
+    const val = Math.round(Number(num) || 0);
+    if (val > 0) return '+' + formatRp(val);
+    return formatRp(val);
+  }
+
   function formatDateID(iso) {
     if (!iso) return '-';
     const d = new Date(iso + (iso.length === 10 ? 'T12:00:00' : ''));
@@ -3168,22 +5224,245 @@
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
+    if (typeof ThemeManager !== 'undefined' && typeof ThemeManager.syncToggleButtons === 'function') {
+      ThemeManager.syncToggleButtons();
+    }
   }
+
+  /* ========================================================================
+     6B. GLOBAL THEME MANAGER (Light / Dark Mode + Live Chart.js Sync)
+     ======================================================================== */
+  const ThemeManager = {
+    storageKey: 'mdigi_theme_v1',
+    _initialized: false,
+    isDark() {
+      return typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+    },
+    getTheme() {
+      return this.isDark() ? 'dark' : 'light';
+    },
+    getSavedTheme() {
+      try {
+        const v = localStorage.getItem(this.storageKey);
+        return v === 'dark' || v === 'light' ? v : null;
+      } catch (e) {
+        return null;
+      }
+    },
+    applyTheme(mode, opts) {
+      const options = opts || {};
+      const isDark = mode === 'dark';
+      if (typeof document !== 'undefined') {
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', isDark ? '#0b1120' : '#059669');
+        }
+      }
+      if (options.persist !== false) {
+        try {
+          localStorage.setItem(this.storageKey, isDark ? 'dark' : 'light');
+        } catch (e) {}
+      }
+      this.syncToggleButtons();
+      if (typeof ChartRegistry !== 'undefined' && typeof ChartRegistry.applyThemeToAll === 'function') {
+        ChartRegistry.applyThemeToAll();
+      }
+    },
+    toggle() {
+      const next = this.isDark() ? 'light' : 'dark';
+      this.applyTheme(next, { persist: true });
+      return next;
+    },
+    syncToggleButtons() {
+      if (typeof document === 'undefined') return;
+      const dark = this.isDark();
+      const label = dark ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap';
+      const shortText = dark ? 'Terang' : 'Gelap';
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+        const sunEl = btn.querySelector('[data-theme-icon="sun"]');
+        const moonEl = btn.querySelector('[data-theme-icon="moon"]');
+        if (sunEl) sunEl.classList.toggle('hidden', !dark);
+        if (moonEl) moonEl.classList.toggle('hidden', dark);
+        const textEl = btn.querySelector('[data-theme-label]');
+        if (textEl) textEl.textContent = shortText;
+      });
+    },
+    renderToggleButton(opts) {
+      const o = opts || {};
+      const dark = this.isDark();
+      const showLabel = Boolean(o.showLabel);
+      const compact = Boolean(o.compact);
+      const extraClass = o.className ? ' ' + o.className : '';
+      const label = dark ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap';
+      const padCls = compact ? 'p-2 rounded-lg' : showLabel ? 'px-3 py-2 rounded-xl' : 'p-2 rounded-xl';
+      const toneCls = o.onDark
+        ? 'border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white'
+        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900';
+
+      return `
+        <button
+          type="button"
+          data-theme-toggle="1"
+          aria-pressed="${dark ? 'true' : 'false'}"
+          aria-label="${label}"
+          title="${label}"
+          class="inline-flex items-center justify-center gap-1.5 ${padCls} ${toneCls} text-xs font-semibold transition-colors whitespace-nowrap shrink-0${extraClass}"
+        >
+          <span data-theme-icon="sun" class="${dark ? '' : 'hidden'} inline-flex items-center text-amber-400">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+          </span>
+          <span data-theme-icon="moon" class="${dark ? 'hidden' : ''} inline-flex items-center text-slate-500">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </span>
+          ${showLabel ? `<span data-theme-label class="hidden sm:inline">${dark ? 'Terang' : 'Gelap'}</span>` : ''}
+        </button>
+      `;
+    },
+    init() {
+      if (this._initialized || typeof document === 'undefined') return;
+      this._initialized = true;
+      const saved = this.getSavedTheme();
+      const prefersDark =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      this.applyTheme(saved || (prefersDark ? 'dark' : 'light'), { persist: false });
+
+      document.addEventListener('click', (e) => {
+        const target = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-theme-toggle]') : null;
+        if (!target) return;
+        e.preventDefault();
+        this.toggle();
+      });
+
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        try {
+          const mq = window.matchMedia('(prefers-color-scheme: dark)');
+          const onChange = (ev) => {
+            if (!this.getSavedTheme()) {
+              this.applyTheme(ev.matches ? 'dark' : 'light', { persist: false });
+            }
+          };
+          if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
+        } catch (e) {}
+      }
+    },
+  };
 
   const ChartRegistry = {
     instances: {},
-    register(canvasId, config) {
+    _applyThemeToOptions(options, chartType, isDark) {
+      const opts = options || {};
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(226, 232, 240, 0.85)';
+      const legendColor = isDark ? '#cbd5e1' : '#334155';
+      const tooltipBg = isDark ? '#0f172a' : 'rgba(15, 23, 42, 0.94)';
+      const tooltipBorder = isDark ? '#334155' : 'rgba(15, 23, 42, 0.1)';
+
+      opts.plugins = opts.plugins || {};
+      if (opts.plugins.legend !== false) {
+        opts.plugins.legend = opts.plugins.legend || {};
+        opts.plugins.legend.labels = opts.plugins.legend.labels || {};
+        opts.plugins.legend.labels.color = legendColor;
+      }
+      opts.plugins.tooltip = opts.plugins.tooltip || {};
+      opts.plugins.tooltip.backgroundColor = tooltipBg;
+      opts.plugins.tooltip.titleColor = '#f8fafc';
+      opts.plugins.tooltip.bodyColor = '#e2e8f0';
+      opts.plugins.tooltip.borderColor = tooltipBorder;
+      opts.plugins.tooltip.borderWidth = 1;
+
+      const isCartesian = chartType !== 'doughnut' && chartType !== 'pie' && chartType !== 'polarArea';
+      if (isCartesian) {
+        opts.scales = opts.scales || {};
+        const scaleKeys = Object.keys(opts.scales);
+        if (scaleKeys.length === 0) {
+          opts.scales.x = {};
+          opts.scales.y = {};
+        }
+        Object.keys(opts.scales).forEach((k) => {
+          const sc = opts.scales[k];
+          if (!sc || sc === false) return;
+          sc.ticks = sc.ticks || {};
+          sc.ticks.color = tickColor;
+          if (sc.grid !== false) {
+            sc.grid = sc.grid || {};
+            if (sc.grid.display !== false) {
+              sc.grid.color = gridColor;
+            }
+          }
+          if (sc.title && sc.title.display) {
+            sc.title.color = legendColor;
+          }
+        });
+      }
+      return opts;
+    },
+    register(canvasId, configOrInstance) {
       if (this.instances[canvasId]) {
         try {
           this.instances[canvasId].destroy();
         } catch (e) {}
         delete this.instances[canvasId];
       }
+      if (configOrInstance && typeof configOrInstance.destroy === 'function') {
+        this.instances[canvasId] = configOrInstance;
+        return configOrInstance;
+      }
       const el = document.getElementById(canvasId);
       if (!el || typeof window.Chart !== 'function') return null;
-      const chart = new window.Chart(el.getContext('2d'), config);
+      if (typeof window.Chart.getChart === 'function') {
+        const existing = window.Chart.getChart(el);
+        if (existing) {
+          try {
+            existing.destroy();
+          } catch (e) {}
+        }
+      }
+      const isDark = ThemeManager.isDark();
+      if (configOrInstance && typeof configOrInstance === 'object') {
+        configOrInstance.options = this._applyThemeToOptions(configOrInstance.options, configOrInstance.type, isDark);
+        if (
+          (configOrInstance.type === 'doughnut' || configOrInstance.type === 'pie') &&
+          configOrInstance.data &&
+          Array.isArray(configOrInstance.data.datasets)
+        ) {
+          configOrInstance.data.datasets.forEach((ds) => {
+            if (!ds.borderColor || ds.borderColor === '#ffffff' || ds.borderColor === '#fff' || ds.borderColor === '#111827') {
+              ds.borderColor = isDark ? '#111827' : '#ffffff';
+            }
+          });
+        }
+      }
+      const chart = new window.Chart(el.getContext('2d'), configOrInstance);
       this.instances[canvasId] = chart;
       return chart;
+    },
+    applyThemeToAll() {
+      const isDark = ThemeManager.isDark();
+      Object.keys(this.instances).forEach((k) => {
+        const chart = this.instances[k];
+        if (!chart || !chart.options) return;
+        try {
+          const chartType = chart.config && chart.config.type;
+          this._applyThemeToOptions(chart.options, chartType, isDark);
+          if ((chartType === 'doughnut' || chartType === 'pie') && chart.data && Array.isArray(chart.data.datasets)) {
+            chart.data.datasets.forEach((ds) => {
+              if (!ds.borderColor || ds.borderColor === '#ffffff' || ds.borderColor === '#fff' || ds.borderColor === '#111827') {
+                ds.borderColor = isDark ? '#111827' : '#ffffff';
+              }
+            });
+          }
+          if (typeof chart.update === 'function') {
+            chart.update('none');
+          }
+        } catch (e) {}
+      });
     },
     destroyAll() {
       Object.keys(this.instances).forEach((k) => {
@@ -3217,10 +5496,10 @@
           ? 'text-base tracking-[-0.035em]'
           : 'text-xl tracking-[-0.04em]';
       const domainTextCls = size === 'lg' ? 'text-lg' : size === 'sm' ? 'text-xs' : 'text-sm';
-      const wordColor = dark ? 'text-white' : 'text-slate-900';
-      const domainColor = dark ? 'text-cyan-400' : 'text-cyan-600';
+      const wordColor = dark ? 'text-white' : 'text-slate-900 dark:text-white';
+      const domainColor = dark ? 'text-cyan-400' : 'text-cyan-600 dark:text-cyan-400';
       const pillBg = dark ? '#1e293b' : '#0f172a';
-      const pillStroke = dark ? '#334155' : '#0f172a';
+      const pillStroke = dark ? '#334155' : '#1e293b';
 
       return `
         <span class="inline-flex items-center gap-2.5 select-none shrink-0" aria-label="mdigi.my.id">
@@ -3598,6 +5877,12 @@
        8. SHARED MODULE: ARUS KAS / BKU (Tersedia di Semua 3 Aplikasi)
        ====================================================================== */
     renderCashflowView(container, tenant, { readOnly, onMutate }) {
+      const activeSubTab = container.dataset.cfSubTab || 'bku';
+      if (activeSubTab !== 'bku' && global.EnterpriseSuite) {
+        global.EnterpriseSuite.renderSubTabContent(activeSubTab, container, tenant, { readOnly, onMutate });
+        return;
+      }
+
       const allMonths = Array.from(
         new Set([currentMonthISO(), ...tenant.cashflow.map((c) => (c.date || '').slice(0, 7)).filter(Boolean)])
       ).sort().reverse();
@@ -3622,24 +5907,30 @@
       const latestRunning = withBalance.length ? withBalance[withBalance.length - 1].running_balance : 0;
 
       container.innerHTML = `
-        <div class="space-y-6">
+        <div class="space-y-5">
+          ${global.EnterpriseSuite ? global.EnterpriseSuite.renderEnterpriseTabsNav('bku', tenant) : ''}
+
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Arus Kas & Buku Kas Umum (BKU)</h2>
-              <p class="text-sm text-slate-500 mt-0.5">Mutasi kas operasional tercatat otomatis dari transaksi kasir, pembayaran & pengeluaran.</p>
+              <h2 class="font-display text-xl font-bold text-slate-900">Arus Kas &amp; Buku Kas Umum (BKU)</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Mutasi kas operasional tercatat otomatis dari transaksi kasir, pembayaran &amp; pengeluaran.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <select id="cf-month-filter" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="cf-month-filter" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="all" ${selectedMonth === 'all' ? 'selected' : ''}>Semua Periode</option>
                 ${allMonths.map((m) => `<option value="${m}" ${selectedMonth === m ? 'selected' : ''}>Periode ${m}</option>`).join('')}
               </select>
-              <button type="button" id="cf-print-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
+              <button type="button" id="cf-export-csv-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                Ekspor Excel / CSV
+              </button>
+              <button type="button" id="cf-print-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
                 <i data-lucide="printer" class="w-4 h-4"></i>
-                Cetak Laporan BKU (A4)
+                Cetak BKU (A4)
               </button>
               ${
                 !readOnly
-                  ? `<button type="button" id="cf-add-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
+                  ? `<button type="button" id="cf-add-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
                       <i data-lucide="plus" class="w-4 h-4"></i>
                       Catat Kas / Pengeluaran
                     </button>`
@@ -3648,8 +5939,8 @@
             </div>
           </div>
 
-          <!-- KPI 3 Kolom -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- KPI 4 Kolom: Pemasukan, Pengeluaran, Laba/Rugi Periode, Saldo Berjalan -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white rounded-xl border border-slate-200 p-5">
               <div class="text-xs font-medium text-slate-500">Total Pemasukan (${selectedMonth === 'all' ? 'Semua' : selectedMonth})</div>
               <div class="font-mono text-2xl font-bold text-emerald-600 tabular-nums mt-2">${formatRp(totalIn)}</div>
@@ -3660,12 +5951,32 @@
               <div class="font-mono text-2xl font-bold text-rose-600 tabular-nums mt-2">${formatRp(totalOut)}</div>
               <div class="text-xs text-slate-500 mt-1">${filtered.filter((r) => r.type === 'out').length} transaksi keluar</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="text-xs font-medium text-slate-500">Saldo Berjalan (Running Balance)</div>
+            <div class="rounded-xl border p-5 ${netSaldo < 0 ? 'bg-rose-50/60 border-rose-300' : 'bg-white border-slate-200'}">
+              <div class="text-xs font-semibold ${netSaldo < 0 ? 'text-rose-700' : 'text-slate-500'}">${netSaldo < 0 ? 'Rugi / Defisit Periode (Minus)' : 'Laba / Untung Periode'}</div>
+              <div class="font-mono text-2xl font-bold ${netSaldo < 0 ? 'text-rose-600' : netSaldo > 0 ? 'text-emerald-600' : 'text-slate-900'} tabular-nums mt-2">${formatSignedRp(netSaldo)}</div>
+              <div class="text-xs ${netSaldo < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'} mt-1">${netSaldo < 0 ? 'Status: RUGI / MINUS (Pengeluaran > Pemasukan)' : netSaldo > 0 ? 'Status: UNTUNG / SURPLUS' : 'Status: IMPAS (Break Even)'}</div>
+            </div>
+            <div class="rounded-xl border p-5 ${latestRunning < 0 ? 'bg-rose-50/60 border-rose-300' : 'bg-white border-slate-200'}">
+              <div class="text-xs font-semibold ${latestRunning < 0 ? 'text-rose-700' : 'text-slate-500'}">Saldo Kas Berjalan ${latestRunning < 0 ? '(MINUS)' : ''}</div>
               <div class="font-mono text-2xl font-bold ${latestRunning >= 0 ? 'text-slate-900' : 'text-rose-600'} tabular-nums mt-2">${formatRp(latestRunning)}</div>
-              <div class="text-xs text-slate-500 mt-1">Surplus/Defisit periode: <span class="font-mono font-semibold ${netSaldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatRp(netSaldo)}</span></div>
+              <div class="text-xs ${latestRunning < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'} mt-1">${latestRunning < 0 ? 'Catatan keuangan minus — perlu evaluasi kas' : 'Akumulasi saldo buku kas umum'}</div>
             </div>
           </div>
+
+          ${
+            netSaldo < 0 || latestRunning < 0
+              ? `<div class="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3.5 flex items-start gap-3">
+                  <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+                  <div class="text-xs sm:text-sm text-rose-900 space-y-0.5">
+                    <div class="font-bold">Catatan Keuangan Minus / Rugi Terdeteksi</div>
+                    <div>
+                      ${netSaldo < 0 ? `Periode ${selectedMonth === 'all' ? 'keseluruhan' : selectedMonth} mengalami <strong>RUGI sebesar <span class="font-mono">${formatRp(netSaldo)}</span></strong> karena pengeluaran (${formatRp(totalOut)}) lebih besar dari pemasukan (${formatRp(totalIn)}).` : ''}
+                      ${latestRunning < 0 ? ` Saldo kas berjalan saat ini tercatat <strong>MINUS <span class="font-mono">${formatRp(latestRunning)}</span></strong>.` : ''}
+                    </div>
+                  </div>
+                </div>`
+              : ''
+          }
 
           <!-- Chart Arus Kas -->
           <div class="bg-white rounded-xl border border-slate-200 p-5">
@@ -3707,7 +6018,7 @@
                           .reverse()
                           .map(
                             (r) => `
-                        <tr class="hover:bg-slate-50/80 transition-colors">
+                        <tr class="${r.running_balance < 0 ? 'bg-rose-50/40 hover:bg-rose-50/70' : 'hover:bg-slate-50/80'} transition-colors">
                           <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${formatDateID(r.date)}</td>
                           <td class="py-3 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">${escapeHtml(r.ref)}</td>
                           <td class="py-3 px-4">
@@ -3720,8 +6031,8 @@
                           <td class="py-3 px-4 text-right font-mono tabular-nums font-medium text-rose-600 whitespace-nowrap">
                             ${r.type === 'out' ? formatRp(r.amount) : '-'}
                           </td>
-                          <td class="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
-                            ${formatRp(r.running_balance)}
+                          <td class="py-3 px-4 text-right font-mono tabular-nums font-semibold ${r.running_balance < 0 ? 'text-rose-600' : 'text-slate-900'} whitespace-nowrap">
+                            ${formatRp(r.running_balance)}${r.running_balance < 0 ? '<span class="ml-1.5 text-[10px] font-sans font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Minus</span>' : ''}
                           </td>
                           ${
                             !readOnly
@@ -3790,6 +6101,20 @@
         },
       });
 
+      // Sub-tab switchers & CSV export
+      if (global.EnterpriseSuite) {
+        global.EnterpriseSuite.bindSubTabButtons(container, tenant, {
+          readOnly,
+          reload: () => UI.renderCashflowView(container, API.getTenant(tenant.id), { readOnly, onMutate }),
+        });
+      }
+      const csvExportBtn = document.getElementById('cf-export-csv-btn');
+      if (csvExportBtn && global.EnterpriseSuite) {
+        csvExportBtn.addEventListener('click', () => {
+          global.EnterpriseSuite.exportCashflowCsv(tenant, filtered, selectedMonth);
+        });
+      }
+
       // Events
       const monthSel = document.getElementById('cf-month-filter');
       if (monthSel) {
@@ -3813,7 +6138,7 @@
                   <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Mutasi</label>
                     <select name="type" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm">
-                      <option value="out">Pengeluaran (Kas Keluar)</option>
+                      <option value="out">Pengeluaran / Rugi (Kas Keluar)</option>
                       <option value="in">Pemasukan (Kas Masuk)</option>
                     </select>
                   </div>
@@ -3824,7 +6149,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
-                  <input type="text" name="category" placeholder="Misal: Listrik, Bahan Baku, ATK, Donasi" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+                  <input type="text" name="category" placeholder="Misal: Listrik, Bahan Baku, Kulakan, Kerugian Barang" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
@@ -3840,6 +6165,7 @@
                     <input type="text" name="ref" value="KAS-${Date.now().toString().slice(-4)}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
                   </div>
                 </div>
+                <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">Jika pengeluaran melebihi pemasukan, sistem otomatis mencatat status <strong>Rugi / Saldo Minus (-)</strong> berwarna merah di Buku Kas Umum.</p>
                 <div class="flex justify-end gap-2 pt-2">
                   <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
                   <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Simpan ke BKU</button>
@@ -3871,8 +6197,17 @@
       container.querySelectorAll('[data-del-cf]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-del-cf');
+          const row = (tenant.cashflow || []).find((c) => c.id === id);
           API.deleteCashflow(tenant.id, id);
-          UI.toast('Entri arus kas dihapus.', 'warning');
+          if (row && global.EnterpriseSuite) {
+            global.EnterpriseSuite.logAudit(tenant.id, {
+              category: 'Buku Kas (BKU)',
+              action: `Hapus Entri BKU ${row.ref || row.id}`,
+              detail: `${row.type === 'in' ? 'Pemasukan' : 'Pengeluaran'} ${formatRp(row.amount)} · ${row.description}`,
+              severity: 'high',
+            });
+          }
+          UI.toast('Entri arus kas dihapus dan direkam ke Audit Log.', 'warning');
           if (onMutate) onMutate();
         });
       });
@@ -3896,7 +6231,7 @@
                   <div class="text-xs text-slate-500">Dicetak: ${formatDateID(todayISO())}</div>
                 </div>
               </div>
-              <div class="grid grid-cols-3 gap-3 text-xs">
+              <div class="grid grid-cols-4 gap-3 text-xs">
                 <div class="border border-slate-200 rounded p-2.5">
                   <div class="text-slate-500">Total Pemasukan</div>
                   <div class="font-mono font-bold text-emerald-700 text-sm mt-0.5">${formatRp(totalIn)}</div>
@@ -3905,9 +6240,13 @@
                   <div class="text-slate-500">Total Pengeluaran</div>
                   <div class="font-mono font-bold text-rose-700 text-sm mt-0.5">${formatRp(totalOut)}</div>
                 </div>
-                <div class="border border-slate-200 rounded p-2.5">
-                  <div class="text-slate-500">Saldo Akhir Berjalan</div>
-                  <div class="font-mono font-bold text-slate-900 text-sm mt-0.5">${formatRp(latestRunning)}</div>
+                <div class="border ${netSaldo < 0 ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} rounded p-2.5">
+                  <div class="${netSaldo < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'}">${netSaldo < 0 ? 'Rugi / Minus Periode' : 'Laba / Untung Periode'}</div>
+                  <div class="font-mono font-bold ${netSaldo < 0 ? 'text-rose-700' : 'text-emerald-700'} text-sm mt-0.5">${formatSignedRp(netSaldo)}</div>
+                </div>
+                <div class="border ${latestRunning < 0 ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} rounded p-2.5">
+                  <div class="${latestRunning < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'}">Saldo Akhir Berjalan</div>
+                  <div class="font-mono font-bold ${latestRunning < 0 ? 'text-rose-700' : 'text-slate-900'} text-sm mt-0.5">${formatRp(latestRunning)}${latestRunning < 0 ? ' (MINUS)' : ''}</div>
                 </div>
               </div>
               <table class="w-full text-xs border-collapse border border-slate-300">
@@ -3925,13 +6264,13 @@
                   ${filtered
                     .map(
                       (r) => `
-                    <tr>
+                    <tr class="${r.running_balance < 0 ? 'bg-rose-50/40' : ''}">
                       <td class="border border-slate-300 p-2 font-mono whitespace-nowrap">${formatDateID(r.date)}</td>
                       <td class="border border-slate-300 p-2 font-mono">${escapeHtml(r.ref)}</td>
                       <td class="border border-slate-300 p-2">${escapeHtml(r.description)} <span class="text-slate-500">(${escapeHtml(r.category)})</span></td>
                       <td class="border border-slate-300 p-2 text-right font-mono">${r.type === 'in' ? formatRp(r.amount) : '-'}</td>
                       <td class="border border-slate-300 p-2 text-right font-mono">${r.type === 'out' ? formatRp(r.amount) : '-'}</td>
-                      <td class="border border-slate-300 p-2 text-right font-mono font-semibold">${formatRp(r.running_balance)}</td>
+                      <td class="border border-slate-300 p-2 text-right font-mono font-semibold ${r.running_balance < 0 ? 'text-rose-700' : ''}">${formatRp(r.running_balance)}${r.running_balance < 0 ? ' (Minus)' : ''}</td>
                     </tr>`
                     )
                     .join('')}
@@ -3953,7 +6292,7 @@
             htmlContent: htmlA4,
             waPhone: tenant.settings.admin_wa,
             waName: 'Pimpinan / Admin ' + tenant.name,
-            waSummary: `Ringkasan BKU ${tenant.name} (${selectedMonth === 'all' ? 'Semua Periode' : selectedMonth}):\n- Pemasukan: ${formatRp(totalIn)}\n- Pengeluaran: ${formatRp(totalOut)}\n- Saldo Berjalan: ${formatRp(latestRunning)}`,
+            waSummary: `Ringkasan BKU ${tenant.name} (${selectedMonth === 'all' ? 'Semua Periode' : selectedMonth}):\n- Pemasukan: ${formatRp(totalIn)}\n- Pengeluaran: ${formatRp(totalOut)}\n- Laba/Rugi Periode: ${formatSignedRp(netSaldo)} (${netSaldo < 0 ? 'RUGI / MINUS' : netSaldo > 0 ? 'UNTUNG' : 'IMPAS'})\n- Saldo Berjalan: ${formatRp(latestRunning)}${latestRunning < 0 ? ' (MINUS)' : ''}`,
           });
         });
       }
@@ -4072,6 +6411,23 @@
                 <div class="md:col-span-2">
                   <label class="block text-xs font-semibold text-slate-600 mb-1">No. Rekening Transfer Resmi</label>
                   <input type="text" name="bank_account" value="${escapeHtml(s.bank_account || '')}" ${readOnly ? 'disabled' : ''} placeholder="BCA 1234567890 a.n. Nama Usaha" class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm disabled:bg-slate-50" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Operasional (tampil di Halaman Publik)</label>
+                  <input type="text" name="operating_hours" value="${escapeHtml(s.operating_hours || '')}" ${readOnly ? 'disabled' : ''} placeholder="Senin–Minggu, 08:00 – 21:00 WIB" class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm disabled:bg-slate-50" />
+                </div>
+                <div class="flex items-end">
+                  <label class="w-full flex items-start gap-2.5 p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/60 cursor-pointer">
+                    <input type="checkbox" name="public_page_enabled" value="1" ${s.public_page_enabled !== false ? 'checked' : ''} ${readOnly ? 'disabled' : ''} class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                    <span class="text-xs leading-snug text-slate-700">
+                      <strong class="block text-slate-900">Aktifkan Halaman Publik Subdomain</strong>
+                      <span>Buka <span class="font-mono text-emerald-700">${escapeHtml(tenant.subdomain)}.mdigi.my.id</span> langsung tampilkan etalase/profil usaha; admin masuk lewat <span class="font-mono">/login</span>.</span>
+                    </span>
+                  </label>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Singkat Profil Publik (Opsional)</label>
+                  <input type="text" name="public_bio" value="${escapeHtml(s.public_bio || '')}" ${readOnly ? 'disabled' : ''} placeholder="Contoh: Melayani pemesanan harian, pengiriman cepat, dan pembayaran QRIS 0% tanpa potongan." class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm disabled:bg-slate-50" />
                 </div>
               </div>
               <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 flex items-start gap-2.5">
@@ -4208,10 +6564,16 @@
                 <h3 class="font-display font-bold text-base text-slate-900">5. Akun Login Subdomain (<span class="font-mono text-cyan-700">${escapeHtml(tenant.subdomain)}.mdigi.my.id</span>)</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Kelola akun login staf sesuai peran pada halaman login khusus subdomain Anda. Kata sandi tersimpan aman dalam bentuk hash PBKDF2.</p>
               </div>
-              <button type="button" id="tenant-open-login-page-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0">
-                <i data-lucide="log-in" class="w-3.5 h-3.5 text-cyan-700"></i>
-                Buka Halaman Login Subdomain
-              </button>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="tenant-open-public-page-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 whitespace-nowrap shrink-0">
+                  <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-700"></i>
+                  Lihat Halaman Publik
+                </button>
+                <button type="button" id="tenant-open-login-page-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0">
+                  <i data-lucide="log-in" class="w-3.5 h-3.5 text-cyan-700"></i>
+                  Buka Halaman Login (/login)
+                </button>
+              </div>
             </div>
 
             ${
@@ -4286,10 +6648,14 @@
                 : ''
             }
           </div>
+          ${global.EnterpriseSuite ? global.EnterpriseSuite.renderBackupSyncSectionHtml(tenant, readOnly) : ''}
         </div>
       `;
 
       refreshIcons();
+      if (global.EnterpriseSuite) {
+        global.EnterpriseSuite.bindBackupSyncHandlers(container, tenant, { readOnly, onMutate });
+      }
 
       // Logo resize handler
       const logoFile = document.getElementById('logo-file-input');
@@ -4390,6 +6756,9 @@
             t.settings.admin_wa = normalizePhone(fd.get('admin_wa'));
             t.settings.address = String(fd.get('address') || '').trim();
             t.settings.bank_account = String(fd.get('bank_account') || '').trim();
+            t.settings.operating_hours = String(fd.get('operating_hours') || '').trim();
+            t.settings.public_bio = String(fd.get('public_bio') || '').trim();
+            t.settings.public_page_enabled = fd.get('public_page_enabled') === '1';
             t.settings.logo = sanitizeLogoUrl(fd.get('logo'));
             t.settings.qris_static = String(fd.get('qris_static') || '').trim();
           });
@@ -4408,6 +6777,16 @@
 
           UI.toast('Pengaturan profil, QRIS & hak akses user role tersimpan.', 'success');
           if (onMutate) onMutate();
+        });
+      }
+
+      // Open tenant subdomain public page button
+      const openSubPublicBtn = document.getElementById('tenant-open-public-page-btn');
+      if (openSubPublicBtn) {
+        openSubPublicBtn.addEventListener('click', () => {
+          if (global.BukasApp && typeof global.BukasApp.openTenantPublic === 'function') {
+            global.BukasApp.openTenantPublic(tenant.subdomain);
+          }
         });
       }
 
@@ -4707,13 +7086,16 @@
 
   // Expose globally for modular scripts
   global.BUKAS_CONFIG = BUKAS_CONFIG;
+  global.SEO_CONFIG = BUKAS_CONFIG.seo;
   global.AuthUtil = AuthUtil;
   global.API = API;
   global.QRISUtil = QRISUtil;
   global.ImageUtil = ImageUtil;
+  global.ThemeManager = ThemeManager;
   global.ChartRegistry = ChartRegistry;
   global.UI = UI;
   global.formatRp = formatRp;
+  global.formatSignedRp = formatSignedRp;
   global.getAppPrice = getAppPrice;
   global.calculateTax = calculateTax;
   global.formatDateID = formatDateID;
@@ -4727,4 +7109,7 @@
   global.todayISO = todayISO;
   global.offsetDateISO = offsetDateISO;
   global.currentMonthISO = currentMonthISO;
+
+  // Boot theme manager immediately
+  ThemeManager.init();
 })(window);

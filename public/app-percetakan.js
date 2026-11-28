@@ -183,12 +183,15 @@
     },
 
     renderDashboard(container, tenant, { isOperator }) {
-      const { orders } = tenant.data;
+      const orders = (tenant.data.orders || []).filter((o) => !o.voided);
       const today = todayISO();
       const thisMonth = currentMonthISO();
 
       const omzetBulan = orders.filter((o) => (o.date || '').startsWith(thisMonth)).reduce((s, o) => s + Number(o.total), 0);
       const omzetHari = orders.filter((o) => o.date === today).reduce((s, o) => s + Number(o.total), 0);
+      const monthCashIn = (tenant.cashflow || []).filter((c) => c.type === 'in' && (c.date || '').startsWith(thisMonth)).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const monthCashOut = (tenant.cashflow || []).filter((c) => c.type === 'out' && (c.date || '').startsWith(thisMonth)).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const monthNetCash = monthCashIn - monthCashOut;
       const totalPiutang = orders.reduce((s, o) => s + Math.max(0, Number(o.total) - Number(o.paid)), 0);
       const orderDiproses = orders.filter((o) => o.status !== 'Selesai').length;
       const countByStatus = ORDER_STATUSES.map((st) => orders.filter((o) => o.status === st).length);
@@ -239,8 +242,13 @@
             ]
           : [],
         kpis: [
-          { label: 'Omzet Bulan Ini', value: formatRp(omzetBulan), sub: `${orders.length} nota terdaftar`, tone: 'neutral' },
-          { label: 'Omzet Hari Ini', value: formatRp(omzetHari), sub: formatDateID(today), tone: 'emerald' },
+          { label: 'Omzet Bulan Ini', value: formatRp(omzetBulan), sub: `Hari ini: ${formatRp(omzetHari)} · ${orders.length} nota`, tone: 'neutral' },
+          {
+            label: monthNetCash < 0 ? 'Rugi Kas Bulan Ini (Minus)' : 'Laba Kas Bulan Ini',
+            value: formatSignedRp(monthNetCash),
+            sub: `Masuk ${formatRp(monthCashIn)} · Keluar ${formatRp(monthCashOut)}`,
+            tone: monthNetCash < 0 ? 'rose' : 'emerald',
+          },
           { label: 'Piutang Sisa DP', value: formatRp(totalPiutang), sub: `${unpaidCount} nota belum lunas`, tone: totalPiutang > 0 ? 'amber' : 'emerald' },
           { label: 'Order Diproses', value: `${orderDiproses} Order`, sub: `Siap ambil: ${countByStatus[2]}`, tone: 'cyan' },
         ],
@@ -519,13 +527,14 @@
 
       const computeTotals = () => {
         const mode = modeInput.value;
-        const unitPrice = Math.max(0, Number(unitPriceEl.value) || 0);
-        const len = Math.max(0, Number(lengthEl.value) || 0);
-        const wid = Math.max(0, Number(widthEl.value) || 0);
-        const qty = Math.max(1, Math.round(Number(qtyEl.value) || 1));
+        const unitPrice = Math.max(0, Number.isFinite(Number(unitPriceEl.value)) ? Number(unitPriceEl.value) : 0);
+        const len = Math.max(0, Number.isFinite(Number(lengthEl.value)) ? Number(lengthEl.value) : 0);
+        const wid = Math.max(0, Number.isFinite(Number(widthEl.value)) ? Number(widthEl.value) : 0);
+        const qty = Math.max(1, Math.round(Number.isFinite(Number(qtyEl.value)) ? Number(qtyEl.value) || 1 : 1));
+        const area = Math.round(len * wid * 100) / 100;
 
         const printCost = mode === 'area' ? Math.round(len * wid * unitPrice * qty) : Math.round(unitPrice * qty);
-        let finCost = Math.max(0, Number(extraFinEl.value) || 0);
+        let finCost = Math.max(0, Math.round(Number.isFinite(Number(extraFinEl.value)) ? Number(extraFinEl.value) : 0));
         const finNames = [];
         container.querySelectorAll('.calc-fin-check:checked').forEach((cb) => {
           finCost += Number(cb.getAttribute('data-fin-price')) || 0;
@@ -535,17 +544,18 @@
         if (extraNote) finNames.push(extraNote);
 
         const grandTotal = printCost + finCost;
-        const paidNow = payType === 'lunas' ? grandTotal : Math.min(grandTotal, Math.max(0, Math.round(Number(dpEl.value) || 0)));
+        const rawDp = Number.isFinite(Number(dpEl.value)) ? Math.round(Number(dpEl.value)) : 0;
+        const paidNow = payType === 'lunas' ? grandTotal : Math.min(grandTotal, Math.max(0, rawDp));
         const remaining = Math.max(0, grandTotal - paidNow);
 
-        return { mode, unitPrice, len, wid, qty, printCost, finCost, finNames, grandTotal, paidNow, remaining };
+        return { mode, unitPrice, len, wid, area, qty, printCost, finCost, finNames, grandTotal, paidNow, remaining };
       };
 
       const recalc = () => {
         const t = computeTotals();
         document.getElementById('sum-formula').textContent =
           t.mode === 'area'
-            ? `${t.len}m × ${t.wid}m × ${formatRp(t.unitPrice)} × ${t.qty}`
+            ? `${t.len}m × ${t.wid}m (${t.area} m²) × ${formatRp(t.unitPrice)} × ${t.qty}`
             : `${t.qty} pcs × ${formatRp(t.unitPrice)}`;
         document.getElementById('sum-print-cost').textContent = formatRp(t.printCost);
         document.getElementById('sum-fin-cost').textContent = formatRp(t.finCost);
@@ -716,38 +726,45 @@
                     .map((o) => {
                       const remaining = Math.max(0, Number(o.total) - Number(o.paid));
                       const isLunas = remaining <= 0;
+                      const isVoid = Boolean(o.voided);
                       const dimLabel =
                         o.mode === 'area' ? `${o.length}×${o.width}m · ${o.qty} pcs` : `${o.qty} lembar/pcs`;
                       const stIdx = ORDER_STATUSES.indexOf(o.status);
                       const nextStatus = stIdx >= 0 && stIdx < ORDER_STATUSES.length - 1 ? ORDER_STATUSES[stIdx + 1] : null;
 
                       return `
-                        <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="bg-white rounded-xl border ${isVoid ? 'border-rose-200 bg-slate-50/70 opacity-75' : 'border-slate-200'} p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                           <div class="space-y-1.5 min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                              <span class="font-mono font-bold text-slate-900">#${escapeHtml(o.order_no)}</span>
+                              <span class="font-mono font-bold ${isVoid ? 'line-through text-slate-500' : 'text-slate-900'}">#${escapeHtml(o.order_no)}</span>
+                              ${isVoid ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">VOID / BATAL</span>' : ''}
                               <span aria-hidden="true">·</span>
                               <span>${formatDateID(o.date)}</span>
                               <span aria-hidden="true">·</span>
-                              <span class="font-semibold ${isLunas ? 'text-emerald-700' : 'text-amber-600'}">${isLunas ? 'Lunas' : 'DP / Sisa ' + formatRp(remaining)}</span>
+                              <span class="font-semibold ${isVoid ? 'text-rose-600' : isLunas ? 'text-emerald-700' : 'text-amber-600'}">${isVoid ? 'Dibatalkan' : isLunas ? 'Lunas' : 'DP / Sisa ' + formatRp(remaining)}</span>
                             </div>
                             <div class="font-display font-bold text-base text-slate-900">${escapeHtml(o.customer_name)} <span class="font-normal text-sm text-slate-500">— ${escapeHtml(o.material_name)}</span></div>
                             <div class="text-xs text-slate-600">
                               Ukuran/Qty: <strong class="font-mono">${escapeHtml(dimLabel)}</strong>
                               ${o.finishing_notes ? ` · Finishing: ${escapeHtml(o.finishing_notes)}` : ''}
                             </div>
-                            <div class="text-xs text-slate-500 font-mono tabular-nums">
+                            <div class="text-xs text-slate-500 font-mono tabular-nums ${isVoid ? 'line-through' : ''}">
                               Total: <strong class="text-slate-900">${formatRp(o.total)}</strong> · Dibayar: <strong class="text-emerald-700">${formatRp(o.paid)}</strong>${remaining > 0 ? ` · Sisa: <strong class="text-amber-600">${formatRp(remaining)}</strong>` : ''}
                             </div>
+                            ${isVoid && o.void_reason ? `<div class="text-[11px] text-rose-600">Alasan Batal: ${escapeHtml(o.void_reason)}</div>` : ''}
                           </div>
 
                           <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <select data-status-select="${o.id}" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800">
-                              ${ORDER_STATUSES.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                            </select>
+                            ${
+                              !isVoid
+                                ? `<select data-status-select="${o.id}" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800">
+                                    ${ORDER_STATUSES.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                                  </select>`
+                                : ''
+                            }
 
                             ${
-                              nextStatus
+                              !isVoid && nextStatus
                                 ? `<button type="button" data-next-status="${o.id}" data-target-status="${nextStatus}" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap shrink-0">
                                     <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                                     ${nextStatus}
@@ -756,7 +773,7 @@
                             }
 
                             ${
-                              remaining > 0 && !isOperator
+                              !isVoid && remaining > 0 && !isOperator
                                 ? `<button type="button" data-lunasi-dp="${o.id}" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap shrink-0">
                                     <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
                                     Lunasi Sisa DP
@@ -777,6 +794,15 @@
                               <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                               Nota
                             </button>
+
+                            ${
+                              !isVoid && !isOperator
+                                ? `<button type="button" data-prc-void="${o.id}" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 whitespace-nowrap shrink-0">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                    Retur
+                                  </button>`
+                                : ''
+                            }
                           </div>
                         </div>`;
                     })
@@ -948,6 +974,25 @@
             waName: ord.customer_name,
             waSummary: buildOrderWaMessage(tenant, ord),
           });
+        });
+      });
+
+      container.querySelectorAll('[data-prc-void]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (isOperator) return;
+          const ord = orders.find((o) => o.id === btn.getAttribute('data-prc-void'));
+          if (!ord || ord.voided) return;
+          if (window.EnterpriseSuite && typeof window.EnterpriseSuite.openVoidModal === 'function') {
+            window.EnterpriseSuite.openVoidModal(tenant.id, {
+              sourceType: 'percetakan',
+              recordId: ord.id,
+              refNo: ord.order_no,
+              amount: Number(ord.paid || 0),
+              onDone: () => {
+                if (onRefresh) onRefresh();
+              },
+            });
+          }
         });
       });
     },

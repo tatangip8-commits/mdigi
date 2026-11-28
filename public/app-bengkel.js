@@ -22,6 +22,13 @@
     'Selesai / Diambil',
   ];
 
+  function safeNonNegInt(val, maxVal) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    const rounded = Math.round(n);
+    return typeof maxVal === 'number' ? Math.min(maxVal, rounded) : rounded;
+  }
+
   let WO_TENANT_ID = '';
   const WO_ITEMS = [];
   const WO_FORM = {
@@ -265,13 +272,16 @@
     },
 
     renderDashboard(container, tenant, { isMechanic }) {
-      const orders = tenant.data.orders || [];
+      const orders = (tenant.data.orders || []).filter((o) => !o.voided);
       const parts = tenant.data.parts || [];
       const today = todayISO();
       const monthPrefix = today.slice(0, 7);
 
       const monthOrders = orders.filter((o) => String(o.date || '').startsWith(monthPrefix));
       const omzetBulan = monthOrders.reduce((s, o) => s + Number(o.paid || 0), 0);
+      const monthCashIn = (tenant.cashflow || []).filter((c) => c.type === 'in' && String(c.date || '').startsWith(monthPrefix)).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const monthCashOut = (tenant.cashflow || []).filter((c) => c.type === 'out' && String(c.date || '').startsWith(monthPrefix)).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const monthNetCash = monthCashIn - monthCashOut;
       const piutang = orders.reduce((s, o) => s + Math.max(0, Number(o.total || 0) - Number(o.paid || 0)), 0);
       const todayUnits = orders.filter((o) => o.date === today).length;
       const inProgress = orders.filter((o) => o.status !== 'Selesai / Diambil');
@@ -333,9 +343,14 @@
         kpis: !isMechanic
           ? [
               { label: 'Kas Masuk Bulan Ini', value: formatRp(omzetBulan), tone: 'emerald', sub: `${monthOrders.length} Work Order bulan ${monthPrefix}` },
+              {
+                label: monthNetCash < 0 ? 'Rugi Kas Bulan Ini (Minus)' : 'Laba Kas Bulan Ini',
+                value: formatSignedRp(monthNetCash),
+                tone: monthNetCash < 0 ? 'rose' : 'emerald',
+                sub: `Masuk ${formatRp(monthCashIn)} · Keluar ${formatRp(monthCashOut)}`,
+              },
               { label: 'Sisa Tagihan / Piutang', value: formatRp(piutang), tone: piutang > 0 ? 'amber' : 'neutral', sub: 'Tagih otomatis via WA saat selesai' },
-              { label: 'Unit Aktif di Bengkel', value: `${inProgress.length} unit`, sub: `${todayUnits} kendaraan masuk hari ini` },
-              { label: 'Sparepart Menipis (≤5)', value: `${lowParts.length} SKU`, tone: lowParts.length > 0 ? 'rose' : 'neutral', sub: 'Perlu restok oli / kampas / filter' },
+              { label: 'Unit Aktif / Part Kritis', value: `${inProgress.length} unit`, tone: lowParts.length > 0 ? 'rose' : 'neutral', sub: `${todayUnits} masuk hari ini · ${lowParts.length} part ≤ 5` },
             ]
           : [
               { label: 'Unit Aktif di Bengkel', value: `${inProgress.length} unit`, sub: `${todayUnits} kendaraan masuk hari ini` },
@@ -396,13 +411,18 @@
       const mechanics = tenant.data.mechanics || ['Bang Rudi', 'Mas Agus', 'Pak Joko'];
 
       const draw = () => {
-        const grandTotal = WO_ITEMS.reduce((s, it) => s + Number(it.subtotal || 0), 0);
-        const paidNow =
-          WO_FORM.pay_mode === 'lunas'
-            ? grandTotal
-            : WO_FORM.pay_mode === 'dp'
-            ? Math.min(grandTotal, Math.max(0, Number(WO_FORM.dp_amount || 0)))
-            : 0;
+        const calcWo = () => {
+          const grand = WO_ITEMS.reduce((s, it) => s + Number(it.subtotal || 0), 0);
+          const cost = WO_ITEMS.reduce((s, it) => s + Number(it.qty || 0) * Number(it.cost || 0), 0);
+          const paid =
+            WO_FORM.pay_mode === 'lunas'
+              ? grand
+              : WO_FORM.pay_mode === 'dp'
+              ? Math.min(grand, Math.max(0, Number(WO_FORM.dp_amount || 0)))
+              : 0;
+          return { grandTotal: grand, costTotal: cost, estProfit: grand - cost, paidNow: paid, remaining: Math.max(0, grand - paid) };
+        };
+        const { grandTotal, estProfit, paidNow, remaining } = calcWo();
 
         container.innerHTML = `
           <div class="space-y-5">
@@ -529,6 +549,14 @@
                     <span>Total Estimasi WO</span>
                     <span class="font-mono text-amber-700 tabular-nums">${formatRp(grandTotal)}</span>
                   </div>
+                  ${
+                    WO_ITEMS.length > 0
+                      ? `<div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg ${estProfit < 0 ? 'bg-rose-50 border border-rose-200 text-rose-700 font-bold' : 'bg-emerald-50/70 border border-emerald-200 text-emerald-700 font-semibold'}">
+                          <span>${estProfit < 0 ? 'Peringatan: WO Rugi (Minus)' : 'Estimasi Laba Kotor WO'}</span>
+                          <span class="font-mono tabular-nums">${formatSignedRp(estProfit)}</span>
+                        </div>`
+                      : ''
+                  }
 
                   <div class="grid grid-cols-3 gap-2">
                     ${[
@@ -548,9 +576,15 @@
                   ${
                     WO_FORM.pay_mode === 'dp'
                       ? `
-                    <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                      <label class="font-semibold text-slate-700">Nominal DP (Rp)</label>
-                      <input type="number" id="bkl-dp" min="0" step="5000" value="${Number(WO_FORM.dp_amount || 0)}" class="w-36 px-2.5 py-1.5 rounded border border-slate-200 bg-white text-right font-mono font-bold" />
+                    <div class="space-y-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                      <div class="flex items-center justify-between gap-2">
+                        <label class="font-semibold text-slate-700">Nominal DP (Rp)</label>
+                        <input type="number" id="bkl-dp" min="0" max="${grandTotal}" step="5000" value="${Number(WO_FORM.dp_amount || 0)}" class="w-36 px-2.5 py-1.5 rounded border border-slate-200 bg-white text-right font-mono font-bold" />
+                      </div>
+                      <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200">
+                        <span class="text-slate-500">Dibayar Sekarang: <strong id="bkl-dp-paid" class="font-mono text-emerald-700">${formatRp(paidNow)}</strong></span>
+                        <span class="text-slate-500">Sisa Tagihan: <strong id="bkl-dp-remaining" class="font-mono text-amber-700">${formatRp(remaining)}</strong></span>
+                      </div>
                     </div>`
                       : ''
                   }
@@ -587,7 +621,14 @@
           const el = document.getElementById(id);
           if (!el) return;
           el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', (e) => {
-            WO_FORM[key] = numeric ? Number(e.target.value || 0) : e.target.value;
+            WO_FORM[key] = numeric ? safeNonNegInt(e.target.value, 1000000000) : e.target.value;
+            if (key === 'dp_amount') {
+              const live = calcWo();
+              const paidEl = document.getElementById('bkl-dp-paid');
+              const remEl = document.getElementById('bkl-dp-remaining');
+              if (paidEl) paidEl.textContent = formatRp(live.paidNow);
+              if (remEl) remEl.textContent = formatRp(live.remaining);
+            }
           });
         };
         bind('bkl-plate', 'plate_no', false);
@@ -609,7 +650,7 @@
               existing.qty += 1;
               existing.subtotal = existing.qty * existing.price;
             } else {
-              WO_ITEMS.push({ ref_id: sv.id, kind: 'service', name: sv.name, price: Number(sv.price || 0), qty: 1, subtotal: Number(sv.price || 0) });
+              WO_ITEMS.push({ ref_id: sv.id, kind: 'service', name: sv.name, cost: 0, price: Number(sv.price || 0), qty: 1, subtotal: Number(sv.price || 0) });
             }
             draw();
           });
@@ -628,7 +669,7 @@
               existing.qty += 1;
               existing.subtotal = existing.qty * existing.price;
             } else {
-              WO_ITEMS.push({ ref_id: pt.id, kind: 'part', name: pt.name, price: Number(pt.price || 0), qty: 1, subtotal: Number(pt.price || 0) });
+              WO_ITEMS.push({ ref_id: pt.id, kind: 'part', name: pt.name, cost: Number(pt.cost || 0), price: Number(pt.price || 0), qty: 1, subtotal: Number(pt.price || 0) });
             }
             draw();
           });
@@ -685,11 +726,16 @@
         const saveBtn = document.getElementById('bkl-save-wo');
         if (saveBtn) {
           saveBtn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin membuat Work Order.', 'error');
+              return;
+            }
             if (!String(WO_FORM.plate_no || '').trim() || !String(WO_FORM.customer_name || '').trim()) {
               UI.toast('Isi Nomor Polisi dan Nama Pemilik kendaraan terlebih dahulu.', 'error');
               return;
             }
             const commit = () => {
+              const live = calcWo();
               const woNo = 'WO-' + String((tenant.data.orders || []).length + 1).padStart(3, '0');
               const wo = {
                 id: 'wo-' + Date.now(),
@@ -704,8 +750,10 @@
                 warranty: WO_FORM.warranty || '7 Hari',
                 complaint: String(WO_FORM.complaint || '').trim(),
                 items: WO_ITEMS.map((it) => ({ ...it })),
-                total: grandTotal,
-                paid: paidNow,
+                total: live.grandTotal,
+                cost_total: live.costTotal,
+                profit: live.estProfit,
+                paid: live.paidNow,
                 payment_method: WO_FORM.pay_mode === 'nanti' ? 'Bayar Nanti' : WO_FORM.payment_method,
                 status: 'Antrean',
               };
@@ -721,20 +769,25 @@
                 });
               });
 
-              if (paidNow > 0) {
+              if (live.paidNow > 0) {
                 API.addCashflow(tenant.id, {
                   date: wo.date,
                   type: 'in',
-                  category: paidNow >= grandTotal ? 'Servis & Sparepart Bengkel' : 'DP Servis Bengkel',
-                  description: `${wo.wo_no} - ${wo.plate_no} (${wo.customer_name}, ${wo.payment_method})`,
-                  amount: paidNow,
+                  category: live.paidNow >= live.grandTotal ? 'Servis & Sparepart Bengkel' : 'DP Servis Bengkel',
+                  description: `${wo.wo_no} - ${wo.plate_no} (${wo.customer_name}, ${wo.payment_method})${wo.profit < 0 ? ' [Rugi ' + formatRp(wo.profit) + ']' : ''}`,
+                  amount: live.paidNow,
                   ref: wo.wo_no,
                 });
               }
 
               const latest = API.getTenant(tenant.id);
               resetWoDraft(tenant.id);
-              UI.toast(`Work Order ${wo.wo_no} berhasil disimpan!`, 'success');
+              UI.toast(
+                wo.profit < 0
+                  ? `Work Order ${wo.wo_no} tersimpan dengan catatan RUGI ${formatRp(wo.profit)}.`
+                  : `Work Order ${wo.wo_no} berhasil disimpan!`,
+                wo.profit < 0 ? 'warning' : 'success'
+              );
               if (onRefresh) onRefresh();
 
               UI.openPrintModal({
@@ -745,10 +798,11 @@
               });
             };
 
-            if (paidNow > 0 && WO_FORM.payment_method === 'QRIS') {
+            const liveCheck = calcWo();
+            if (liveCheck.paidNow > 0 && WO_FORM.payment_method === 'QRIS') {
               UI.openQrisModal({
                 tenant,
-                amount: paidNow,
+                amount: liveCheck.paidNow,
                 title: `QRIS Dinamis — ${WO_FORM.plate_no.toUpperCase()}`,
                 subtitle: `${WO_FORM.pay_mode === 'dp' ? 'DP Servis' : 'Lunas Servis'} · 0% potongan`,
                 onConfirmPaid: () => {
@@ -830,14 +884,14 @@
                                   : ''
                               }
                               ${
-                                nextStatus && !readOnly
+                                nextStatus && !readOnly && !wo.voided
                                   ? `<button type="button" data-bkl-next="${wo.id}" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">
                                       → ${escapeHtml(nextStatus)}
                                     </button>`
                                   : ''
                               }
                               ${
-                                !isMechanic && !readOnly && remaining > 0
+                                !isMechanic && !readOnly && !wo.voided && remaining > 0
                                   ? `<button type="button" data-bkl-settle="${wo.id}" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">
                                       Lunasi
                                     </button>`
@@ -851,7 +905,14 @@
                                 </button>
                                 <button type="button" data-bkl-print="${wo.id}" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">
                                   <i data-lucide="printer" class="w-3.5 h-3.5"></i> Nota
-                                </button>`
+                                </button>
+                                ${
+                                  !wo.voided && !readOnly
+                                    ? `<button type="button" data-bkl-void="${wo.id}" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Retur
+                                      </button>`
+                                    : ''
+                                }`
                                   : ''
                               }
                             </div>
@@ -866,6 +927,22 @@
 
         refreshIcons();
 
+        container.querySelectorAll('[data-bkl-void]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const wo = orders.find((x) => x.id === btn.getAttribute('data-bkl-void'));
+            if (!wo || !global.EnterpriseSuite) return;
+            global.EnterpriseSuite.openVoidModal(tenant.id, {
+              sourceType: 'bengkel',
+              recordId: wo.id,
+              refNo: wo.wo_no,
+              amount: wo.paid || 0,
+              onDone: () => {
+                if (onRefresh) onRefresh();
+              },
+            });
+          });
+        });
+
         container.querySelectorAll('[data-bkl-tr-filter]').forEach((btn) => {
           btn.addEventListener('click', () => {
             filterSt = btn.getAttribute('data-bkl-tr-filter');
@@ -875,6 +952,10 @@
 
         container.querySelectorAll('[data-bkl-next]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin mengubah status servis.', 'error');
+              return;
+            }
             const wo = orders.find((x) => x.id === btn.getAttribute('data-bkl-next'));
             if (!wo) return;
             const idx = BENGKEL_STATUSES.indexOf(wo.status);
@@ -891,6 +972,10 @@
 
         container.querySelectorAll('[data-bkl-settle]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (readOnly || isMechanic) {
+              UI.toast('Akses ditolak: Anda tidak memiliki izin memproses pelunasan.', 'error');
+              return;
+            }
             const wo = orders.find((x) => x.id === btn.getAttribute('data-bkl-settle'));
             if (!wo) return;
             const remaining = Math.max(0, Number(wo.total || 0) - Number(wo.paid || 0));
@@ -1084,6 +1169,10 @@
       const addSvcBtn = document.getElementById('bkl-add-svc-btn');
       if (addSvcBtn) {
         addSvcBtn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin menambah jasa servis.', 'error');
+            return;
+          }
           UI.openModal(`
             <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm overflow-hidden my-auto">
               <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -1108,10 +1197,11 @@
           `);
           document.getElementById('bkl-svc-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (readOnly) return;
             const fd = new FormData(e.target);
             API.updateTenant(tenant.id, (t) => {
               t.data.services = t.data.services || [];
-              t.data.services.push({ id: 'bsv-' + Date.now(), name: String(fd.get('name') || '').trim(), price: Number(fd.get('price') || 0) });
+              t.data.services.push({ id: 'bsv-' + Date.now(), name: String(fd.get('name') || '').trim(), price: safeNonNegInt(fd.get('price'), 1000000000) });
             });
             UI.closeModal();
             UI.toast('Jasa servis ditambahkan.', 'success');
@@ -1123,6 +1213,10 @@
       const addPartBtn = document.getElementById('bkl-add-part-btn');
       if (addPartBtn) {
         addPartBtn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin menambah sparepart.', 'error');
+            return;
+          }
           UI.openModal(`
             <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
               <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -1161,6 +1255,7 @@
           `);
           document.getElementById('bkl-part-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (readOnly) return;
             const fd = new FormData(e.target);
             API.updateTenant(tenant.id, (t) => {
               t.data.parts = t.data.parts || [];
@@ -1168,9 +1263,9 @@
                 id: 'prt-' + Date.now(),
                 sku: String(fd.get('sku') || '').trim().toUpperCase(),
                 name: String(fd.get('name') || '').trim(),
-                cost: Number(fd.get('cost') || 0),
-                price: Number(fd.get('price') || 0),
-                stock: Number(fd.get('stock') || 0),
+                cost: safeNonNegInt(fd.get('cost'), 1000000000),
+                price: safeNonNegInt(fd.get('price'), 1000000000),
+                stock: safeNonNegInt(fd.get('stock'), 10000000),
               });
             });
             UI.closeModal();
@@ -1182,6 +1277,10 @@
 
       container.querySelectorAll('[data-bkl-restock]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin menambah stok.', 'error');
+            return;
+          }
           const id = btn.getAttribute('data-bkl-restock');
           API.updateTenant(tenant.id, (t) => {
             const target = (t.data.parts || []).find((p) => p.id === id);
@@ -1194,6 +1293,10 @@
 
       container.querySelectorAll('[data-bkl-del-part]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin menghapus sparepart.', 'error');
+            return;
+          }
           const id = btn.getAttribute('data-bkl-del-part');
           API.updateTenant(tenant.id, (t) => {
             t.data.parts = (t.data.parts || []).filter((p) => p.id !== id);
@@ -1205,6 +1308,10 @@
 
       container.querySelectorAll('[data-bkl-del-svc]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin menghapus jasa servis.', 'error');
+            return;
+          }
           const id = btn.getAttribute('data-bkl-del-svc');
           API.updateTenant(tenant.id, (t) => {
             t.data.services = (t.data.services || []).filter((s) => s.id !== id);

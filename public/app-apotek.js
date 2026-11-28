@@ -22,6 +22,13 @@
     'Alat Kesehatan',
   ];
 
+  function safeNonNegInt(val, maxVal) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    const rounded = Math.round(n);
+    return typeof maxVal === 'number' ? Math.min(maxVal, rounded) : rounded;
+  }
+
   let CART_TENANT_ID = '';
   const CART = [];
   const FORM_STATE = {
@@ -34,6 +41,8 @@
     discount: 0,
     payment_method: 'Tunai',
     cash_received: 0,
+    redeem_points: false,
+    due_date: '',
   };
 
   function resetApotekDraft(tenantId) {
@@ -48,6 +57,8 @@
     FORM_STATE.discount = 0;
     FORM_STATE.payment_method = 'Tunai';
     FORM_STATE.cash_received = 0;
+    FORM_STATE.redeem_points = false;
+    FORM_STATE.due_date = offsetDateISO(14);
   }
 
   function getExpiryStatus(expDateStr) {
@@ -250,7 +261,7 @@
       } else if (tab === 'obat') {
         this.renderObatView(container, tenant, { readOnly, onRefresh });
       } else if (tab === 'riwayat') {
-        this.renderRiwayatView(container, tenant);
+        this.renderRiwayatView(container, tenant, { readOnly, onRefresh });
       } else if (tab === 'aruskas') {
         UI.renderCashflowView(container, tenant, { readOnly, onMutate: onRefresh });
       } else if (tab === 'pengaturan') {
@@ -260,7 +271,7 @@
 
     renderDashboard(container, tenant, { onRefresh }) {
       const medicines = tenant.data.medicines || [];
-      const sales = tenant.data.sales || [];
+      const sales = (tenant.data.sales || []).filter((s) => !s.voided);
       const today = todayISO();
       const monthPrefix = today.slice(0, 7);
 
@@ -269,6 +280,7 @@
       const omzetHariIni = todaySales.reduce((s, x) => s + Number(x.total || 0), 0);
       const omzetBulanIni = monthSales.reduce((s, x) => s + Number(x.total || 0), 0);
       const labaHariIni = todaySales.reduce((s, x) => s + Number(x.profit || 0), 0);
+      const labaBulanIni = monthSales.reduce((s, x) => s + Number(x.profit || 0), 0);
       const resepCount = monthSales.filter((s) => s.tx_mode === 'resep').length;
 
       const lowStock = medicines.filter((m) => Number(m.stock || 0) <= 10);
@@ -331,7 +343,12 @@
         kpis: [
           { label: 'Omzet Hari Ini', value: formatRp(omzetHariIni), sub: `${todaySales.length} transaksi selesai` },
           { label: 'Omzet Bulan Ini', value: formatRp(omzetBulanIni), tone: 'emerald', sub: `${monthSales.length} nota bulan ${monthPrefix}` },
-          { label: 'Estimasi Laba Hari Ini', value: formatRp(labaHariIni), tone: 'emerald', sub: `${resepCount} tebus resep bulan ini` },
+          {
+            label: labaHariIni < 0 ? 'Rugi Kotor Hari Ini (Minus)' : 'Estimasi Laba Hari Ini',
+            value: formatSignedRp(labaHariIni),
+            tone: labaHariIni < 0 ? 'rose' : 'emerald',
+            sub: `Laba/Rugi bln ini: ${formatSignedRp(labaBulanIni)} · ${resepCount} resep`,
+          },
           {
             label: 'Peringatan Rak & ED',
             value: `${uniqueAlertCount} SKU`,
@@ -341,8 +358,8 @@
         ],
         chart: {
           id: 'apotek-sales-chart',
-          title: 'Grafik Penjualan & Laba Kotor',
-          subtitle: '7 transaksi terakhir Apotek (OTC & Resep)',
+          title: 'Grafik Penjualan & Laba / Rugi Kotor',
+          subtitle: '7 transaksi terakhir Apotek (OTC & Resep — merah jika rugi)',
         },
         list: {
           title: 'Peringatan ED & Stok Kritis',
@@ -373,9 +390,9 @@
                   borderRadius: 6,
                 },
                 {
-                  label: 'Laba Kotor',
+                  label: 'Laba / Rugi Kotor',
                   data: recent.length > 0 ? recent.map((s) => Number(s.profit || 0)) : [0],
-                  backgroundColor: '#34d399',
+                  backgroundColor: recent.length > 0 ? recent.map((s) => (Number(s.profit || 0) < 0 ? '#f43f5e' : '#34d399')) : ['#34d399'],
                   borderRadius: 6,
                 },
               ],
@@ -414,11 +431,38 @@
           return true;
         });
 
-        const subtotal = CART.reduce((s, it) => s + it.qty * it.price, 0);
-        const embalase = FORM_STATE.mode === 'resep' ? Math.max(0, Number(FORM_STATE.embalase || 0)) : 0;
-        const discount = Math.max(0, Math.min(subtotal + embalase, Number(FORM_STATE.discount || 0)));
-        const grandTotal = Math.max(0, subtotal + embalase - discount);
-        const cashChange = Math.max(0, Number(FORM_STATE.cash_received || 0) - grandTotal);
+        const matchedMember = global.EnterpriseSuite && FORM_STATE.patient_wa
+          ? global.EnterpriseSuite.findMemberByPhone(tenant, FORM_STATE.patient_wa)
+          : null;
+        const loyaltyCfg = global.EnterpriseSuite
+          ? global.EnterpriseSuite.getLoyaltyConfig(tenant)
+          : { earnPerRp: 10000, pointValueRp: 500 };
+
+        const calcTotals = () => {
+          let subtotal = 0;
+          let totalCost = 0;
+          CART.forEach((it) => {
+            const pr = global.EnterpriseSuite
+              ? global.EnterpriseSuite.getEffectiveUnitPrice(it, it.qty)
+              : { unitPrice: Number(it.price || 0), isWholesale: false };
+            subtotal += it.qty * pr.unitPrice;
+            totalCost += it.qty * Number(it.cost || 0);
+          });
+          const embalase = FORM_STATE.mode === 'resep' ? Math.max(0, Number(FORM_STATE.embalase || 0)) : 0;
+          const manualDisc = Math.max(0, Math.min(subtotal + embalase, Number(FORM_STATE.discount || 0)));
+          const afterManual = Math.max(0, subtotal + embalase - manualDisc);
+          const availPts = matchedMember ? Number(matchedMember.points || 0) : 0;
+          const maxPts = Math.min(availPts, Math.floor(afterManual / loyaltyCfg.pointValueRp));
+          const redeemedPts = FORM_STATE.redeem_points && maxPts > 0 ? maxPts : 0;
+          const pointsDisc = redeemedPts * loyaltyCfg.pointValueRp;
+          const discount = manualDisc + pointsDisc;
+          const grandTotal = Math.max(0, subtotal + embalase - discount);
+          const estProfit = grandTotal - totalCost;
+          const cashVal = Number(FORM_STATE.cash_received || 0);
+          const cashDiff = cashVal - grandTotal;
+          return { subtotal, totalCost, embalase, manualDisc, redeemedPts, pointsDisc, discount, grandTotal, estProfit, cashVal, cashDiff };
+        };
+        const { subtotal, totalCost, embalase, redeemedPts, pointsDisc, discount, grandTotal, estProfit, cashVal, cashDiff } = calcTotals();
 
         container.innerHTML = `
           <div class="space-y-5">
@@ -548,22 +592,39 @@
 
                 <!-- Ringkasan & Metode Bayar -->
                 <div class="space-y-2.5 text-xs">
+                  ${
+                    matchedMember && Number(matchedMember.points || 0) > 0
+                      ? `<label class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-2 cursor-pointer">
+                          <span class="flex items-center gap-1.5 font-semibold text-emerald-800">
+                            <input type="checkbox" id="apt-redeem-pts" ${FORM_STATE.redeem_points ? 'checked' : ''} class="rounded border-emerald-400" />
+                            Tukar Poin Member (${matchedMember.points} pt)
+                          </span>
+                          <span class="font-mono font-bold text-emerald-700">${FORM_STATE.redeem_points ? '-' + formatRp(pointsDisc) : formatRp(matchedMember.points * loyaltyCfg.pointValueRp)}</span>
+                        </label>`
+                      : ''
+                  }
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-slate-600">Diskon (Rp)</span>
                     <input type="number" id="apt-discount" min="0" step="500" value="${Number(FORM_STATE.discount || 0)}" class="w-32 px-2.5 py-1.5 rounded-lg border border-slate-200 text-right font-mono text-xs" />
                   </div>
                   <div class="flex items-center justify-between font-bold text-base text-slate-900 pt-2 border-t border-slate-200">
                     <span>Total Bayar</span>
-                    <span class="font-mono text-teal-700 tabular-nums">${formatRp(grandTotal)}</span>
+                    <span id="apt-total-display" class="font-mono text-teal-700 tabular-nums">${formatRp(grandTotal)}</span>
+                  </div>
+                  <div id="apt-profit-row" class="${CART.length === 0 ? 'hidden ' : ''}flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg ${estProfit < 0 ? 'bg-rose-50 border border-rose-200 text-rose-700 font-bold' : 'bg-emerald-50/70 border border-emerald-200 text-emerald-700 font-semibold'}">
+                    <span id="apt-profit-label">${estProfit < 0 ? 'Peringatan: Transaksi Rugi (Minus)' : 'Estimasi Laba Transaksi'}</span>
+                    <span id="apt-profit-display" class="font-mono tabular-nums">${formatSignedRp(estProfit)}</span>
                   </div>
 
-                  <div class="grid grid-cols-3 gap-2 pt-1">
-                    ${['Tunai', 'QRIS', 'Transfer']
+                  <div class="grid grid-cols-4 gap-1.5 pt-1">
+                    ${['Tunai', 'QRIS', 'Transfer', 'Kasbon']
                       .map(
                         (m) => `
-                      <button type="button" data-apt-method="${m}" class="py-2 px-2 rounded-lg text-xs font-bold border transition-colors ${
+                      <button type="button" data-apt-method="${m}" class="py-2 px-1.5 rounded-lg text-xs font-bold border transition-colors ${
                         FORM_STATE.payment_method === m
-                          ? 'bg-slate-900 text-white border-slate-900'
+                          ? m === 'Kasbon'
+                            ? 'bg-amber-600 text-white border-amber-600'
+                            : 'bg-slate-900 text-white border-slate-900'
                           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                       }">${m}</button>`
                       )
@@ -575,18 +636,27 @@
                       ? `
                     <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-lg p-2.5 border border-slate-200">
                       <label class="text-slate-600 font-semibold">Uang Diterima</label>
-                      <input type="number" id="apt-cash-received" min="0" step="1000" value="${Number(FORM_STATE.cash_received || grandTotal)}" class="w-36 px-2.5 py-1.5 rounded border border-slate-200 bg-white text-right font-mono font-bold text-xs" />
+                      <input type="number" id="apt-cash-received" min="0" step="1000" value="${Number(FORM_STATE.cash_received || 0) || ''}" placeholder="${grandTotal}" class="w-36 px-2.5 py-1.5 rounded border border-slate-200 bg-white text-right font-mono font-bold text-xs" />
                     </div>
-                    <div class="flex justify-between text-xs font-semibold text-emerald-700 px-1">
-                      <span>Kembalian</span>
-                      <span class="font-mono tabular-nums">${formatRp(cashChange)}</span>
+                    <div id="apt-change-row" class="flex justify-between text-xs font-semibold px-1 ${cashVal > 0 && cashDiff < 0 ? 'text-rose-600' : 'text-emerald-700'}">
+                      <span id="apt-change-label">${cashVal > 0 && cashDiff < 0 ? 'Kurang Bayar' : 'Kembalian'}</span>
+                      <span id="apt-change-display" class="font-mono tabular-nums">${cashVal > 0 && cashDiff < 0 ? formatRp(cashDiff) : formatRp(Math.max(0, cashDiff))}</span>
+                    </div>`
+                      : FORM_STATE.payment_method === 'Kasbon'
+                      ? `
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <label class="font-semibold text-amber-900">Jatuh Tempo Kasbon</label>
+                        <input type="date" id="apt-due-date" value="${escapeHtml(FORM_STATE.due_date || offsetDateISO(14))}" class="px-2 py-1 rounded border border-amber-300 bg-white font-mono text-xs" />
+                      </div>
+                      <p class="text-[11px] text-amber-800">Isi Nama Pasien &amp; No. WA di atas. Masuk otomatis ke Buku Kasbon.</p>
                     </div>`
                       : ''
                   }
 
                   <button type="button" id="apt-checkout-btn" ${CART.length === 0 || readOnly ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-teal-700 text-white font-display font-bold text-sm hover:bg-teal-800 disabled:opacity-45 transition-colors flex items-center justify-center gap-2">
-                    <i data-lucide="${FORM_STATE.payment_method === 'QRIS' ? 'qr-code' : 'check-circle-2'}" class="w-4 h-4"></i>
-                    ${FORM_STATE.payment_method === 'QRIS' ? 'Tampilkan QRIS Dinamis &amp; Bayar' : 'Selesaikan &amp; Cetak Struk'}
+                    <i data-lucide="${FORM_STATE.payment_method === 'QRIS' ? 'qr-code' : FORM_STATE.payment_method === 'Kasbon' ? 'hand-coins' : 'check-circle-2'}" class="w-4 h-4"></i>
+                    ${FORM_STATE.payment_method === 'QRIS' ? 'Tampilkan QRIS Dinamis &amp; Bayar' : FORM_STATE.payment_method === 'Kasbon' ? 'Simpan Kasbon &amp; Cetak Nota' : 'Selesaikan &amp; Cetak Struk'}
                   </button>
                 </div>
               </div>
@@ -642,6 +712,8 @@
                 unit: med.unit,
                 cost: Number(med.cost || 0),
                 price: Number(med.price || 0),
+                wholesale_min_qty: Number(med.wholesale_min_qty || 0),
+                wholesale_price: Number(med.wholesale_price || 0),
                 qty: 1,
                 dosage: med.default_dosage || '',
               });
@@ -681,12 +753,39 @@
           });
         });
 
+        const updateLiveSummary = () => {
+          const live = calcTotals();
+          const totEl = document.getElementById('apt-total-display');
+          if (totEl) totEl.textContent = formatRp(live.grandTotal);
+          const prRow = document.getElementById('apt-profit-row');
+          const prLbl = document.getElementById('apt-profit-label');
+          const prVal = document.getElementById('apt-profit-display');
+          if (prRow && prLbl && prVal) {
+            prRow.className = `${CART.length === 0 ? 'hidden ' : ''}flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg ${
+              live.estProfit < 0
+                ? 'bg-rose-50 border border-rose-200 text-rose-700 font-bold'
+                : 'bg-emerald-50/70 border border-emerald-200 text-emerald-700 font-semibold'
+            }`;
+            prLbl.textContent = live.estProfit < 0 ? 'Peringatan: Transaksi Rugi (Minus)' : 'Estimasi Laba Transaksi';
+            prVal.textContent = formatSignedRp(live.estProfit);
+          }
+          const chRow = document.getElementById('apt-change-row');
+          const chLbl = document.getElementById('apt-change-label');
+          const chVal = document.getElementById('apt-change-display');
+          if (chRow && chLbl && chVal) {
+            const isShort = live.cashVal > 0 && live.cashDiff < 0;
+            chRow.className = `flex justify-between text-xs font-semibold px-1 ${isShort ? 'text-rose-600' : 'text-emerald-700'}`;
+            chLbl.textContent = isShort ? 'Kurang Bayar' : 'Kembalian';
+            chVal.textContent = isShort ? formatRp(live.cashDiff) : formatRp(Math.max(0, live.cashDiff));
+          }
+        };
+
         const bindField = (id, key, numeric) => {
           const el = document.getElementById(id);
           if (!el) return;
           el.addEventListener('input', (e) => {
-            FORM_STATE[key] = numeric ? Number(e.target.value || 0) : e.target.value;
-            if (numeric) draw();
+            FORM_STATE[key] = numeric ? safeNonNegInt(e.target.value, 1000000000) : e.target.value;
+            if (numeric) updateLiveSummary();
           });
         };
         bindField('apt-patient-name', 'patient_name', false);
@@ -696,6 +795,26 @@
         bindField('apt-embalase', 'embalase', true);
         bindField('apt-discount', 'discount', true);
         bindField('apt-cash-received', 'cash_received', true);
+
+        const waField = document.getElementById('apt-patient-wa');
+        if (waField) {
+          waField.addEventListener('change', () => {
+            draw();
+          });
+        }
+        const redeemBox = document.getElementById('apt-redeem-pts');
+        if (redeemBox) {
+          redeemBox.addEventListener('change', () => {
+            FORM_STATE.redeem_points = redeemBox.checked;
+            draw();
+          });
+        }
+        const dueBox = document.getElementById('apt-due-date');
+        if (dueBox) {
+          dueBox.addEventListener('change', () => {
+            FORM_STATE.due_date = dueBox.value;
+          });
+        }
 
         container.querySelectorAll('[data-apt-method]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -708,6 +827,9 @@
         if (clearBtn) {
           clearBtn.addEventListener('click', () => {
             CART.length = 0;
+            FORM_STATE.discount = 0;
+            FORM_STATE.cash_received = 0;
+            FORM_STATE.redeem_points = false;
             draw();
           });
         }
@@ -715,10 +837,28 @@
         const checkoutBtn = document.getElementById('apt-checkout-btn');
         if (checkoutBtn) {
           checkoutBtn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin melakukan transaksi.', 'error');
+              return;
+            }
             if (CART.length === 0) return;
+            const live = calcTotals();
+            if (FORM_STATE.payment_method === 'Kasbon' && !String(FORM_STATE.patient_name || '').trim()) {
+              UI.toast('Isi Nama Pasien / Pembeli untuk mencatat transaksi Kasbon.', 'error');
+              return;
+            }
+            if (FORM_STATE.payment_method === 'Tunai') {
+              const cashEl = document.getElementById('apt-cash-received');
+              const enteredCash = cashEl ? safeNonNegInt(cashEl.value, 1000000000) : Number(FORM_STATE.cash_received || 0);
+              if (enteredCash > 0 && enteredCash < live.grandTotal) {
+                UI.toast(`Uang diterima (${formatRp(enteredCash)}) kurang ${formatRp(live.grandTotal - enteredCash)} dari total bayar.`, 'error');
+                return;
+              }
+              FORM_STATE.cash_received = enteredCash || live.grandTotal;
+            }
             const finalize = () => {
+              const fresh = calcTotals();
               const receiptNo = 'APT-' + String((tenant.data.sales || []).length + 1).padStart(4, '0');
-              const totalCost = CART.reduce((s, it) => s + it.qty * it.cost, 0);
               const tx = {
                 id: 'apt-tx-' + Date.now(),
                 receipt_no: receiptNo,
@@ -728,14 +868,25 @@
                 patient_wa: String(FORM_STATE.patient_wa || '').trim(),
                 doctor_name: String(FORM_STATE.doctor_name || '').trim(),
                 recipe_no: String(FORM_STATE.recipe_no || '').trim(),
-                items: CART.map((it) => ({ ...it })),
-                subtotal,
-                embalase,
-                discount,
-                total: grandTotal,
-                profit: Math.max(0, grandTotal - totalCost),
+                items: CART.map((it) => {
+                  const pr = global.EnterpriseSuite ? global.EnterpriseSuite.getEffectiveUnitPrice(it, it.qty) : { unitPrice: it.price };
+                  return { ...it, price: pr.unitPrice };
+                }),
+                subtotal: fresh.subtotal,
+                cost_total: fresh.totalCost,
+                embalase: fresh.embalase,
+                discount: fresh.discount,
+                points_discount: fresh.pointsDisc,
+                redeemed_points: fresh.redeemedPts,
+                total: fresh.grandTotal,
+                profit: fresh.grandTotal - fresh.totalCost,
                 method: FORM_STATE.payment_method,
-                cash_received: FORM_STATE.payment_method === 'Tunai' ? Math.max(grandTotal, Number(FORM_STATE.cash_received || grandTotal)) : grandTotal,
+                cash_received:
+                  FORM_STATE.payment_method === 'Tunai'
+                    ? Math.max(fresh.grandTotal, Number(FORM_STATE.cash_received || fresh.grandTotal))
+                    : FORM_STATE.payment_method === 'Kasbon'
+                    ? 0
+                    : fresh.grandTotal,
               };
 
               API.updateTenant(tenant.id, (t) => {
@@ -747,18 +898,55 @@
                 });
               });
 
-              API.addCashflow(tenant.id, {
-                date: tx.date,
-                type: 'in',
-                category: tx.tx_mode === 'resep' ? 'Tebus Resep Apotek' : 'Penjualan Obat Apotek',
-                description: `Nota ${tx.receipt_no}${tx.patient_name ? ' - ' + tx.patient_name : ''} (${tx.method})`,
-                amount: tx.total,
-                ref: tx.receipt_no,
-              });
+              if (tx.method === 'Kasbon' && global.EnterpriseSuite) {
+                global.EnterpriseSuite.addDebtEntry(tenant.id, {
+                  kind: 'piutang',
+                  party_name: tx.patient_name || 'Pasien Kasbon',
+                  party_wa: tx.patient_wa,
+                  amount: tx.total,
+                  due_date: FORM_STATE.due_date || offsetDateISO(14),
+                  ref: tx.receipt_no,
+                  notes: tx.tx_mode === 'resep' ? 'Tebus Resep Tempo' : 'Pembelian Obat Tempo',
+                });
+              } else {
+                API.addCashflow(tenant.id, {
+                  date: tx.date,
+                  type: 'in',
+                  category: tx.tx_mode === 'resep' ? 'Tebus Resep Apotek' : 'Penjualan Obat Apotek',
+                  description: `Nota ${tx.receipt_no}${tx.patient_name ? ' - ' + tx.patient_name : ''} (${tx.method})${tx.profit < 0 ? ' [Rugi ' + formatRp(tx.profit) + ']' : ''}`,
+                  amount: tx.total,
+                  ref: tx.receipt_no,
+                });
+              }
+
+              if (tx.patient_wa && global.EnterpriseSuite) {
+                global.EnterpriseSuite.recordMemberTransaction(tenant.id, {
+                  phone: tx.patient_wa,
+                  name: tx.patient_name || 'Pasien Apotek',
+                  spentAmount: tx.total,
+                  redeemedPoints: fresh.redeemedPts,
+                });
+              }
+
+              if (tx.profit < 0 && global.EnterpriseSuite) {
+                global.EnterpriseSuite.logAudit(tenant.id, {
+                  category: 'Penjualan Rugi',
+                  action: `Transaksi Apotek Rugi ${tx.receipt_no}`,
+                  detail: `Omzet ${formatRp(tx.total)} vs Modal ${formatRp(tx.cost_total)} · Rugi ${formatRp(tx.profit)}`,
+                  severity: 'high',
+                });
+              }
 
               const latestTenant = API.getTenant(tenant.id);
               resetApotekDraft(tenant.id);
-              UI.toast(`Transaksi ${tx.receipt_no} berhasil disimpan!`, 'success');
+              UI.toast(
+                tx.method === 'Kasbon'
+                  ? `Kasbon ${tx.receipt_no} tercatat di Buku Kasbon & stok obat dipotong.`
+                  : tx.profit < 0
+                  ? `Transaksi ${tx.receipt_no} tersimpan dengan catatan RUGI ${formatRp(tx.profit)}.`
+                  : `Transaksi ${tx.receipt_no} berhasil disimpan!`,
+                tx.profit < 0 ? 'warning' : 'success'
+              );
               if (onRefresh) onRefresh();
 
               const htmlMap = buildApotekReceiptHtml(latestTenant, tx);
@@ -773,7 +961,7 @@
             if (FORM_STATE.payment_method === 'QRIS') {
               UI.openQrisModal({
                 tenant,
-                amount: grandTotal,
+                amount: live.grandTotal,
                 title: 'Pembayaran QRIS Dinamis Apotek',
                 subtitle: `${CART.length} item obat · 0% potongan langsung ke rekening apotek`,
                 onConfirmPaid: () => {
@@ -905,6 +1093,10 @@
         const addBtn = document.getElementById('apt-add-med-btn');
         if (addBtn) {
           addBtn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin menambah obat.', 'error');
+              return;
+            }
             UI.openModal(`
               <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
                 <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -951,6 +1143,14 @@
                       <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Kedaluwarsa (ED)</label>
                       <input type="date" name="exp_date" required value="${offsetDateISO(365)}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
                     </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Min. Qty Grosir (Opsional)</label>
+                      <input type="number" name="wholesale_min_qty" min="0" value="0" placeholder="cth: 10" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Grosir (Rp)</label>
+                      <input type="number" name="wholesale_price" min="0" value="0" placeholder="cth: 7500" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
+                    </div>
                     <div class="sm:col-span-2">
                       <label class="block text-xs font-semibold text-slate-600 mb-1">Aturan Pakai Default (Opsional)</label>
                       <input type="text" name="default_dosage" placeholder="3x1 kaplet sesudah makan" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
@@ -966,6 +1166,10 @@
 
             document.getElementById('apt-med-form').addEventListener('submit', (e) => {
               e.preventDefault();
+              if (readOnly) {
+                UI.toast('Mode hanya-baca: Anda tidak memiliki izin menambah obat.', 'error');
+                return;
+              }
               const fd = new FormData(e.target);
               API.updateTenant(tenant.id, (t) => {
                 t.data.medicines = t.data.medicines || [];
@@ -975,9 +1179,11 @@
                   name: String(fd.get('name') || '').trim(),
                   category: String(fd.get('category') || APOTEK_CATEGORIES[0]),
                   unit: String(fd.get('unit') || 'strip').trim(),
-                  cost: Number(fd.get('cost') || 0),
-                  price: Number(fd.get('price') || 0),
-                  stock: Number(fd.get('stock') || 0),
+                  cost: safeNonNegInt(fd.get('cost'), 1000000000),
+                  price: safeNonNegInt(fd.get('price'), 1000000000),
+                  wholesale_min_qty: safeNonNegInt(fd.get('wholesale_min_qty'), 100000),
+                  wholesale_price: safeNonNegInt(fd.get('wholesale_price'), 1000000000),
+                  stock: safeNonNegInt(fd.get('stock'), 10000000),
                   batch_no: String(fd.get('batch_no') || '').trim(),
                   exp_date: String(fd.get('exp_date') || ''),
                   default_dosage: String(fd.get('default_dosage') || '').trim(),
@@ -992,6 +1198,10 @@
 
         container.querySelectorAll('[data-apt-restock]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin mengubah stok.', 'error');
+              return;
+            }
             const med = medicines.find((m) => m.id === btn.getAttribute('data-apt-restock'));
             if (!med) return;
             UI.openModal(`
@@ -1024,8 +1234,9 @@
 
             document.getElementById('apt-restock-form').addEventListener('submit', (e) => {
               e.preventDefault();
+              if (readOnly) return;
               const fd = new FormData(e.target);
-              const addQty = Math.max(1, Number(fd.get('qty') || 0));
+              const addQty = Math.max(1, safeNonNegInt(fd.get('qty'), 1000000));
               API.updateTenant(tenant.id, (t) => {
                 const target = (t.data.medicines || []).find((x) => x.id === med.id);
                 if (target) {
@@ -1043,6 +1254,10 @@
 
         container.querySelectorAll('[data-apt-del-med]').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin menghapus obat.', 'error');
+              return;
+            }
             const id = btn.getAttribute('data-apt-del-med');
             API.updateTenant(tenant.id, (t) => {
               t.data.medicines = (t.data.medicines || []).filter((m) => m.id !== id);
@@ -1056,7 +1271,7 @@
       draw();
     },
 
-    renderRiwayatView(container, tenant) {
+    renderRiwayatView(container, tenant, { readOnly = false, onRefresh } = {}) {
       const sales = tenant.data.sales || [];
       let modeFilter = 'all';
 
@@ -1067,7 +1282,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 class="font-display font-bold text-xl text-slate-900">Riwayat Penjualan &amp; Tebus Resep</h1>
-                <p class="text-sm text-slate-500">Cetak ulang struk thermal 58mm, salinan resep A5, atau kirim aturan pakai via WhatsApp.</p>
+                <p class="text-sm text-slate-500">Cetak ulang struk thermal 58mm, salinan resep A5, kirim aturan pakai WA, atau proses Retur/Void (stok kembali otomatis).</p>
               </div>
               <div class="inline-flex p-1 bg-slate-100 rounded-lg text-xs">
                 ${[
@@ -1094,20 +1309,28 @@
                       <th class="py-3.5 px-4">Pasien &amp; Jenis</th>
                       <th class="py-3.5 px-4">Item Obat</th>
                       <th class="py-3.5 px-4 text-right">Total</th>
+                      <th class="py-3.5 px-4 text-right">Laba / Rugi</th>
                       <th class="py-3.5 px-4 text-right">Aksi</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100">
                     ${
                       list.length === 0
-                        ? `<tr><td colspan="5" class="py-10 text-center text-slate-500 text-sm">Belum ada riwayat transaksi penjualan.</td></tr>`
+                        ? `<tr><td colspan="6" class="py-10 text-center text-slate-500 text-sm">Belum ada riwayat transaksi penjualan.</td></tr>`
                         : list
-                            .map(
-                              (tx) => `
-                            <tr class="hover:bg-slate-50/70">
+                            .map((tx) => {
+                              const prof = Number(tx.profit || 0);
+                              const isLoss = !tx.voided && prof < 0;
+                              const isVoid = Boolean(tx.voided);
+                              return `
+                            <tr class="${isVoid ? 'bg-slate-100/70 opacity-75' : isLoss ? 'bg-rose-50/40 hover:bg-rose-50/70' : 'hover:bg-slate-50/70'}">
                               <td class="py-3 px-4">
-                                <div class="font-mono font-bold text-slate-900">${escapeHtml(tx.receipt_no)}</div>
+                                <div class="font-mono font-bold text-slate-900 ${isVoid ? 'line-through text-slate-500' : ''}">
+                                  ${escapeHtml(tx.receipt_no)}
+                                  ${isVoid ? '<span class="ml-1 text-[10px] font-sans font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 no-underline inline-block">VOID / RETUR</span>' : ''}
+                                </div>
                                 <div class="text-xs text-slate-500">${formatDateID(tx.date)} · ${escapeHtml(tx.method)}</div>
+                                ${isVoid && tx.void_reason ? `<div class="text-[11px] text-rose-600 mt-0.5">Alasan: ${escapeHtml(tx.void_reason)}</div>` : ''}
                               </td>
                               <td class="py-3 px-4">
                                 <div class="font-semibold text-slate-900">${escapeHtml(tx.patient_name || 'Pembeli Umum')}</div>
@@ -1116,7 +1339,10 @@
                               <td class="py-3 px-4 text-xs text-slate-600">
                                 ${(tx.items || []).map((i) => `${escapeHtml(i.name)} (${i.qty})`).join(', ')}
                               </td>
-                              <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 tabular-nums">${formatRp(tx.total)}</td>
+                              <td class="py-3 px-4 text-right font-mono font-bold tabular-nums whitespace-nowrap ${isVoid ? 'line-through text-slate-400' : 'text-slate-900'}">${formatRp(tx.total)}</td>
+                              <td class="py-3 px-4 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${isVoid ? 'text-slate-400 line-through' : isLoss ? 'text-rose-600' : 'text-emerald-700'}">
+                                ${isVoid ? 'Rp 0' : formatSignedRp(prof)}${isLoss ? '<span class="ml-1 text-[10px] font-sans font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Rugi</span>' : ''}
+                              </td>
                               <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
                                 <button type="button" data-apt-print="${tx.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">
                                   <i data-lucide="printer" class="w-3.5 h-3.5"></i> Struk
@@ -1124,9 +1350,16 @@
                                 <button type="button" data-apt-wa="${tx.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100">
                                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA
                                 </button>
+                                ${
+                                  !isVoid && !readOnly
+                                    ? `<button type="button" data-apt-void="${tx.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Retur
+                                      </button>`
+                                    : ''
+                                }
                               </td>
-                            </tr>`
-                            )
+                            </tr>`;
+                            })
                             .join('')
                     }
                   </tbody>
@@ -1168,6 +1401,28 @@
               title: `Kirim Struk & Aturan Pakai (${tx.receipt_no})`,
               message: buildApotekWaMessage(tenant, tx),
             });
+          });
+        });
+
+        container.querySelectorAll('[data-apt-void]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (readOnly) {
+              UI.toast('Mode hanya-baca: Anda tidak memiliki izin retur transaksi.', 'error');
+              return;
+            }
+            const tx = sales.find((s) => s.id === btn.getAttribute('data-apt-void'));
+            if (!tx || tx.voided) return;
+            if (window.EnterpriseSuite && typeof window.EnterpriseSuite.openVoidModal === 'function') {
+              window.EnterpriseSuite.openVoidModal(tenant.id, {
+                sourceType: 'apotek',
+                recordId: tx.id,
+                refNo: tx.receipt_no,
+                amount: tx.total,
+                onDone: () => {
+                  if (onRefresh) onRefresh();
+                },
+              });
+            }
           });
         });
       };

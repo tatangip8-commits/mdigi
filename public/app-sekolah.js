@@ -158,9 +158,19 @@
             ]
           : [],
         kpis: [
-          { label: 'Saldo Kas Operasional', value: formatRp(saldoKas), sub: `Masuk ${formatRp(totalKasIn)} · Keluar ${formatRp(totalKasOut)}`, tone: 'neutral' },
+          {
+            label: saldoKas < 0 ? 'Saldo Kas Operasional (Minus)' : 'Saldo Kas Operasional',
+            value: formatRp(saldoKas),
+            sub: `${saldoKas < 0 ? 'DEFISIT / MINUS · ' : ''}Masuk ${formatRp(totalKasIn)} · Keluar ${formatRp(totalKasOut)}`,
+            tone: saldoKas < 0 ? 'rose' : 'neutral',
+          },
           { label: 'Dana Tabungan Siswa', value: formatRp(totalTabungan), sub: `Terpisah (${students.length} siswa)`, tone: 'cyan' },
-          { label: 'Surplus / Defisit Bln Ini', value: `${surplusBulanIni >= 0 ? '+' : ''}${formatRp(surplusBulanIni)}`, sub: surplusBulanIni >= 0 ? 'Kas surplus' : 'Pengeluaran lebih besar', tone: surplusBulanIni >= 0 ? 'emerald' : 'rose' },
+          {
+            label: surplusBulanIni < 0 ? 'Defisit / Rugi Bln Ini (Minus)' : 'Surplus / Defisit Bln Ini',
+            value: formatSignedRp(surplusBulanIni),
+            sub: surplusBulanIni >= 0 ? 'Kas surplus (untung)' : 'Pengeluaran lebih besar (minus)',
+            tone: surplusBulanIni >= 0 ? 'emerald' : 'rose',
+          },
           { label: 'Total Tunggakan SPP', value: formatRp(totalTunggakan), metaRight: `${pctLunas}% Lunas`, progressPct: pctLunas, sub: `${unpaidBills.length} tagihan aktif`, tone: totalTunggakan > 0 ? 'rose' : 'emerald' },
         ],
         chart: {

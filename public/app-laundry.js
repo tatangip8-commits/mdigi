@@ -269,11 +269,14 @@
 
     /* ---------------- 1. DASHBOARD LAUNDRY ---------------- */
     renderDashboard(container, tenant, { isOperator }) {
-      const orders = tenant.data.orders || [];
+      const orders = (tenant.data.orders || []).filter((o) => !o.voided);
       const today = todayISO();
       const thisMonth = currentMonthISO();
 
       const omzetBulan = orders.filter((o) => (o.date || '').startsWith(thisMonth)).reduce((s, o) => s + Number(o.total), 0);
+      const monthCashIn = (tenant.cashflow || []).filter((c) => c.type === 'in' && (c.date || '').startsWith(thisMonth)).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const monthCashOut = (tenant.cashflow || []).filter((c) => c.type === 'out' && (c.date || '').startsWith(thisMonth)).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const monthNetCash = monthCashIn - monthCashOut;
       const ordersToday = orders.filter((o) => o.date === today);
       const totalKgToday = ordersToday.reduce(
         (s, o) => s + (o.items || []).filter((i) => i.unit === 'kg').reduce((k, i) => k + Number(i.qty || 0), 0),
@@ -328,8 +331,13 @@
             ]
           : [],
         kpis: [
-          { label: 'Omzet Bulan Ini', value: formatRp(omzetBulan), sub: `${orders.length} nota cucian`, tone: 'neutral' },
-          { label: 'Cucian Masuk Hari Ini', value: `${totalKgToday.toFixed(1)} kg`, sub: `${ordersToday.length} nota (${formatDateID(today)})`, tone: 'cyan' },
+          { label: 'Omzet Bulan Ini', value: formatRp(omzetBulan), sub: `${orders.length} nota · ${totalKgToday.toFixed(1)} kg hari ini`, tone: 'neutral' },
+          {
+            label: monthNetCash < 0 ? 'Rugi Kas Bulan Ini (Minus)' : 'Laba Kas Bulan Ini',
+            value: formatSignedRp(monthNetCash),
+            sub: `Masuk ${formatRp(monthCashIn)} · Keluar ${formatRp(monthCashOut)}`,
+            tone: monthNetCash < 0 ? 'rose' : 'emerald',
+          },
           { label: 'Piutang Belum Lunas', value: formatRp(totalPiutang), sub: `${unpaidOrdersCount} nota menunggu lunas`, tone: totalPiutang > 0 ? 'amber' : 'emerald' },
           { label: 'Cucian Siap Diambil', value: `${readyCount} Nota`, sub: `${activeOrders.length} total dalam proses`, tone: readyCount > 0 ? 'emerald' : 'neutral' },
         ],
@@ -572,9 +580,13 @@
                     </label>
                   </div>
 
-                  <div id="lnd-dp-wrap" class="${curPayMode === 'dp' ? '' : 'hidden'}">
+                  <div id="lnd-dp-wrap" class="${curPayMode === 'dp' ? '' : 'hidden'} space-y-1.5">
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal DP Dibayar (Rp)</label>
                     <input type="number" name="dp_amount" id="lnd-dp-input" min="0" max="${grandTotal}" value="${Math.round(grandTotal / 2)}" ${curPayMode !== 'dp' ? 'disabled' : ''} class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono" />
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
+                      <span>Dibayar DP: <strong id="lnd-dp-paid" class="font-mono text-emerald-700">${formatRp(Math.round(grandTotal / 2))}</strong></span>
+                      <span>Sisa Tagihan: <strong id="lnd-dp-remaining" class="font-mono text-amber-700">${formatRp(Math.max(0, grandTotal - Math.round(grandTotal / 2)))}</strong></span>
+                    </div>
                   </div>
 
                   <div id="lnd-method-wrap" class="${curPayMode === 'nanti' ? 'hidden' : ''}">
@@ -630,12 +642,27 @@
         const dpWrap = document.getElementById('lnd-dp-wrap');
         const dpInput = document.getElementById('lnd-dp-input');
         const methodWrap = document.getElementById('lnd-method-wrap');
+        const updateLaundryDpPreview = () => {
+          if (!dpInput) return;
+          const rawDp = Number.isFinite(Number(dpInput.value)) ? Math.round(Number(dpInput.value)) : 0;
+          const clamped = Math.min(grandTotal, Math.max(0, rawDp));
+          const rem = Math.max(0, grandTotal - clamped);
+          const paidEl = document.getElementById('lnd-dp-paid');
+          const remEl = document.getElementById('lnd-dp-remaining');
+          if (paidEl) paidEl.textContent = formatRp(clamped);
+          if (remEl) remEl.textContent = formatRp(rem);
+        };
+        if (dpInput) {
+          dpInput.addEventListener('input', updateLaundryDpPreview);
+          updateLaundryDpPreview();
+        }
         container.querySelectorAll('input[name="pay_mode"]').forEach((r) => {
           r.addEventListener('change', () => {
             DRAFT_FORM_STATE.pay_mode = r.value;
             dpWrap.classList.toggle('hidden', r.value !== 'dp');
             if (dpInput) dpInput.disabled = r.value !== 'dp';
             methodWrap.classList.toggle('hidden', r.value === 'nanti');
+            if (r.value === 'dp') updateLaundryDpPreview();
           });
         });
 
@@ -779,30 +806,33 @@
                       .map((o) => {
                         const remaining = Math.max(0, Number(o.total) - Number(o.paid));
                         const isLunas = remaining <= 0;
+                        const isVoid = Boolean(o.voided);
                         const curIdx = LAUNDRY_STATUSES.indexOf(o.status);
                         const nextStatus = curIdx >= 0 && curIdx < LAUNDRY_STATUSES.length - 1 ? LAUNDRY_STATUSES[curIdx + 1] : null;
-                        const badgeClass =
-                          o.status === 'Selesai / Diambil'
-                            ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                            : o.status === 'Siap Diambil'
-                            ? 'text-amber-800 bg-amber-50 border-amber-300'
-                            : 'text-cyan-700 bg-cyan-50 border-cyan-200';
+                        const badgeClass = isVoid
+                          ? 'text-rose-700 bg-rose-50 border-rose-200'
+                          : o.status === 'Selesai / Diambil'
+                          ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                          : o.status === 'Siap Diambil'
+                          ? 'text-amber-800 bg-amber-50 border-amber-300'
+                          : 'text-cyan-700 bg-cyan-50 border-cyan-200';
 
                         return `
-                          <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between gap-4">
+                          <div class="bg-white rounded-xl border ${isVoid ? 'border-rose-200 bg-slate-50/70 opacity-75' : 'border-slate-200'} p-5 flex flex-col justify-between gap-4">
                             <div class="space-y-3">
                               <div class="flex items-start justify-between gap-3">
                                 <div>
                                   <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-mono text-xs font-bold text-cyan-700">${escapeHtml(o.order_no)}</span>
+                                    <span class="font-mono text-xs font-bold ${isVoid ? 'line-through text-slate-400' : 'text-cyan-700'}">${escapeHtml(o.order_no)}</span>
                                     <span class="text-slate-300">·</span>
                                     <span class="font-display font-bold text-base text-slate-900">${escapeHtml(o.customer_name)}</span>
                                   </div>
                                   <div class="text-xs text-slate-500 mt-0.5">
                                     Masuk ${formatDateID(o.date)} · Est. Selesai <strong class="text-slate-700">${formatDateID(o.est_date)}</strong> · Parfum ${escapeHtml(o.parfum || '-')}
                                   </div>
+                                  ${isVoid && o.void_reason ? `<div class="text-[11px] text-rose-600 mt-0.5">Alasan Batal: ${escapeHtml(o.void_reason)}</div>` : ''}
                                 </div>
-                                <span class="px-2.5 py-1 rounded-md border text-[11px] font-bold whitespace-nowrap shrink-0 ${badgeClass}">${escapeHtml(o.status)}</span>
+                                <span class="px-2.5 py-1 rounded-md border text-[11px] font-bold whitespace-nowrap shrink-0 ${badgeClass}">${isVoid ? 'VOID / BATAL' : escapeHtml(o.status)}</span>
                               </div>
 
                               <div class="rounded-lg bg-slate-50 border border-slate-100 p-3 space-y-1 text-xs">
@@ -818,7 +848,7 @@
                                 ${o.notes ? `<div class="text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">Catatan: ${escapeHtml(o.notes)}</div>` : ''}
                               </div>
 
-                              <div class="flex items-center justify-between text-xs pt-1">
+                              <div class="flex items-center justify-between text-xs pt-1 ${isVoid ? 'line-through text-slate-400' : ''}">
                                 <div>
                                   <span class="text-slate-500">Total:</span>
                                   <span class="font-mono font-bold text-slate-900 ml-1">${formatRp(o.total)}</span>
@@ -826,15 +856,15 @@
                                   <span class="text-slate-500">Dibayar:</span>
                                   <span class="font-mono font-semibold text-slate-700 ml-1">${formatRp(o.paid)}</span>
                                 </div>
-                                <div class="font-mono font-bold ${isLunas ? 'text-emerald-700' : 'text-amber-600'}">
-                                  ${isLunas ? 'LUNAS' : 'Sisa ' + formatRp(remaining)}
+                                <div class="font-mono font-bold ${isVoid ? 'text-rose-600' : isLunas ? 'text-emerald-700' : 'text-amber-600'}">
+                                  ${isVoid ? 'BATAL' : isLunas ? 'LUNAS' : 'Sisa ' + formatRp(remaining)}
                                 </div>
                               </div>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
                               ${
-                                nextStatus
+                                !isVoid && nextStatus
                                   ? `<button type="button" data-lnd-advance="${o.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">
                                       <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                                       ${escapeHtml(nextStatus)}
@@ -842,7 +872,7 @@
                                   : ''
                               }
                               ${
-                                !isLunas && !isOperator
+                                !isVoid && !isLunas && !isOperator
                                   ? `<button type="button" data-lnd-settle-cash="${o.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">
                                       <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Lunasi Tunai
                                     </button>
@@ -857,6 +887,13 @@
                               <button type="button" data-lnd-print="${o.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
                                 <i data-lucide="printer" class="w-3.5 h-3.5"></i> Nota
                               </button>
+                              ${
+                                !isVoid && !isOperator
+                                  ? `<button type="button" data-lnd-void="${o.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 whitespace-nowrap">
+                                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Retur
+                                    </button>`
+                                  : ''
+                              }
                             </div>
                           </div>
                         `;
@@ -981,6 +1018,25 @@
               waName: ord.customer_name,
               waSummary: buildLaundryWaMessage(tenant, ord, ord.status === 'Siap Diambil'),
             });
+          });
+        });
+
+        container.querySelectorAll('[data-lnd-void]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (isOperator) return;
+            const ord = orders.find((x) => x.id === btn.getAttribute('data-lnd-void'));
+            if (!ord || ord.voided) return;
+            if (window.EnterpriseSuite && typeof window.EnterpriseSuite.openVoidModal === 'function') {
+              window.EnterpriseSuite.openVoidModal(tenant.id, {
+                sourceType: 'laundry',
+                recordId: ord.id,
+                refNo: ord.order_no,
+                amount: Number(ord.paid || 0),
+                onDone: () => {
+                  if (onRefresh) onRefresh();
+                },
+              });
+            }
           });
         });
       };

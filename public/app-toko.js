@@ -17,6 +17,10 @@
     discount: 0,
     method: 'Tunai',
     cashReceived: 0,
+    memberPhone: '',
+    memberName: '',
+    redeemPoints: false,
+    dueDate: '',
   };
 
   function buildPosReceiptHtml(tenant, tx) {
@@ -94,11 +98,11 @@
       if (tab === 'dashboard') {
         this.renderDashboard(container, tenant, { onRefresh });
       } else if (tab === 'pos') {
-        this.renderPosView(container, tenant, { onRefresh });
+        this.renderPosView(container, tenant, { readOnly, onRefresh });
       } else if (tab === 'produk') {
-        this.renderProdukView(container, tenant, { onRefresh });
+        this.renderProdukView(container, tenant, { readOnly, onRefresh });
       } else if (tab === 'riwayat') {
-        this.renderRiwayatView(container, tenant);
+        this.renderRiwayatView(container, tenant, { readOnly, onRefresh });
       } else if (tab === 'aruskas') {
         UI.renderCashflowView(container, tenant, { readOnly, onMutate: onRefresh });
       } else if (tab === 'pengaturan') {
@@ -108,12 +112,13 @@
 
     renderDashboard(container, tenant, { onRefresh }) {
       const { products, transactions } = tenant.data;
+      const activeTransactions = (transactions || []).filter((tx) => !tx.voided);
       const today = todayISO();
 
-      const txToday = transactions.filter((tx) => tx.date === today);
+      const txToday = activeTransactions.filter((tx) => tx.date === today);
       const omzetHariIni = txToday.reduce((s, tx) => s + Number(tx.total), 0);
       const labaHariIni = txToday.reduce((s, tx) => s + Number(tx.profit || 0), 0);
-      const totalLabaAll = transactions.reduce((s, tx) => s + Number(tx.profit || 0), 0);
+      const totalLabaAll = activeTransactions.reduce((s, tx) => s + Number(tx.profit || 0), 0);
       const lowStockProducts = products.filter((p) => Number(p.stock) < 5);
 
       const outOfStockCount = products.filter((p) => Number(p.stock) <= 0).length;
@@ -150,19 +155,24 @@
         shortcuts: [
           { label: 'Kasir POS', sub: 'Scan & Cetak Struk', icon: 'shopping-cart', tab: 'pos', accent: 'bg-emerald-50 text-emerald-700' },
           { label: 'Stok Produk', sub: `${products.length} SKU`, icon: 'package', tab: 'produk', accent: 'bg-amber-50 text-amber-700' },
-          { label: 'Riwayat Struk', sub: `${transactions.length} transaksi`, icon: 'receipt', tab: 'riwayat', accent: 'bg-cyan-50 text-cyan-700' },
+          { label: 'Riwayat Struk', sub: `${activeTransactions.length} aktif`, icon: 'receipt', tab: 'riwayat', accent: 'bg-cyan-50 text-cyan-700' },
           { label: 'Arus Kas', sub: 'Laba & BKU', icon: 'wallet', tab: 'aruskas', accent: 'bg-slate-100 text-slate-700' },
         ],
         kpis: [
           { label: 'Omzet Hari Ini', value: formatRp(omzetHariIni), sub: `${txToday.length} struk selesai`, tone: 'neutral' },
-          { label: 'Laba Kotor Hari Ini', value: formatRp(labaHariIni), sub: `Total laba: ${formatRp(totalLabaAll)}`, tone: 'emerald' },
-          { label: 'Total Transaksi', value: `${transactions.length}`, sub: `${products.length} produk aktif`, tone: 'cyan' },
+          {
+            label: labaHariIni < 0 ? 'Rugi Kotor Hari Ini (Minus)' : 'Laba Kotor Hari Ini',
+            value: formatSignedRp(labaHariIni),
+            sub: `Akumulasi: ${formatSignedRp(totalLabaAll)}${totalLabaAll < 0 ? ' (Rugi)' : ''}`,
+            tone: labaHariIni < 0 ? 'rose' : 'emerald',
+          },
+          { label: 'Transaksi Aktif', value: `${activeTransactions.length}`, sub: `${products.length} produk aktif`, tone: 'cyan' },
           { label: 'Peringatan Stok', value: `${lowStockProducts.length} SKU`, sub: lowStockProducts.length > 0 ? 'Segera restok barang' : 'Semua stok aman', tone: lowStockProducts.length > 0 ? 'amber' : 'emerald' },
         ],
         chart: {
           id: 'toko-dash-chart',
-          title: 'Omzet & Laba Kotor Harian',
-          subtitle: 'Total penjualan kasir dibanding margin laba kotor',
+          title: 'Omzet & Laba / Rugi Kotor Harian',
+          subtitle: 'Total penjualan kasir dibanding margin laba/rugi (merah jika rugi)',
         },
         list: {
           title: 'Stok Menipis (< 5 pcs)',
@@ -177,19 +187,25 @@
       refreshIcons();
 
       const byDate = {};
-      transactions.forEach((tx) => {
+      activeTransactions.forEach((tx) => {
         if (!byDate[tx.date]) byDate[tx.date] = { sales: 0, profit: 0 };
         byDate[tx.date].sales += Number(tx.total);
         byDate[tx.date].profit += Number(tx.profit || 0);
       });
       const labels = Object.keys(byDate).sort();
+      const profitSeries = labels.length ? labels.map((d) => byDate[d].profit) : [0];
       ChartRegistry.register('toko-dash-chart', {
         type: 'bar',
         data: {
           labels: labels.length ? labels.map(formatDateID) : ['Belum ada penjualan'],
           datasets: [
             { label: 'Omzet Penjualan', data: labels.length ? labels.map((d) => byDate[d].sales) : [0], backgroundColor: '#0f172a', borderRadius: 6 },
-            { label: 'Laba Kotor', data: labels.length ? labels.map((d) => byDate[d].profit) : [0], backgroundColor: '#10b981', borderRadius: 6 },
+            {
+              label: 'Laba / Rugi Kotor',
+              data: profitSeries,
+              backgroundColor: profitSeries.map((v) => (v < 0 ? '#f43f5e' : '#10b981')),
+              borderRadius: 6,
+            },
           ],
         },
         options: {
@@ -220,7 +236,7 @@
       });
     },
 
-    renderPosView(container, tenant, { onRefresh }) {
+    renderPosView(container, tenant, { readOnly, onRefresh }) {
       const { products } = tenant.data;
       if (POS_CART_STATE.tenantId !== tenant.id) {
         POS_CART_STATE.tenantId = tenant.id;
@@ -228,6 +244,10 @@
         POS_CART_STATE.discount = 0;
         POS_CART_STATE.method = 'Tunai';
         POS_CART_STATE.cashReceived = 0;
+        POS_CART_STATE.memberPhone = '';
+        POS_CART_STATE.memberName = '';
+        POS_CART_STATE.redeemPoints = false;
+        POS_CART_STATE.dueDate = offsetDateISO(14);
       }
       const searchQ = (container.dataset.posSearch || '').toLowerCase();
       const catFilter = container.dataset.posCat || 'all';
@@ -243,14 +263,37 @@
 
       const cartDetailed = POS_CART_STATE.items.map((ci) => {
         const prod = products.find((p) => p.id === ci.product_id);
-        return { ci, prod };
+        const pricing = global.EnterpriseSuite
+          ? global.EnterpriseSuite.getEffectiveUnitPrice(prod, ci.qty)
+          : { unitPrice: Number(prod.price), basePrice: Number(prod.price), isWholesale: false, savedPerUnit: 0 };
+        return { ci, prod, pricing };
       });
-      const subtotal = cartDetailed.reduce((s, x) => s + x.ci.qty * Number(x.prod.price), 0);
-      const costTotal = cartDetailed.reduce((s, x) => s + x.ci.qty * Number(x.prod.cost), 0);
-      const discount = Math.min(subtotal, Math.max(0, Number(POS_CART_STATE.discount) || 0));
-      const grandTotal = Math.max(0, subtotal - discount);
-      const cashReceived = Number(POS_CART_STATE.cashReceived) || 0;
-      const change = Math.max(0, cashReceived - grandTotal);
+      const matchedMember = global.EnterpriseSuite && POS_CART_STATE.memberPhone
+        ? global.EnterpriseSuite.findMemberByPhone(tenant, POS_CART_STATE.memberPhone)
+        : null;
+      const loyaltyCfg = global.EnterpriseSuite
+        ? global.EnterpriseSuite.getLoyaltyConfig(tenant)
+        : { earnPerRp: 10000, pointValueRp: 500 };
+
+      const computePosTotals = () => {
+        const sub = cartDetailed.reduce((s, x) => s + x.ci.qty * Number(x.pricing.unitPrice), 0);
+        const wholesaleSaved = cartDetailed.reduce((s, x) => s + x.ci.qty * Number(x.pricing.savedPerUnit || 0), 0);
+        const cost = cartDetailed.reduce((s, x) => s + x.ci.qty * Number(x.prod.cost), 0);
+        const manualDisc = Math.min(sub, Math.max(0, Math.round(Number(POS_CART_STATE.discount) || 0)));
+        const afterManual = Math.max(0, sub - manualDisc);
+        const availPts = matchedMember ? Number(matchedMember.points || 0) : 0;
+        const maxRedeemablePts = Math.min(availPts, Math.floor(afterManual / loyaltyCfg.pointValueRp));
+        const redeemedPts = POS_CART_STATE.redeemPoints && maxRedeemablePts > 0 ? maxRedeemablePts : 0;
+        const pointsDisc = redeemedPts * loyaltyCfg.pointValueRp;
+        const disc = manualDisc + pointsDisc;
+        const grand = Math.max(0, sub - disc);
+        const estProf = grand - cost;
+        const cash = Math.max(0, Math.round(Number(POS_CART_STATE.cashReceived) || 0));
+        const diff = cash - grand;
+        const earnPts = POS_CART_STATE.memberPhone ? Math.floor(grand / loyaltyCfg.earnPerRp) : 0;
+        return { subtotal: sub, wholesaleSaved, costTotal: cost, manualDisc, redeemedPts, pointsDisc, discount: disc, grandTotal: grand, estProfit: estProf, cashReceived: cash, cashDiff: diff, earnPts };
+      };
+      const { subtotal, wholesaleSaved, costTotal, redeemedPts, pointsDisc, discount, grandTotal, estProfit, cashReceived, cashDiff, earnPts } = computePosTotals();
 
       container.innerHTML = `
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -295,6 +338,11 @@
                                 <span class="font-mono font-semibold ${outOfStock ? 'text-rose-600' : lowStock ? 'text-amber-600' : 'text-slate-500'}">Stok ${p.stock}</span>
                               </div>
                               <div class="font-semibold text-sm text-slate-900 mt-1 leading-snug">${escapeHtml(p.name)}</div>
+                              ${
+                                Number(p.wholesale_min_qty || 0) >= 2 && Number(p.wholesale_price || 0) > 0
+                                  ? `<div class="text-[10px] font-mono font-semibold text-indigo-700 mt-1">Grosir ≥${p.wholesale_min_qty}: ${formatRp(p.wholesale_price)}</div>`
+                                  : ''
+                              }
                             </div>
                             <div class="flex items-center justify-between pt-2 border-t border-slate-100">
                               <span class="font-mono font-bold text-sm text-slate-900 tabular-nums">${formatRp(p.price)}</span>
@@ -315,7 +363,7 @@
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <h3 class="font-display font-bold text-base text-slate-900">Keranjang Kasir</h3>
-                <p class="text-xs text-slate-500">${cartDetailed.reduce((s, x) => s + x.ci.qty, 0)} item dipilih</p>
+                <p class="text-xs text-slate-500">${cartDetailed.reduce((s, x) => s + x.ci.qty, 0)} item dipilih${wholesaleSaved > 0 ? ' · Hemat grosir ' + formatRp(wholesaleSaved) : ''}</p>
               </div>
               ${
                 cartDetailed.length > 0
@@ -325,17 +373,22 @@
             </div>
 
             <div class="p-5 space-y-4">
-              <div class="max-h-64 overflow-y-auto divide-y divide-slate-100 pr-1">
+              <div class="max-h-60 overflow-y-auto divide-y divide-slate-100 pr-1">
                 ${
                   cartDetailed.length === 0
                     ? `<div class="py-10 text-center text-xs text-slate-400">Klik produk di sebelah kiri untuk mulai transaksi kasir.</div>`
                     : cartDetailed
                         .map(
-                          ({ ci, prod }) => `
+                          ({ ci, prod, pricing }) => `
                         <div class="py-2.5 flex items-center justify-between gap-2">
                           <div class="min-w-0 flex-1">
-                            <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(prod.name)}</div>
-                            <div class="text-xs font-mono text-slate-500">${formatRp(prod.price)} × ${ci.qty} = <strong class="text-slate-800">${formatRp(ci.qty * prod.price)}</strong></div>
+                            <div class="text-sm font-semibold text-slate-900 truncate flex items-center gap-1.5">
+                              <span>${escapeHtml(prod.name)}</span>
+                              ${pricing.isWholesale ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">GROSIR</span>` : ''}
+                            </div>
+                            <div class="text-xs font-mono text-slate-500">
+                              ${pricing.isWholesale ? `<span class="line-through text-slate-400 mr-1">${formatRp(pricing.basePrice)}</span>` : ''}${formatRp(pricing.unitPrice)} × ${ci.qty} = <strong class="text-slate-800">${formatRp(ci.qty * pricing.unitPrice)}</strong>
+                            </div>
                           </div>
                           <div class="inline-flex items-center gap-1 shrink-0">
                             <button type="button" data-cart-dec="${prod.id}" class="w-7 h-7 rounded-md border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100 font-bold">−</button>
@@ -348,29 +401,65 @@
                 }
               </div>
 
+              <!-- Member WA & Poin Loyalitas -->
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-slate-700">Member WA &amp; Poin Loyalitas</span>
+                  ${
+                    matchedMember
+                      ? `<span class="font-mono font-bold text-emerald-700">${matchedMember.points} Poin (${formatRp(matchedMember.points * loyaltyCfg.pointValueRp)})</span>`
+                      : POS_CART_STATE.memberPhone
+                      ? `<span class="text-cyan-700 font-semibold">Member Baru (+${earnPts} poin)</span>`
+                      : `<span class="text-slate-400">Opsional</span>`
+                  }
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="tel" id="pos-member-phone" value="${escapeHtml(POS_CART_STATE.memberPhone)}" placeholder="No. WA (0812...)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                  <input type="text" id="pos-member-name" value="${escapeHtml(POS_CART_STATE.memberName || (matchedMember ? matchedMember.name : ''))}" placeholder="Nama Pelanggan" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+                </div>
+                ${
+                  matchedMember && Number(matchedMember.points || 0) > 0
+                    ? `<label class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 cursor-pointer">
+                        <span class="flex items-center gap-1.5 font-semibold text-emerald-800">
+                          <input type="checkbox" id="pos-redeem-pts" ${POS_CART_STATE.redeemPoints ? 'checked' : ''} class="rounded border-emerald-400" />
+                          Tukar Poin Loyalitas
+                        </span>
+                        <span class="font-mono font-bold text-emerald-700">${POS_CART_STATE.redeemPoints ? '-' + formatRp(pointsDisc) + ' (' + redeemedPts + ' pt)' : 'Maks ' + formatRp(matchedMember.points * loyaltyCfg.pointValueRp)}</span>
+                      </label>`
+                    : ''
+                }
+              </div>
+
               <div class="border-t border-slate-200 pt-3 space-y-2.5 text-sm">
                 <div class="flex items-center justify-between gap-3">
-                  <label for="pos-discount-input" class="text-xs font-semibold text-slate-600">Diskon (Rp)</label>
+                  <label for="pos-discount-input" class="text-xs font-semibold text-slate-600">Diskon Manual (Rp)</label>
                   <input type="number" id="pos-discount-input" value="${POS_CART_STATE.discount}" min="0" step="500" class="w-36 px-3 py-1.5 rounded-lg border border-slate-200 text-right font-mono text-xs" />
                 </div>
                 <div class="flex justify-between text-xs text-slate-500">
-                  <span>Subtotal</span>
+                  <span>Subtotal${pointsDisc > 0 ? ' · Potongan Poin -' + formatRp(pointsDisc) : ''}</span>
                   <span class="font-mono tabular-nums">${formatRp(subtotal)}</span>
                 </div>
                 <div class="flex justify-between items-baseline pt-1">
                   <span class="font-display font-bold text-slate-900">TOTAL BAYAR</span>
-                  <span class="font-mono text-2xl font-bold text-slate-900 tabular-nums">${formatRp(grandTotal)}</span>
+                  <span id="pos-grand-total" class="font-mono text-2xl font-bold text-slate-900 tabular-nums">${formatRp(grandTotal)}</span>
+                </div>
+                <div id="pos-profit-box" class="${cartDetailed.length === 0 ? 'hidden ' : ''}flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg ${estProfit < 0 ? 'bg-rose-50 border border-rose-200 text-rose-700 font-bold' : 'bg-emerald-50/70 border border-emerald-200 text-emerald-700 font-semibold'}">
+                  <span id="pos-profit-label">${estProfit < 0 ? 'Peringatan: Transaksi Rugi (Minus)' : 'Estimasi Laba Transaksi'}</span>
+                  <span id="pos-profit-value" class="font-mono tabular-nums">${formatSignedRp(estProfit)}</span>
                 </div>
               </div>
 
               <div class="space-y-3 pt-2 border-t border-slate-200">
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" id="pos-method-tunai" class="py-2.5 rounded-lg text-xs font-bold border-2 transition-colors ${
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="pos-method-tunai" class="py-2 rounded-lg text-xs font-bold border-2 transition-colors ${
                     POS_CART_STATE.method === 'Tunai' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700'
-                  }">Tunai (Cash)</button>
-                  <button type="button" id="pos-method-qris" class="py-2.5 rounded-lg text-xs font-bold border-2 transition-colors ${
+                  }">Tunai</button>
+                  <button type="button" id="pos-method-qris" class="py-2 rounded-lg text-xs font-bold border-2 transition-colors ${
                     POS_CART_STATE.method === 'QRIS' ? 'border-cyan-600 bg-cyan-600 text-white' : 'border-slate-200 bg-white text-slate-700'
                   }">QRIS Dinamis</button>
+                  <button type="button" id="pos-method-kasbon" class="py-2 rounded-lg text-xs font-bold border-2 transition-colors ${
+                    POS_CART_STATE.method === 'Kasbon' ? 'border-amber-600 bg-amber-600 text-white' : 'border-slate-200 bg-white text-slate-700'
+                  }">Kasbon</button>
                 </div>
 
                 ${
@@ -389,20 +478,29 @@
                             .join('')}
                         </div>
                         <div class="flex justify-between items-center pt-1.5 border-t border-slate-200 text-xs">
-                          <span class="text-slate-600 font-semibold">Kembalian</span>
-                          <span class="font-mono text-base font-bold ${cashReceived >= grandTotal && grandTotal > 0 ? 'text-emerald-700' : 'text-slate-400'} tabular-nums">${
-                            cashReceived >= grandTotal ? formatRp(change) : 'Rp 0'
+                          <span id="pos-change-label" class="font-semibold ${cashReceived > 0 && cashDiff < 0 ? 'text-rose-600' : 'text-slate-600'}">${cashReceived > 0 && cashDiff < 0 ? 'Kurang Bayar' : 'Kembalian'}</span>
+                          <span id="pos-change-value" class="font-mono text-base font-bold ${cashReceived > 0 && cashDiff < 0 ? 'text-rose-600' : cashReceived >= grandTotal && grandTotal > 0 ? 'text-emerald-700' : 'text-slate-400'} tabular-nums">${
+                            cashReceived > 0 && cashDiff < 0 ? formatRp(cashDiff) : cashReceived >= grandTotal ? formatRp(Math.max(0, cashDiff)) : 'Rp 0'
                           }</span>
                         </div>
                       </div>`
+                    : POS_CART_STATE.method === 'Kasbon'
+                    ? `<div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-xs space-y-2">
+                        <div class="font-semibold text-amber-900">Pembayaran Kasbon / Tempo (Masuk Buku Kasbon)</div>
+                        <div class="flex items-center justify-between gap-2">
+                          <label class="text-amber-800 font-semibold">Jatuh Tempo</label>
+                          <input type="date" id="pos-kasbon-due" value="${escapeHtml(POS_CART_STATE.dueDate || offsetDateISO(14))}" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white font-mono text-xs" />
+                        </div>
+                        <p class="text-[11px] text-amber-800">Isi <strong>Nama Pelanggan</strong> &amp; <strong>No. WA</strong> di kotak Member di atas. Stok langsung terpotong &amp; tercatat sebagai piutang kasbon.</p>
+                      </div>`
                     : `<div class="bg-cyan-50/70 border border-cyan-200 rounded-xl p-3.5 text-xs text-slate-700">
-                        Klik tombol di bawah untuk menampilkan <strong>QRIS Dinamis (${formatRp(grandTotal)})</strong> lalu konfirmasi setelah pembayaran diterima.
+                        Klik tombol di bawah untuk menampilkan <strong id="pos-qris-hint">QRIS Dinamis (${formatRp(grandTotal)})</strong> lalu konfirmasi setelah pembayaran diterima.
                       </div>`
                 }
 
-                <button type="button" id="pos-checkout-btn" ${cartDetailed.length === 0 ? 'disabled' : ''} class="w-full py-3 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2">
-                  <i data-lucide="${POS_CART_STATE.method === 'QRIS' ? 'qr-code' : 'check-circle-2'}" class="w-4 h-4"></i>
-                  ${POS_CART_STATE.method === 'QRIS' ? 'Tampilkan QRIS Dinamis & Bayar' : 'Selesaikan Transaksi & Cetak Struk'}
+                <button type="button" id="pos-checkout-btn" ${cartDetailed.length === 0 || readOnly ? 'disabled' : ''} class="w-full py-3 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2">
+                  <i data-lucide="${POS_CART_STATE.method === 'QRIS' ? 'qr-code' : POS_CART_STATE.method === 'Kasbon' ? 'hand-coins' : 'check-circle-2'}" class="w-4 h-4"></i>
+                  ${POS_CART_STATE.method === 'QRIS' ? 'Tampilkan QRIS Dinamis & Bayar' : POS_CART_STATE.method === 'Kasbon' ? 'Simpan Transaksi Kasbon & Cetak Nota' : 'Selesaikan Transaksi & Cetak Struk'}
                 </button>
               </div>
             </div>
@@ -480,45 +578,123 @@
         });
       }
 
+      const updateLivePosSummary = () => {
+        const live = computePosTotals();
+        const gtEl = document.getElementById('pos-grand-total');
+        if (gtEl) gtEl.textContent = formatRp(live.grandTotal);
+        const qrisHint = document.getElementById('pos-qris-hint');
+        if (qrisHint) qrisHint.textContent = `QRIS Dinamis (${formatRp(live.grandTotal)})`;
+        const prBox = document.getElementById('pos-profit-box');
+        const prLbl = document.getElementById('pos-profit-label');
+        const prVal = document.getElementById('pos-profit-value');
+        if (prBox && prLbl && prVal) {
+          prBox.className = `${cartDetailed.length === 0 ? 'hidden ' : ''}flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg ${
+            live.estProfit < 0
+              ? 'bg-rose-50 border border-rose-200 text-rose-700 font-bold'
+              : 'bg-emerald-50/70 border border-emerald-200 text-emerald-700 font-semibold'
+          }`;
+          prLbl.textContent = live.estProfit < 0 ? 'Peringatan: Transaksi Rugi (Minus)' : 'Estimasi Laba Transaksi';
+          prVal.textContent = formatSignedRp(live.estProfit);
+        }
+        const chLbl = document.getElementById('pos-change-label');
+        const chVal = document.getElementById('pos-change-value');
+        if (chLbl && chVal) {
+          const isShort = live.cashReceived > 0 && live.cashDiff < 0;
+          chLbl.className = `font-semibold ${isShort ? 'text-rose-600' : 'text-slate-600'}`;
+          chLbl.textContent = isShort ? 'Kurang Bayar' : 'Kembalian';
+          chVal.className = `font-mono text-base font-bold tabular-nums ${
+            isShort ? 'text-rose-600' : live.cashReceived >= live.grandTotal && live.grandTotal > 0 ? 'text-emerald-700' : 'text-slate-400'
+          }`;
+          chVal.textContent = isShort
+            ? formatRp(live.cashDiff)
+            : live.cashReceived >= live.grandTotal
+            ? formatRp(Math.max(0, live.cashDiff))
+            : 'Rp 0';
+        }
+      };
+
       const discInput = document.getElementById('pos-discount-input');
       if (discInput) {
-        discInput.addEventListener('change', () => {
-          POS_CART_STATE.discount = Math.max(0, Number(discInput.value) || 0);
-          AppToko.renderPosView(container, API.getTenant(tenant.id), { onRefresh });
+        discInput.addEventListener('input', () => {
+          POS_CART_STATE.discount = Math.max(0, Math.round(Number(discInput.value) || 0));
+          updateLivePosSummary();
+        });
+      }
+
+      const memPhoneEl = document.getElementById('pos-member-phone');
+      if (memPhoneEl) {
+        memPhoneEl.addEventListener('change', () => {
+          POS_CART_STATE.memberPhone = memPhoneEl.value.trim();
+          const found = global.EnterpriseSuite ? global.EnterpriseSuite.findMemberByPhone(tenant, POS_CART_STATE.memberPhone) : null;
+          if (found && !POS_CART_STATE.memberName) POS_CART_STATE.memberName = found.name;
+          AppToko.renderPosView(container, API.getTenant(tenant.id), { readOnly, onRefresh });
+        });
+      }
+      const memNameEl = document.getElementById('pos-member-name');
+      if (memNameEl) {
+        memNameEl.addEventListener('input', () => {
+          POS_CART_STATE.memberName = memNameEl.value;
+        });
+      }
+      const redeemEl = document.getElementById('pos-redeem-pts');
+      if (redeemEl) {
+        redeemEl.addEventListener('change', () => {
+          POS_CART_STATE.redeemPoints = redeemEl.checked;
+          AppToko.renderPosView(container, API.getTenant(tenant.id), { readOnly, onRefresh });
+        });
+      }
+      const dueEl = document.getElementById('pos-kasbon-due');
+      if (dueEl) {
+        dueEl.addEventListener('change', () => {
+          POS_CART_STATE.dueDate = dueEl.value;
         });
       }
 
       document.getElementById('pos-method-tunai').addEventListener('click', () => {
         POS_CART_STATE.method = 'Tunai';
-        AppToko.renderPosView(container, API.getTenant(tenant.id), { onRefresh });
+        AppToko.renderPosView(container, API.getTenant(tenant.id), { readOnly, onRefresh });
       });
 
       document.getElementById('pos-method-qris').addEventListener('click', () => {
         POS_CART_STATE.method = 'QRIS';
-        AppToko.renderPosView(container, API.getTenant(tenant.id), { onRefresh });
+        AppToko.renderPosView(container, API.getTenant(tenant.id), { readOnly, onRefresh });
       });
+
+      const kasbonMethodBtn = document.getElementById('pos-method-kasbon');
+      if (kasbonMethodBtn) {
+        kasbonMethodBtn.addEventListener('click', () => {
+          POS_CART_STATE.method = 'Kasbon';
+          AppToko.renderPosView(container, API.getTenant(tenant.id), { readOnly, onRefresh });
+        });
+      }
 
       const cashInput = document.getElementById('pos-cash-input');
       if (cashInput) {
-        cashInput.addEventListener('change', () => {
-          POS_CART_STATE.cashReceived = Math.max(0, Number(cashInput.value) || 0);
-          AppToko.renderPosView(container, API.getTenant(tenant.id), { onRefresh });
+        cashInput.addEventListener('input', () => {
+          POS_CART_STATE.cashReceived = Math.max(0, Math.round(Number(cashInput.value) || 0));
+          updateLivePosSummary();
         });
       }
 
       container.querySelectorAll('[data-quick-cash]').forEach((btn) => {
         btn.addEventListener('click', () => {
           POS_CART_STATE.cashReceived = Number(btn.getAttribute('data-quick-cash')) || 0;
-          AppToko.renderPosView(container, API.getTenant(tenant.id), { onRefresh });
+          AppToko.renderPosView(container, API.getTenant(tenant.id), { readOnly, onRefresh });
         });
       });
 
       const finalizeSale = (paidMethod) => {
+        const fresh = computePosTotals();
         const receiptNo = 'TRX-' + String(1001 + tenant.data.transactions.length);
         const now = new Date();
         const timeStr = now.toTimeString().slice(0, 5);
-        const finalCash = paidMethod === 'Tunai' ? Math.max(grandTotal, Number(POS_CART_STATE.cashReceived) || grandTotal) : grandTotal;
-        const finalChange = paidMethod === 'Tunai' ? Math.max(0, finalCash - grandTotal) : 0;
+        const finalCash =
+          paidMethod === 'Tunai'
+            ? Math.max(fresh.grandTotal, Number(POS_CART_STATE.cashReceived) || fresh.grandTotal)
+            : paidMethod === 'Kasbon'
+            ? 0
+            : fresh.grandTotal;
+        const finalChange = paidMethod === 'Tunai' ? Math.max(0, finalCash - fresh.grandTotal) : 0;
 
         const txRecord = {
           id: 'tx-' + Date.now(),
@@ -526,19 +702,25 @@
           date: todayISO(),
           time: timeStr,
           method: paidMethod,
-          discount,
-          subtotal,
-          total: grandTotal,
-          cost_total: costTotal,
-          profit: grandTotal - costTotal,
+          discount: fresh.discount,
+          points_discount: fresh.pointsDisc,
+          redeemed_points: fresh.redeemedPts,
+          wholesale_saved: fresh.wholesaleSaved,
+          member_phone: normalizePhone(POS_CART_STATE.memberPhone),
+          member_name: String(POS_CART_STATE.memberName || (matchedMember ? matchedMember.name : '')).trim(),
+          subtotal: fresh.subtotal,
+          total: fresh.grandTotal,
+          cost_total: fresh.costTotal,
+          profit: fresh.grandTotal - fresh.costTotal,
           cash_received: finalCash,
           change: finalChange,
-          items: cartDetailed.map(({ ci, prod }) => ({
+          items: cartDetailed.map(({ ci, prod, pricing }) => ({
             product_id: prod.id,
             sku: prod.sku,
             name: prod.name,
             qty: ci.qty,
-            price: Number(prod.price),
+            price: Number(pricing.unitPrice),
+            is_wholesale: !!pricing.isWholesale,
             cost: Number(prod.cost),
           })),
         };
@@ -549,22 +731,64 @@
             if (p) p.stock = Math.max(0, Number(p.stock) - Number(it.qty));
           });
           t.data.transactions.unshift(txRecord);
-          t.cashflow.push({
-            id: 'cf-' + Date.now(),
-            date: todayISO(),
-            type: 'in',
-            category: 'Penjualan POS',
-            description: `Struk #${receiptNo} (${paidMethod}) · ${txRecord.items.length} item`,
-            amount: grandTotal,
-            ref: receiptNo,
-          });
+          if (paidMethod !== 'Kasbon') {
+            t.cashflow.push({
+              id: 'cf-' + Date.now(),
+              date: todayISO(),
+              type: 'in',
+              category: 'Penjualan POS',
+              description: `Struk #${receiptNo} (${paidMethod}) · ${txRecord.items.length} item${txRecord.profit < 0 ? ' [Rugi ' + formatRp(txRecord.profit) + ']' : ''}`,
+              amount: fresh.grandTotal,
+              ref: receiptNo,
+            });
+          }
         });
+
+        if (paidMethod === 'Kasbon' && global.EnterpriseSuite) {
+          global.EnterpriseSuite.addDebtEntry(tenant.id, {
+            kind: 'piutang',
+            party_name: txRecord.member_name || 'Pelanggan Kasbon',
+            party_wa: txRecord.member_phone,
+            amount: fresh.grandTotal,
+            due_date: POS_CART_STATE.dueDate || offsetDateISO(14),
+            ref: receiptNo,
+            notes: `Belanja Kasir POS (${txRecord.items.length} item)`,
+          });
+        }
+
+        if (txRecord.member_phone && global.EnterpriseSuite) {
+          global.EnterpriseSuite.recordMemberTransaction(tenant.id, {
+            phone: txRecord.member_phone,
+            name: txRecord.member_name,
+            spentAmount: fresh.grandTotal,
+            redeemedPoints: fresh.redeemedPts,
+          });
+        }
+
+        if (txRecord.profit < 0 && global.EnterpriseSuite) {
+          global.EnterpriseSuite.logAudit(tenant.id, {
+            category: 'Penjualan Rugi',
+            action: `Transaksi POS Rugi #${receiptNo}`,
+            detail: `Omzet ${formatRp(fresh.grandTotal)} vs Modal ${formatRp(fresh.costTotal)} · Rugi ${formatRp(txRecord.profit)}`,
+            severity: 'high',
+          });
+        }
 
         POS_CART_STATE.items = [];
         POS_CART_STATE.discount = 0;
         POS_CART_STATE.cashReceived = 0;
+        POS_CART_STATE.memberPhone = '';
+        POS_CART_STATE.memberName = '';
+        POS_CART_STATE.redeemPoints = false;
 
-        UI.toast(`Transaksi #${receiptNo} (${formatRp(grandTotal)}) berhasil! Stok dipotong & kas bertambah.`, 'success');
+        UI.toast(
+          paidMethod === 'Kasbon'
+            ? `Kasbon #${receiptNo} (${formatRp(fresh.grandTotal)}) tercatat di Buku Kasbon & stok dipotong.`
+            : txRecord.profit < 0
+            ? `Transaksi #${receiptNo} tersimpan dengan catatan RUGI ${formatRp(txRecord.profit)}.`
+            : `Transaksi #${receiptNo} (${formatRp(fresh.grandTotal)}) berhasil! Stok dipotong & kas bertambah.`,
+          txRecord.profit < 0 ? 'warning' : 'success'
+        );
         if (onRefresh) onRefresh();
 
         const freshTenant = API.getTenant(tenant.id);
@@ -572,8 +796,8 @@
           title: 'Struk Belanja #' + receiptNo,
           paper: '58mm',
           htmlContent: buildPosReceiptHtml(freshTenant, txRecord),
-          waPhone: freshTenant.settings.admin_wa,
-          waName: 'Pelanggan ' + freshTenant.name,
+          waPhone: txRecord.member_phone || freshTenant.settings.admin_wa,
+          waName: txRecord.member_name || 'Pelanggan ' + freshTenant.name,
           waSummary: buildPosWaSummary(freshTenant, txRecord),
         });
       };
@@ -581,26 +805,38 @@
       const checkoutBtn = document.getElementById('pos-checkout-btn');
       if (checkoutBtn) {
         checkoutBtn.addEventListener('click', () => {
+          if (readOnly) {
+            UI.toast('Mode hanya-baca: Anda tidak memiliki izin melakukan transaksi.', 'error');
+            return;
+          }
           if (cartDetailed.length === 0) return;
+          const live = computePosTotals();
           if (POS_CART_STATE.method === 'QRIS') {
             UI.openQrisModal({
               title: 'Pembayaran Kasir POS',
               subtitle: `${cartDetailed.reduce((s, x) => s + x.ci.qty, 0)} item belanja`,
               merchantName: tenant.name,
               staticQris: tenant.settings.qris_static,
-              amount: grandTotal,
+              amount: live.grandTotal,
               waPhone: tenant.settings.admin_wa,
               waName: 'Kasir ' + tenant.name,
               onConfirmPaid: () => finalizeSale('QRIS'),
             });
-          } else {
-            const cashInputEl = document.getElementById('pos-cash-input');
-            const enteredCash = cashInputEl ? Number(cashInputEl.value) || 0 : POS_CART_STATE.cashReceived;
-            if (enteredCash > 0 && enteredCash < grandTotal) {
-              UI.toast(`Uang diterima (${formatRp(enteredCash)}) kurang dari total belanja (${formatRp(grandTotal)}).`, 'error');
+          } else if (POS_CART_STATE.method === 'Kasbon') {
+            const custName = String(POS_CART_STATE.memberName || (matchedMember ? matchedMember.name : '')).trim();
+            if (!custName) {
+              UI.toast('Isi Nama Pelanggan di kotak Member untuk mencatat transaksi Kasbon.', 'error');
               return;
             }
-            POS_CART_STATE.cashReceived = enteredCash || grandTotal;
+            finalizeSale('Kasbon');
+          } else {
+            const cashInputEl = document.getElementById('pos-cash-input');
+            const enteredCash = cashInputEl ? Math.max(0, Math.round(Number(cashInputEl.value) || 0)) : POS_CART_STATE.cashReceived;
+            if (enteredCash > 0 && enteredCash < live.grandTotal) {
+              UI.toast(`Uang diterima (${formatRp(enteredCash)}) kurang ${formatRp(live.grandTotal - enteredCash)} dari total belanja (${formatRp(live.grandTotal)}).`, 'error');
+              return;
+            }
+            POS_CART_STATE.cashReceived = enteredCash || live.grandTotal;
             finalizeSale('Tunai');
           }
         });
@@ -650,8 +886,11 @@
                           </td>
                           <td class="py-3.5 px-4 text-slate-600">${escapeHtml(p.category)}</td>
                           <td class="py-3.5 px-4 text-right font-mono tabular-nums text-slate-600">${formatRp(p.cost)}</td>
-                          <td class="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-slate-900">${formatRp(p.price)}</td>
-                          <td class="py-3.5 px-4 text-right font-mono tabular-nums text-emerald-700 font-medium">+${formatRp(margin)}</td>
+                          <td class="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-slate-900">
+                            <div>${formatRp(p.price)}</div>
+                            ${Number(p.wholesale_min_qty || 0) >= 2 && Number(p.wholesale_price || 0) > 0 ? `<div class="text-[10px] font-semibold text-indigo-700">Grosir ≥${p.wholesale_min_qty}: ${formatRp(p.wholesale_price)}</div>` : ''}
+                          </td>
+                          <td class="py-3.5 px-4 text-right font-mono tabular-nums font-medium ${margin < 0 ? 'text-rose-600 font-bold' : 'text-emerald-700'}">${formatSignedRp(margin)}${margin < 0 ? ' (Rugi)' : ''}</td>
                           <td class="py-3.5 px-4 text-right font-mono tabular-nums font-bold ${isZero ? 'text-rose-600' : isLow ? 'text-amber-600' : 'text-slate-900'}">
                             ${p.stock} pcs${isLow ? ' · Menipis' : isZero ? ' · Habis' : ''}
                           </td>
@@ -683,6 +922,8 @@
           category: 'Bahan Pokok',
           cost: 10000,
           price: 13000,
+          wholesale_min_qty: 0,
+          wholesale_price: 0,
           stock: 15,
         };
         UI.openModal(`
@@ -720,6 +961,16 @@
                   <input type="number" name="stock" value="${d.stock}" min="0" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
                 </div>
               </div>
+              <div class="grid grid-cols-2 gap-3 bg-indigo-50/60 border border-indigo-200 rounded-xl p-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Min. Qty Grosir (Opsional)</label>
+                  <input type="number" name="wholesale_min_qty" value="${Number(d.wholesale_min_qty || 0)}" min="0" placeholder="cth: 6" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-900 mb-1">Harga Grosir / Pcs (Rp)</label>
+                  <input type="number" name="wholesale_price" value="${Number(d.wholesale_price || 0)}" min="0" placeholder="cth: 11500" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs font-mono" />
+                </div>
+              </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
                 <button type="submit" class="px-5 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">Simpan Produk</button>
@@ -734,10 +985,13 @@
             sku: String(fd.get('sku')).trim(),
             name: String(fd.get('name')).trim(),
             category: String(fd.get('category')).trim(),
-            cost: Number(fd.get('cost')) || 0,
-            price: Number(fd.get('price')) || 0,
-            stock: Number(fd.get('stock')) || 0,
+            cost: Math.max(0, Number(fd.get('cost')) || 0),
+            price: Math.max(0, Number(fd.get('price')) || 0),
+            wholesale_min_qty: Math.max(0, Math.round(Number(fd.get('wholesale_min_qty')) || 0)),
+            wholesale_price: Math.max(0, Math.round(Number(fd.get('wholesale_price')) || 0)),
+            stock: Math.max(0, Number(fd.get('stock')) || 0),
           };
+          const priceChanged = isEdit && (Number(existing.cost) !== payload.cost || Number(existing.price) !== payload.price);
           API.updateTenant(tenant.id, (t) => {
             if (isEdit) {
               const idx = t.data.products.findIndex((x) => x.id === existing.id);
@@ -746,6 +1000,14 @@
               t.data.products.push(Object.assign({ id: 'prd-' + Date.now() }, payload));
             }
           });
+          if (priceChanged && global.EnterpriseSuite) {
+            global.EnterpriseSuite.logAudit(tenant.id, {
+              category: 'Harga Produk',
+              action: `Ubah Harga ${payload.name}`,
+              detail: `Modal ${formatRp(existing.cost)}→${formatRp(payload.cost)} · Jual ${formatRp(existing.price)}→${formatRp(payload.price)}`,
+              severity: 'medium',
+            });
+          }
           UI.closeModal();
           UI.toast(isEdit ? 'Data produk diperbarui.' : 'Produk baru ditambahkan.', 'success');
           if (onRefresh) onRefresh();
@@ -771,13 +1033,13 @@
       });
     },
 
-    renderRiwayatView(container, tenant) {
+    renderRiwayatView(container, tenant, { readOnly = false, onRefresh } = {}) {
       const { transactions } = tenant.data;
       container.innerHTML = `
         <div class="space-y-6">
           <div>
             <h2 class="font-display text-xl font-bold text-slate-900">Riwayat Transaksi Kasir POS</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Cetak ulang struk Thermal 58mm atau kirim ringkasan belanja pelanggan ke WhatsApp.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Cetak ulang struk Thermal 58mm, kirim WA, atau proses Retur / Void dengan pengembalian stok otomatis.</p>
           </div>
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div class="overflow-x-auto">
@@ -788,7 +1050,7 @@
                     <th class="py-3 px-4">Rincian Item</th>
                     <th class="py-3 px-4">Metode</th>
                     <th class="py-3 px-4 text-right">Total</th>
-                    <th class="py-3 px-4 text-right">Est. Laba</th>
+                    <th class="py-3 px-4 text-right">Laba / Rugi</th>
                     <th class="py-3 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
@@ -797,31 +1059,45 @@
                     transactions.length === 0
                       ? '<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada transaksi POS tercatat.</td></tr>'
                       : transactions
-                          .map(
-                            (tx) => `
-                          <tr class="hover:bg-slate-50/70">
+                          .map((tx) => {
+                            const prof = Number(tx.profit || 0);
+                            const isLoss = prof < 0;
+                            const isVoid = !!tx.voided;
+                            return `
+                          <tr class="${isVoid ? 'bg-slate-100/70 opacity-75' : isLoss ? 'bg-rose-50/40 hover:bg-rose-50/70' : 'hover:bg-slate-50/70'}">
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                              <div class="font-mono font-bold text-slate-900">${escapeHtml(tx.receipt_no)}</div>
+                              <div class="font-mono font-bold text-slate-900 flex items-center gap-1.5">
+                                <span class="${isVoid ? 'line-through text-slate-500' : ''}">${escapeHtml(tx.receipt_no)}</span>
+                                ${isVoid ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-sans font-bold uppercase">VOID/RETUR</span>' : ''}
+                              </div>
                               <div class="text-xs text-slate-500">${formatDateID(tx.date)} · ${escapeHtml(tx.time || '')}</div>
+                              ${isVoid && tx.void_reason ? `<div class="text-[11px] text-rose-600 mt-0.5">Alasan: ${escapeHtml(tx.void_reason)}</div>` : ''}
                             </td>
                             <td class="py-3.5 px-4 text-xs text-slate-700">
                               ${tx.items.map((it) => `${escapeHtml(it.name)} (${it.qty})`).join(', ')}
                             </td>
                             <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">${escapeHtml(tx.method)}</td>
-                            <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">${formatRp(tx.total)}</td>
-                            <td class="py-3.5 px-4 text-right font-mono font-semibold text-emerald-700 tabular-nums whitespace-nowrap">+${formatRp(tx.profit)}</td>
+                            <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap ${isVoid ? 'line-through text-slate-400' : ''}">${formatRp(tx.total)}</td>
+                            <td class="py-3.5 px-4 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${isVoid ? 'text-slate-400 line-through' : isLoss ? 'text-rose-600' : 'text-emerald-700'}">${formatSignedRp(prof)}${!isVoid && isLoss ? '<span class="ml-1 text-[10px] font-sans font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Rugi</span>' : ''}</td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
                               <div class="inline-flex items-center gap-1.5">
                                 <button type="button" data-reprint-tx="${tx.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
-                                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Struk 58mm
+                                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Struk
                                 </button>
                                 <button type="button" data-wa-tx="${tx.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100">
                                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA
                                 </button>
+                                ${
+                                  !isVoid && !readOnly
+                                    ? `<button type="button" data-void-tx="${tx.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100" title="Retur / Batalkan transaksi">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Retur
+                                      </button>`
+                                    : ''
+                                }
                               </div>
                             </td>
-                          </tr>`
-                          )
+                          </tr>`;
+                          })
                           .join('')
                   }
                 </tbody>
@@ -844,6 +1120,22 @@
             waPhone: tenant.settings.admin_wa,
             waName: 'Pelanggan ' + tenant.name,
             waSummary: buildPosWaSummary(tenant, tx),
+          });
+        });
+      });
+
+      container.querySelectorAll('[data-void-tx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tx = transactions.find((x) => x.id === btn.getAttribute('data-void-tx'));
+          if (!tx || !global.EnterpriseSuite) return;
+          global.EnterpriseSuite.openVoidModal(tenant.id, {
+            sourceType: 'toko',
+            recordId: tx.id,
+            refNo: tx.receipt_no,
+            amount: tx.total,
+            onDone: () => {
+              if (onRefresh) onRefresh();
+            },
           });
         });
       });

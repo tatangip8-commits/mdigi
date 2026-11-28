@@ -123,6 +123,22 @@
     return '';
   }
 
+  function isTenantLoginPath() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('login') === '1' || params.get('page') === 'login') return true;
+      const path = stripBasePath(window.location.pathname).replace(/\/+$/, '').toLowerCase();
+      return path === '/login' || path.endsWith('/login');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isTenantPublicPageEnabled(tenant) {
+    if (!tenant) return false;
+    return !(tenant.settings && tenant.settings.public_page_enabled === false);
+  }
+
   function isAdminPath(pathname) {
     const p = stripBasePath(pathname).replace(/\/+$/, '').toLowerCase();
     return p === '/admin' || p.startsWith('/admin/');
@@ -142,13 +158,17 @@
       let targetUrl = base + '/';
       if (STATE.mode === 'platform-login' || STATE.mode === 'superadmin') {
         targetUrl = base + '/admin';
-      } else if (STATE.mode === 'tenant-login' || STATE.mode === 'tenant') {
+      } else if (STATE.mode === 'tenant-public' || STATE.mode === 'tenant-login' || STATE.mode === 'tenant') {
         const activeT = API.getTenant(STATE.tenantId);
         const sub = STATE.requestedSubdomain || (activeT && activeT.subdomain) || '';
         if (hostSub) {
           targetUrl = base + (STATE.mode === 'tenant-login' ? '/login' : '/');
         } else if (sub) {
-          targetUrl = base + '/?subdomain=' + encodeURIComponent(sub);
+          targetUrl =
+            base +
+            '/?subdomain=' +
+            encodeURIComponent(sub) +
+            (STATE.mode === 'tenant-login' ? '&login=1' : '');
         }
       } else {
         targetUrl = STATE.activeRefCode ? base + '/?ref=' + encodeURIComponent(STATE.activeRefCode) : base + '/';
@@ -171,11 +191,16 @@
       const matchedTenant = API.getTenantBySubdomain(sub);
       if (matchedTenant) {
         STATE.tenantId = matchedTenant.id;
+        const explicitLogin = isTenantLoginPath();
         const tSession = SESSION.tenantUsers[matchedTenant.id];
-        if (tSession) {
+        if (explicitLogin) {
+          STATE.mode = 'tenant-login';
+        } else if (tSession) {
           STATE.role = tSession.role || getDefaultRoleForApp(matchedTenant.app_type);
           STATE.mode = 'tenant';
           ensureValidRoleAndTab(matchedTenant);
+        } else if (isTenantPublicPageEnabled(matchedTenant)) {
+          STATE.mode = 'tenant-public';
         } else {
           STATE.mode = 'tenant-login';
         }
@@ -214,6 +239,22 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function openTenantPublic(subdomainSlug, pushHistory) {
+    const cleanSlug = AuthUtil.validateSubdomainSlug(subdomainSlug);
+    const matched = cleanSlug ? API.getTenantBySubdomain(cleanSlug) : API.getTenant(STATE.tenantId) || API.getTenants()[0];
+    STATE.requestedSubdomain = cleanSlug || (matched ? matched.subdomain : '');
+    if (matched) {
+      STATE.tenantId = matched.id;
+      STATE.mode = isTenantPublicPageEnabled(matched) ? 'tenant-public' : 'tenant-login';
+    } else {
+      STATE.mode = 'tenant-login';
+    }
+    STATE.mobileNavOpen = false;
+    if (pushHistory !== false) syncUrlForState(false);
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function openTenantLogin(subdomainSlug, pushHistory) {
     const cleanSlug = AuthUtil.validateSubdomainSlug(subdomainSlug);
     const matched = cleanSlug ? API.getTenantBySubdomain(cleanSlug) : API.getTenant(STATE.tenantId) || API.getTenants()[0];
@@ -234,8 +275,8 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Login Pelanggan (Subdomain)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Masukkan subdomain usaha atau sekolah Anda untuk masuk.</p>
+            <h3 class="font-display font-bold text-base text-slate-900">Buka Subdomain Pelanggan</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Kunjungi halaman publik/etalase usaha atau login admin subdomain.</p>
           </div>
           <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -243,30 +284,33 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Subdomain Pelanggan</label>
             <div class="flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500">
-              <input type="text" name="subdomain" required placeholder="contoh: sdit-alhikmah" class="flex-1 min-w-0 px-3.5 py-2.5 text-sm font-mono focus:outline-none" />
+              <input type="text" name="subdomain" required placeholder="contoh: kopi-nusantara" class="flex-1 min-w-0 px-3.5 py-2.5 text-sm font-mono focus:outline-none" />
               <span class="px-3 py-2.5 bg-slate-50 border-l border-slate-200 font-mono text-xs text-slate-500 shrink-0">.mdigi.my.id</span>
             </div>
           </div>
 
           <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors">
-            Lanjut ke Halaman Login
+            Buka Halaman Subdomain
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
 
           <div class="pt-3 border-t border-slate-100 space-y-2">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Subdomain Terdaftar (Klik Cepat)</div>
-            <div class="space-y-1.5 max-h-48 overflow-y-auto">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Subdomain Terdaftar (Halaman Publik / Login)</div>
+            <div class="space-y-1.5 max-h-56 overflow-y-auto">
               ${tenants
                 .map((t) => {
                   const meta = BUKAS_CONFIG.appMeta[t.app_type] || BUKAS_CONFIG.appMeta.sekolah;
                   return `
-                    <button type="button" data-pick-subdomain="${escapeHtml(t.subdomain)}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/40 text-left transition-colors">
-                      <div class="min-w-0">
+                    <div class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors">
+                      <button type="button" data-pick-subdomain-public="${escapeHtml(t.subdomain)}" class="min-w-0 flex-1 text-left">
                         <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.name)}</div>
-                        <div class="font-mono text-[11px] text-cyan-700 truncate">${escapeHtml(t.subdomain)}.mdigi.my.id</div>
+                        <div class="font-mono text-[11px] text-cyan-700 truncate">${escapeHtml(t.subdomain)}.mdigi.my.id · ${escapeHtml(meta.short)}</div>
+                      </button>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-pick-subdomain-public="${escapeHtml(t.subdomain)}" class="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold hover:bg-emerald-100" title="Buka Halaman Publik / Etalase">Publik</button>
+                        <button type="button" data-pick-subdomain="${escapeHtml(t.subdomain)}" class="px-2 py-1 rounded-md bg-white text-slate-700 border border-slate-200 text-[11px] font-semibold hover:bg-slate-100" title="Login Admin / Staf">Login</button>
                       </div>
-                      <span class="text-[11px] font-semibold text-slate-500 shrink-0">${escapeHtml(meta.short)}</span>
-                    </button>
+                    </div>
                   `;
                 })
                 .join('')}
@@ -287,9 +331,16 @@
           return;
         }
         UI.closeModal();
-        openTenantLogin(slug);
+        openTenantPublic(slug);
       });
     }
+    document.querySelectorAll('[data-pick-subdomain-public]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-pick-subdomain-public');
+        UI.closeModal();
+        openTenantPublic(slug);
+      });
+    });
     document.querySelectorAll('[data-pick-subdomain]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slug = btn.getAttribute('data-pick-subdomain');
@@ -351,46 +402,397 @@
     }
   }
 
-  function syncSeoMeta({ title, description } = {}) {
+  function interpolateSeoTemplate(template, vars) {
+    const raw = String(template || '');
+    if (!raw) return '';
+    return raw.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) => {
+      const val = vars && vars[key] !== undefined && vars[key] !== null ? String(vars[key]).trim() : '';
+      return val;
+    });
+  }
+
+  function trimSeoText(text, maxLen) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!maxLen || clean.length <= maxLen) return clean;
+    const sliced = clean.slice(0, maxLen - 1);
+    const lastSpace = sliced.lastIndexOf(' ');
+    return (lastSpace > Math.floor(maxLen * 0.65) ? sliced.slice(0, lastSpace) : sliced).trim() + '…';
+  }
+
+  function resolveSeoOrigin() {
     try {
-      if (title) document.title = title;
+      if (typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.origin)) {
+        return window.location.origin.replace(/\/+$/, '');
+      }
+    } catch (e) {}
+    const seoCfg = (typeof SEO_CONFIG !== 'undefined' && SEO_CONFIG) || (BUKAS_CONFIG && BUKAS_CONFIG.seo) || {};
+    return String(seoCfg.defaultOrigin || 'https://mdigi.my.id').replace(/\/+$/, '');
+  }
+
+  function resolveAbsoluteSeoImage(imageKeyOrPath) {
+    const seoCfg = (typeof SEO_CONFIG !== 'undefined' && SEO_CONFIG) || (BUKAS_CONFIG && BUKAS_CONFIG.seo) || {};
+    const imgMap = (BUKAS_CONFIG && BUKAS_CONFIG.images) || {};
+    const candidate =
+      (imageKeyOrPath && imgMap[imageKeyOrPath]) ||
+      imageKeyOrPath ||
+      imgMap[seoCfg.defaultImageKey || 'hero'] ||
+      '/src/assets/images/hero_mdigi_office_1795852905991.jpg';
+    if (/^https?:\/\//i.test(candidate)) return candidate;
+    const origin = resolveSeoOrigin();
+    const cleanPath = String(candidate).startsWith('/') ? candidate : '/' + candidate;
+    return origin + cleanPath;
+  }
+
+  function buildCanonicalSeoUrl({ view, tenant, canonicalPath } = {}) {
+    const origin = resolveSeoOrigin();
+    const base = getAppBasePath();
+    const hostSub = getRealHostSubdomain();
+    const cleanSub = tenant && tenant.subdomain ? AuthUtil.validateSubdomainSlug(tenant.subdomain) : '';
+
+    if (view === 'tenant' || view === 'tenant-public' || view === 'tenant-login' || view === 'tenant-paywall') {
+      if (hostSub) {
+        return origin + base + (view === 'tenant-login' ? '/login' : '/');
+      }
+      if (cleanSub) {
+        return origin + base + '/s/' + encodeURIComponent(cleanSub) + (view === 'tenant-login' ? '/login' : '');
+      }
+    }
+
+    if (canonicalPath) {
+      const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : '/' + canonicalPath;
+      return origin + base + normalizedPath;
+    }
+
+    if (typeof window !== 'undefined' && window.location && window.location.pathname) {
+      return origin + window.location.pathname;
+    }
+    return origin + base + '/';
+  }
+
+  function updateDynamicJsonLd(schemaObj) {
+    try {
+      if (!document.head) return;
+      const scriptId = 'mdigi-dynamic-jsonld';
+      let el = document.getElementById(scriptId);
+      if (!schemaObj) {
+        if (el) el.remove();
+        return;
+      }
+      if (!el) {
+        el = document.createElement('script');
+        el.id = scriptId;
+        el.type = 'application/ld+json';
+        document.head.appendChild(el);
+      }
+      el.textContent = JSON.stringify(schemaObj);
+    } catch (e) {}
+  }
+
+  function syncSeoMeta({
+    title,
+    description,
+    keywords,
+    canonical,
+    robots,
+    ogType,
+    image,
+    imageAlt,
+    siteName,
+    locale,
+    jsonLd,
+  } = {}) {
+    try {
+      const seoCfg = (typeof SEO_CONFIG !== 'undefined' && SEO_CONFIG) || (BUKAS_CONFIG && BUKAS_CONFIG.seo) || {};
+      const resolvedSiteName = siteName || seoCfg.siteName || 'mdigi.my.id';
+      const resolvedLocale = locale || seoCfg.locale || 'id_ID';
+      const resolvedOgType = ogType || 'website';
+      const resolvedRobots = robots || seoCfg.defaultRobots || 'index, follow';
+      const resolvedTitle = title ? String(title).trim() : '';
+      const resolvedDesc = description ? String(description).trim() : '';
+      const resolvedUrl = canonical || buildCanonicalSeoUrl({});
+      const resolvedImage = resolveAbsoluteSeoImage(image);
+      const resolvedImageAlt = imageAlt || resolvedTitle || resolvedSiteName;
+
+      if (resolvedTitle) document.title = resolvedTitle;
+
       const setMeta = (selector, attrName, attrVal, content) => {
-        if (!content) return;
+        if (!content || !document.head) return;
         let el = document.querySelector(selector);
-        if (!el && document.head) {
+        if (!el) {
           el = document.createElement('meta');
           el.setAttribute(attrName, attrVal);
           document.head.appendChild(el);
         }
-        if (el) el.setAttribute('content', content);
+        el.setAttribute('content', String(content));
       };
-      if (description) {
-        setMeta('meta[name="description"]', 'name', 'description', description);
+
+      if (resolvedDesc) {
+        setMeta('meta[name="description"]', 'name', 'description', resolvedDesc);
       }
-      if (typeof window !== 'undefined' && window.location && window.location.origin && /^https?:/i.test(window.location.origin)) {
-        const currentUrl = window.location.origin + (window.location.pathname || '/');
-        let canonical = document.querySelector('link[rel="canonical"]');
-        if (!canonical && document.head) {
-          canonical = document.createElement('link');
-          canonical.setAttribute('rel', 'canonical');
-          document.head.appendChild(canonical);
+      if (keywords) {
+        setMeta('meta[name="keywords"]', 'name', 'keywords', keywords);
+      }
+      if (resolvedRobots) {
+        setMeta('meta[name="robots"]', 'name', 'robots', resolvedRobots);
+        setMeta('meta[name="googlebot"]', 'name', 'googlebot', resolvedRobots.split(',').slice(0, 2).join(','));
+      }
+
+      if (resolvedUrl && document.head) {
+        let canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (!canonicalEl) {
+          canonicalEl = document.createElement('link');
+          canonicalEl.setAttribute('rel', 'canonical');
+          document.head.appendChild(canonicalEl);
         }
-        if (canonical) canonical.setAttribute('href', currentUrl);
-        setMeta('meta[property="og:url"]', 'property', 'og:url', currentUrl);
+        canonicalEl.setAttribute('href', resolvedUrl);
       }
+
+      // OpenGraph social metadata
+      setMeta('meta[property="og:type"]', 'property', 'og:type', resolvedOgType);
+      setMeta('meta[property="og:locale"]', 'property', 'og:locale', resolvedLocale);
+      setMeta('meta[property="og:site_name"]', 'property', 'og:site_name', resolvedSiteName);
+      if (resolvedUrl) setMeta('meta[property="og:url"]', 'property', 'og:url', resolvedUrl);
+      if (resolvedTitle) setMeta('meta[property="og:title"]', 'property', 'og:title', resolvedTitle);
+      if (resolvedDesc) setMeta('meta[property="og:description"]', 'property', 'og:description', resolvedDesc);
+      if (resolvedImage) {
+        setMeta('meta[property="og:image"]', 'property', 'og:image', resolvedImage);
+        setMeta('meta[property="og:image:secure_url"]', 'property', 'og:image:secure_url', resolvedImage);
+        setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', resolvedImageAlt);
+      }
+
+      // Twitter / X card metadata
+      setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
+      if (resolvedUrl) setMeta('meta[name="twitter:url"]', 'name', 'twitter:url', resolvedUrl);
+      if (resolvedTitle) setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', resolvedTitle);
+      if (resolvedDesc) setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', resolvedDesc);
+      if (resolvedImage) {
+        setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', resolvedImage);
+        setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', resolvedImageAlt);
+      }
+
+      updateDynamicJsonLd(jsonLd || null);
     } catch (e) {}
+  }
+
+  function updateViewSeoMeta({
+    view = 'landing',
+    tenant = null,
+    appType = '',
+    tabId = '',
+    tabLabel = '',
+    category = 'all',
+    requestedSubdomain = '',
+  } = {}) {
+    const seoCfg = (typeof SEO_CONFIG !== 'undefined' && SEO_CONFIG) || (BUKAS_CONFIG && BUKAS_CONFIG.seo) || {};
+    const viewsCfg = seoCfg.views || {};
+    const appsCfg = seoCfg.apps || {};
+    const siteName = seoCfg.siteName || 'mdigi.my.id';
+
+    if (view === 'landing') {
+      const baseView = viewsCfg.landing || {};
+      const catView = category && category !== 'all' && viewsCfg.landingCategories ? viewsCfg.landingCategories[category] : null;
+      syncSeoMeta({
+        title: (catView && catView.title) || baseView.title,
+        description: (catView && catView.description) || baseView.description,
+        keywords: (catView && catView.keywords) || baseView.keywords,
+        canonical: buildCanonicalSeoUrl({ view: 'landing', canonicalPath: baseView.canonicalPath || '/' }),
+        robots: baseView.robots || seoCfg.defaultRobots,
+        ogType: baseView.ogType || 'website',
+        image: (catView && catView.imageKey) || baseView.imageKey || 'hero',
+        imageAlt: baseView.imageAlt || (catView && catView.title) || baseView.title,
+        siteName,
+        jsonLd: null,
+      });
+      return;
+    }
+
+    if (view === 'platform-login') {
+      const v = viewsCfg['platform-login'] || {};
+      syncSeoMeta({
+        title: v.title || `Login Super Admin — ${siteName}`,
+        description: v.description,
+        keywords: v.keywords,
+        canonical: buildCanonicalSeoUrl({ view, canonicalPath: v.canonicalPath || '/admin' }),
+        robots: v.robots || seoCfg.privateRobots,
+        ogType: v.ogType || 'website',
+        image: v.imageKey || 'hero',
+        siteName,
+        jsonLd: null,
+      });
+      return;
+    }
+
+    if (view === 'superadmin') {
+      const v = viewsCfg.superadmin || {};
+      const resolvedTabLabel = (v.tabs && tabId && v.tabs[tabId]) || tabLabel || '';
+      const title =
+        resolvedTabLabel && v.titleWithTabTemplate
+          ? interpolateSeoTemplate(v.titleWithTabTemplate, { tabLabel: resolvedTabLabel, siteName })
+          : v.title || `Panel Super Admin — ${siteName}`;
+      syncSeoMeta({
+        title,
+        description: v.description,
+        keywords: v.keywords,
+        canonical: buildCanonicalSeoUrl({ view, canonicalPath: v.canonicalPath || '/admin' }),
+        robots: v.robots || seoCfg.privateRobots,
+        ogType: v.ogType || 'website',
+        image: v.imageKey || 'hero',
+        siteName,
+        jsonLd: null,
+      });
+      return;
+    }
+
+    if (view === 'tenant-not-found') {
+      const v = viewsCfg['tenant-not-found'] || {};
+      const slugText = requestedSubdomain ? `${requestedSubdomain}.${seoCfg.rootDomain || 'mdigi.my.id'}` : 'Subdomain';
+      syncSeoMeta({
+        title: v.title || `Subdomain Tidak Ditemukan — ${siteName}`,
+        description: v.description || `${slugText} belum terdaftar di ekosistem ${siteName}.`,
+        keywords: v.keywords,
+        canonical: buildCanonicalSeoUrl({ view: 'landing', canonicalPath: v.canonicalPath || '/' }),
+        robots: v.robots || seoCfg.privateRobots,
+        ogType: v.ogType || 'website',
+        image: v.imageKey || 'hero',
+        siteName,
+        jsonLd: null,
+      });
+      return;
+    }
+
+    // Tenant views: 'tenant' | 'tenant-login' | 'tenant-paywall'
+    const resolvedAppType = (tenant && tenant.app_type) || appType || 'sekolah';
+    const appMeta = (BUKAS_CONFIG && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[resolvedAppType]) || BUKAS_CONFIG.appMeta.sekolah;
+    const appSeo = appsCfg[resolvedAppType] || appsCfg.sekolah || {};
+    const viewCfg = viewsCfg[view] || viewsCfg.tenant || {};
+    const tenantName = (tenant && tenant.name) || appMeta.label;
+    const subdomain = (tenant && tenant.subdomain) || requestedSubdomain || resolvedAppType;
+    const vars = {
+      tenantName,
+      subdomain,
+      appLabel: appMeta.label,
+      appShort: appMeta.short,
+      tagline: appMeta.tagline,
+      tabLabel: tabLabel || '',
+      siteName,
+    };
+
+    const isDefaultTab = !tabId || tabId === 'dashboard' || tabId === 'overview';
+    let title = '';
+    if (view === 'tenant' && !isDefaultTab && tabLabel && viewCfg.titleWithTabTemplate) {
+      title = interpolateSeoTemplate(viewCfg.titleWithTabTemplate, vars);
+    } else if (viewCfg.titleTemplate) {
+      title = interpolateSeoTemplate(viewCfg.titleTemplate, vars);
+    } else {
+      title = `${tenantName} — ${appMeta.label}`;
+    }
+
+    let description = '';
+    if (view === 'tenant-login') {
+      description = interpolateSeoTemplate(appSeo.loginDescriptionTemplate || viewCfg.descriptionTemplate, vars);
+    } else if (view === 'tenant-paywall') {
+      description = interpolateSeoTemplate(viewCfg.descriptionTemplate, vars);
+    } else {
+      description = interpolateSeoTemplate(appSeo.descriptionTemplate || viewCfg.descriptionTemplate, vars);
+    }
+
+    const keywords = interpolateSeoTemplate(appSeo.keywords || '', vars);
+    const canonicalUrl = buildCanonicalSeoUrl({ view, tenant });
+    const tenantLogoUrl = tenant && tenant.settings && sanitizeLogoUrl(tenant.settings.logo);
+    const previewImage =
+      tenantLogoUrl && /^https?:\/\//i.test(tenantLogoUrl)
+        ? tenantLogoUrl
+        : resolveAbsoluteSeoImage(appSeo.imageKey || resolvedAppType || 'hero');
+
+    const dynamicSchema =
+      view === 'tenant-public'
+        ? resolvedAppType === 'undangan'
+          ? {
+              '@context': 'https://schema.org',
+              '@type': 'Event',
+              name: (tenant && tenant.data && tenant.data.event_config && tenant.data.event_config.title) || tenantName,
+              url: canonicalUrl,
+              description: trimSeoText((tenant && tenant.settings && tenant.settings.public_bio) || description, 160),
+              image: previewImage,
+              startDate:
+                (tenant && tenant.data && tenant.data.event_config && tenant.data.event_config.event_date) || undefined,
+              eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+              eventStatus: 'https://schema.org/EventScheduled',
+              location: {
+                '@type': 'Place',
+                name:
+                  (tenant && tenant.data && tenant.data.event_config && tenant.data.event_config.venue_name) ||
+                  tenantName,
+                address:
+                  (tenant && tenant.data && tenant.data.event_config && tenant.data.event_config.venue_address) ||
+                  (tenant && tenant.settings && tenant.settings.address) ||
+                  undefined,
+              },
+              organizer: {
+                '@type': 'Organization',
+                name: tenantName,
+                url: canonicalUrl,
+              },
+            }
+          : {
+              '@context': 'https://schema.org',
+              '@type': resolvedAppType === 'tokoonline' ? 'Store' : 'LocalBusiness',
+              name: tenantName,
+              url: canonicalUrl,
+              description: trimSeoText((tenant && tenant.settings && tenant.settings.public_bio) || description, 160),
+              image: previewImage,
+              telephone: (tenant && tenant.settings && tenant.settings.admin_wa) || undefined,
+              address: (tenant && tenant.settings && tenant.settings.address) || undefined,
+              openingHours: (tenant && tenant.settings && tenant.settings.operating_hours) || undefined,
+            }
+        : view === 'tenant' || view === 'tenant-login'
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: `${tenantName} — ${appMeta.label}`,
+            alternateName: tenantName,
+            url: canonicalUrl,
+            applicationCategory: appSeo.schemaCategory || 'BusinessApplication',
+            operatingSystem: 'Web, Android, iOS',
+            inLanguage: 'id-ID',
+            description: trimSeoText(description, 160),
+            image: previewImage,
+            provider: {
+              '@type': 'Organization',
+              name: siteName,
+              url: seoCfg.defaultOrigin || 'https://mdigi.my.id',
+            },
+          }
+        : null;
+
+    syncSeoMeta({
+      title: trimSeoText(title, 68),
+      description: trimSeoText(description, 160),
+      keywords,
+      canonical: canonicalUrl,
+      robots: viewCfg.robots || seoCfg.defaultRobots,
+      ogType: viewCfg.ogType || 'website',
+      image: previewImage,
+      imageAlt: `${tenantName} — ${appMeta.label}`,
+      siteName: `${tenantName} · ${siteName}`,
+      jsonLd: dynamicSchema,
+    });
   }
 
   /* ========================================================================
      PWA MULTI-TENANT CONTROLLER (Manifest Dinamis, Prompt Install & Offline)
      ======================================================================== */
   const PWA = (() => {
+    const FINANCIAL_REPORT_CACHE_NAME = 'mdigi-financial-reports-cache';
+    const FINANCIAL_REPORT_CHANNEL = 'mdigi-financial-reports-updates';
+    const FINANCIAL_SYNC_TAG = 'workbox-background-sync:mdigi-financial-reports-sync-queue';
     let deferredPrompt = null;
     let isInstalled = false;
     let isIOS = false;
     let isOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
     let activeBlobUrl = '';
     let initialized = false;
+    let lastFinancialSyncAt = '';
 
     function detectStandalone() {
       try {
@@ -549,9 +951,99 @@
       host.innerHTML = `
         <div class="fixed bottom-20 lg:bottom-4 left-4 z-[70] flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg">
           <span class="h-2 w-2 rounded-full bg-white animate-pulse shrink-0"></span>
-          <span>Mode Offline — Menggunakan data lokal tersimpan</span>
+          <span>Mode Offline — Laporan keuangan tetap tersedia &amp; otomatis sinkron saat online</span>
         </div>
       `;
+    }
+
+    async function cacheFinancialReportSnapshot(tenant) {
+      if (!tenant || !tenant.id) return false;
+      try {
+        if (typeof caches === 'undefined' || typeof Response === 'undefined') return false;
+        const cashflow = Array.isArray(tenant.cashflow) ? tenant.cashflow : [];
+        const totalIn = cashflow.filter((c) => c.type === 'in').reduce((s, c) => s + Number(c.amount || 0), 0);
+        const totalOut = cashflow.filter((c) => c.type === 'out').reduce((s, c) => s + Number(c.amount || 0), 0);
+        const netProfit =
+          global.AppEnterprise && typeof global.AppEnterprise.computeNetProfitReport === 'function'
+            ? global.AppEnterprise.computeNetProfitReport(tenant)
+            : null;
+        const snapshot = {
+          tenant_id: tenant.id,
+          subdomain: tenant.subdomain,
+          name: tenant.name,
+          app_type: tenant.app_type,
+          cached_at: new Date().toISOString(),
+          summary: {
+            total_in: totalIn,
+            total_out: totalOut,
+            balance: totalIn - totalOut,
+            entries_count: cashflow.length,
+          },
+          net_profit: netProfit,
+          cashflow,
+        };
+        const cache = await caches.open(FINANCIAL_REPORT_CACHE_NAME);
+        const origin =
+          window.location && /^https?:/i.test(window.location.origin) ? window.location.origin : 'https://mdigi.my.id';
+        const cacheUrl = `${origin}/api/reports/keuangan/${encodeURIComponent(tenant.id)}.json`;
+        await cache.put(
+          cacheUrl,
+          new Response(JSON.stringify(snapshot), {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'X-Mdigi-Cached-At': snapshot.cached_at,
+            },
+          })
+        );
+        lastFinancialSyncAt = snapshot.cached_at;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function readCachedFinancialReport(tenantId) {
+      if (!tenantId) return null;
+      try {
+        if (typeof caches === 'undefined') return null;
+        const cache = await caches.open(FINANCIAL_REPORT_CACHE_NAME);
+        const origin =
+          window.location && /^https?:/i.test(window.location.origin) ? window.location.origin : 'https://mdigi.my.id';
+        const cacheUrl = `${origin}/api/reports/keuangan/${encodeURIComponent(tenantId)}.json`;
+        const match = await cache.match(cacheUrl);
+        if (!match) return null;
+        return await match.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function syncFinancialReportsOnReconnect() {
+      try {
+        // Trigger Workbox Background Sync replay when browser supports SyncManager
+        if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.sync && typeof reg.sync.register === 'function') {
+            reg.sync.register(FINANCIAL_SYNC_TAG).catch(() => {});
+          }
+          if (reg && typeof reg.update === 'function') {
+            reg.update().catch(() => {});
+          }
+        }
+        // Refresh cached financial report snapshot for current tenant
+        if (STATE.tenantId) {
+          const currentTenant = API.getTenant(STATE.tenantId);
+          if (currentTenant) {
+            await cacheFinancialReportSnapshot(currentTenant);
+          }
+        }
+        // Re-render financial tab cleanly if user is viewing a report screen
+        const financialTabs = ['aruskas', 'bku', 'laporan', 'dashboard', 'overview'];
+        if ((STATE.mode === 'tenant' || STATE.mode === 'superadmin') && financialTabs.includes(STATE.activeTab)) {
+          renderAll();
+        }
+      } catch (e) {}
     }
 
     function openInstallGuideModal(tenant) {
@@ -709,13 +1201,29 @@
       window.addEventListener('online', () => {
         isOnline = true;
         renderOfflineIndicator();
-        UI.toast('Koneksi internet kembali tersambung.', 'success');
+        syncFinancialReportsOnReconnect();
+        UI.toast('Koneksi tersambung — laporan keuangan otomatis disinkronkan.', 'success');
       });
 
       window.addEventListener('offline', () => {
         isOnline = false;
         renderOfflineIndicator();
       });
+
+      // Listen for Workbox BroadcastUpdate on financial report cache updates
+      try {
+        if (typeof BroadcastChannel === 'function') {
+          const reportChannel = new BroadcastChannel(FINANCIAL_REPORT_CHANNEL);
+          reportChannel.addEventListener('message', (event) => {
+            if (event && event.data && event.data.type === 'CACHE_UPDATED') {
+              lastFinancialSyncAt = new Date().toISOString();
+              if (STATE.mode === 'tenant' && ['aruskas', 'bku', 'laporan', 'dashboard'].includes(STATE.activeTab)) {
+                renderAll();
+              }
+            }
+          });
+        }
+      } catch (e) {}
 
       renderOfflineIndicator();
 
@@ -748,6 +1256,10 @@
       isInstallable: () => Boolean(deferredPrompt),
       isIOS: () => isIOS,
       isOnline: () => isOnline,
+      getLastFinancialSyncAt: () => lastFinancialSyncAt,
+      cacheFinancialReportSnapshot,
+      readCachedFinancialReport,
+      syncFinancialReportsOnReconnect,
       syncManifestForTenant,
       resetManifestToDefault,
       promptInstall,
@@ -775,13 +1287,39 @@
 
   function buildSocialSharePresets(platform, shareUrl) {
     const pSekolah = getAppPrice('sekolah', platform);
+    const pBimbel = getAppPrice('bimbel', platform);
+    const pPesantren = getAppPrice('pesantren', platform);
+    const pPaud = getAppPrice('paud', platform);
+    const pCuciMobil = getAppPrice('cucimobil', platform);
+    const pBarbershop = getAppPrice('barbershop', platform);
+    const pServisHp = getAppPrice('servishp', platform);
+    const pRental = getAppPrice('rental', platform);
+    const pTokoOnline = getAppPrice('tokoonline', platform);
+    const pUndangan = getAppPrice('undangan', platform);
     const pToko = getAppPrice('toko', platform);
     const pBengkel = getAppPrice('bengkel', platform);
     const pPercetakan = getAppPrice('percetakan', platform);
     const pLaundry = getAppPrice('laundry', platform);
     const pApotek = getAppPrice('apotek', platform);
     const pKlinik = getAppPrice('klinik', platform);
-    const minPrice = Math.min(pSekolah, pToko, pBengkel, pPercetakan, pLaundry, pApotek, pKlinik);
+    const minPrice = Math.min(
+      pSekolah,
+      pBimbel,
+      pPesantren,
+      pPaud,
+      pCuciMobil,
+      pBarbershop,
+      pServisHp,
+      pRental,
+      pTokoOnline,
+      pUndangan,
+      pToko,
+      pBengkel,
+      pPercetakan,
+      pLaundry,
+      pApotek,
+      pKlinik
+    );
     const shortMin = minPrice >= 1000 && minPrice % 1000 === 0 ? `Rp ${minPrice / 1000}rb` : formatRp(minPrice);
     const taxNote = platform.tax_enabled !== false ? ` (+PPN ${Number(platform.tax_rate) || 11}%)` : '';
 
@@ -791,12 +1329,13 @@
         label: 'WhatsApp / Status WA',
         badge: 'Paling Ampuh Closing',
         text:
-          `Masih catat kasir & pembukuan pakai buku tulis atau Excel ribet? 😅\n\n` +
-          `Pakai *mdigi.my.id* aja — Aplikasi Kasir POS & Pembukuan Online siap pakai mulai *${shortMin}/bulan*${taxNote}:\n` +
+          `Masih catat kasir, orderan online, komisi, atau kirim undangan pakai link rawan dikira penipuan? 😅\n\n` +
+          `Pakai *mdigi.my.id* aja — 16 Aplikasi Undangan Digital Anti-Phishing, Toko Online, Kasir POS, Jasa, Pendidikan & Pembukuan siap pakai mulai *${shortMin}/bulan*${taxNote}:\n` +
+          `✅ Undangan Digital Pernikahan & Acara Resmi Instansi — *bisa unduh Kartu Gambar HD (PNG/JPG) per nama tamu tanpa kirim link* + QR Check-In!\n` +
           `✅ QRIS Dinamis *0% potongan* (uang 100% langsung masuk rekening sendiri)\n` +
-          `✅ Cetak struk Bluetooth 58mm & kirim nota via WhatsApp 1-klik\n` +
-          `✅ Laporan laba rugi & arus kas otomatis dari HP\n\n` +
-          `Tersedia khusus untuk: *Apotek, Klinik/Bidan, Bengkel, Toko Umum, Laundry, Percetakan & Sekolah*.\n\n` +
+          `✅ Toko Online UMKM anti penuh storage (Auto-Kompres WebP ≤60 KB & Checkout WA)\n` +
+          `✅ Cetak struk Bluetooth 58mm, komisi karyawan, laba rugi & arus kas otomatis\n\n` +
+          `Tersedia khusus untuk: *Undangan & Event, Toko Online UMKM, Cuci Mobil/Doorsmeer, Barbershop/Salon, Servis HP/Laptop, Rental/Sewa, Sekolah, Bimbel, Pesantren, PAUD/Daycare, Apotek, Klinik/Bidan, Bengkel, Toko, Laundry & Percetakan*.\n\n` +
           `👇 Coba Demo Gratis langsung tanpa daftar & tanpa login:\n${shareUrl}`,
       },
       {
@@ -804,16 +1343,20 @@
         label: 'Facebook / Grup UMKM',
         badge: 'Cocok Share ke Grup',
         text:
-          `[REKOMENDASI APLIKASI KASIR & PEMBUKUAN UMKM ANTI BONCOS]\n\n` +
-          `Punya usaha Apotek, Klinik/Praktek Bidan, Bengkel, Toko, Laundry, Percetakan, atau Sekolah tapi masih pusing stok selisih & nota tercecer?\n\n` +
-          `Kenalan sama mdigi.my.id — aplikasi kasir & pembukuan berbasis web (ringan di HP/laptop, tidak perlu instal aplikasi berat):\n` +
-          `• Sekolah (SPP, Tabungan, Gaji Guru): ${formatRp(pSekolah)}/bln\n` +
-          `• Toko Umum & Bengkel (POS / Work Order): ${formatRp(pToko)}/bln\n` +
-          `• Percetakan & Laundry (Tracking Order): ${formatRp(pPercetakan)}/bln\n` +
-          `• Apotek & Klinik/Bidan (Stok ED / Rekam Medis): ${formatRp(pApotek)}/bln\n\n` +
+          `[REKOMENDASI 16 APLIKASI UNDANGAN DIGITAL, TOKO ONLINE, KASIR, JASA, PENDIDIKAN & PEMBUKUAN ANTI BONCOS]\n\n` +
+          `Punya usaha WO/Event, Toko Online UMKM, Cuci Mobil, Barbershop/Salon, Servis HP/Laptop, Rental, Bengkel, Laundry, Percetakan, Toko, Apotek, Klinik/Bidan, atau lembaga Sekolah, Bimbel, Pesantren & PAUD?\n\n` +
+          `Kenalan sama mdigi.my.id — aplikasi berbasis web (ringan di HP/laptop, tidak perlu instal aplikasi berat):\n` +
+          `• Undangan & Event (Pernikahan & Resmi Instansi, Unduh Kartu Gambar PNG Anti-Phishing + QR Check-In): ${formatRp(pUndangan)}/bln\n` +
+          `• Toko Online UMKM (Etalase Web, Auto-WebP ≤60 KB, Resi & Checkout WA): ${formatRp(pTokoOnline)}/bln\n` +
+          `• Cuci Mobil & Motor (Antrean, Komisi Pencuci & Loyalitas 5x Gratis 1x): ${formatRp(pCuciMobil)}/bln\n` +
+          `• Barbershop & Salon (Jasa + Produk, Komisi Capster & Booking): ${formatRp(pBarbershop)}/bln\n` +
+          `• Servis HP & Elektronik (Tanda Terima IMEI, Sparepart & Garansi): ${formatRp(pServisHp)}/bln\n` +
+          `• Rental & Sewa (Anti Double-Booking, Deposit & Denda Telat): ${formatRp(pRental)}/bln\n` +
+          `• Sekolah, Bimbel, Pesantren & PAUD/Daycare: mulai ${formatRp(pSekolah)}/bln\n` +
+          `• Toko, Bengkel, Percetakan, Laundry, Apotek & Klinik/Bidan: mulai ${formatRp(pToko)}/bln\n\n` +
           `Keunggulannya:\n` +
           `✔️ QRIS Dinamis 0% potongan — uang langsung masuk rekening Anda sendiri\n` +
-          `✔️ Support printer Bluetooth 58mm + kirim struk otomatis ke WA pelanggan\n` +
+          `✔️ Support printer Bluetooth 58mm + kirim nota/laporan otomatis ke WA\n` +
           `✔️ Bisa langsung tes DEMO GRATIS sekarang tanpa login!\n\n` +
           `Cek & coba demonya di sini:\n${shareUrl}`,
       },
@@ -822,19 +1365,19 @@
         label: 'Instagram / Threads',
         badge: 'Caption Feed & Reels',
         text:
-          `Usaha makin rapi, omzet makin terkontrol — mulai ${shortMin}/bulan aja! 🚀\n\n` +
-          `Satu platform untuk kasir, stok, antrean, cetak struk 58mm, sampai QRIS Dinamis 0% potongan (dana langsung masuk rekening sendiri).\n\n` +
-          `Pilihan aplikasi siap pakai:\n` +
-          `💊 Apotek · 🩺 Klinik & Bidan · 🔧 Bengkel · 🛒 Toko Umum · 🧺 Laundry · 🖨️ Percetakan · 🎓 Sekolah\n\n` +
+          `Undangan digital anti-phishing, toko online, usaha jasa, retail & lembaga pendidikan makin rapi — mulai ${shortMin}/bulan aja! 🚀\n\n` +
+          `Satu platform untuk undangan kartu gambar PNG tanpa link, etalase toko online, kasir, komisi staf, antrean, cetak struk 58mm, sampai QRIS Dinamis 0% potongan.\n\n` +
+          `16 pilihan aplikasi siap pakai:\n` +
+          `💌 Undangan & Event · 🛍️ Toko Online UMKM · 🚗 Cuci Mobil · 💈 Barbershop · 📱 Servis HP · 🔑 Rental · 🎓 Sekolah · 📚 Bimbel · 🕌 Pesantren · 🧸 PAUD · 💊 Apotek · 🩺 Klinik · 🔧 Bengkel · 🛒 Toko · 🧺 Laundry · 🖨️ Percetakan\n\n` +
           `Coba Demo Gratis tanpa login di 👉 ${shareUrl}\n\n` +
-          `#aplikasikasir #kasirumkm #aplikasiapotek #aplikasiklinik #aplikasibengkel #pembukuanumkm #umkmindonesia #mdigi`,
+          `#undangandigital #undanganinstansi #tokoonlineumkm #aplikasikasir #aplikasicucimobil #aplikasibarbershop #aplikasiservishp #aplikasirental #aplikasisekolah #pembukuanumkm #mdigi`,
       },
       {
         id: 'x',
         label: 'X / Telegram',
         badge: 'Ringkas & Padat',
         text:
-          `Aplikasi kasir & pembukuan online siap pakai mulai ${shortMin}/bln (QRIS Dinamis 0% potongan, struk 58mm, kirim nota WA). Ada untuk Apotek, Klinik/Bidan, Bengkel, Toko, Laundry, Percetakan & Sekolah. Coba demo gratis tanpa login 👉 ${shareUrl}`,
+          `16 aplikasi undangan digital (unduh kartu gambar PNG anti-phishing), toko online UMKM, kasir, jasa, pendidikan & pembukuan siap pakai mulai ${shortMin}/bln (QRIS 0% potongan, Auto-WebP, struk 58mm). Coba demo gratis 👉 ${shareUrl}`,
       },
     ];
   }
@@ -1009,6 +1552,15 @@
 
   function getAppModule(appType) {
     if (appType === 'sekolah') return global.AppSekolah;
+    if (appType === 'bimbel') return global.AppBimbel;
+    if (appType === 'pesantren') return global.AppPesantren;
+    if (appType === 'paud') return global.AppPaud;
+    if (appType === 'cucimobil') return global.AppCuciMobil;
+    if (appType === 'barbershop') return global.AppBarbershop;
+    if (appType === 'servishp') return global.AppServisHp;
+    if (appType === 'rental') return global.AppRental;
+    if (appType === 'tokoonline') return global.AppTokoOnline;
+    if (appType === 'undangan') return global.AppUndangan;
     if (appType === 'percetakan') return global.AppPercetakan;
     if (appType === 'laundry') return global.AppLaundry;
     if (appType === 'apotek') return global.AppApotek;
@@ -1308,7 +1860,10 @@
     // Never show simulation navbar above landing page, login pages, or for non-owner users.
     // Inside Super Admin Dashboard it is mounted inside the dashboard body (#owner-sim-toolbar).
     // Show top return bar ONLY when an authenticated Owner is inspecting a tenant/subdomain view.
-    if (!isAuthenticatedPlatformOwner() || (STATE.mode !== 'tenant' && STATE.mode !== 'tenant-login')) {
+    if (
+      !isAuthenticatedPlatformOwner() ||
+      (STATE.mode !== 'tenant' && STATE.mode !== 'tenant-login' && STATE.mode !== 'tenant-public')
+    ) {
       bar.innerHTML = '';
       bar.classList.add('hidden');
       return;
@@ -1487,11 +2042,61 @@
 
   function openJoinAffiliateModal() {
     const platform = API.getPlatformConfig();
-    const allPrices = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'].map((k) => getAppPrice(k, platform));
+    const affSettings = API.getAffiliateSettings();
+    const isAffiliateOpen = affSettings.registration_open !== false;
+
+    if (!isAffiliateOpen) {
+      const closedNote =
+        affSettings.closed_message ||
+        'Mohon maaf, pendaftaran Mitra Affiliate baru saat ini sedang ditutup sementara oleh pengelola platform. Mitra aktif yang sudah terdaftar tetap dapat menggunakan link referral seperti biasa.';
+      UI.openModal(`
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
+          <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Pendaftaran Program Affiliate Ditutup</h3>
+              <p class="text-xs text-rose-600 font-semibold mt-0.5">Status pendaftaran mitra baru saat ini nonaktif</p>
+            </div>
+            <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(closedNote)}</p>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Tutup</button>
+              <button type="button" id="affiliate-closed-wa-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                Tanya Jadwal Pembukaan
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+      const askBtn = document.getElementById('affiliate-closed-wa-btn');
+      if (askBtn) {
+        askBtn.addEventListener('click', () => {
+          UI.closeModal();
+          UI.openWaModal({
+            phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
+            recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
+            title: 'Info Pembukaan Program Affiliate ' + (platform.brand_name || 'mdigi.my.id'),
+            message:
+              'Halo Admin *mdigi.my.id*, saya melihat pendaftaran Program Affiliate saat ini sedang ditutup. Mohon info kapan pendaftaran mitra affiliate dibuka kembali. Terima kasih!',
+          });
+        });
+      }
+      return;
+    }
+
+    const allPrices = ['undangan', 'tokoonline', 'sekolah', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'].map((k) => getAppPrice(k, platform));
     const minP = Math.min.apply(null, allPrices);
     const maxP = Math.max.apply(null, allPrices);
     const yearlyMonths = Number(platform.yearly_months) || 10;
-    const affSettings = API.getAffiliateSettings();
     const estMinMonthly = Math.round((minP * affSettings.default_commission_pct) / 100);
     const estMaxMonthly = Math.round((maxP * affSettings.default_commission_pct) / 100);
     const estMaxAnnual = Math.round((maxP * yearlyMonths * affSettings.default_commission_pct) / 100);
@@ -1550,6 +2155,11 @@
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (API.getAffiliateSettings().registration_open === false) {
+          UI.toast('Pendaftaran Program Affiliate sedang ditutup.', 'warning');
+          UI.closeModal();
+          return;
+        }
         const fd = new FormData(form);
         const name = String(fd.get('name') || '').trim();
         const wa = String(fd.get('wa') || '').trim();
@@ -1685,16 +2295,21 @@
   function renderLandingPage(root) {
     clearLandingBannerTimer();
     PWA.resetManifestToDefault();
-    syncSeoMeta({
-      title: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM Mulai 29rb',
-      description:
-        'Aplikasi kasir POS & pembukuan online untuk Apotek, Klinik, Bengkel, Toko, Laundry, Percetakan & Sekolah. QRIS 0% potongan, struk 58mm, coba demo gratis!',
-    });
+    updateViewSeoMeta({ view: 'landing', category: STATE.landingCategory });
 
     const platform = API.getPlatformConfig();
-    const allAppKeys = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeys = ['undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const enabledAppsMap = platform.enabled_apps || {
+      undangan: true,
+      tokoonline: true,
+      cucimobil: true,
+      barbershop: true,
+      servishp: true,
+      rental: true,
       sekolah: true,
+      bimbel: true,
+      pesantren: true,
+      paud: true,
       percetakan: true,
       toko: true,
       laundry: true,
@@ -1723,14 +2338,105 @@
     const faqsList = Array.isArray(platform.faqs) && platform.faqs.length > 0 ? platform.faqs : BUKAS_CONFIG.faqs;
     const activeAppMeta = BUKAS_CONFIG.appMeta[STATE.pricingApp] || BUKAS_CONFIG.appMeta.sekolah;
     const activeRefAff = STATE.activeRefCode ? API.getAffiliateByCode(STATE.activeRefCode) : null;
+    const affiliateRegOpen = API.getAffiliateSettings().registration_open !== false;
     const isAnnual = STATE.pricingAnnual;
 
     const allProducts = [
       {
+        key: 'undangan',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Undangan & Event',
+        isNew: true,
+        title: 'mdigi Undangan & Event',
+        shortSpec: 'Pernikahan & resmi instansi, unduh kartu PNG anti-phishing & QR check-in',
+        demoId: 'tenant-undangan-raya',
+      },
+      {
+        key: 'tokoonline',
+        categoryGroup: 'retail',
+        categoryLabel: 'Toko Online & Katalog WA',
+        isNew: true,
+        title: 'mdigi Toko Online UMKM',
+        shortSpec: 'Etalase web, auto-kompres WebP ≤60 KB, CDN 0-EP & checkout WA',
+        demoId: 'tenant-kopi-nusantara',
+      },
+      {
+        key: 'cucimobil',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Cuci Mobil & Doorsmeer',
+        isNew: true,
+        title: 'mdigi Cuci Mobil & Motor',
+        shortSpec: 'Kasir plat nomor, antrean 4 tahap, komisi & 5x gratis 1x',
+        demoId: 'tenant-kilat-doorsmeer',
+      },
+      {
+        key: 'barbershop',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Barbershop & Salon',
+        isNew: true,
+        title: 'mdigi Barbershop & Salon',
+        shortSpec: 'Jasa + produk pomade, komisi capster & booking kursi',
+        demoId: 'tenant-barber-raja',
+      },
+      {
+        key: 'servishp',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Servis HP & Elektronik',
+        isNew: true,
+        title: 'mdigi Servis HP & Elektronik',
+        shortSpec: 'Tanda terima IMEI, ACC biaya WA, sparepart & garansi',
+        demoId: 'tenant-dokter-gadget',
+      },
+      {
+        key: 'rental',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Rental & Sewa',
+        isNew: true,
+        title: 'mdigi Rental & Sewa',
+        shortSpec: 'Anti double-booking, jaminan KTP, deposit & denda telat',
+        demoId: 'tenant-nusantara-rental',
+      },
+      {
+        key: 'bimbel',
+        categoryGroup: 'pendidikan',
+        categoryLabel: 'Bimbel & Kursus',
+        isNew: false,
+        title: 'mdigi Bimbel & Kursus',
+        shortSpec: 'Absensi potong kuota, paket belajar & honor tentor',
+        demoId: 'tenant-bimbel-cerdas',
+      },
+      {
+        key: 'pesantren',
+        categoryGroup: 'pendidikan',
+        categoryLabel: 'Pesantren & Tahfidz',
+        isNew: false,
+        title: 'mdigi Pesantren & Tahfidz',
+        shortSpec: 'Syahriah, mutaba\'ah tahfidz, uang saku & portal wali',
+        demoId: 'tenant-pondok-tahfidz',
+      },
+      {
+        key: 'paud',
+        categoryGroup: 'pendidikan',
+        categoryLabel: 'PAUD & Daycare',
+        isNew: false,
+        title: 'mdigi PAUD & Daycare',
+        shortSpec: 'Buku penghubung WA ortu, antar-jemput & denda telat',
+        demoId: 'tenant-paud-ceria',
+      },
+      {
+        key: 'sekolah',
+        categoryGroup: 'pendidikan',
+        categoryLabel: 'Pendidikan',
+        isNew: false,
+        title: 'mdigi Sekolah',
+        shortSpec: 'SPP, tabungan siswa, gaji guru & BKU',
+        demoId: 'tenant-sdit-alhikmah',
+      },
+      {
         key: 'apotek',
         categoryGroup: 'kesehatan',
         categoryLabel: 'Farmasi & Obat',
-        isNew: true,
+        isNew: false,
         title: 'mdigi Apotek',
         shortSpec: 'Kasir OTC & resep, stok batch & ED',
         demoId: 'tenant-apotek-sehat',
@@ -1739,7 +2445,7 @@
         key: 'klinik',
         categoryGroup: 'kesehatan',
         categoryLabel: 'Dokter & Bidan',
-        isNew: true,
+        isNew: false,
         title: 'mdigi Klinik & Bidan',
         shortSpec: 'Antrean poli, rekam medis & kontrol WA',
         demoId: 'tenant-klinik-bunda',
@@ -1748,7 +2454,7 @@
         key: 'bengkel',
         categoryGroup: 'retail',
         categoryLabel: 'Otomotif & Servis',
-        isNew: true,
+        isNew: false,
         title: 'mdigi Bengkel',
         shortSpec: 'Work Order No. Pol, sparepart & garansi',
         demoId: 'tenant-bengkel-maju',
@@ -1780,21 +2486,13 @@
         shortSpec: 'Kiloan/satuan, status cucian & nota WA',
         demoId: 'tenant-bersih-kilat',
       },
-      {
-        key: 'sekolah',
-        categoryGroup: 'pendidikan',
-        categoryLabel: 'Pendidikan',
-        isNew: false,
-        title: 'mdigi Sekolah',
-        shortSpec: 'SPP, tabungan siswa, gaji guru & BKU',
-        demoId: 'tenant-sdit-alhikmah',
-      },
     ].filter((card) => visibleKeys.includes(card.key));
 
     const categoryTabs = [
       { id: 'all', label: 'Semua', count: allProducts.length },
+      { id: 'jasa', label: 'Jasa & Servis', count: allProducts.filter((p) => p.categoryGroup === 'jasa').length },
       { id: 'kesehatan', label: 'Kesehatan', count: allProducts.filter((p) => p.categoryGroup === 'kesehatan').length },
-      { id: 'retail', label: 'Retail & Jasa', count: allProducts.filter((p) => p.categoryGroup === 'retail').length },
+      { id: 'retail', label: 'Retail & UMKM', count: allProducts.filter((p) => p.categoryGroup === 'retail').length },
       { id: 'pendidikan', label: 'Pendidikan', count: allProducts.filter((p) => p.categoryGroup === 'pendidikan').length },
     ].filter((tab) => tab.id === 'all' || tab.count > 0);
 
@@ -1807,23 +2505,31 @@
         image: BUKAS_CONFIG.images.hero,
         kicker: `${priceLeadLabel} · QRIS 0% Potongan`,
         title: `${allProducts.length} Aplikasi Usaha Siap Pakai Hari Ini`,
-        subtitle: 'Kasir, pembukuan, struk thermal 58mm & notifikasi WA dalam satu platform.',
+        subtitle: 'Kasir, pembukuan, komisi tim, struk thermal 58mm & notifikasi WA dalam satu platform.',
         ctaLabel: 'Pilih Aplikasi',
         ctaAction: 'catalog',
       },
       {
-        image: BUKAS_CONFIG.images.bannerApotekKlinik || BUKAS_CONFIG.images.apotek,
-        kicker: 'Rilis Baru · Kesehatan',
-        title: 'mdigi Apotek & Klinik Bidan',
-        subtitle: 'Pantau stok batch/ED obat, antrean poli, rekam medis & pengingat kontrol WA.',
-        ctaLabel: demoEnabled ? 'Coba Demo Apotek' : 'Lihat Kategori Kesehatan',
-        ctaAction: demoEnabled && visibleKeys.includes('apotek') ? 'demo:tenant-apotek-sehat' : 'cat:kesehatan',
+        image: BUKAS_CONFIG.images.undangan || BUKAS_CONFIG.images.hero,
+        kicker: 'Rilis Terbaru · Anti-Phishing Tanpa Kirim Link',
+        title: 'Undangan Digital & Event — Unduh Kartu Gambar HD PNG/JPG',
+        subtitle: 'Untuk Pernikahan & Acara Resmi Instansi (Kop Surat & Nomor Surat). Kirim undangan aman lewat WA berupa gambar HD + QR Check-In tanpa bikin tamu takut klik link!',
+        ctaLabel: demoEnabled ? 'Coba Demo Undangan' : 'Lihat Kategori Jasa',
+        ctaAction: demoEnabled && visibleKeys.includes('undangan') ? 'demo:tenant-undangan-raya' : 'cat:jasa',
+      },
+      {
+        image: BUKAS_CONFIG.images.tokoonline || BUKAS_CONFIG.images.bannerBengkelUmkm,
+        kicker: 'Populer · Hemat Storage & 0-EP',
+        title: 'Toko Online UMKM — Auto-WebP ≤60 KB & Checkout WA',
+        subtitle: 'Punya etalase toko online sendiri dengan keranjang, QRIS Dinamis 0%, pelacakan resi & mode CDN Cloudflare R2.',
+        ctaLabel: demoEnabled ? 'Coba Demo Toko Online' : 'Lihat Kategori Retail',
+        ctaAction: demoEnabled && visibleKeys.includes('tokoonline') ? 'demo:tenant-kopi-nusantara' : 'cat:retail',
       },
       {
         image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.bengkel,
         kicker: savedMonths > 0 ? `Promo Tahunan · Hemat ${savedMonths} Bulan` : 'Paket Tahunan Hemat',
         title: `${minMonthlyPrice === maxMonthlyPrice ? 'Bayar' : 'Mulai'} ${formatRp(minAnnualTotal)} untuk 1 Tahun Penuh`,
-        subtitle: 'Berlaku untuk Bengkel, Toko, Percetakan, Laundry, Apotek, Klinik & Sekolah.',
+        subtitle: 'Berlaku untuk Undangan & Event, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Percetakan & Laundry.',
         ctaLabel: 'Lihat Harga Tahunan',
         ctaAction: 'annual',
       },
@@ -1949,6 +2655,7 @@
               </nav>
 
               <div class="hidden md:flex items-center gap-2 shrink-0">
+                ${ThemeManager.renderToggleButton({ compact: true })}
                 <button type="button" id="nav-share-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0" title="Bagikan web ke sosmed">
                   <i data-lucide="share-2" class="w-3.5 h-3.5 text-slate-500"></i>
                   Bagikan
@@ -1959,9 +2666,12 @@
                 </button>
               </div>
 
-              <button type="button" id="landing-mobile-toggle" class="md:hidden p-2 -mr-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Buka menu">
-                <i data-lucide="menu" class="w-5 h-5"></i>
-              </button>
+              <div class="md:hidden flex items-center gap-1.5 shrink-0">
+                ${ThemeManager.renderToggleButton({ compact: true })}
+                <button type="button" id="landing-mobile-toggle" class="p-2 -mr-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Buka menu">
+                  <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+              </div>
             </div>
           </header>
 
@@ -2020,9 +2730,9 @@
                       alt="${escapeHtml(slide.title)}"
                       referrerpolicy="no-referrer"
                       onerror="this.style.display='none'"
-                      class="w-full h-full object-cover"
+                      class="w-full h-full object-cover object-center"
                     />
-                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/15"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/45 to-slate-950/5"></div>
                     <div class="absolute inset-0 flex items-center">
                       <div class="px-6 sm:px-10 lg:px-14 max-w-xl">
                         <div class="text-xs font-semibold text-emerald-300 tracking-wide">${escapeHtml(slide.kicker)}</div>
@@ -2187,7 +2897,7 @@
                 )
                 .join('')}
               <button type="button" id="footer-share-btn" class="hover:text-white transition-colors">Bagikan Web</button>
-              <button type="button" id="footer-affiliate-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Program Affiliate</button>
+              <button type="button" id="footer-affiliate-btn" class="${affiliateRegOpen ? 'text-emerald-400 hover:text-emerald-300 font-semibold' : 'text-slate-500 hover:text-slate-300 font-medium'} transition-colors">${affiliateRegOpen ? 'Program Affiliate' : 'Program Affiliate (Ditutup)'}</button>
             </div>
           </div>
         </footer>
@@ -2456,6 +3166,15 @@
     const platform = API.getPlatformConfig();
     const yearlyMonths = Number(platform.yearly_months) || 10;
     const pSekolah = getAppPrice('sekolah', platform);
+    const pBimbel = getAppPrice('bimbel', platform);
+    const pPesantren = getAppPrice('pesantren', platform);
+    const pPaud = getAppPrice('paud', platform);
+    const pCuciMobil = getAppPrice('cucimobil', platform);
+    const pBarbershop = getAppPrice('barbershop', platform);
+    const pServisHp = getAppPrice('servishp', platform);
+    const pRental = getAppPrice('rental', platform);
+    const pTokoOnline = getAppPrice('tokoonline', platform);
+    const pUndangan = getAppPrice('undangan', platform);
     const pPercetakan = getAppPrice('percetakan', platform);
     const pToko = getAppPrice('toko', platform);
     const pLaundry = getAppPrice('laundry', platform);
@@ -2476,13 +3195,22 @@
         <form id="sa-create-tenant-form" class="p-6 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Usaha</label>
-              <input type="text" name="name" required placeholder="Contoh: Apotek Harapan / Klinik Bunda / Bengkel Jaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Lembaga / Usaha</label>
+              <input type="text" name="name" required placeholder="Contoh: Undangan Raya WO / Kopi Nusantara Store / Kilat Doorsmeer" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Aplikasi</label>
               <select name="app_type" id="sa-new-app-type" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <option value="sekolah">mdigi Sekolah (${formatRp(pSekolah)}/bln)</option>
+                <option value="undangan">mdigi Undangan &amp; Event (${formatRp(pUndangan)}/bln)</option>
+                <option value="tokoonline">mdigi Toko Online UMKM (${formatRp(pTokoOnline)}/bln)</option>
+                <option value="cucimobil">mdigi Cuci Mobil &amp; Motor (${formatRp(pCuciMobil)}/bln)</option>
+                <option value="barbershop">mdigi Barbershop &amp; Salon (${formatRp(pBarbershop)}/bln)</option>
+                <option value="servishp">mdigi Servis HP &amp; Elektronik (${formatRp(pServisHp)}/bln)</option>
+                <option value="rental">mdigi Rental &amp; Sewa (${formatRp(pRental)}/bln)</option>
+                <option value="sekolah" selected>mdigi Sekolah (${formatRp(pSekolah)}/bln)</option>
+                <option value="bimbel">mdigi Bimbel &amp; Kursus (${formatRp(pBimbel)}/bln)</option>
+                <option value="pesantren">mdigi Pesantren &amp; Tahfidz (${formatRp(pPesantren)}/bln)</option>
+                <option value="paud">mdigi PAUD &amp; Daycare (${formatRp(pPaud)}/bln)</option>
                 <option value="toko">mdigi Toko Umum (${formatRp(pToko)}/bln)</option>
                 <option value="bengkel">mdigi Bengkel (${formatRp(pBengkel)}/bln)</option>
                 <option value="percetakan">mdigi Percetakan (${formatRp(pPercetakan)}/bln)</option>
@@ -2643,6 +3371,10 @@
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'affiliate')) {
+          UI.toast('Akses ditolak: Anda tidak memiliki izin mengelola mitra affiliate.', 'error');
+          return;
+        }
         const fd = new FormData(form);
         const payload = {
           name: String(fd.get('name') || ''),
@@ -2713,6 +3445,10 @@
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'affiliate')) {
+          UI.toast('Akses ditolak: Anda tidak memiliki izin mencairkan komisi.', 'error');
+          return;
+        }
         const fd = new FormData(form);
         const ref = String(fd.get('payout_ref') || defaultRef).trim();
         const res = API.payAffiliateCommissions(aff.id, ref);
@@ -2746,6 +3482,15 @@
     const link = buildReferralUrl(aff.code);
     const pMin = Math.min(
       getAppPrice('sekolah', platform),
+      getAppPrice('bimbel', platform),
+      getAppPrice('pesantren', platform),
+      getAppPrice('paud', platform),
+      getAppPrice('cucimobil', platform),
+      getAppPrice('barbershop', platform),
+      getAppPrice('servishp', platform),
+      getAppPrice('rental', platform),
+      getAppPrice('tokoonline', platform),
+      getAppPrice('undangan', platform),
       getAppPrice('toko', platform),
       getAppPrice('bengkel', platform),
       getAppPrice('percetakan', platform),
@@ -2755,11 +3500,11 @@
     );
     const scripts = {
       semua: [
-        `Halo Bapak/Ibu, kelola kasir & pembukuan *Sekolah, Percetakan, Toko, Laundry, Apotek, Klinik, atau Bengkel* makin rapi pakai aplikasi web ringan *mdigi.my.id*!`,
+        `Halo Bapak/Ibu, kelola *Undangan Digital & Event (Anti-Phishing), Toko Online UMKM, Cuci Mobil, Barbershop/Salon, Servis HP/Laptop, Rental/Sewa, Sekolah, Bimbel, Pesantren, PAUD, Percetakan, Toko, Laundry, Apotek, Klinik, atau Bengkel* makin rapi pakai aplikasi web ringan *mdigi.my.id*!`,
         '',
         `• Mulai *${formatRp(pMin)}/bulan per aplikasi* (semua fitur terbuka, tanpa batasan)`,
         `• *QRIS Dinamis 0% potongan* (uang 100% langsung masuk rekening Anda)`,
-        `• Cetak struk Thermal 58mm/A5 & tagih 1-klik ke WhatsApp`,
+        `• Cetak struk Thermal 58mm/A5 & tagih/lapor 1-klik ke WhatsApp`,
         `• Bisa langsung *Coba Demo Tanpa Login* dulu`,
         '',
         `Cek & coba demo gratis di sini:`,
@@ -2773,6 +3518,39 @@
         `• Pembayaran SPP via QRIS Dinamis *0% potongan* langsung ke rekening sekolah`,
         '',
         `Coba demo langsung tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      bimbel: [
+        `Halo Owner Bimbel, LKP & Kursus Privat!`,
+        `Biar absensi siswa otomatis potong kuota pertemuan, honor tentor terhitung rapi per sesi, dan orang tua otomatis dapat info sisa kuota via WA, pakai *mdigi Bimbel & Kursus*:`,
+        `• Absensi 1-klik langsung potong kuota & kirim laporan hadir ke WA Ortu`,
+        `• Paket bulanan/pertemuan, QRIS Dinamis 0% potongan & hitung honor tentor otomatis`,
+        `• Hanya *${formatRp(getAppPrice('bimbel', platform))}/bulan* unlimited siswa & tentor`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      pesantren: [
+        `Assalamu'alaikum Pengasuh, Pengurus & Bendahara Pondok Pesantren / Rumah Tahfidz,`,
+        `Kenalkan *mdigi Pesantren & Tahfidz* — aplikasi web lengkap untuk Syahriah bulanan, Buku Mutaba'ah Tahfidz, Dompet Uang Saku Cashless Santri, Perizinan Pulang/Sakit & Portal Wali Santri cek NIS:`,
+        `• Uang saku santri terpisah dari kas pondok (aman & transparan)`,
+        `• Bayar syahriah via QRIS Dinamis *0% potongan* langsung ke rekening yayasan`,
+        `• Hanya *${formatRp(getAppPrice('pesantren', platform))}/bulan* unlimited santri`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      paud: [
+        `Halo Bunda & Pengelola PAUD, TK, atau Daycare!`,
+        `Kirim Buku Penghubung Harian (mood, porsi makan, tidur siang, suhu tubuh & aktivitas anak) ke WA orang tua cukup 1 klik, plus catat serah terima antar-jemput aman & denda telat otomatis pakai *mdigi PAUD & Daycare*:`,
+        `• Tagihan SPP/catering/denda + QRIS Dinamis 0% potongan langsung ke rekening lembaga`,
+        `• Data alergi & daftar penjemput resmi selalu tampil jelas saat serah terima`,
+        `• Hanya *${formatRp(getAppPrice('paud', platform))}/bulan* unlimited anak didik`,
+        '',
+        `Coba demo gratis tanpa login di:`,
         link,
         `(Kode referensi: *${aff.code}*)`,
       ].join('\n'),
@@ -2842,6 +3620,72 @@
         link,
         `(Kode referensi: *${aff.code}*)`,
       ].join('\n'),
+      cucimobil: [
+        `Halo Owner Cuci Mobil, Doorsmeer & Steam Motor!`,
+        `Biar antrean mobil rapi, komisi tukang cuci (% atau flat/unit) terhitung otomatis, dan pelanggan balik terus pakai kartu loyalitas 5x gratis 1x, cobain *mdigi Cuci Mobil & Motor*:`,
+        `• Kasir cepat berbasis Plat Nomor + papan antrean 4 tahap & WA siap ambil`,
+        `• Komisi pencuci otomatis + QRIS Dinamis 0% potongan & struk 58mm`,
+        `• Hanya *${formatRp(getAppPrice('cucimobil', platform))}/bulan* unlimited kendaraan`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      barbershop: [
+        `Halo Owner Barbershop, Pangkas Rambut & Salon!`,
+        `Kelola kasir jasa cukur + produk pomade/serum, hitung komisi capster terpisah (% jasa vs % produk), dan ingatkan pelanggan repeat order via WA pakai *mdigi Barbershop & Salon*:`,
+        `• Booking slot kursi per capster & potong stok produk grooming otomatis`,
+        `• QRIS Dinamis 0% potongan + struk thermal 58mm & laporan laba harian`,
+        `• Hanya *${formatRp(getAppPrice('barbershop', platform))}/bulan* unlimited capster & transaksi`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      servishp: [
+        `Halo Owner Konter Servis HP, Laptop & Elektronik!`,
+        `Cetak tanda terima servis lengkap dengan IMEI/SN, kirim ACC estimasi biaya ke WA pelanggan, pantau stok LCD/baterai & hitung laba bersih otomatis pakai *mdigi Servis HP & Elektronik*:`,
+        `• Papan progres 5 tahap + pelacak masa garansi (7/14/30/90 hari)`,
+        `• Komisi teknisi otomatis + QRIS Dinamis 0% potongan`,
+        `• Hanya *${formatRp(getAppPrice('servishp', platform))}/bulan* unlimited tiket servis`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      rental: [
+        `Halo Owner Rental Mobil, Motor, Kamera, PS & Alat Outdoor!`,
+        `Bebas jadwal bentrok dengan sistem Anti Double-Booking, catat jaminan KTP & deposit, plus kalkulator denda telat otomatis pakai *mdigi Rental & Sewa*:`,
+        `• Alert unit terlambat + pengingat WA jatuh tempo 1-klik`,
+        `• Laporan ROI per unit aset + QRIS Dinamis 0% & nota kontrak 58mm`,
+        `• Hanya *${formatRp(getAppPrice('rental', platform))}/bulan* unlimited unit & kontrak`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      tokoonline: [
+        `Halo Owner Brand & Toko Online UMKM!`,
+        `Punya website etalase toko online sendiri tanpa potongan marketplace, foto produk otomatis dikompres ke WebP ≤60 KB agar super ngebut, dan order langsung masuk WA pakai *mdigi Toko Online UMKM*:`,
+        `• Etalase modern, varian produk, keranjang, hitung ongkir & lacak nomor resi`,
+        `• QRIS Dinamis 0% potongan, cetak label pengiriman 58mm & mode CDN/Static JSON 0-EP`,
+        `• Hanya *${formatRp(getAppPrice('tokoonline', platform))}/bulan* tanpa potongan komisi transaksi`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      undangan: [
+        `Halo WO, EO, Panitia Acara Instansi & Calon Pengantin!`,
+        `Sekarang banyak tamu takut klik link undangan digital karena marak penipuan (.apk). Pakai *mdigi Undangan & Event* — satu-satunya yang bisa *unduh Kartu Undangan Gambar HD (PNG/JPG) per nama tamu* langsung dikirim ke WA tanpa kirim link!`,
+        `• Mendukung 2 Mode: Pernikahan (Akad/Resepsi/Amplop QRIS 0%) & Acara Resmi Instansi (Kop Surat, Nomor Surat, Perihal, Dresscode, Pejabat & NIP)`,
+        `• Lengkap dengan QR Check-In Pass di dalam kartu gambar, Pos Check-In & Suvenir Hari-H, serta Halaman Publik Subdomain (?to=Nama+Tamu)`,
+        `• Hanya *${formatRp(getAppPrice('undangan', platform))}/bulan* — bebas buat kartu tamu unlimited`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
     };
 
     UI.openModal(`
@@ -2857,7 +3701,16 @@
           <div class="flex flex-wrap items-center gap-1.5" id="promo-kit-tabs">
             ${[
               { id: 'semua', label: 'Semua App' },
+              { id: 'undangan', label: 'Undangan & Event' },
+              { id: 'tokoonline', label: 'Toko Online' },
+              { id: 'cucimobil', label: 'Cuci Mobil' },
+              { id: 'barbershop', label: 'Barbershop' },
+              { id: 'servishp', label: 'Servis HP' },
+              { id: 'rental', label: 'Rental' },
               { id: 'sekolah', label: 'Sekolah' },
+              { id: 'bimbel', label: 'Bimbel' },
+              { id: 'pesantren', label: 'Pesantren' },
+              { id: 'paud', label: 'PAUD' },
               { id: 'percetakan', label: 'Percetakan' },
               { id: 'toko', label: 'Toko' },
               { id: 'laundry', label: 'Laundry' },
@@ -2930,6 +3783,8 @@
   }
 
   function renderSuperAdmin(root) {
+    PWA.resetManifestToDefault();
+    updateViewSeoMeta({ view: 'superadmin', tabId: STATE.superAdminTab });
     const platform = API.getPlatformConfig();
     const tenants = API.getTenants();
     const enriched = tenants.map((t) => ({ tenant: t, status: getTenantStatus(t) }));
@@ -2938,7 +3793,7 @@
     const affSettings = API.getAffiliateSettings();
     const storageStats = API.getStorageStats();
 
-    const allAppKeysSA = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeysSA = ['undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const allAppPricesSA = allAppKeysSA.map((k) => getAppPrice(k, platform));
     const minAppPrice = Math.min.apply(null, allAppPricesSA);
     const maxAppPrice = Math.max.apply(null, allAppPricesSA);
@@ -2952,14 +3807,40 @@
         : `${minAppPrice / 1000}rb–${maxAppPrice / 1000}rb/bln`;
     const priceRangeFull =
       minAppPrice === maxAppPrice ? formatRp(minAppPrice) : `${formatRp(minAppPrice)}–${formatRp(maxAppPrice)}`;
-    const enabledApps = platform.enabled_apps || { sekolah: true, percetakan: true, toko: true, laundry: true, apotek: true, klinik: true, bengkel: true };
+    const enabledApps = platform.enabled_apps || {
+      undangan: true,
+      tokoonline: true,
+      cucimobil: true,
+      barbershop: true,
+      servishp: true,
+      rental: true,
+      sekolah: true,
+      bimbel: true,
+      pesantren: true,
+      paud: true,
+      percetakan: true,
+      toko: true,
+      laundry: true,
+      apotek: true,
+      klinik: true,
+      bengkel: true,
+    };
     const appTaglines = platform.app_taglines || {};
     const enabledAppCount = allAppKeysSA.filter((k) => enabledApps[k] !== false).length;
     const faqsList = Array.isArray(platform.faqs) ? platform.faqs : [];
 
     const activeItems = enriched.filter((x) => !x.status.locked);
     const totalMrr = activeItems.reduce((sum, x) => sum + Number(x.tenant.price_monthly || 0), 0);
+    const activeUndangan = activeItems.filter((x) => x.tenant.app_type === 'undangan').length;
+    const activeTokoOnline = activeItems.filter((x) => x.tenant.app_type === 'tokoonline').length;
+    const activeCuciMobil = activeItems.filter((x) => x.tenant.app_type === 'cucimobil').length;
+    const activeBarbershop = activeItems.filter((x) => x.tenant.app_type === 'barbershop').length;
+    const activeServisHp = activeItems.filter((x) => x.tenant.app_type === 'servishp').length;
+    const activeRental = activeItems.filter((x) => x.tenant.app_type === 'rental').length;
     const activeSekolah = activeItems.filter((x) => x.tenant.app_type === 'sekolah').length;
+    const activeBimbel = activeItems.filter((x) => x.tenant.app_type === 'bimbel').length;
+    const activePesantren = activeItems.filter((x) => x.tenant.app_type === 'pesantren').length;
+    const activePaud = activeItems.filter((x) => x.tenant.app_type === 'paud').length;
     const activePercetakan = activeItems.filter((x) => x.tenant.app_type === 'percetakan').length;
     const activeToko = activeItems.filter((x) => x.tenant.app_type === 'toko').length;
     const activeLaundry = activeItems.filter((x) => x.tenant.app_type === 'laundry').length;
@@ -3036,9 +3917,9 @@
       {
         label: 'Pengaturan Platform',
         items: [
-          { id: 'catalog', label: 'Harga & Katalog', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/7`, countTone: '' },
+          { id: 'catalog', label: 'Harga & Katalog', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/16`, countTone: '' },
           { id: 'platform', label: 'QRIS & Identitas', shortLabel: 'QRIS', icon: 'sliders-horizontal', count: '', countTone: '' },
-          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: '8', countTone: '' },
+          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: '17', countTone: '' },
           { id: 'system', label: 'Backup, FAQ & Reset', shortLabel: 'Sistem', icon: 'database', count: '', countTone: '' },
         ],
       },
@@ -3078,7 +3959,7 @@
       },
       catalog: {
         title: 'Harga & Katalog',
-        desc: 'Atur harga tunggal bulanan/tahunan serta visibilitas 7 aplikasi',
+        desc: 'Atur harga bulanan/tahunan serta visibilitas 16 aplikasi vertikal',
       },
       platform: {
         title: 'QRIS & Identitas',
@@ -3086,7 +3967,7 @@
       },
       roles: {
         title: 'Role & Hak Akses',
-        desc: 'Atur izin menu tim platform (/admin) serta default 7 aplikasi tenant',
+        desc: 'Atur izin menu tim platform (/admin) serta default 16 aplikasi tenant',
       },
       system: {
         title: 'Backup, FAQ & Sistem',
@@ -3170,7 +4051,16 @@
     // Build main viewport content per active menu
     let mainContentHtml = '';
     const appDist = [
+      { key: 'undangan', label: 'Undangan', fullLabel: 'mdigi Undangan & Event', active: activeUndangan, total: enriched.filter((x) => x.tenant.app_type === 'undangan').length },
+      { key: 'tokoonline', label: 'Toko Online', fullLabel: 'mdigi Toko Online UMKM', active: activeTokoOnline, total: enriched.filter((x) => x.tenant.app_type === 'tokoonline').length },
+      { key: 'cucimobil', label: 'Cuci Mobil', fullLabel: 'mdigi Cuci Mobil & Motor', active: activeCuciMobil, total: enriched.filter((x) => x.tenant.app_type === 'cucimobil').length },
+      { key: 'barbershop', label: 'Barbershop', fullLabel: 'mdigi Barbershop & Salon', active: activeBarbershop, total: enriched.filter((x) => x.tenant.app_type === 'barbershop').length },
+      { key: 'servishp', label: 'Servis HP', fullLabel: 'mdigi Servis HP & Elektronik', active: activeServisHp, total: enriched.filter((x) => x.tenant.app_type === 'servishp').length },
+      { key: 'rental', label: 'Rental', fullLabel: 'mdigi Rental & Sewa', active: activeRental, total: enriched.filter((x) => x.tenant.app_type === 'rental').length },
       { key: 'sekolah', label: 'Sekolah', fullLabel: 'mdigi Sekolah', active: activeSekolah, total: enriched.filter((x) => x.tenant.app_type === 'sekolah').length },
+      { key: 'bimbel', label: 'Bimbel', fullLabel: 'mdigi Bimbel & Kursus', active: activeBimbel, total: enriched.filter((x) => x.tenant.app_type === 'bimbel').length },
+      { key: 'pesantren', label: 'Pesantren', fullLabel: 'mdigi Pesantren & Tahfidz', active: activePesantren, total: enriched.filter((x) => x.tenant.app_type === 'pesantren').length },
+      { key: 'paud', label: 'PAUD', fullLabel: 'mdigi PAUD & Daycare', active: activePaud, total: enriched.filter((x) => x.tenant.app_type === 'paud').length },
       { key: 'percetakan', label: 'Percetakan', fullLabel: 'mdigi Percetakan', active: activePercetakan, total: enriched.filter((x) => x.tenant.app_type === 'percetakan').length },
       { key: 'toko', label: 'Toko', fullLabel: 'mdigi Toko Umum', active: activeToko, total: enriched.filter((x) => x.tenant.app_type === 'toko').length },
       { key: 'laundry', label: 'Laundry', fullLabel: 'mdigi Laundry', active: activeLaundry, total: enriched.filter((x) => x.tenant.app_type === 'laundry').length },
@@ -3272,7 +4162,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Harga &amp; Katalog</div>
-              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(priceRangeShort)} · ${enabledAppCount}/7 app</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(priceRangeShort)} · ${enabledAppCount}/16 app</div>
             </div>
           </button>
           <button type="button" data-sa-tab="platform" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
@@ -3320,7 +4210,7 @@
               <span>Katalog &amp; Penyimpanan</span>
               <span class="font-mono font-semibold text-slate-700 tabular-nums">${storageStats.kb} KB</span>
             </div>
-            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${enabledAppCount} / 7 <span class="text-sm font-sans font-medium text-slate-400">app</span></div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${enabledAppCount} / 16 <span class="text-sm font-sans font-medium text-slate-400">app</span></div>
             <div class="text-xs text-slate-500 mt-1.5 truncate">Demo publik: ${platform.demo_public_enabled !== false ? 'Aktif' : 'Nonaktif'} · ${faqsList.length} FAQ</div>
           </div>
         </section>
@@ -3331,7 +4221,7 @@
             <div class="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="font-display font-bold text-sm text-slate-900">Performa MRR per Aplikasi</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Kontribusi pendapatan bulanan &amp; status tayang 7 modul vertikal</p>
+                <p class="text-xs text-slate-500 mt-0.5">Kontribusi pendapatan bulanan &amp; status tayang 16 modul vertikal</p>
               </div>
               <button type="button" data-sa-tab="catalog" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0">Atur Katalog →</button>
             </div>
@@ -3394,6 +4284,8 @@
           </div>
         </section>
 
+        ${isAuthenticatedPlatformOwner() ? '<div id="sa-owner-visual-analytics-root"></div>' : ''}
+
         <!-- 5. RINGKASAN PENGATURAN PLATFORM (Flat Single Card, Hairline Dividers) -->
         <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
           <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
@@ -3446,7 +4338,7 @@
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="text-xs font-medium text-slate-500">Total Tenant</div>
             <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${activeItems.length} <span class="text-sm font-sans font-medium text-slate-400">/ ${tenants.length}</span></div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">7 kategori usaha aktif</div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">16 kategori usaha, jasa, event &amp; pendidikan</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
@@ -3476,7 +4368,16 @@
               <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
                 ${[
                   { id: 'all', label: 'Semua (' + tenants.length + ')' },
+                  { id: 'undangan', label: 'Undangan & Event' },
+                  { id: 'tokoonline', label: 'Toko Online' },
+                  { id: 'cucimobil', label: 'Cuci Mobil' },
+                  { id: 'barbershop', label: 'Barbershop' },
+                  { id: 'servishp', label: 'Servis HP' },
+                  { id: 'rental', label: 'Rental' },
                   { id: 'sekolah', label: 'Sekolah' },
+                  { id: 'bimbel', label: 'Bimbel' },
+                  { id: 'pesantren', label: 'Pesantren' },
+                  { id: 'paud', label: 'PAUD' },
                   { id: 'percetakan', label: 'Percetakan' },
                   { id: 'toko', label: 'Toko' },
                   { id: 'laundry', label: 'Laundry' },
@@ -3636,8 +4537,44 @@
           </div>
         </div>
 
+        <!-- Kontrol ON/OFF Pendaftaran Program Affiliate -->
+        <div class="bg-white rounded-2xl border ${affSettings.registration_open !== false ? 'border-emerald-200' : 'border-rose-200'} p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl ${affSettings.registration_open !== false ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-600 border border-rose-200'} flex items-center justify-center shrink-0">
+                <i data-lucide="${affSettings.registration_open !== false ? 'user-check' : 'lock'}" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Status Pendaftaran Program Affiliate</h2>
+                  <span class="text-xs font-bold ${affSettings.registration_open !== false ? 'text-emerald-700' : 'text-rose-600'}">· ${affSettings.registration_open !== false ? 'ON (Dibuka)' : 'OFF (Ditutup)'}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                  ${
+                    affSettings.registration_open !== false
+                      ? 'Pengunjung di Landing Page dapat mengajukan pendaftaran sebagai Mitra Affiliate baru. Matikan tombol ini saat kuota pendaftaran sudah ditutup.'
+                      : 'Pendaftaran Mitra Affiliate baru di Landing Page saat ini DITUTUP. Link referral milik mitra aktif yang sudah terdaftar tetap berjalan normal.'
+                  }
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="sa-toggle-affiliate-reg-btn"
+              role="switch"
+              aria-checked="${affSettings.registration_open !== false ? 'true' : 'false'}"
+              class="inline-flex items-center gap-3 px-3.5 py-2 rounded-xl border ${affSettings.registration_open !== false ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100/70' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'} transition-colors shrink-0 self-start sm:self-center"
+            >
+              <span class="text-xs font-bold whitespace-nowrap">${affSettings.registration_open !== false ? 'ON · Buka' : 'OFF · Tutup'}</span>
+              <span class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${affSettings.registration_open !== false ? 'bg-emerald-600' : 'bg-slate-300'}">
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${affSettings.registration_open !== false ? 'translate-x-6' : 'translate-x-1'}"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
         <!-- Pengaturan Skema Komisi Global -->
-        <form id="sa-aff-settings-form" class="bg-white rounded-2xl border border-slate-200 p-5">
+        <form id="sa-aff-settings-form" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1 min-w-[260px]">
               <div>
@@ -3660,6 +4597,10 @@
               <i data-lucide="save" class="w-4 h-4"></i>
               Simpan Aturan
             </button>
+          </div>
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pesan Keterangan Saat Pendaftaran Ditutup (Opsional)</label>
+            <input type="text" name="closed_message" maxlength="240" value="${escapeHtml(affSettings.closed_message || '')}" placeholder="Contoh: Kuota pendaftaran Mitra Affiliate periode ini telah penuh. Nantikan pembukaan gelombang berikutnya." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           </div>
         </form>
 
@@ -3886,7 +4827,16 @@
       `;
     } else if (tab === 'catalog') {
       const appItems = [
+        { key: 'undangan', label: 'mdigi Undangan & Event', desc: 'Undangan Pernikahan & Resmi Instansi (Kop Surat), Unduh Kartu PNG Anti-Phishing & QR Check-In' },
+        { key: 'tokoonline', label: 'mdigi Toko Online UMKM', desc: 'Etalase Web + Keranjang WA, Auto-Kompres WebP ≤60 KB, Mode CDN R2 & 0-EP JSON' },
+        { key: 'cucimobil', label: 'mdigi Cuci Mobil & Motor', desc: 'Kasir Plat Nomor, Antrean 4 Tahap, Komisi Pencuci & Loyalitas 5x Gratis 1x' },
+        { key: 'barbershop', label: 'mdigi Barbershop & Salon', desc: 'Kasir Jasa + Produk Retail, Komisi Capster Terpisah & Booking Kursi' },
+        { key: 'servishp', label: 'mdigi Servis HP & Elektronik', desc: 'Tanda Terima IMEI, ACC Biaya WA, Stok Sparepart, Garansi & Laba Bersih' },
+        { key: 'rental', label: 'mdigi Rental & Sewa', desc: 'Anti Double-Booking, Jaminan KTP & Deposit, Denda Telat & ROI Unit' },
         { key: 'sekolah', label: 'mdigi Sekolah', desc: 'SPP, Tabungan Siswa, Penggajian Guru & BKU' },
+        { key: 'bimbel', label: 'mdigi Bimbel & Kursus', desc: 'Absensi Potong Kuota, Paket Kursus & Honor Tentor' },
+        { key: 'pesantren', label: 'mdigi Pesantren & Tahfidz', desc: 'Syahriah, Mutaba\'ah Tahfidz, Uang Saku & Portal Wali' },
+        { key: 'paud', label: 'mdigi PAUD & Daycare', desc: 'Buku Penghubung WA Ortu, Antar-Jemput Aman & SPP' },
         { key: 'percetakan', label: 'mdigi Percetakan', desc: 'Kalkulator Luas PxL, Tracking Produksi & Pelunasan DP' },
         { key: 'toko', label: 'mdigi Toko Umum', desc: 'Kasir POS Cepat, Stok Barang & Laba Kotor' },
         { key: 'laundry', label: 'mdigi Laundry', desc: 'Kasir Timbang Kiloan/Satuan, Parfum & Tracking Cucian' },
@@ -3966,10 +4916,10 @@
           </div>
         </form>
 
-        <!-- Form 2: Harga, Aktivasi & Tagline 7 Modul Vertikal -->
+        <!-- Form 2: Harga, Aktivasi & Tagline 10 Modul Vertikal -->
         <form id="sa-catalog-apps-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="border-b border-slate-100 pb-4">
-            <h2 class="font-display font-bold text-base text-slate-900">Harga &amp; Katalog 7 Aplikasi Vertikal</h2>
+            <h2 class="font-display font-bold text-base text-slate-900">Harga &amp; Katalog 16 Aplikasi Vertikal</h2>
             <p class="text-xs text-slate-500 mt-0.5">Atur harga bulanan (sebelum PPN), visibilitas di Landing Page, serta tagline singkat masing-masing aplikasi.</p>
           </div>
 
@@ -4109,11 +5059,47 @@
             </button>
           </div>
         </form>
+
+        <!-- Form 3: Sakelar ON/OFF Pendaftaran Program Affiliate -->
+        <div class="bg-white rounded-2xl border ${affSettings.registration_open !== false ? 'border-slate-200' : 'border-rose-200'} p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-display font-bold text-base text-slate-900">Pendaftaran Program Affiliate Publik</h2>
+                <span class="text-xs font-bold ${affSettings.registration_open !== false ? 'text-emerald-700' : 'text-rose-600'}">· ${affSettings.registration_open !== false ? 'ON (Dibuka)' : 'OFF (Ditutup)'}</span>
+              </div>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Matikan sakelar ini untuk menutup pendaftaran mitra affiliate baru di Landing Page saat kuota telah ditutup. Link referral mitra yang sudah aktif tetap berfungsi normal.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="sa-platform-toggle-affiliate-btn"
+              role="switch"
+              aria-checked="${affSettings.registration_open !== false ? 'true' : 'false'}"
+              class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl border ${affSettings.registration_open !== false ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100/70' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'} transition-colors shrink-0 self-start sm:self-center"
+            >
+              <span class="text-xs font-bold whitespace-nowrap">${affSettings.registration_open !== false ? 'ON · Dibuka' : 'OFF · Ditutup'}</span>
+              <span class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${affSettings.registration_open !== false ? 'bg-emerald-600' : 'bg-slate-300'}">
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${affSettings.registration_open !== false ? 'translate-x-6' : 'translate-x-1'}"></span>
+              </span>
+            </button>
+          </div>
+        </div>
       `;
     } else if (tab === 'roles') {
       const roleScopes = [
         { id: 'platform', label: 'Platform (Super Admin)', icon: 'shield' },
+        { id: 'undangan', label: 'mdigi Undangan & Event', icon: 'mail-open' },
+        { id: 'tokoonline', label: 'mdigi Toko Online UMKM', icon: 'shopping-bag' },
+        { id: 'cucimobil', label: 'mdigi Cuci Mobil & Motor', icon: 'car' },
+        { id: 'barbershop', label: 'mdigi Barbershop & Salon', icon: 'scissors' },
+        { id: 'servishp', label: 'mdigi Servis HP & Elektronik', icon: 'smartphone' },
+        { id: 'rental', label: 'mdigi Rental & Sewa', icon: 'key-round' },
         { id: 'sekolah', label: 'mdigi Sekolah', icon: 'graduation-cap' },
+        { id: 'bimbel', label: 'mdigi Bimbel & Kursus', icon: 'book-open-check' },
+        { id: 'pesantren', label: 'mdigi Pesantren & Tahfidz', icon: 'book-marked' },
+        { id: 'paud', label: 'mdigi PAUD & Daycare', icon: 'smile' },
         { id: 'percetakan', label: 'mdigi Percetakan', icon: 'printer' },
         { id: 'toko', label: 'mdigi Toko Umum', icon: 'store' },
         { id: 'laundry', label: 'mdigi Laundry', icon: 'washing-machine' },
@@ -4470,6 +5456,7 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+              ${ThemeManager.renderToggleButton({ showLabel: true })}
               ${headerPrimaryAction}
             </div>
           </header>
@@ -4507,38 +5494,44 @@
       renderSimControls(ownerSimToolbar, { embedded: true });
     }
 
-    // Overview MRR Chart (registered via ChartRegistry for clean lifecycle)
+    // Overview MRR Chart + Platform Owner Visual Analytics (Chart.js)
     if (tab === 'overview') {
       const mrrCanvas = document.getElementById('sa-app-mrr-chart');
       if (mrrCanvas && typeof window.Chart === 'function') {
-        ChartRegistry.register(
-          'sa-app-mrr-chart',
-          new window.Chart(mrrCanvas.getContext('2d'), {
-            type: 'bar',
-            data: {
-              labels: appDist.map((d) => d.label),
-              datasets: [
-                {
-                  label: 'MRR Aktif (Rp)',
-                  data: appDist.map((d) => d.mrr),
-                  backgroundColor: '#059669',
-                  borderRadius: 6,
-                },
-              ],
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: {
-                y: {
-                  beginAtZero: true,
-                  ticks: { callback: (v) => 'Rp ' + Number(v).toLocaleString('id-ID') },
-                },
+        ChartRegistry.register('sa-app-mrr-chart', {
+          type: 'bar',
+          data: {
+            labels: appDist.map((d) => d.label),
+            datasets: [
+              {
+                label: 'MRR Aktif (Rp)',
+                data: appDist.map((d) => d.mrr),
+                backgroundColor: '#059669',
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: (v) => 'Rp ' + Number(v).toLocaleString('id-ID') },
               },
             },
-          })
-        );
+          },
+        });
+      }
+      const saOwnerAnalyticsEl = document.getElementById('sa-owner-visual-analytics-root');
+      if (
+        saOwnerAnalyticsEl &&
+        isAuthenticatedPlatformOwner() &&
+        window.EnterpriseSuite &&
+        typeof window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard === 'function'
+      ) {
+        window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(saOwnerAnalyticsEl, tenants, commissions);
       }
     }
 
@@ -4643,8 +5636,23 @@
       });
     });
 
+    const requirePlatformAccess = (permId, opts) => {
+      const ownerOnly = Boolean(opts && opts.ownerOnly);
+      const user = SESSION.platformUser;
+      if (!user || !API.hasPermission('platform', STATE.platformRole, permId)) {
+        UI.toast('Akses ditolak: Anda tidak memiliki izin untuk aksi ini.', 'error');
+        return false;
+      }
+      if (ownerOnly && (user.role !== 'owner' || STATE.platformRole !== 'owner')) {
+        UI.toast('Hanya Owner / Super Admin yang berhak melakukan aksi ini.', 'error');
+        return false;
+      }
+      return true;
+    };
+
     root.querySelectorAll('[data-sa-extend30]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('tenants')) return;
         const id = btn.getAttribute('data-sa-extend30');
         const updated = API.extendSubscription(id, 30);
         if (updated) {
@@ -4660,6 +5668,7 @@
 
     root.querySelectorAll('[data-sa-extend365]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('tenants')) return;
         const id = btn.getAttribute('data-sa-extend365');
         const updated = API.extendSubscription(id, 365);
         if (updated) {
@@ -4707,6 +5716,7 @@
 
     root.querySelectorAll('[data-sa-suspend]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('tenants')) return;
         const id = btn.getAttribute('data-sa-suspend');
         const updated = API.toggleSuspend(id);
         if (updated) {
@@ -4729,6 +5739,7 @@
 
     root.querySelectorAll('[data-sa-delete-tenant]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('tenants')) return;
         const tid = btn.getAttribute('data-sa-delete-tenant');
         const target = API.getTenant(tid);
         if (!target) return;
@@ -4750,6 +5761,7 @@
         const confirmDel = document.getElementById('sa-confirm-delete-tenant-btn');
         if (confirmDel) {
           confirmDel.addEventListener('click', () => {
+            if (!requirePlatformAccess('tenants')) return;
             const res = API.deleteTenant(tid);
             UI.closeModal();
             if (res.error) {
@@ -4769,19 +5781,55 @@
 
     // Bindings: Affiliate Tab
     const addAffBtn = document.getElementById('sa-add-affiliate-btn');
-    if (addAffBtn) addAffBtn.addEventListener('click', () => openAffiliateFormModal(null));
+    if (addAffBtn) {
+      addAffBtn.addEventListener('click', () => {
+        if (!requirePlatformAccess('affiliate')) return;
+        openAffiliateFormModal(null);
+      });
+    }
     const emptyAddAffBtn = document.getElementById('sa-empty-add-aff-btn');
-    if (emptyAddAffBtn) emptyAddAffBtn.addEventListener('click', () => openAffiliateFormModal(null));
+    if (emptyAddAffBtn) {
+      emptyAddAffBtn.addEventListener('click', () => {
+        if (!requirePlatformAccess('affiliate')) return;
+        openAffiliateFormModal(null);
+      });
+    }
+
+    const handleAffiliateRegToggle = (permId) => {
+      if (!requirePlatformAccess(permId)) return;
+      const curOpen = API.getAffiliateSettings().registration_open !== false;
+      const updated = API.updateAffiliateSettings({ registration_open: !curOpen });
+      UI.toast(
+        updated.registration_open
+          ? 'Pendaftaran Program Affiliate DIBUKA (ON) di Landing Page.'
+          : 'Pendaftaran Program Affiliate DITUTUP (OFF) di Landing Page.',
+        updated.registration_open ? 'success' : 'warning'
+      );
+      renderSuperAdmin(root);
+      refreshIcons();
+    };
+
+    const toggleAffRegBtn = document.getElementById('sa-toggle-affiliate-reg-btn');
+    if (toggleAffRegBtn) {
+      toggleAffRegBtn.addEventListener('click', () => handleAffiliateRegToggle('affiliate'));
+    }
+
+    const platformToggleAffBtn = document.getElementById('sa-platform-toggle-affiliate-btn');
+    if (platformToggleAffBtn) {
+      platformToggleAffBtn.addEventListener('click', () => handleAffiliateRegToggle('platform'));
+    }
 
     const settingsForm = document.getElementById('sa-aff-settings-form');
     if (settingsForm) {
       settingsForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!requirePlatformAccess('affiliate')) return;
         const fd = new FormData(settingsForm);
         API.updateAffiliateSettings({
           default_commission_pct: Math.min(80, Math.max(1, Number(fd.get('default_commission_pct')) || 20)),
           commission_mode: String(fd.get('commission_mode') || 'recurring'),
           min_payout: Math.max(0, Number(fd.get('min_payout')) || 0),
+          closed_message: String(fd.get('closed_message') || '').trim(),
         });
         UI.toast('Aturan komisi program affiliate berhasil diperbarui.', 'success');
         renderSuperAdmin(root);
@@ -4846,6 +5894,7 @@
 
     root.querySelectorAll('[data-aff-payout]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('affiliate')) return;
         const affId = btn.getAttribute('data-aff-payout');
         const aff = API.getAffiliate(affId);
         if (!aff) return;
@@ -4865,6 +5914,7 @@
 
     root.querySelectorAll('[data-aff-edit]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('affiliate')) return;
         const aff = API.getAffiliate(btn.getAttribute('data-aff-edit'));
         if (aff) openAffiliateFormModal(aff);
       });
@@ -4872,6 +5922,7 @@
 
     root.querySelectorAll('[data-comm-pay-one]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('affiliate')) return;
         const updated = API.paySingleCommission(btn.getAttribute('data-comm-pay-one'));
         if (updated) {
           UI.toast(`Komisi ${formatRp(updated.commission_amount)} ditandai Lunas (${updated.payout_ref}).`, 'success');
@@ -4886,6 +5937,7 @@
     if (pricingForm) {
       pricingForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!requirePlatformAccess('catalog')) return;
         const fd = new FormData(pricingForm);
         API.updatePlatformConfig({
           yearly_months: Number(fd.get('yearly_months')) || 10,
@@ -4903,6 +5955,7 @@
     const syncPriceBtn = document.getElementById('sa-sync-price-tenants-btn');
     if (syncPriceBtn) {
       syncPriceBtn.addEventListener('click', () => {
+        if (!requirePlatformAccess('catalog')) return;
         const res = API.syncAllTenantsPrice();
         UI.toast(`Harga per kategori aplikasi berhasil disinkronkan ke ${res.count} tenant.`, 'success');
         renderSuperAdmin(root);
@@ -4914,9 +5967,19 @@
     if (catalogForm) {
       catalogForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!requirePlatformAccess('catalog')) return;
         const fd = new FormData(catalogForm);
         const nextEnabled = {
+          undangan: fd.get('enabled_undangan') === 'on',
+          tokoonline: fd.get('enabled_tokoonline') === 'on',
+          cucimobil: fd.get('enabled_cucimobil') === 'on',
+          barbershop: fd.get('enabled_barbershop') === 'on',
+          servishp: fd.get('enabled_servishp') === 'on',
+          rental: fd.get('enabled_rental') === 'on',
           sekolah: fd.get('enabled_sekolah') === 'on',
+          bimbel: fd.get('enabled_bimbel') === 'on',
+          pesantren: fd.get('enabled_pesantren') === 'on',
+          paud: fd.get('enabled_paud') === 'on',
           percetakan: fd.get('enabled_percetakan') === 'on',
           toko: fd.get('enabled_toko') === 'on',
           laundry: fd.get('enabled_laundry') === 'on',
@@ -4929,7 +5992,16 @@
           return;
         }
         const nextPrices = {
+          undangan: Number(fd.get('price_undangan')) || 39000,
+          tokoonline: Number(fd.get('price_tokoonline')) || 49000,
+          cucimobil: Number(fd.get('price_cucimobil')) || 49000,
+          barbershop: Number(fd.get('price_barbershop')) || 49000,
+          servishp: Number(fd.get('price_servishp')) || 49000,
+          rental: Number(fd.get('price_rental')) || 59000,
           sekolah: Number(fd.get('price_sekolah')) || 29000,
+          bimbel: Number(fd.get('price_bimbel')) || 49000,
+          pesantren: Number(fd.get('price_pesantren')) || 69000,
+          paud: Number(fd.get('price_paud')) || 69000,
           percetakan: Number(fd.get('price_percetakan')) || 49000,
           toko: Number(fd.get('price_toko')) || 39000,
           laundry: Number(fd.get('price_laundry')) || 49000,
@@ -4938,7 +6010,16 @@
           bengkel: Number(fd.get('price_bengkel')) || 39000,
         };
         const nextTaglines = {
+          undangan: String(fd.get('tagline_undangan') || '').trim(),
+          tokoonline: String(fd.get('tagline_tokoonline') || '').trim(),
+          cucimobil: String(fd.get('tagline_cucimobil') || '').trim(),
+          barbershop: String(fd.get('tagline_barbershop') || '').trim(),
+          servishp: String(fd.get('tagline_servishp') || '').trim(),
+          rental: String(fd.get('tagline_rental') || '').trim(),
           sekolah: String(fd.get('tagline_sekolah') || '').trim(),
+          bimbel: String(fd.get('tagline_bimbel') || '').trim(),
+          pesantren: String(fd.get('tagline_pesantren') || '').trim(),
+          paud: String(fd.get('tagline_paud') || '').trim(),
           percetakan: String(fd.get('tagline_percetakan') || '').trim(),
           toko: String(fd.get('tagline_toko') || '').trim(),
           laundry: String(fd.get('tagline_laundry') || '').trim(),
@@ -4951,7 +6032,7 @@
           enabled_apps: nextEnabled,
           app_taglines: nextTaglines,
         });
-        UI.toast('Harga & katalog 7 aplikasi vertikal berhasil diperbarui.', 'success');
+        UI.toast('Harga & katalog 16 aplikasi vertikal berhasil diperbarui.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -4962,6 +6043,7 @@
     if (identityForm) {
       identityForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!requirePlatformAccess('platform')) return;
         const fd = new FormData(identityForm);
         const qrisRaw = String(fd.get('owner_qris_static') || '').trim();
         const testRes = QRISUtil.generateDynamicQRIS(qrisRaw, monthlyPrice);
@@ -5024,6 +6106,7 @@
     if (annForm) {
       annForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!requirePlatformAccess('platform')) return;
         const fd = new FormData(annForm);
         const enabled = fd.get('announcement_enabled') === 'on';
         const text = String(fd.get('announcement_text') || '').trim();
@@ -5045,7 +6128,7 @@
       });
     }
 
-    // Bindings: User Role & Hak Akses Tab (Platform + 4 Aplikasi)
+    // Bindings: User Role & Hak Akses Tab (Platform + 7 Aplikasi)
     root.querySelectorAll('[data-sa-role-scope]').forEach((btn) => {
       btn.addEventListener('click', () => {
         STATE.saRoleScope = btn.getAttribute('data-sa-role-scope') || 'platform';
@@ -5071,6 +6154,7 @@
     const rolesResetBtn = document.getElementById('sa-roles-reset-btn');
     if (rolesResetBtn) {
       rolesResetBtn.addEventListener('click', () => {
+        if (!requirePlatformAccess('roles')) return;
         const sc = STATE.saRoleScope || 'platform';
         const schema = BUKAS_CONFIG.roleSchemas[sc];
         API.resetPlatformRolePermissions(sc);
@@ -5084,6 +6168,7 @@
     if (rolesForm) {
       rolesForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!requirePlatformAccess('roles')) return;
         const sc = STATE.saRoleScope || 'platform';
         const schema = BUKAS_CONFIG.roleSchemas[sc];
         if (!schema) return;
@@ -5106,10 +6191,7 @@
     if (addPlatUserForm) {
       addPlatUserForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'roles_manage') || STATE.platformRole !== 'owner') {
-          UI.toast('Hanya Owner / Super Admin yang berhak menambahkan akun platform.', 'error');
-          return;
-        }
+        if (!requirePlatformAccess('roles', { ownerOnly: true })) return;
         const fd = new FormData(addPlatUserForm);
         const res = await API.createPlatformUser({
           name: fd.get('pu_name'),
@@ -5129,10 +6211,7 @@
 
     root.querySelectorAll('[data-del-platform-user]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'roles_manage') || STATE.platformRole !== 'owner') {
-          UI.toast('Hanya Owner / Super Admin yang berhak menghapus akun platform.', 'error');
-          return;
-        }
+        if (!requirePlatformAccess('roles', { ownerOnly: true })) return;
         const uid = btn.getAttribute('data-del-platform-user');
         const res = API.deletePlatformUser(uid);
         if (res.error) {
@@ -5281,6 +6360,8 @@
   }
 
   function renderPaywallLock(root, tenant, status) {
+    PWA.syncManifestForTenant(tenant);
+    updateViewSeoMeta({ view: 'tenant-paywall', tenant });
     const platform = API.getPlatformConfig();
     const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : getAppPrice(tenant.app_type, platform);
     const taxInfo = calculateTax(renewalNominal, platform);
@@ -5302,9 +6383,12 @@
                 <h1 class="font-display font-bold text-lg text-white mt-0.5">${escapeHtml(tenant.name)}</h1>
               </div>
             </div>
-            <div class="text-right">
-              <div class="font-mono text-xs text-slate-300">${escapeHtml(tenant.subdomain)}.mdigi.my.id</div>
-              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(appLabel)} · Langganan Penuh</div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="font-mono text-xs text-slate-300">${escapeHtml(tenant.subdomain)}.mdigi.my.id</div>
+                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(appLabel)} · Langganan Penuh</div>
+              </div>
+              ${ThemeManager.renderToggleButton({ compact: true, onDark: true })}
             </div>
           </div>
 
@@ -5465,6 +6549,55 @@
       primaryIcon = 'wrench';
       counts.tracking = (d.orders || []).filter((o) => o.status !== 'Selesai / Diambil').length;
       counts.stok = (d.parts || []).filter((p) => Number(p.stock || 0) <= 5).length;
+    } else if (app === 'bimbel') {
+      primaryTab = 'absensi';
+      primaryLabel = 'Catat Absensi';
+      primaryIcon = 'clipboard-check';
+      counts.siswa = (d.students || []).filter((s) => Number(s.remaining_sessions || 0) <= 2).length;
+    } else if (app === 'pesantren') {
+      primaryTab = 'syahriah';
+      primaryLabel = 'Loket Syahriah';
+      primaryIcon = 'receipt';
+      counts.syahriah = (d.bills || []).filter((b) => b.status !== 'lunas').length;
+      counts.izin = (d.permissions || []).filter((p) => p.status === 'Di Luar Pondok').length;
+    } else if (app === 'paud') {
+      primaryTab = 'penghubung';
+      primaryLabel = 'Buku Penghubung';
+      primaryIcon = 'heart-handshake';
+      counts.tagihan = (d.bills || []).filter((b) => b.status !== 'lunas').length;
+    } else if (app === 'cucimobil') {
+      primaryTab = 'kasir';
+      primaryLabel = 'Cuci Masuk';
+      primaryIcon = 'car';
+      counts.antrean = (d.orders || []).filter((o) => !o.voided && o.stage !== 'Selesai').length;
+    } else if (app === 'barbershop') {
+      primaryTab = 'kasir';
+      primaryLabel = 'Kasir Barber';
+      primaryIcon = 'scissors';
+      counts.antrean = (d.bookings || []).filter((b) => b.status !== 'Selesai' && b.status !== 'Batal').length;
+    } else if (app === 'servishp') {
+      primaryTab = 'terima';
+      primaryLabel = 'Terima Servis';
+      primaryIcon = 'smartphone';
+      counts.progres = (d.tickets || []).filter((tk) => !tk.voided && tk.stage !== 'Selesai').length;
+      counts.sparepart = (d.parts || []).filter((p) => Number(p.stock || 0) <= 3).length;
+    } else if (app === 'rental') {
+      primaryTab = 'sewa';
+      primaryLabel = 'Sewa Baru';
+      primaryIcon = 'key-round';
+      counts.transaksi = (d.rentals || []).filter((r) => r.status === 'Disewa' || r.status === 'Booking').length;
+    } else if (app === 'tokoonline') {
+      primaryTab = 'etalase';
+      primaryLabel = 'Etalase Toko';
+      primaryIcon = 'shopping-bag';
+      counts.pesanan = (d.orders || []).filter((o) => o.status === 'Menunggu Bayar' || o.status === 'Diproses').length;
+      counts.produk = (d.products || []).filter((p) => Number(p.stock || 0) <= 5).length;
+    } else if (app === 'undangan') {
+      primaryTab = 'kartu';
+      primaryLabel = 'Kartu Gambar';
+      primaryIcon = 'image-down';
+      counts.tamu = (d.guests || []).filter((g) => g.rsvp === 'Belum Konfirmasi').length;
+      counts.checkin = (d.guests || []).filter((g) => g.rsvp === 'Hadir' && !g.checked_in).length;
     }
     return { counts, primaryTab, primaryLabel, primaryIcon };
   }
@@ -5488,16 +6621,19 @@
     const mod = getAppModule(tenant.app_type);
     const meta = BUKAS_CONFIG.appMeta[tenant.app_type] || BUKAS_CONFIG.appMeta.sekolah;
     PWA.syncManifestForTenant(tenant);
-    syncSeoMeta({
-      title: `${tenant.name} — ${meta.label} | mdigi.my.id`,
-      description: `${tenant.name} menggunakan ${meta.label} dari mdigi.my.id — ${meta.tagline}.`,
-    });
+    PWA.cacheFinancialReportSnapshot(tenant);
     const navItems = mod && typeof mod.getNavItems === 'function' ? mod.getNavItems(STATE.role, tenant) : [];
     const activeRoleObj = meta.roles.find((r) => r.id === STATE.role) || meta.roles[0];
     const activeNavItem = navItems.find((n) => n.id === STATE.activeTab) || navItems[0] || { id: 'dashboard', label: 'Beranda' };
+    updateViewSeoMeta({
+      view: 'tenant',
+      tenant,
+      tabId: activeNavItem.id,
+      tabLabel: activeNavItem.label,
+    });
     const isReadOnlyRole =
       !API.hasPermission(tenant.app_type, STATE.role, 'can_edit', tenant) &&
-      !(tenant.app_type === 'sekolah' && STATE.role === 'wali');
+      !((tenant.app_type === 'sekolah' || tenant.app_type === 'pesantren') && STATE.role === 'wali');
 
     const navMeta = getTenantNavMeta(tenant);
     const canQuickPrimary = !isReadOnlyRole && navMeta.primaryTab && navItems.some((n) => n.id === navMeta.primaryTab);
@@ -5698,6 +6834,15 @@
                     </button>`
                   : ''
               }
+              ${
+                isTenantPublicPageEnabled(tenant)
+                  ? `<button type="button" id="tenant-open-public-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-colors whitespace-nowrap shrink-0" title="Pratinjau halaman publik ${escapeHtml(tenant.subdomain)}.mdigi.my.id">
+                      <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i>
+                      <span class="hidden md:inline">Halaman Publik</span>
+                    </button>`
+                  : ''
+              }
+              ${ThemeManager.renderToggleButton()}
               <button type="button" id="tenant-logout-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 hover:text-rose-700 transition-colors whitespace-nowrap shrink-0">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline">Keluar</span>
@@ -5790,6 +6935,13 @@
       });
     });
 
+    const tenantOpenPublicBtn = document.getElementById('tenant-open-public-btn');
+    if (tenantOpenPublicBtn) {
+      tenantOpenPublicBtn.addEventListener('click', () => {
+        openTenantPublic(tenant.subdomain);
+      });
+    }
+
     const tenantLogoutBtn = document.getElementById('tenant-logout-btn');
     if (tenantLogoutBtn) {
       tenantLogoutBtn.addEventListener('click', () => {
@@ -5842,6 +6994,20 @@
         onRefresh: refreshFn,
         onNavigate: navigateFn,
       });
+
+      // Owner-Exclusive Visual Analytics Dashboard (Chart.js: Tren Penjualan Harian, Produk Terlaris, Proyeksi Bulanan)
+      if (
+        STATE.activeTab === 'dashboard' &&
+        window.EnterpriseSuite &&
+        typeof window.EnterpriseSuite.isTenantOwnerRole === 'function' &&
+        window.EnterpriseSuite.isTenantOwnerRole(tenant.app_type, STATE.role)
+      ) {
+        const ownerAnalyticsHost = document.createElement('div');
+        ownerAnalyticsHost.id = 'owner-visual-analytics-root';
+        ownerAnalyticsHost.className = 'mt-6';
+        contentEl.appendChild(ownerAnalyticsHost);
+        window.EnterpriseSuite.renderOwnerAnalyticsDashboard(ownerAnalyticsHost, tenant);
+      }
     }
 
     refreshIcons();
@@ -5851,6 +7017,8 @@
      4B. HALAMAN LOGIN PLATFORM (/admin) & LOGIN PELANGGAN PER SUBDOMAIN
      ======================================================================== */
   function renderPlatformLogin(root) {
+    PWA.resetManifestToDefault();
+    updateViewSeoMeta({ view: 'platform-login' });
     const platform = API.getPlatformConfig();
     const pAuth = API.getPlatformAuth();
     const isSetup = !pAuth.initialized;
@@ -5858,12 +7026,15 @@
     root.innerHTML = `
       <div class="flex-1 bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
         <div class="w-full max-w-md space-y-6">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <a href="/" id="pl-back-home" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">
               <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
               Kembali ke mdigi.my.id
             </a>
-            <span class="font-mono text-xs font-bold text-cyan-800 bg-cyan-50 border border-cyan-200 px-2.5 py-1 rounded-md">/admin</span>
+            <div class="flex items-center gap-2 shrink-0">
+              ${ThemeManager.renderToggleButton({ compact: true })}
+              <span class="font-mono text-xs font-bold text-cyan-800 bg-cyan-50 border border-cyan-200 px-2.5 py-1 rounded-md">/admin</span>
+            </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 overflow-hidden">
@@ -6038,6 +7209,8 @@
 
     // Graceful view when unknown subdomain is entered
     if (!tenant) {
+      PWA.resetManifestToDefault();
+      updateViewSeoMeta({ view: 'tenant-not-found', requestedSubdomain: requestedSlug });
       root.innerHTML = `
         <div class="flex-1 bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
           <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8 space-y-5 text-center">
@@ -6090,10 +7263,7 @@
     STATE.requestedSubdomain = tenant.subdomain;
     const meta = BUKAS_CONFIG.appMeta[tenant.app_type] || BUKAS_CONFIG.appMeta.sekolah;
     PWA.syncManifestForTenant(tenant);
-    syncSeoMeta({
-      title: `Login ${tenant.name} — ${meta.label} | mdigi.my.id`,
-      description: `Masuk ke aplikasi ${tenant.name} (${meta.label}). Pasang ke layar utama HP untuk akses lebih cepat.`,
-    });
+    updateViewSeoMeta({ view: 'tenant-login', tenant });
     const primaryRole = meta.roles[0];
     const tAuth = API.getTenantAuth(tenant.id);
     const isSetup = !tAuth.initialized;
@@ -6115,7 +7285,10 @@
               <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
               <span class="font-mono font-semibold text-slate-700 truncate">https://${escapeHtml(tenant.subdomain)}.mdigi.my.id/login</span>
             </div>
-            <button type="button" id="tl-switch-subdomain-btn" class="text-cyan-700 hover:text-cyan-900 font-semibold whitespace-nowrap shrink-0">Ganti</button>
+            <div class="flex items-center gap-2 shrink-0">
+              ${ThemeManager.renderToggleButton({ compact: true })}
+              <button type="button" id="tl-switch-subdomain-btn" class="text-cyan-700 hover:text-cyan-900 font-semibold whitespace-nowrap shrink-0">Ganti</button>
+            </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 overflow-hidden">
@@ -6205,11 +7378,11 @@
               </button>
 
               ${
-                tenant.app_type === 'sekolah'
+                tenant.app_type === 'sekolah' || tenant.app_type === 'pesantren'
                   ? `
                 <button type="button" id="tl-wali-portal-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/70 text-cyan-900 text-xs font-bold hover:bg-cyan-100/70 transition-colors">
-                  <i data-lucide="graduation-cap" class="w-4 h-4 text-cyan-700"></i>
-                  Wali Murid? Cek Tagihan SPP via NIS →
+                  <i data-lucide="${tenant.app_type === 'pesantren' ? 'book-marked' : 'graduation-cap'}" class="w-4 h-4 text-cyan-700"></i>
+                  ${tenant.app_type === 'pesantren' ? 'Wali Santri? Cek Syahriah, Tahfidz &amp; Saku via NIS →' : 'Wali Murid? Cek Tagihan SPP via NIS →'}
                 </button>
               `
                   : ''
@@ -6227,11 +7400,18 @@
               }
 
               <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                ${
-                  demoEnabled
-                    ? `<button type="button" id="tl-demo-bypass-btn" class="font-semibold text-slate-700 hover:text-emerald-700 underline underline-offset-2">Masuk Mode Demo Tanpa Login</button>`
-                    : `<span>Powered by <strong>mdigi.my.id</strong></span>`
-                }
+                <div class="flex flex-wrap items-center gap-3">
+                  ${
+                    isTenantPublicPageEnabled(tenant)
+                      ? `<button type="button" id="tl-open-public-btn" class="font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1"><i data-lucide="globe" class="w-3.5 h-3.5"></i> Halaman Publik</button>`
+                      : ''
+                  }
+                  ${
+                    demoEnabled
+                      ? `<button type="button" id="tl-demo-bypass-btn" class="font-semibold text-slate-700 hover:text-emerald-700 underline underline-offset-2">Mode Demo</button>`
+                      : ''
+                  }
+                </div>
                 <button type="button" id="tl-back-home" class="font-semibold text-slate-500 hover:text-slate-900">← mdigi.my.id</button>
               </div>
             </form>
@@ -6242,6 +7422,11 @@
 
     const switchBtn = document.getElementById('tl-switch-subdomain-btn');
     if (switchBtn) switchBtn.addEventListener('click', openSubdomainFinderModal);
+
+    const openPublicBtn = document.getElementById('tl-open-public-btn');
+    if (openPublicBtn) {
+      openPublicBtn.addEventListener('click', () => openTenantPublic(tenant.subdomain));
+    }
 
     const backHome = document.getElementById('tl-back-home');
     if (backHome) {
@@ -6333,6 +7518,545 @@
   }
 
   /* ========================================================================
+     4C. HALAMAN PUBLIK SUBDOMAIN TENANT (ETALASE TOKO ONLINE & PROFIL USAHA)
+     ======================================================================== */
+  function extractPublicCatalogForTenant(tenant) {
+    const d = (tenant && tenant.data) || {};
+    const appType = (tenant && tenant.app_type) || 'sekolah';
+    let sectionTitle = 'Daftar Layanan & Harga';
+    let ctaVerb = 'Pesan via WA';
+    const items = [];
+    const highlights = [];
+
+    if (appType === 'cucimobil') {
+      sectionTitle = 'Paket Cuci Mobil, Motor & Detailing';
+      ctaVerb = 'Booking Cuci';
+      (d.services || []).forEach((s) => {
+        items.push({
+          name: s.name,
+          sub: s.is_addon ? 'Layanan Tambahan' : `Ukuran ${s.size || 'Standar'}`,
+          price: Number(s.price) || 0,
+          unit: '',
+        });
+      });
+    } else if (appType === 'barbershop') {
+      sectionTitle = 'Daftar Layanan Grooming & Potong Rambut';
+      ctaVerb = 'Booking Slot';
+      (d.services || []).forEach((s) => {
+        items.push({
+          name: s.name,
+          sub: [s.category, s.duration ? `${s.duration} mnt` : ''].filter(Boolean).join(' · '),
+          price: Number(s.price) || 0,
+          unit: '',
+        });
+      });
+      (d.capsters || []).forEach((c) => {
+        highlights.push(`${c.name}${c.specialty ? ' (' + c.specialty + ')' : ''}`);
+      });
+    } else if (appType === 'laundry') {
+      sectionTitle = 'Daftar Tarif Laundry Kiloan & Satuan';
+      ctaVerb = 'Order Jemput';
+      (d.services || []).forEach((s) => {
+        items.push({
+          name: s.name,
+          sub: s.est_label ? `Estimasi ${s.est_label}` : 'Proses rapi & wangi',
+          price: Number(s.price) || 0,
+          unit: s.unit ? `/${s.unit}` : '',
+        });
+      });
+    } else if (appType === 'servishp') {
+      sectionTitle = 'Estimasi Servis & Suku Cadang Populer';
+      ctaVerb = 'Tanya Kerusakan';
+      (d.parts || []).forEach((p) => {
+        items.push({
+          name: p.name,
+          sub: p.sku ? `Kode ${p.sku}` : 'Sparepart bergaransi',
+          price: Number(p.price) || 0,
+          unit: '',
+        });
+      });
+      (d.technicians || []).forEach((tc) => {
+        highlights.push(`${tc.name}${tc.specialty ? ' — ' + tc.specialty : ''}`);
+      });
+    } else if (appType === 'rental') {
+      sectionTitle = 'Katalog Unit Sewa & Tarif Harian';
+      ctaVerb = 'Booking Unit';
+      (d.units || []).forEach((u) => {
+        items.push({
+          name: u.name,
+          sub: [u.category, u.status === 'Tersedia' ? 'Tersedia' : u.status || ''].filter(Boolean).join(' · '),
+          price: Number(u.daily_rate) || 0,
+          unit: '/hari',
+        });
+      });
+    } else if (appType === 'percetakan') {
+      sectionTitle = 'Daftar Harga Bahan Cetak & Finishing';
+      ctaVerb = 'Order Cetak';
+      (d.materials || []).forEach((m) => {
+        items.push({
+          name: m.name,
+          sub: m.mode === 'area' ? 'Hitung per m² (Outdoor/Indoor)' : 'Cetak satuan/lembar',
+          price: Number(m.price) || 0,
+          unit: m.unit ? `/${m.unit}` : '',
+        });
+      });
+      (d.finishings || []).forEach((f) => {
+        highlights.push(`Finishing: ${f.name} (${formatRp(f.price)})`);
+      });
+    } else if (appType === 'bengkel') {
+      sectionTitle = 'Daftar Jasa Servis & Suku Cadang';
+      ctaVerb = 'Booking Servis';
+      (d.services || []).forEach((s) => {
+        items.push({
+          name: s.name,
+          sub: 'Jasa Mekanik Profesional',
+          price: Number(s.price) || 0,
+          unit: '',
+        });
+      });
+      (d.parts || []).slice(0, 6).forEach((p) => {
+        items.push({
+          name: p.name,
+          sub: 'Suku Cadang Resmi',
+          price: Number(p.price) || 0,
+          unit: '',
+        });
+      });
+    } else if (appType === 'klinik') {
+      sectionTitle = 'Layanan Medis, Pemeriksaan & Tindakan';
+      ctaVerb = 'Daftar Kunjungan';
+      (d.services || []).forEach((s) => {
+        items.push({
+          name: s.name,
+          sub: s.category || 'Pelayanan Kesehatan',
+          price: Number(s.price) || 0,
+          unit: '',
+        });
+      });
+      (d.practitioners || []).forEach((pr) => {
+        highlights.push(typeof pr === 'string' ? pr : pr.name || '');
+      });
+    } else if (appType === 'apotek') {
+      sectionTitle = 'Katalog Obat & Produk Kesehatan';
+      ctaVerb = 'Tanya Apoteker';
+      (d.medicines || []).slice(0, 12).forEach((m) => {
+        items.push({
+          name: m.name,
+          sub: [m.category, m.stock > 0 ? 'Stok Tersedia' : 'Hubungi Apotek'].filter(Boolean).join(' · '),
+          price: Number(m.price) || 0,
+          unit: m.unit ? `/${m.unit}` : '',
+        });
+      });
+    } else if (appType === 'toko') {
+      sectionTitle = 'Katalog Produk Unggulan Toko';
+      ctaVerb = 'Pesan via WA';
+      (d.products || []).slice(0, 12).forEach((p) => {
+        items.push({
+          name: p.name,
+          sub: [p.category, p.stock > 0 ? 'Tersedia' : 'Tanya Stok'].filter(Boolean).join(' · '),
+          price: Number(p.price) || 0,
+          unit: p.unit ? `/${p.unit}` : '',
+        });
+      });
+    } else if (appType === 'bimbel') {
+      sectionTitle = 'Program Belajar & Paket Kursus';
+      ctaVerb = 'Daftar Kelas';
+      (d.packages || []).forEach((pk) => {
+        items.push({
+          name: pk.name,
+          sub: `${pk.program || 'Bimbingan Belajar'} · ${pk.sessions || 0} pertemuan`,
+          price: Number(pk.price) || 0,
+          unit: '/paket',
+        });
+      });
+    } else if (appType === 'sekolah' || appType === 'pesantren' || appType === 'paud') {
+      sectionTitle = appType === 'pesantren' ? 'Informasi Layanan Pondok Pesantren' : appType === 'paud' ? 'Program PAUD & Daycare' : 'Layanan Administrasi & Informasi Sekolah';
+      ctaVerb = 'Hubungi Admin';
+      if (appType === 'paud' && d.pickup_cutoff) {
+        highlights.push(`Batas Penjemputan Normal: ${d.pickup_cutoff} WIB`);
+      }
+    }
+
+    return {
+      sectionTitle,
+      ctaVerb,
+      items,
+      highlights: highlights.filter(Boolean),
+    };
+  }
+
+  function renderTenantPublic(root) {
+    const requestedSlug = STATE.requestedSubdomain || '';
+    const tenant = requestedSlug ? API.getTenantBySubdomain(requestedSlug) : API.getTenant(STATE.tenantId) || API.getTenants()[0];
+    if (!tenant) {
+      STATE.mode = 'tenant-login';
+      renderTenantLogin(root);
+      return;
+    }
+
+    STATE.tenantId = tenant.id;
+    STATE.requestedSubdomain = tenant.subdomain;
+
+    const meta = BUKAS_CONFIG.appMeta[tenant.app_type] || BUKAS_CONFIG.appMeta.sekolah;
+    const status = getTenantStatus(tenant);
+    const s = tenant.settings || {};
+    const hasActiveSession = Boolean(SESSION.tenantUsers[tenant.id]);
+    const waPhone = normalizePhone(s.admin_wa || '');
+    const waLink = waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(`Halo ${tenant.name}, saya melihat halaman resmi ${tenant.subdomain}.mdigi.my.id dan ingin bertanya mengenai layanan/produk Anda.`)}`
+      : '';
+
+    PWA.syncManifestForTenant(tenant);
+    updateViewSeoMeta({
+      view: status.locked ? 'tenant-paywall' : 'tenant-public',
+      tenant,
+      requestedSubdomain: tenant.subdomain,
+    });
+
+    const safeLogo = sanitizeLogoUrl(s.logo);
+    const logoHtml = safeLogo
+      ? `<img src="${escapeHtml(safeLogo)}" alt="${escapeHtml(tenant.name)}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />`
+      : `<div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0">${escapeHtml(
+          tenant.name.slice(0, 2).toUpperCase()
+        )}</div>`;
+
+    const publicHeaderHtml = `
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${logoHtml}
+            <div class="min-w-0">
+              <div class="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(tenant.name)}</div>
+              <div class="font-mono text-[11px] text-emerald-700 truncate">${escapeHtml(tenant.subdomain)}.mdigi.my.id</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            ${
+              waLink && !status.locked
+                ? `<a href="${escapeHtml(waLink)}" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    WhatsApp
+                  </a>`
+                : ''
+            }
+            ${ThemeManager.renderToggleButton()}
+            <button type="button" id="tp-admin-auth-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+              <i data-lucide="${hasActiveSession ? 'layout-dashboard' : 'log-in'}" class="w-3.5 h-3.5"></i>
+              <span>${hasActiveSession ? 'Masuk Dasbor' : 'Login Admin'}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+    `;
+
+    const publicFooterHtml = `
+      <footer class="border-t border-slate-200 bg-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <span class="font-semibold text-slate-800">${escapeHtml(tenant.name)}</span>
+            <span>·</span>
+            <span class="font-mono">${escapeHtml(tenant.subdomain)}.mdigi.my.id</span>
+            ${s.operating_hours ? `<span>·</span><span>${escapeHtml(s.operating_hours)}</span>` : ''}
+          </div>
+          <div class="flex items-center gap-4">
+            <button type="button" id="tp-footer-login-btn" class="font-semibold text-slate-700 hover:text-emerald-700">Login Staf / Owner (/login)</button>
+            <button type="button" id="tp-footer-mdigi-btn" class="text-slate-400 hover:text-slate-700">Ditenagai <strong>mdigi.my.id</strong></button>
+          </div>
+        </div>
+      </footer>
+    `;
+
+    // Locked / suspended paywall view for public visitors
+    if (status.locked) {
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col bg-slate-50">
+          ${publicHeaderHtml}
+          <main class="flex-1 flex items-center justify-center px-4 py-16">
+            <div class="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
+              <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
+                <i data-lucide="clock" class="w-6 h-6"></i>
+              </div>
+              <h1 class="font-display font-extrabold text-xl text-slate-900">Halaman Sementara Tidak Aktif</h1>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Layanan halaman publik untuk <strong>${escapeHtml(tenant.name)}</strong> sedang dalam masa pemeliharaan atau menunggu perpanjangan langganan.
+              </p>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+                <button type="button" id="tp-locked-login-btn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+                  Login Owner untuk Perpanjang
+                </button>
+                ${
+                  waLink
+                    ? `<a href="${escapeHtml(waLink)}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">Hubungi Usaha via WA</a>`
+                    : ''
+                }
+              </div>
+            </div>
+          </main>
+          ${publicFooterHtml}
+        </div>
+      `;
+    } else if (tenant.app_type === 'tokoonline' && global.AppTokoOnline) {
+      // Full interactive e-commerce storefront directly on subdomain!
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col bg-slate-50">
+          ${publicHeaderHtml}
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div id="tp-tokoonline-storefront"></div>
+          </main>
+          ${publicFooterHtml}
+        </div>
+      `;
+      const storeMount = document.getElementById('tp-tokoonline-storefront');
+      if (storeMount) {
+        global.AppTokoOnline.renderEtalaseView(storeMount, tenant, {
+          role: 'pembeli',
+          onMutate: () => renderTenantPublic(root),
+        });
+      }
+    } else if (tenant.app_type === 'undangan' && global.AppUndangan) {
+      // Full interactive Wedding / Institutional Digital Invitation directly on subdomain (?to=Nama+Tamu)!
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col bg-slate-50">
+          ${publicHeaderHtml}
+          <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div id="tp-undangan-public"></div>
+          </main>
+          ${publicFooterHtml}
+        </div>
+      `;
+      const undanganMount = document.getElementById('tp-undangan-public');
+      if (undanganMount) {
+        global.AppUndangan.renderPublicInvitation(undanganMount, tenant, {
+          onMutate: () => renderTenantPublic(root),
+        });
+      }
+    } else {
+      // Clean Public Business Profile + Live Catalog / Service Price List for all other 14 vertical apps
+      const catalog = extractPublicCatalogForTenant(tenant);
+      const heroImg = (BUKAS_CONFIG.images && (BUKAS_CONFIG.images[tenant.app_type] || BUKAS_CONFIG.images.hero)) || '';
+      const publicBio =
+        (s.public_bio && s.public_bio.trim()) ||
+        `${tenant.name} melayani kebutuhan ${meta.short.toLowerCase()} Anda secara profesional dengan pencatatan transparan dan pembayaran QRIS 0%.`;
+      const isEducationPortal = tenant.app_type === 'sekolah' || tenant.app_type === 'pesantren';
+
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col bg-slate-50">
+          ${publicHeaderHtml}
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+            <!-- Hero Profil Usaha -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+              <div class="grid grid-cols-1 lg:grid-cols-12">
+                <div class="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-between gap-6">
+                  <div class="space-y-4">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700">
+                      <i data-lucide="${escapeHtml(meta.icon || 'store')}" class="w-4 h-4"></i>
+                      <span>${escapeHtml(meta.label)} · Halaman Resmi</span>
+                    </div>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 tracking-tight leading-tight">
+                      ${escapeHtml(tenant.name)}
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+                      ${escapeHtml(publicBio)}
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-slate-600">
+                      ${
+                        s.address
+                          ? `<div class="flex items-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span>${escapeHtml(s.address)}</span></div>`
+                          : ''
+                      }
+                      <div class="flex items-start gap-2">
+                        <i data-lucide="clock" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <span>${escapeHtml(s.operating_hours || 'Buka Setiap Hari · Hubungi WA untuk jadwal')}</span>
+                      </div>
+                      ${
+                        s.admin_wa
+                          ? `<div class="flex items-start gap-2"><i data-lucide="phone" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span class="font-mono">${escapeHtml(s.admin_wa)}</span></div>`
+                          : ''
+                      }
+                      <div class="flex items-start gap-2">
+                        <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <span>Menerima QRIS Dinamis 0%, Transfer Bank &amp; Tunai</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3 pt-2">
+                    ${
+                      waLink
+                        ? `<a href="${escapeHtml(waLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            ${escapeHtml(catalog.ctaVerb)}
+                          </a>`
+                        : ''
+                    }
+                    ${
+                      isEducationPortal
+                        ? `<button type="button" id="tp-wali-portal-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-cyan-200 bg-cyan-50 text-cyan-900 text-sm font-bold hover:bg-cyan-100 transition-colors">
+                            <i data-lucide="${tenant.app_type === 'pesantren' ? 'book-marked' : 'graduation-cap'}" class="w-4 h-4 text-cyan-700"></i>
+                            ${tenant.app_type === 'pesantren' ? 'Portal Wali Santri (Cek NIS)' : 'Portal Wali Murid (Cek SPP)'}
+                          </button>`
+                        : ''
+                    }
+                    ${
+                      !PWA.isInstalled()
+                        ? `<button type="button" data-pwa-install class="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+                            Pasang di HP
+                          </button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-slate-100 relative min-h-[220px] lg:min-h-[320px]">
+                  ${
+                    heroImg
+                      ? `<img src="${escapeHtml(heroImg)}" alt="${escapeHtml(tenant.name)}" class="w-full h-full object-cover" />`
+                      : `<div class="w-full h-full flex items-center justify-center text-slate-400"><i data-lucide="${escapeHtml(meta.icon || 'store')}" class="w-16 h-16"></i></div>`
+                  }
+                </div>
+              </div>
+            </section>
+
+            ${
+              catalog.items.length > 0
+                ? `
+              <!-- Daftar Layanan / Katalog Harga Publik -->
+              <section class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div>
+                    <h2 class="font-display font-extrabold text-xl text-slate-900">${escapeHtml(catalog.sectionTitle)}</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Harga transparan langsung dari sistem resmi ${escapeHtml(tenant.name)}. Klik layanan untuk langsung pesan via WhatsApp.</p>
+                  </div>
+                  ${
+                    catalog.items.length >= 6
+                      ? `<div class="relative w-full sm:w-64">
+                          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                          <input type="search" id="tp-catalog-search" placeholder="Cari layanan atau produk..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                        </div>`
+                      : ''
+                  }
+                </div>
+
+                <div id="tp-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${catalog.items
+                    .map((item) => {
+                      const itemWaText = `Halo ${tenant.name}, saya tertarik dengan *${item.name}* (${formatRp(item.price)}${item.unit}) yang tertera di ${tenant.subdomain}.mdigi.my.id. Mohon infonya ya.`;
+                      const itemWaHref = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(itemWaText)}` : '';
+                      return `
+                        <div data-tp-item="${escapeHtml((item.name + ' ' + item.sub).toLowerCase())}" class="bg-white rounded-xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 transition-colors">
+                          <div>
+                            <div class="font-display font-bold text-base text-slate-900 leading-snug">${escapeHtml(item.name)}</div>
+                            ${item.sub ? `<div class="text-xs text-slate-500 mt-1">${escapeHtml(item.sub)}</div>` : ''}
+                          </div>
+                          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                            <div class="font-mono font-extrabold text-base text-emerald-700 tabular-nums">
+                              ${formatRp(item.price)}<span class="text-xs font-sans font-medium text-slate-400">${escapeHtml(item.unit)}</span>
+                            </div>
+                            ${
+                              itemWaHref
+                                ? `<a href="${escapeHtml(itemWaHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors whitespace-nowrap">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    ${escapeHtml(catalog.ctaVerb)}
+                                  </a>`
+                                : ''
+                            }
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </section>
+            `
+                : ''
+            }
+
+            ${
+              catalog.highlights.length > 0
+                ? `
+              <section class="bg-white rounded-2xl border border-slate-200/90 p-6 space-y-3">
+                <h3 class="font-display font-bold text-base text-slate-900">Tim, Fasilitas &amp; Informasi Tambahan</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-slate-700">
+                  ${catalog.highlights
+                    .map(
+                      (h) => `
+                    <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                      <span class="font-medium truncate">${escapeHtml(h)}</span>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </section>
+            `
+                : ''
+            }
+          </main>
+          ${publicFooterHtml}
+        </div>
+      `;
+
+      const searchEl = document.getElementById('tp-catalog-search');
+      if (searchEl) {
+        searchEl.addEventListener('input', () => {
+          const q = searchEl.value.trim().toLowerCase();
+          root.querySelectorAll('[data-tp-item]').forEach((card) => {
+            const hay = card.getAttribute('data-tp-item') || '';
+            card.classList.toggle('hidden', Boolean(q && !hay.includes(q)));
+          });
+        });
+      }
+
+      const waliBtn = document.getElementById('tp-wali-portal-btn');
+      if (waliBtn) {
+        waliBtn.addEventListener('click', () => {
+          openTenantDemo(tenant.id, 'wali', 'wali');
+        });
+      }
+
+      root.querySelectorAll('[data-pwa-install]').forEach((btn) => {
+        btn.addEventListener('click', () => PWA.promptInstall(tenant));
+      });
+    }
+
+    // Bind header & footer navigation buttons
+    const adminBtn = document.getElementById('tp-admin-auth-btn');
+    if (adminBtn) {
+      adminBtn.addEventListener('click', () => {
+        if (hasActiveSession) {
+          STATE.mode = 'tenant';
+          STATE.tenantId = tenant.id;
+          STATE.role = SESSION.tenantUsers[tenant.id].role || getDefaultRoleForApp(tenant.app_type);
+          ensureValidRoleAndTab(tenant);
+          syncUrlForState(false);
+          renderAll();
+        } else {
+          openTenantLogin(tenant.subdomain);
+        }
+      });
+    }
+    const lockedLoginBtn = document.getElementById('tp-locked-login-btn');
+    if (lockedLoginBtn) {
+      lockedLoginBtn.addEventListener('click', () => openTenantLogin(tenant.subdomain));
+    }
+    const footerLoginBtn = document.getElementById('tp-footer-login-btn');
+    if (footerLoginBtn) {
+      footerLoginBtn.addEventListener('click', () => openTenantLogin(tenant.subdomain));
+    }
+    const footerMdigiBtn = document.getElementById('tp-footer-mdigi-btn');
+    if (footerMdigiBtn) {
+      footerMdigiBtn.addEventListener('click', () => {
+        STATE.mode = 'landing';
+        STATE.requestedSubdomain = '';
+        syncUrlForState(false);
+        renderAll();
+      });
+    }
+  }
+
+  /* ========================================================================
      5. GLOBAL CONTROLLER & BOOTSTRAP
      ======================================================================== */
   function openTenantDemo(tenantId, optionalRole, optionalTab) {
@@ -6384,6 +8108,8 @@
       } else {
         renderSuperAdmin(root);
       }
+    } else if (STATE.mode === 'tenant-public') {
+      renderTenantPublic(root);
     } else if (STATE.mode === 'tenant-login') {
       renderTenantLogin(root);
     } else {
@@ -6404,9 +8130,12 @@
     pwa: PWA,
     renderAll,
     openTenantDemo,
+    openTenantPublic,
     openTenantLogin,
     openPlatformAdmin,
     setActiveTab,
+    updateSeoMeta: updateViewSeoMeta,
+    syncSeoMeta,
     openSuperAdmin() {
       openPlatformAdmin();
     },
