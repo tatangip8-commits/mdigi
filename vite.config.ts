@@ -239,6 +239,7 @@ export default defineConfig(() => {
             'app-rental.js',
             'app-tokoonline.js',
             'app-undangan.js',
+            'app-whitelabel.js',
             'main.js',
           ];
           server.middlewares.use((req, res, next) => {
@@ -302,6 +303,7 @@ export default defineConfig(() => {
             'app-rental.js',
             'app-tokoonline.js',
             'app-undangan.js',
+            'app-whitelabel.js',
             'main.js',
           ];
           if (fs.existsSync(distDir)) {

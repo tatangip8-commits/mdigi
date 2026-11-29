@@ -985,8 +985,9 @@
         permissions: [
           { id: 'overview', label: 'Ringkasan Platform & MRR', group: 'Operasional' },
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang, Kunci)', group: 'Operasional' },
+          { id: 'licenses', label: 'Paket Standalone White-Label & Lisensi', group: 'Operasional' },
           { id: 'affiliate', label: 'Program Affiliate & Cairkan Komisi', group: 'Operasional' },
-          { id: 'catalog', label: 'Harga & Katalog 15 Aplikasi', group: 'Pengaturan' },
+          { id: 'catalog', label: 'Harga & Katalog 16 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -1297,9 +1298,9 @@
 
     defaultRolePermissions: {
       platform: {
-        owner: { overview: true, tenants: true, affiliate: true, catalog: true, platform: true, roles: true, system: true },
-        admin_ops: { overview: true, tenants: true, affiliate: true, catalog: true, platform: false, roles: false, system: false },
-        finance: { overview: true, tenants: false, affiliate: true, catalog: false, platform: false, roles: false, system: false },
+        owner: { overview: true, tenants: true, licenses: true, affiliate: true, catalog: true, platform: true, roles: true, system: true },
+        admin_ops: { overview: true, tenants: true, licenses: false, affiliate: true, catalog: true, platform: false, roles: false, system: false },
+        finance: { overview: true, tenants: false, licenses: false, affiliate: true, catalog: false, platform: false, roles: false, system: false },
       },
       sekolah: {
         bendahara: { dashboard: true, spp: true, tabungan: true, gaji: true, wali: true, cashflow: true, settings: true, can_edit: true },
@@ -1730,6 +1731,10 @@
         q: 'Kenapa tidak ada fitur upload foto bukti transfer di dalam aplikasi?',
         a: 'Untuk menjaga aplikasi tetap ringan, cepat, dan biaya langganan tetap terjangkau (mulai Rp 29.000/bulan per aplikasi), seluruh konfirmasi transfer diarahkan langsung ke WhatsApp Bendahara/Admin yang sudah otomatis terisi rincian tagihannya.',
       },
+      {
+        q: 'Apakah tersedia paket beli putus (White-Label) tanpa biaya langganan bulanan?',
+        a: 'Tersedia! Anda bisa membeli lisensi Standalone White-Label sekali bayar (mulai Rp 950.000 per lisensi aplikasi) tanpa biaya langganan bulanan. Anda akan mendapatkan paket aplikasi khusus 1 modul terpilih dengan logo & domain sendiri, siap dipasang di hosting cPanel atau Cloudflare Pages, dilengkapi kunci aktivasi lisensi resmi.',
+      },
     ],
   };
 
@@ -1772,6 +1777,24 @@
           rental: 59000,
           tokoonline: 49000,
           undangan: 39000,
+        },
+        app_buyout_prices: {
+          sekolah: 950000,
+          percetakan: 1200000,
+          toko: 950000,
+          laundry: 1200000,
+          apotek: 1650000,
+          klinik: 1650000,
+          bengkel: 950000,
+          bimbel: 1200000,
+          pesantren: 1650000,
+          paud: 1650000,
+          cucimobil: 1200000,
+          barbershop: 1200000,
+          servishp: 1200000,
+          rental: 1400000,
+          tokoonline: 1200000,
+          undangan: 950000,
         },
         yearly_months: 10,
         tax_enabled: true,
@@ -3646,6 +3669,95 @@
           },
         },
       ],
+      standalone_licenses: [
+        {
+          id: 'wl-apotek-sumber-sehat',
+          license_id: 'MDG-WL-2026-1001',
+          key_format: 'alphanumeric',
+          serial_key: 'MDG-APTK-8F4K-Q9N2-7X5P',
+          duration_days: null,
+          source_tenant_id: 'tenant-apotek-sehat',
+          brand_name: 'POS Apotek Sumber Sehat',
+          app_type: 'apotek',
+          domain: 'kasir.apoteksumbersehat.com',
+          buyer_name: 'apt. Hendra Wijaya, S.Farm.',
+          buyer_wa: '6281299887766',
+          support_wa: BUKAS_CONFIG.ownerWa,
+          buyout_price: 1650000,
+          license_tier: 'lifetime',
+          expires_at: null,
+          theme_color: '#059669',
+          logo_url: '',
+          white_label: true,
+          allow_localhost: true,
+          status: 'active',
+          revision: 1,
+          issued_at: offsetDateISO(-12),
+          activated_at: offsetDateISO(-12),
+          updated_at: offsetDateISO(-12),
+          license_key: '',
+          public_jwk: null,
+          key_id: '',
+        },
+        {
+          id: 'wl-klinik-harapan',
+          license_id: 'MDG-WL-2026-1002',
+          key_format: 'uuid',
+          serial_key: '5f8e9a12-7c3b-4d6e-9a21-4b8c3f7e1d05',
+          duration_days: 365,
+          source_tenant_id: 'tenant-klinik-bunda',
+          brand_name: 'Klinik Pratama Harapan',
+          app_type: 'klinik',
+          domain: 'app.klinikharapan.id',
+          buyer_name: 'dr. Rina Puspita',
+          buyer_wa: '6281377665544',
+          support_wa: BUKAS_CONFIG.ownerWa,
+          buyout_price: 1650000,
+          license_tier: 'annual',
+          expires_at: offsetDateISO(340),
+          theme_color: '#0284c7',
+          logo_url: '',
+          white_label: true,
+          allow_localhost: true,
+          status: 'active',
+          revision: 1,
+          issued_at: offsetDateISO(-25),
+          activated_at: offsetDateISO(-25),
+          updated_at: offsetDateISO(-25),
+          license_key: '',
+          public_jwk: null,
+          key_id: '',
+        },
+        {
+          id: 'wl-kopi-nusantara',
+          license_id: 'MDG-WL-2026-1003',
+          key_format: 'alphanumeric',
+          serial_key: 'MDG-SHOP-3M7V-K2R9-4H8W',
+          duration_days: null,
+          source_tenant_id: 'tenant-kopi-nusantara',
+          brand_name: 'Kopi Nusantara Store',
+          app_type: 'tokoonline',
+          domain: 'shop.kopinusantara.co.id',
+          buyer_name: 'CV Kopi Nusantara Jaya',
+          buyer_wa: '6281566778899',
+          support_wa: BUKAS_CONFIG.ownerWa,
+          buyout_price: 1200000,
+          license_tier: 'lifetime',
+          expires_at: null,
+          theme_color: '#b45309',
+          logo_url: '',
+          white_label: true,
+          allow_localhost: true,
+          status: 'pending',
+          revision: 1,
+          issued_at: offsetDateISO(-1),
+          activated_at: null,
+          updated_at: offsetDateISO(-1),
+          license_key: '',
+          public_jwk: null,
+          key_id: '',
+        },
+      ],
     };
   }
 
@@ -3745,6 +3857,7 @@
               'owner_email',
               'price_monthly',
               'app_prices',
+              'app_buyout_prices',
               'yearly_months',
               'tax_enabled',
               'tax_rate',
@@ -3765,10 +3878,14 @@
                 dirty = true;
               }
             });
-            // Ensure all 16 app_prices keys exist and migrate legacy flat-29rb tenants when upgrading to tiered app_prices
+            // Ensure all 16 app_prices and app_buyout_prices keys exist
             ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan'].forEach((appKey) => {
               if (pc.app_prices && !(Number(pc.app_prices[appKey]) > 0)) {
                 pc.app_prices[appKey] = defaults.app_prices[appKey];
+                dirty = true;
+              }
+              if (pc.app_buyout_prices && !(Number(pc.app_buyout_prices[appKey]) > 0)) {
+                pc.app_buyout_prices[appKey] = defaults.app_buyout_prices[appKey];
                 dirty = true;
               }
             });
@@ -3809,6 +3926,14 @@
                   }
                 }
               });
+              const hasWlFaq = pc.faqs.some((item) => item && typeof item.q === 'string' && /white.?label|beli putus/i.test(item.q));
+              if (!hasWlFaq) {
+                const wlFaqDefault = BUKAS_CONFIG.faqs.find((item) => /white.?label|beli putus/i.test(item.q));
+                if (wlFaqDefault) {
+                  pc.faqs.push({ q: wlFaqDefault.q, a: wlFaqDefault.a });
+                  dirty = true;
+                }
+              }
             }
           }
         }
@@ -3843,6 +3968,26 @@
           }
           if (typeof parsed.affiliate_settings.closed_message !== 'string') {
             parsed.affiliate_settings.closed_message = '';
+            dirty = true;
+          }
+        }
+        // Auto-migrate: backfill standalone_licenses and platform licenses permission
+        if (parsed && !Array.isArray(parsed.standalone_licenses)) {
+          parsed.standalone_licenses = createSeedDatabase().standalone_licenses;
+          dirty = true;
+        }
+        if (parsed && parsed.platform_config && parsed.platform_config.role_permissions && parsed.platform_config.role_permissions.platform) {
+          const platPerms = parsed.platform_config.role_permissions.platform;
+          if (platPerms.owner && platPerms.owner.licenses === undefined) {
+            platPerms.owner.licenses = true;
+            dirty = true;
+          }
+          if (platPerms.admin_ops && platPerms.admin_ops.licenses === undefined) {
+            platPerms.admin_ops.licenses = false;
+            dirty = true;
+          }
+          if (platPerms.finance && platPerms.finance.licenses === undefined) {
+            platPerms.finance.licenses = false;
             dirty = true;
           }
         }
@@ -3927,6 +4072,19 @@
         const vals = Object.values(mergedPrices).filter((v) => Number(v) > 0);
         if (vals.length > 0) next.price_monthly = Math.min.apply(null, vals);
       }
+      if (partial.app_buyout_prices && typeof partial.app_buyout_prices === 'object') {
+        const mergedBuyout = Object.assign(
+          {},
+          cur.app_buyout_prices || createSeedDatabase().platform_config.app_buyout_prices
+        );
+        Object.keys(partial.app_buyout_prices).forEach((k) => {
+          const val = Number(partial.app_buyout_prices[k]);
+          if (Number.isFinite(val) && val >= 50000) {
+            mergedBuyout[k] = Math.round(val);
+          }
+        });
+        next.app_buyout_prices = mergedBuyout;
+      }
       if (partial.yearly_months !== undefined) {
         next.yearly_months = Math.min(12, Math.max(6, Math.round(Number(partial.yearly_months) || 10)));
       }
@@ -3947,6 +4105,10 @@
 
     getAppPrice(appKey, cfg) {
       return getAppPrice(appKey, cfg || this.getPlatformConfig());
+    },
+
+    getAppBuyoutPrice(appKey, cfg) {
+      return getAppBuyoutPrice(appKey, cfg || this.getPlatformConfig());
     },
 
     calculateTax(subtotal, cfg) {
@@ -5124,6 +5286,59 @@
         }
         tenant.settings = Object.assign({}, tenant.settings, cleanPartial);
       });
+    },
+
+    getStandaloneLicenses() {
+      const db = this._read();
+      return Array.isArray(db.standalone_licenses) ? db.standalone_licenses : [];
+    },
+
+    getStandaloneLicense(idOrLicenseId) {
+      const target = String(idOrLicenseId || '').trim();
+      if (!target) return null;
+      return (
+        this.getStandaloneLicenses().find((l) => l.id === target || l.license_id === target) || null
+      );
+    },
+
+    saveStandaloneLicense(record) {
+      if (!record || typeof record !== 'object') return null;
+      const db = this._read();
+      if (!Array.isArray(db.standalone_licenses)) db.standalone_licenses = [];
+      const clean = sanitizePlainObject(record);
+      // Defense-in-depth: never allow private key material into the shared app database
+      delete clean.privateJwk;
+      delete clean.private_jwk;
+      if (clean.public_jwk && typeof clean.public_jwk === 'object') {
+        const pub = sanitizePlainObject(clean.public_jwk);
+        delete pub.d;
+        clean.public_jwk = pub;
+      }
+      if ('logo_url' in clean) {
+        clean.logo_url = sanitizeLogoUrl(clean.logo_url);
+      }
+      const idx = db.standalone_licenses.findIndex(
+        (l) => l.id === clean.id || (clean.license_id && l.license_id === clean.license_id)
+      );
+      if (idx === -1) {
+        db.standalone_licenses.unshift(clean);
+      } else {
+        db.standalone_licenses[idx] = Object.assign({}, db.standalone_licenses[idx], clean);
+      }
+      this._write(db);
+      return idx === -1 ? db.standalone_licenses[0] : db.standalone_licenses[idx];
+    },
+
+    deleteStandaloneLicense(id) {
+      const db = this._read();
+      if (!Array.isArray(db.standalone_licenses)) return false;
+      const before = db.standalone_licenses.length;
+      db.standalone_licenses = db.standalone_licenses.filter((l) => l.id !== id && l.license_id !== id);
+      if (db.standalone_licenses.length !== before) {
+        this._write(db);
+        return true;
+      }
+      return false;
     },
   };
 
@@ -7073,6 +7288,14 @@
     return Math.round(Number(platformCfg.price_monthly) || 29000);
   }
 
+  function getAppBuyoutPrice(appKey, cfg) {
+    const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
+    const map = platformCfg.app_buyout_prices || {};
+    if (appKey && Number(map[appKey]) > 0) return Math.round(Number(map[appKey]));
+    const monthly = getAppPrice(appKey, platformCfg);
+    return Math.max(950000, Math.round((monthly * 24) / 50000) * 50000);
+  }
+
   function calculateTax(subtotal, cfg) {
     const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
     const base = Math.max(0, Math.round(Number(subtotal) || 0));
@@ -7097,6 +7320,7 @@
   global.formatRp = formatRp;
   global.formatSignedRp = formatSignedRp;
   global.getAppPrice = getAppPrice;
+  global.getAppBuyoutPrice = getAppBuyoutPrice;
   global.calculateTax = calculateTax;
   global.formatDateID = formatDateID;
   global.daysRemaining = daysRemaining;

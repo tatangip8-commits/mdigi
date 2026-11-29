@@ -1,0 +1,182 @@
+================================================================================
+PANDUAN INSTALASI MANDIRI — APLIKASI STANDALONE WHITE-LABEL
+================================================================================
+
+PENTING — HARAP DIBACA SEBELUM INSTALASI:
+Harga pembelian lisensi Aplikasi Standalone White-Label TIDAK TERMASUK biaya
+jasa instalasi ke hosting/server. Panduan ini disusun lengkap langkah demi
+langkah agar Anda atau tim IT Anda dapat melakukan instalasi secara mandiri
+dalam waktu sekitar 5–10 menit.
+
+--------------------------------------------------------------------------------
+1. ISI PAKET FILE ZIP STANDALONE WHITE-LABEL
+--------------------------------------------------------------------------------
+Saat Anda mengekstrak file ZIP paket Standalone yang diterima dari penerbit,
+Anda akan menemukan 7 file berikut:
+
+  1. install.php                      -> Web Installer 1 Klik (impor DB otomatis)
+  2. index.html                       -> Halaman utama aplikasi (sudah White-Label)
+  3. mdigi-standalone-bundle.js       -> Bundle aplikasi (hanya 1 modul terpilih)
+  4. database-standalone-<modul>.sql  -> Skema database MySQL 8.0+ / MariaDB 10.4+
+  5. .htaccess                        -> Aturan routing SPA & proteksi file sensitif
+  6. LICENSE-KEY.txt                  -> Sertifikat & Kunci Aktivasi Lisensi resmi
+  7. PANDUAN-INSTALASI.txt            -> Panduan ini beserta Login Default khusus
+
+--------------------------------------------------------------------------------
+2. PRASYARAT HOSTING / SERVER
+--------------------------------------------------------------------------------
+- Domain / subdomain aktif yang sudah terpasang SSL (HTTPS wajib aktif agar
+  verifikasi kriptografi Web Crypto ECDSA P-256 berjalan normal di browser).
+- Pilihan Hosting:
+  a. Shared Hosting cPanel (Apache + PHP 7.4+ + PDO MySQL + MariaDB/MySQL) —
+     mendukung **Web Installer 1 Klik (`install.php`)**, ATAU
+  b. Cloudflare Pages / Netlify / Vercel (Gratis, super cepat untuk mode SPA),
+  c. Uji coba lokal (XAMPP / Laragon / localhost — jika opsi allow_localhost aktif).
+
+--------------------------------------------------------------------------------
+3. CARA TERCEPAT: WEB INSTALLER 1 KLIK (DIREKOMENDASIKAN UNTUK CPANEL)
+--------------------------------------------------------------------------------
+Anda TIDAK perlu membuka phpMyAdmin secara manual jika menggunakan cPanel + PHP:
+
+  1. Simpan salinan `LICENSE-KEY.txt` dan `PANDUAN-INSTALASI.txt` di komputer
+     pribadi Anda terlebih dahulu.
+  2. Login ke cPanel hosting Anda -> buka menu "MySQL Databases":
+     - Buat database kosong baru (contoh: `usercpanel_appdb`).
+     - Buat user MySQL baru + password kuat, lalu klik "Add User to Database"
+       dan centang "ALL PRIVILEGES".
+  3. Buka "File Manager" di cPanel -> masuk ke folder root domain Anda
+     (`public_html` atau folder subdomain) -> klik "Upload" -> unggah file ZIP
+     paket Standalone -> klik kanan -> pilih "Extract".
+  4. Pastikan file `.htaccess` ikut terekstrak (aktifkan "Show Hidden Files"
+     di Settings File Manager cPanel).
+  5. Buka browser dan kunjungi:
+        https://<domain-anda>/install.php
+  6. Periksa status kesiapan server (PHP, PDO MySQL, File SQL, Izin Tulis).
+  7. Masukkan:
+     - Kode Lisensi dari file `LICENSE-KEY.txt` (untuk verifikasi pemilik),
+     - Host MySQL (`localhost`), Port (`3306`), Nama Database, User & Password DB,
+     - Opsional: isi Kata Sandi Admin Baru bila ingin langsung mengganti password
+       default saat proses instalasi.
+  8. Pastikan opsi "Hapus otomatis file installer & file sensitif setelah selesai"
+     tetap dicentang, lalu klik tombol **"Install 1 Klik Sekarang"**.
+  9. Selesai! Dalam hitungan detik, seluruh tabel MySQL terimpor otomatis,
+     file `config-db.php` terbuat, dan file `install.php`, `.sql`, `LICENSE-KEY.txt`,
+     serta `PANDUAN-INSTALASI.txt` langsung terhapus demi keamanan hosting Anda.
+
+--------------------------------------------------------------------------------
+4. CARA ALTERNATIF: INSTALASI MANUAL (PHPMYADMIN / CLOUDFLARE PAGES)
+--------------------------------------------------------------------------------
+OPSI A — IMPORT MANUAL PHPMYADMIN (CPANEL TANPA INSTALLER PHP):
+  1. Buat database & user MySQL di cPanel -> buka "phpMyAdmin" -> pilih database.
+  2. Klik tab "Import" -> Choose File -> pilih `database-standalone-<modul>.sql`
+     (atau `standalone_schema.sql`) -> klik "Import" / "Go".
+  3. Upload HANYA `index.html`, `mdigi-standalone-bundle.js`, dan `.htaccess`
+     ke folder `public_html`.
+  4. HAPUS file `install.php`, `LICENSE-KEY.txt`, `PANDUAN-INSTALASI.txt`, dan
+     file `.sql` dari folder publik `public_html`.
+
+OPSI B — CLOUDFLARE PAGES / NETLIFY (TANPA CPANEL / TANPA PHP):
+  1. Ekstrak file ZIP di komputer Anda -> buat folder deploy baru yang HANYA
+     berisi `index.html` dan `mdigi-standalone-bundle.js`.
+  2. Buka Cloudflare Dashboard -> Workers & Pages -> Create -> Pages ->
+     "Direct Upload" (atau drag & drop ke Netlify Drop).
+  3. Masuk ke menu "Custom Domains" -> hubungkan domain berlisensi Anda dan
+     tunggu SSL HTTPS aktif otomatis.
+
+--------------------------------------------------------------------------------
+5. LANGKAH 3: AKTIVASI LISENSI PERTAMA KALI
+--------------------------------------------------------------------------------
+  1. Buka alamat domain Anda melalui browser: https://<domain-anda>
+  2. Anda akan melihat layar "Aktivasi Lisensi Aplikasi".
+  3. Buka file `LICENSE-KEY.txt` yang ada di komputer Anda.
+  4. Salin (Copy) salah satu kunci berikut:
+     - Kode Kunci Lisensi (format AlphaNumeric `MDG-XXXX-...` atau `UUID v4`), ATAU
+     - Token Kriptografi ECDSA P-256 lengkap (diawali `MDIGI1....`).
+  5. Tempel (Paste) pada kolom Kunci Aktivasi Lisensi, lalu klik tombol
+     "Aktivasi Lisensi Sekarang".
+  6. Jika domain dan masa aktif sesuai, aplikasi langsung terbuka penuh!
+
+--------------------------------------------------------------------------------
+6. LANGKAH 4: LOGIN DEFAULT & KEAMANAN AKUN ADMIN
+--------------------------------------------------------------------------------
+Setelah lisensi aktif, akses halaman login di:
+  URL Login        : https://<domain-anda>/login
+
+A. JIKA MENGGUNAKAN PAKET ZIP YANG DIEKSPOR DARI SUPERADMIN:
+   Setiap paket ZIP otomatis dibuatkan 1 akun Admin Utama default yang tercantum
+   pada file `PANDUAN-INSTALASI.txt` di dalam ZIP tersebut:
+   - Username Default : admin@<domain-anda>
+   - Password Default : Tercetak khusus (acak & unik) di file PANDUAN-INSTALASI.txt
+                        di dalam paket ZIP yang Anda terima.
+   - Hak Akses (Role) : Admin Utama / Pemilik (akses penuh seluruh menu & pengaturan).
+
+B. JIKA DATABASE KOSONG / MODE INISIALISASI PERTAMA (`auth_initialized = 0`):
+   Saat pertama kali membuka `https://<domain-anda>/login`, sistem otomatis
+   menampilkan formulir "Aktivasi Akun Utama":
+   - Username Default : admin@<domain-anda> (dapat diubah sesuai email Anda)
+   - Kata Sandi       : Buat kata sandi baru minimal 6 karakter (disarankan >= 10
+                        karakter kombinasi huruf besar, huruf kecil, dan angka).
+
+WAJIB DILAKUKAN SETELAH LOGIN PERTAMA:
+  1. Masuk ke menu "Pengaturan" -> "User & Role / Hak Akses".
+  2. Buat akun admin baru dengan kata sandi pribadi Anda atau perbarui kata
+     sandi akun default segera setelah berhasil masuk.
+  3. Tambahkan akun staf/kasir/operator sesuai role masing-masing agar tidak
+     berbagi 1 akun admin utama.
+
+DAFTAR ROLE UTAMA & STAF PER PAKET APLIKASI:
+  - Toko / Kasir POS     : owner (Pemilik Toko), kasir (Kasir POS)
+  - Sekolah / Akademik   : admin (Bendahara / TU), kepsek (Kepala Sekolah)
+  - Apotek               : owner (Pemilik / Apoteker), kasir (Asisten Apoteker)
+  - Klinik & Bidan       : admin (Admin / Kasir), dokter (Dokter / Bidan)
+  - Bengkel              : owner (Pemilik / SA), mekanik (Mekanik / Kasir)
+  - Percetakan           : owner (Pemilik), operator (CS / Operator Cetak)
+  - Laundry              : owner (Pemilik), kasir (Kasir / Operator)
+  - Toko Online UMKM     : owner (Pemilik Toko), admin (Admin Order)
+  - Undangan Digital     : owner (Penyelenggara / WO), panitia (Tim Check-In)
+  - Bimbel & Kursus      : admin (Admin Bimbel), tentor (Tentor / Pengajar)
+  - Pesantren & Tahfidz  : admin (Admin Pondok), ustadz (Ustadz / Musyrif)
+  - PAUD & Daycare       : admin (Kepala PAUD), guru (Guru / Pengasuh)
+  - Cuci Mobil & Motor   : owner (Pemilik), kasir (Kasir / Pencuci)
+  - Barbershop & Salon   : owner (Pemilik), kasir (Kasir / Capster)
+  - Servis HP & Laptop   : owner (Pemilik), teknisi (Teknisi / CS)
+  - Rental Mobil & Alat  : owner (Pemilik), operator (Admin Sewa)
+
+--------------------------------------------------------------------------------
+7. PENGATURAN AWAL WHITE-LABEL & OPERASIONAL
+--------------------------------------------------------------------------------
+Setelah berhasil login ke dashboard aplikasi:
+  1. Menu Pengaturan -> lengkapi Nama Usaha/Instansi, Alamat, Nomor WhatsApp
+     Admin, Logo Brand, Nomor Rekening Bank, dan String QRIS Statis Anda.
+  2. Hapus data sampel/contoh jika diperlukan, lalu mulai input data produk,
+     layanan, siswa, pasien, atau tamu sesuai kebutuhan operasional Anda.
+  3. Aktifkan fitur Backup / Ekspor JSON atau backup rutin database MySQL melalui
+     menu Backup di cPanel minimal 1 minggu sekali.
+
+--------------------------------------------------------------------------------
+8. TROUBLESHOOTING UMUM
+--------------------------------------------------------------------------------
+- "Aktivasi Ditolak: DOMAIN_MISMATCH"
+  Pastikan Anda membuka aplikasi tepat di domain yang didaftarkan pada sertifikat
+  `LICENSE-KEY.txt` (perhatikan perbedaan subdomain atau typo domain).
+
+- "Browser tidak mendukung Web Crypto ECDSA"
+  Pastikan situs diakses menggunakan protokol HTTPS (`https://...`), bukan HTTP
+  biasa. Di cPanel aktifkan AutoSSL / Let's Encrypt secara gratis.
+
+- "Halaman 404 Not Found saat refresh di /login"
+  Pastikan file `.htaccess` sudah berada di root folder `public_html` dan modul
+  Apache `mod_rewrite` aktif.
+
+- Lupa Password Admin Utama (Reset Akun)
+  Di phpMyAdmin: kosongkan tabel `app_users` dan ubah kolom `auth_initialized`
+  pada tabel `app_settings` menjadi `0`, lalu buka `/login` untuk membuat ulang
+  akun Admin Utama.
+
+--------------------------------------------------------------------------------
+CATATAN LAYANAN:
+Harga pembelian lisensi Standalone White-Label hanya mencakup paket aplikasi
+& kunci aktivasi resmi (tidak termasuk jasa instalasi hosting/server).
+Jika Anda membutuhkan jasa instalasi berbayar oleh tim teknis, silakan hubungi
+kontak WhatsApp Support yang tercantum pada file `LICENSE-KEY.txt`.
+================================================================================
