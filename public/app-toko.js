@@ -1,6 +1,6 @@
 /* ==========================================================================
-   bukas.id — app-toko.js
-   Modul Lengkap Bukas Toko Umum (app_type: 'toko')
+   mdigi.my.id — app-toko.js
+   Modul Lengkap mdigi Toko Umum (app_type: 'toko')
    Fitur: Dashboard Toko (Omzet Hari Ini, Estimasi Laba Kotor, Total Transaksi,
           Peringatan Stok Menipis < 5 pcs, Grafik Penjualan Chart.js),
           Kasir POS Cepat (Pencarian, Grid Produk, Keranjang, Diskon, Kembalian Tunai

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   bukas.id — app-sekolah.js
-   Modul Lengkap: BUKAS SEKOLAH (app_type: 'sekolah')
+   mdigi.my.id — app-sekolah.js
+   Modul Lengkap: MDIGI SEKOLAH (app_type: 'sekolah')
    - Dashboard Eksekutif (4 KPI + Progress Bar Tunggakan + Chart.js + Laporan PDF)
    - Mode Kepala Sekolah Read-Only
    - SPP & Loket Kasir (Tagihan Rutin/Bebas, Tagih WA 1-klik, Bayar auto BKU, Kuitansi 58mm/A4)

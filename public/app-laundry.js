@@ -1,6 +1,6 @@
 /* ==========================================================================
-   bukas.id — app-laundry.js
-   Modul Lengkap Bukas Laundry (app_type: 'laundry')
+   mdigi.my.id — app-laundry.js
+   Modul Lengkap mdigi Laundry (app_type: 'laundry')
    Fitur: Dashboard Laundry (Omzet Bulan Ini, Berat & Order Hari Ini,
           Piutang Belum Lunas, Cucian Diproses, Chart.js),
           Kasir Timbang & Order Multi-Item (Kiloan desimal & Satuan/Pcs,

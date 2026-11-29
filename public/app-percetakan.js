@@ -1,6 +1,6 @@
 /* ==========================================================================
-   bukas.id — app-percetakan.js
-   Modul Lengkap Bukas Percetakan (app_type: 'percetakan')
+   mdigi.my.id — app-percetakan.js
+   Modul Lengkap mdigi Percetakan (app_type: 'percetakan')
    Fitur: Dashboard Percetakan (Omzet, Piutang Sisa DP, Diproses, Chart.js),
           Kasir Kalkulator Cetak (Per m² PxL & Per Lembar/Pcs + Finishing + DP/Lunas),
           Papan Tracking Produksi & Pelunasan (Desain -> Cetak -> Siap Diambil -> Selesai),

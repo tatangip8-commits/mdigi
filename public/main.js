@@ -1,13 +1,13 @@
 /* ==========================================================================
-   bukas.id — main.js
+   mdigi.my.id — main.js
    Controller Utama Aplikasi Multi-App & Multi-Tenant SaaS:
    - Sticky Simulation Top Bar (Pengalih Mode, Pemilih Tenant & Peran, Reset Data)
-   - Bagian A: Landing Page Penawaran bukas.id (Hero, 3 Katalog App, Fitur,
+   - Bagian A: Landing Page Penawaran mdigi.my.id (Hero, 16 Katalog App, Fitur,
      Harga Dinamis per Aplikasi + Toggle Bulanan/Tahunan, Modal Order WA, FAQ)
    - Bagian B: Panel Super Admin Owner (KPI MRR, Manajemen Tenant 1-Klik,
      Modal Tambah Tenant Baru)
    - Workspace Tenant Multi-App (Sidebar, Banner Masa Tenggang <= 5 Hari,
-     Layar Kunci Paywall Penuh + QRIS Dinamis Owner bukas.id)
+     Layar Kunci Paywall Penuh + QRIS Dinamis Owner mdigi.my.id)
    ========================================================================== */
 
 (function (global) {
@@ -2264,7 +2264,7 @@
   }
 
   /* ========================================================================
-     2. BAGIAN A — LANDING PAGE PENAWARAN bukas.id (TEMA TERANG BERSIH)
+     2. BAGIAN A — LANDING PAGE PENAWARAN mdigi.my.id (TEMA TERANG BERSIH)
      ======================================================================== */
   function openPlanOrderModal(appType, planObj) {
     const platform = API.getPlatformConfig();
@@ -2426,7 +2426,7 @@
     const platform = API.getPlatformConfig();
     const meta = BUKAS_CONFIG.appMeta[appType] || BUKAS_CONFIG.appMeta.sekolah;
     const plan = BUKAS_CONFIG.pricing[appType] || BUKAS_CONFIG.pricing.sekolah;
-    const unitPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(appType, platform) : 1200000;
+    const unitPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(appType, platform) : 199000;
     const initialRef = STATE.activeRefCode || '';
     const initialAff = initialRef ? API.getAffiliateByCode(initialRef) : null;
 
@@ -2632,6 +2632,9 @@
     const estMinMonthly = Math.round((minP * affSettings.default_commission_pct) / 100);
     const estMaxMonthly = Math.round((maxP * affSettings.default_commission_pct) / 100);
     const estMaxAnnual = Math.round((maxP * yearlyMonths * affSettings.default_commission_pct) / 100);
+    const wlFlatComm = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
+      ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
+      : 50000;
     const estRangeText =
       estMinMonthly === estMaxMonthly
         ? `${formatRp(estMinMonthly)}/bln`
@@ -2642,19 +2645,20 @@
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">Gabung Mitra Affiliate mdigi.my.id</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Komisi ${affSettings.default_commission_pct}% (${estRangeText} · s.d. ${formatRp(estMaxAnnual)}/thn per closing)</p>
+            <p class="text-xs text-slate-500 mt-0.5">Langganan ${affSettings.default_commission_pct}% (${estRangeText}) · White-Label <strong class="text-emerald-700">${formatRp(wlFlatComm)}/aplikasi</strong></p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
         <form id="join-affiliate-form" class="p-6 space-y-4">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed">
-            Bagikan link referral unik Anda ke sekolah, percetakan, toko, atau laundry. ${
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <p>Bagikan link referral unik Anda ke sekolah, percetakan, toko, atau laundry. ${
               affSettings.commission_mode === 'recurring'
-                ? 'Komisi berjalan berulang setiap kali tenant melakukan perpanjangan langganan.'
+                ? 'Komisi langganan berjalan berulang setiap perpanjangan tenant (s.d. ' + formatRp(estMaxAnnual) + '/thn).'
                 : 'Dapatkan komisi langsung dari setiap closing tenant baru.'
-            }
+            }</p>
+            <p class="font-semibold text-emerald-800">Bonus Penjualan White-Label (Beli Putus): komisi flat <span class="font-mono font-bold">${formatRp(wlFlatComm)}</span> untuk setiap 1 aplikasi white-label terjual!</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
@@ -2725,7 +2729,7 @@
   function openAppQuickViewModal(appKey) {
     const platform = API.getPlatformConfig();
     const monthlyPrice = getAppPrice(appKey, platform);
-    const buyoutPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(appKey, platform) : 1200000;
+    const buyoutPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(appKey, platform) : 199000;
     const yearlyMonths = Number(platform.yearly_months) || 10;
     const annualTotal = monthlyPrice * yearlyMonths;
     const savedMonths = Math.max(0, 12 - yearlyMonths);
@@ -3077,10 +3081,11 @@
       STATE.landingCategory = 'all';
     }
 
+    const buyoutFlat = minBuyoutPrice === maxBuyoutPrice;
     const slides = [
       {
         image: BUKAS_CONFIG.images.hero,
-        kicker: `${priceLeadLabel} · Atau Beli Putus Mulai ${shortBuyoutK}/Lisensi`,
+        kicker: `${priceLeadLabel} · Atau Beli Putus ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK}/Lisensi`,
         title: `${allProducts.length} Aplikasi Usaha Siap Pakai Hari Ini`,
         subtitle: 'Bisa langganan bulanan atau beli putus White-Label tanpa langganan pakai merek & domain Anda sendiri.',
         ctaLabel: 'Pilih Aplikasi',
@@ -3088,7 +3093,7 @@
       },
       {
         image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.hero,
-        kicker: `Paket Standalone White-Label · Mulai ${formatRp(minBuyoutPrice)} / Lisensi`,
+        kicker: `Paket Standalone White-Label · ${buyoutFlat ? '' : 'Mulai '}${formatRp(minBuyoutPrice)} / Lisensi`,
         title: 'Beli Putus Tanpa Langganan — Pakai Merek & Domain Sendiri',
         subtitle: 'Sekali bayar seumur hidup per lisensi domain. Tanpa biaya bulanan, tanpa branding mdigi.my.id, paket ZIP siap unggah ke cPanel atau Cloudflare Pages.',
         ctaLabel: 'Lihat Harga Per Lisensi',
@@ -3152,7 +3157,7 @@
           const cardMonthly = getAppPrice(card.key, platform);
           const cardAnnual = cardMonthly * yearlyMonths;
           const cardRegularAnnual = cardMonthly * 12;
-          const cardBuyout = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(card.key, platform) : 1200000;
+          const cardBuyout = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(card.key, platform) : 199000;
           const displayCardPrice = isBuyout ? formatRp(cardBuyout) : isAnnual ? formatRp(cardAnnual) : formatRp(cardMonthly);
           const displayUnit = isBuyout ? '/lisensi' : isAnnual ? '/thn' : '/bln';
 
@@ -3554,12 +3559,6 @@
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>${UI.renderBrandLogo({ dark: true, size: 'md' })}</div>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-              ${allProducts
-                .map(
-                  (p) =>
-                    `<button type="button" data-demo-tenant="${p.demoId}" class="hover:text-white transition-colors">Demo ${escapeHtml(BUKAS_CONFIG.appMeta[p.key] ? BUKAS_CONFIG.appMeta[p.key].short : p.title)}</button>`
-                )
-                .join('')}
               <button type="button" id="footer-share-btn" class="hover:text-white transition-colors">Bagikan Web</button>
               <button type="button" id="footer-affiliate-btn" class="${affiliateRegOpen ? 'text-emerald-400 hover:text-emerald-300 font-semibold' : 'text-slate-500 hover:text-slate-300 font-medium'} transition-colors">${affiliateRegOpen ? 'Program Affiliate' : 'Program Affiliate (Ditutup)'}</button>
             </div>
@@ -3627,13 +3626,6 @@
         });
       });
     }
-
-    // Footer & other demo buttons
-    root.querySelectorAll('footer [data-demo-tenant]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        openTenantDemo(btn.getAttribute('data-demo-tenant'));
-      });
-    });
 
     // Slide Banner Carousel Controller (in-place DOM transform, no full re-render)
     const track = document.getElementById('hero-carousel-track');
@@ -3998,16 +3990,24 @@
       wa: '',
       bank: '',
       commission_pct: settings.default_commission_pct || 20,
+      whitelabel_commission_flat: Number.isFinite(Number(settings.whitelabel_commission_flat))
+        ? Math.max(0, Math.round(Number(settings.whitelabel_commission_flat)))
+        : 50000,
       status: 'active',
       note: '',
     };
+    const defaultWlFlat = Number.isFinite(Number(d.whitelabel_commission_flat))
+      ? Math.max(0, Math.round(Number(d.whitelabel_commission_flat)))
+      : Number.isFinite(Number(settings.whitelabel_commission_flat))
+        ? Math.max(0, Math.round(Number(settings.whitelabel_commission_flat)))
+        : 50000;
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">${isEdit ? 'Edit Mitra Affiliate' : 'Tambah Mitra Affiliate Baru'}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Buat kode referral unik &amp; atur persentase komisi penjualan aplikasi.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Buat kode referral unik &amp; atur komisi langganan (%) serta flat white-label (Rp/app).</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -4022,14 +4022,18 @@
               <input type="text" name="code" value="${escapeHtml(d.code)}" placeholder="Otomatis jika kosong (cth: ARIF20)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Penjualan (%)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Langganan (%)</label>
               <input type="number" name="commission_pct" min="1" max="80" required value="${Number(d.commission_pct) || 20}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi White-Label (Rp / Aplikasi)</label>
+              <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${defaultWlFlat}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Mitra</label>
               <input type="tel" name="wa" required value="${escapeHtml(d.wa)}" placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
-            <div>
+            <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Status Mitra</label>
               <select name="status" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="active" ${d.status !== 'inactive' ? 'selected' : ''}>Aktif (Terima Komisi)</option>
@@ -4066,10 +4070,12 @@
           return;
         }
         const fd = new FormData(form);
+        const rawWl = Number(fd.get('whitelabel_commission_flat'));
         const payload = {
           name: String(fd.get('name') || ''),
           code: String(fd.get('code') || ''),
           commission_pct: Number(fd.get('commission_pct') || 20),
+          whitelabel_commission_flat: Number.isFinite(rawWl) && rawWl >= 0 ? Math.round(rawWl) : defaultWlFlat,
           wa: String(fd.get('wa') || ''),
           bank: String(fd.get('bank') || ''),
           status: String(fd.get('status') || 'active'),
@@ -4188,11 +4194,18 @@
       getAppPrice('apotek', platform),
       getAppPrice('klinik', platform)
     );
+    const affSettings = API.getAffiliateSettings();
+    const wlFlat = Number.isFinite(Number(aff.whitelabel_commission_flat))
+      ? Math.max(0, Math.round(Number(aff.whitelabel_commission_flat)))
+      : Number.isFinite(Number(affSettings.whitelabel_commission_flat))
+        ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
+        : 50000;
+    const wlUnitPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice('toko', platform) : 199000;
     const scripts = {
       semua: [
         `Halo Bapak/Ibu, kelola *Undangan Digital & Event (Anti-Phishing), Toko Online UMKM, Cuci Mobil, Barbershop/Salon, Servis HP/Laptop, Rental/Sewa, Sekolah, Bimbel, Pesantren, PAUD, Percetakan, Toko, Laundry, Apotek, Klinik, atau Bengkel* makin rapi pakai aplikasi web ringan *mdigi.my.id*!`,
         '',
-        `• Mulai *${formatRp(pMin)}/bulan per aplikasi* (semua fitur terbuka, tanpa batasan)`,
+        `• Langganan mulai *${formatRp(pMin)}/bulan* atau *Beli Putus White-Label ${formatRp(wlUnitPrice)}/aplikasi* (domain & brand sendiri)`,
         `• *QRIS Dinamis 0% potongan* (uang 100% langsung masuk rekening Anda)`,
         `• Cetak struk Thermal 58mm/A5 & tagih/lapor 1-klik ke WhatsApp`,
         `• Bisa langsung *Coba Demo Tanpa Login* dulu`,
@@ -4200,6 +4213,18 @@
         `Cek & coba demo gratis di sini:`,
         link,
         `(Gunakan kode mitra: *${aff.code}*)`,
+      ].join('\n'),
+      whitelabel: [
+        `Halo Bapak/Ibu Pemilik Usaha / Sekolah / Agensi Digital!`,
+        `Sekarang Anda bisa *Beli Putus Aplikasi White-Label* (tanpa biaya langganan bulanan) cuma *${formatRp(wlUnitPrice)} / aplikasi*!`,
+        '',
+        `• 100% memakai *Domain, Logo & Nama Brand Anda sendiri*`,
+        `• Lengkap dengan paket ZIP, database SQL & *Web Installer 1-Klik* siap pasang di hosting sendiri`,
+        `• Pilihan 16 aplikasi siap pakai (Toko, Toko Online, Percetakan, Sekolah, Laundry, Apotek, Klinik, Bengkel, Undangan, dll)`,
+        '',
+        `Cek katalog & pesan lewat link berikut:`,
+        link,
+        `(Masukkan kode referral: *${aff.code}*)`,
       ].join('\n'),
       sekolah: [
         `Assalamu'alaikum Bapak/Ibu Bendahara & Kepala Sekolah,`,
@@ -4391,6 +4416,7 @@
           <div class="flex flex-wrap items-center gap-1.5" id="promo-kit-tabs">
             ${[
               { id: 'semua', label: 'Semua App' },
+              { id: 'whitelabel', label: 'White-Label' },
               { id: 'undangan', label: 'Undangan & Event' },
               { id: 'tokoonline', label: 'Toko Online' },
               { id: 'cucimobil', label: 'Cuci Mobil' },
@@ -4466,7 +4492,7 @@
           phone: aff.wa,
           recipientName: aff.name + ' (Mitra Affiliate)',
           title: 'Kirim Bahan Promosi ke Mitra Affiliate',
-          message: `Halo Kak *${aff.name}*, berikut materi promosi & link referral resmi Anda (*${aff.code}*, komisi *${aff.commission_pct}%*). Tinggal forward ke grup WA / calon pelanggan:\n\n---\n${body}`,
+          message: `Halo Kak *${aff.name}*, berikut materi promosi & link referral resmi Anda (*${aff.code}*, komisi langganan *${aff.commission_pct}%* & penjualan white-label *${formatRp(wlFlat)}/aplikasi*). Tinggal forward ke grup WA / calon pelanggan:\n\n---\n${body}`,
         });
       });
     }
@@ -5348,13 +5374,17 @@
         <!-- Pengaturan Skema Komisi Global -->
         <form id="sa-aff-settings-form" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1 min-w-[260px]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1 min-w-[260px]">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Default Mitra Baru (%)</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Langganan Default (%)</label>
                 <input type="number" name="default_commission_pct" min="1" max="80" required value="${Number(affSettings.default_commission_pct) || 20}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Skema Pemberian Komisi</label>
+                <label class="block text-xs font-semibold text-emerald-800 mb-1">Komisi White-Label (Rp / Aplikasi)</label>
+                <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.whitelabel_commission_flat)) ? Math.round(Number(affSettings.whitelabel_commission_flat)) : 50000}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Skema Komisi Langganan</label>
                 <select name="commission_mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
                   <option value="recurring" ${affSettings.commission_mode === 'recurring' ? 'selected' : ''}>Recurring (Closing + Tiap Perpanjangan)</option>
                   <option value="first_only" ${affSettings.commission_mode === 'first_only' ? 'selected' : ''}>Sekali Bayar (Closing Pertama Saja)</option>
@@ -5439,6 +5469,12 @@
                         .filter((c) => c.status === 'paid')
                         .reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
                       const myTenantsCount = tenants.filter((t) => t.referred_by === a.id).length;
+                      const myWlCount = standaloneLicenses.filter((l) => l.referred_by === a.id).length;
+                      const myWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
+                        ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
+                        : Number.isFinite(Number(affSettings.whitelabel_commission_flat))
+                          ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
+                          : 50000;
                       const estMinMonth = Math.round((minAppPrice * (Number(a.commission_pct) || 20)) / 100);
                       const estMaxMonth = Math.round((maxAppPrice * (Number(a.commission_pct) || 20)) / 100);
                       const refUrl = buildReferralUrl(a.code);
@@ -5465,11 +5501,11 @@
                             </div>
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-mono text-sm font-bold text-slate-900 tabular-nums">${a.commission_pct}%</div>
-                            <div class="font-mono text-[11px] text-slate-500 tabular-nums">${estMinMonth === estMaxMonth ? formatRp(estMinMonth) : `${formatRp(estMinMonth)}–${formatRp(estMaxMonth)}`}/bln</div>
+                            <div class="font-mono text-sm font-bold text-slate-900 tabular-nums">${a.commission_pct}% <span class="font-sans text-[11px] font-normal text-slate-400">(${estMinMonth === estMaxMonth ? formatRp(estMinMonth) : `${formatRp(estMinMonth)}–${formatRp(estMaxMonth)}`}/bln)</span></div>
+                            <div class="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums mt-0.5">WL: ${formatRp(myWlFlat)}/aplikasi</div>
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-mono text-xs font-semibold text-slate-900 tabular-nums">${myTenantsCount} tenant · ${myComms.length} trx</div>
+                            <div class="font-mono text-xs font-semibold text-slate-900 tabular-nums">${myTenantsCount} tenant · ${myWlCount} WL · ${myComms.length} trx</div>
                             <div class="font-mono text-[11px] text-slate-500 tabular-nums">${Number(a.clicks) || 0} klik link</div>
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
@@ -5512,7 +5548,7 @@
           <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-base text-slate-900">Riwayat Mutasi Komisi &amp; Pencairan</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Tercatat otomatis setiap kali tenant referral didaftarkan atau diperpanjang.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Tercatat otomatis setiap kali tenant referral didaftarkan, diperpanjang, atau lisensi white-label diaktifkan.</p>
             </div>
             <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs">
               ${[
@@ -5540,7 +5576,7 @@
                   <tr>
                     <th class="py-3 px-5">Tanggal</th>
                     <th class="py-3 px-4">Mitra Affiliate</th>
-                    <th class="py-3 px-4">Tenant &amp; Sumber Transaksi</th>
+                    <th class="py-3 px-4">Tenant / Lisensi &amp; Sumber</th>
                     <th class="py-3 px-4 text-right">Nilai Transaksi</th>
                     <th class="py-3 px-4 text-right">Komisi</th>
                     <th class="py-3 px-4">Status</th>
@@ -5553,6 +5589,7 @@
                       const aff = affById[c.affiliate_id];
                       const appShort = (BUKAS_CONFIG.appMeta[c.app_type] || {}).short || c.app_type;
                       const isPaid = c.status === 'paid';
+                      const isFlat = c.commission_type === 'flat' || Boolean(c.license_id) || (!Number(c.commission_pct) && Number(c.commission_amount) > 0);
                       return `
                         <tr class="hover:bg-slate-50/70">
                           <td class="py-3.5 px-5 font-mono text-xs text-slate-600 whitespace-nowrap">${formatDateID(c.created_at)}</td>
@@ -5567,7 +5604,7 @@
                           <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">${formatRp(c.sale_amount)}</td>
                           <td class="py-3.5 px-4 text-right whitespace-nowrap">
                             <div class="font-mono text-xs font-bold text-slate-900 tabular-nums">${formatRp(c.commission_amount)}</div>
-                            <div class="font-mono text-[11px] text-slate-500 tabular-nums">${c.commission_pct}%</div>
+                            <div class="font-mono text-[11px] ${isFlat ? 'text-emerald-700 font-semibold' : 'text-slate-500'} tabular-nums">${isFlat ? 'Flat / Aplikasi' : c.commission_pct + '%'}</div>
                           </td>
                           <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="text-xs font-semibold ${isPaid ? 'text-emerald-700' : 'text-amber-600'}">
@@ -5701,7 +5738,7 @@
                 const isOn = enabledApps[item.key] !== false;
                 const currentTag = appTaglines[item.key] || item.desc;
                 const appPrice = getAppPrice(item.key, platform);
-                const appBuyout = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(item.key, platform) : 1200000;
+                const appBuyout = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(item.key, platform) : 199000;
                 const appTax = calculateTax(appPrice, platform);
                 const countT = tenants.filter((t) => t.app_type === item.key).length;
                 return `
@@ -5720,7 +5757,7 @@
                     </div>
                     <div class="lg:col-span-3">
                       <label class="block text-[11px] font-semibold text-emerald-700 mb-1">Beli Putus / Lisensi (Rp)</label>
-                      <input type="number" name="buyout_${item.key}" min="50000" step="50000" required value="${appBuyout}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/30 text-xs sm:text-sm font-mono font-bold text-emerald-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      <input type="number" name="buyout_${item.key}" min="1000" step="1000" required value="${appBuyout}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/30 text-xs sm:text-sm font-mono font-bold text-emerald-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                     </div>
                     <div class="lg:col-span-4">
                       <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tagline Singkat pada Kartu Katalog</label>
@@ -6637,8 +6674,10 @@
         e.preventDefault();
         if (!requirePlatformAccess('affiliate')) return;
         const fd = new FormData(settingsForm);
+        const rawWlFlat = Number(fd.get('whitelabel_commission_flat'));
         API.updateAffiliateSettings({
           default_commission_pct: Math.min(80, Math.max(1, Number(fd.get('default_commission_pct')) || 20)),
+          whitelabel_commission_flat: Number.isFinite(rawWlFlat) && rawWlFlat >= 0 ? Math.round(rawWlFlat) : 50000,
           commission_mode: String(fd.get('commission_mode') || 'recurring'),
           min_payout: Math.max(0, Number(fd.get('min_payout')) || 0),
           closed_message: String(fd.get('closed_message') || '').trim(),
@@ -6822,22 +6861,22 @@
           bengkel: Number(fd.get('price_bengkel')) || 39000,
         };
         const nextBuyoutPrices = {
-          undangan: Number(fd.get('buyout_undangan')) || 950000,
-          tokoonline: Number(fd.get('buyout_tokoonline')) || 1200000,
-          cucimobil: Number(fd.get('buyout_cucimobil')) || 1200000,
-          barbershop: Number(fd.get('buyout_barbershop')) || 1200000,
-          servishp: Number(fd.get('buyout_servishp')) || 1200000,
-          rental: Number(fd.get('buyout_rental')) || 1400000,
-          sekolah: Number(fd.get('buyout_sekolah')) || 950000,
-          bimbel: Number(fd.get('buyout_bimbel')) || 1200000,
-          pesantren: Number(fd.get('buyout_pesantren')) || 1650000,
-          paud: Number(fd.get('buyout_paud')) || 1650000,
-          percetakan: Number(fd.get('buyout_percetakan')) || 1200000,
-          toko: Number(fd.get('buyout_toko')) || 950000,
-          laundry: Number(fd.get('buyout_laundry')) || 1200000,
-          apotek: Number(fd.get('buyout_apotek')) || 1650000,
-          klinik: Number(fd.get('buyout_klinik')) || 1650000,
-          bengkel: Number(fd.get('buyout_bengkel')) || 950000,
+          undangan: Number(fd.get('buyout_undangan')) || 199000,
+          tokoonline: Number(fd.get('buyout_tokoonline')) || 199000,
+          cucimobil: Number(fd.get('buyout_cucimobil')) || 199000,
+          barbershop: Number(fd.get('buyout_barbershop')) || 199000,
+          servishp: Number(fd.get('buyout_servishp')) || 199000,
+          rental: Number(fd.get('buyout_rental')) || 199000,
+          sekolah: Number(fd.get('buyout_sekolah')) || 199000,
+          bimbel: Number(fd.get('buyout_bimbel')) || 199000,
+          pesantren: Number(fd.get('buyout_pesantren')) || 199000,
+          paud: Number(fd.get('buyout_paud')) || 199000,
+          percetakan: Number(fd.get('buyout_percetakan')) || 199000,
+          toko: Number(fd.get('buyout_toko')) || 199000,
+          laundry: Number(fd.get('buyout_laundry')) || 199000,
+          apotek: Number(fd.get('buyout_apotek')) || 199000,
+          klinik: Number(fd.get('buyout_klinik')) || 199000,
+          bengkel: Number(fd.get('buyout_bengkel')) || 199000,
         };
         const nextTaglines = {
           undangan: String(fd.get('tagline_undangan') || '').trim(),

@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS `platform_settings` (
   `owner_bank` VARCHAR(255) NOT NULL DEFAULT '',
   `owner_qris_static` TEXT NULL,
   `price_monthly` INT UNSIGNED NOT NULL DEFAULT 29000,
-  `price_buyout` INT UNSIGNED NOT NULL DEFAULT 1200000,
+  `price_buyout` INT UNSIGNED NOT NULL DEFAULT 199000,
   `yearly_months` TINYINT UNSIGNED NOT NULL DEFAULT 10,
   `warning_days` TINYINT UNSIGNED NOT NULL DEFAULT 5,
   `demo_public_enabled` TINYINT(1) NOT NULL DEFAULT 1,
@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS `platform_sessions` (
 CREATE TABLE IF NOT EXISTS `affiliate_settings` (
   `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `default_commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
+  `whitelabel_commission_flat` INT UNSIGNED NOT NULL DEFAULT 50000 COMMENT 'Komisi flat per aplikasi white-label terjual (Rp)',
   `commission_mode` ENUM('recurring', 'first_only') NOT NULL DEFAULT 'recurring',
   `min_payout` INT UNSIGNED NOT NULL DEFAULT 50000,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -92,6 +93,7 @@ CREATE TABLE IF NOT EXISTS `affiliates` (
   `wa` VARCHAR(30) NOT NULL,
   `bank` VARCHAR(255) NOT NULL DEFAULT '',
   `commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
+  `whitelabel_commission_flat` INT UNSIGNED NOT NULL DEFAULT 50000 COMMENT 'Komisi flat per aplikasi white-label untuk mitra ini (Rp)',
   `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
   `clicks` INT UNSIGNED NOT NULL DEFAULT 0,
   `note` TEXT NULL,
@@ -159,6 +161,7 @@ CREATE TABLE IF NOT EXISTS `affiliate_commissions` (
     'rental', 'tokoonline', 'undangan'
   ) NOT NULL,
   `event_type` VARCHAR(120) NOT NULL,
+  `commission_type` ENUM('percent', 'flat') NOT NULL DEFAULT 'percent',
   `sale_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
   `commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
   `commission_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -169,6 +172,7 @@ CREATE TABLE IF NOT EXISTS `affiliate_commissions` (
   PRIMARY KEY (`id`),
   KEY `idx_comm_affiliate` (`affiliate_id`),
   KEY `idx_comm_tenant` (`tenant_id`),
+  KEY `idx_comm_license` (`license_id`),
   KEY `idx_comm_status` (`status`),
   CONSTRAINT `fk_comm_affiliate`
     FOREIGN KEY (`affiliate_id`) REFERENCES `affiliates` (`id`)
@@ -276,6 +280,9 @@ CREATE TABLE IF NOT EXISTS `standalone_licenses` (
   `logo_url` TEXT NULL,
   `white_label` TINYINT(1) NOT NULL DEFAULT 1,
   `allow_localhost` TINYINT(1) NOT NULL DEFAULT 1,
+  `referred_by` VARCHAR(64) NULL,
+  `referred_code` VARCHAR(40) NULL,
+  `affiliate_commission_recorded` TINYINT(1) NOT NULL DEFAULT 0,
   `status` ENUM('active', 'pending', 'revoked') NOT NULL DEFAULT 'active',
   `revision` INT UNSIGNED NOT NULL DEFAULT 1,
   `license_key` TEXT NOT NULL COMMENT 'Token kriptografi ECDSA P-256 (MDIGI1.<payload>.<sig>)',
@@ -291,8 +298,12 @@ CREATE TABLE IF NOT EXISTS `standalone_licenses` (
   KEY `idx_wl_domain` (`domain`),
   KEY `idx_wl_app_status` (`app_type`, `status`),
   KEY `idx_wl_expires` (`expires_at`),
+  KEY `idx_wl_referred_by` (`referred_by`),
   CONSTRAINT `fk_wl_source_tenant`
     FOREIGN KEY (`source_tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE SET NULL,
+  CONSTRAINT `fk_wl_affiliate`
+    FOREIGN KEY (`referred_by`) REFERENCES `affiliates` (`id`)
     ON DELETE SET NULL,
   CONSTRAINT `fk_wl_signing_key`
     FOREIGN KEY (`key_id`) REFERENCES `standalone_signing_keys` (`key_id`)
@@ -1650,25 +1661,34 @@ CREATE TABLE IF NOT EXISTS `undangan_wishes` (
 INSERT INTO `platform_settings` (
   `id`, `brand_name`, `owner_name`, `owner_email`, `owner_wa`,
   `price_monthly`, `price_buyout`, `yearly_months`, `warning_days`, `demo_public_enabled`,
-  `enabled_apps_json`, `owner_initialized`
+  `enabled_apps_json`, `app_buyout_prices_json`, `owner_initialized`
 ) VALUES (
   1, 'mdigi.my.id', 'Admin mdigi.my.id', 'halo@mdigi.my.id', '6281234567890',
-  29000, 1200000, 10, 5, 1,
+  29000, 199000, 10, 5, 1,
   JSON_OBJECT(
     'sekolah', TRUE, 'percetakan', TRUE, 'toko', TRUE, 'laundry', TRUE,
     'apotek', TRUE, 'klinik', TRUE, 'bengkel', TRUE, 'bimbel', TRUE,
     'pesantren', TRUE, 'paud', TRUE, 'cucimobil', TRUE, 'barbershop', TRUE,
     'servishp', TRUE, 'rental', TRUE, 'tokoonline', TRUE, 'undangan', TRUE
   ),
+  JSON_OBJECT(
+    'sekolah', 199000, 'percetakan', 199000, 'toko', 199000, 'laundry', 199000,
+    'apotek', 199000, 'klinik', 199000, 'bengkel', 199000, 'bimbel', 199000,
+    'pesantren', 199000, 'paud', 199000, 'cucimobil', 199000, 'barbershop', 199000,
+    'servishp', 199000, 'rental', 199000, 'tokoonline', 199000, 'undangan', 199000
+  ),
   0
 ) ON DUPLICATE KEY UPDATE
   `enabled_apps_json` = VALUES(`enabled_apps_json`),
-  `price_buyout` = VALUES(`price_buyout`);
+  `price_buyout` = VALUES(`price_buyout`),
+  `app_buyout_prices_json` = VALUES(`app_buyout_prices_json`);
 
 INSERT INTO `affiliate_settings` (
-  `id`, `default_commission_pct`, `commission_mode`, `min_payout`
+  `id`, `default_commission_pct`, `whitelabel_commission_flat`, `commission_mode`, `min_payout`
 ) VALUES (
-  1, 20.00, 'recurring', 50000
-) ON DUPLICATE KEY UPDATE `default_commission_pct` = VALUES(`default_commission_pct`);
+  1, 20.00, 50000, 'recurring', 50000
+) ON DUPLICATE KEY UPDATE
+  `default_commission_pct` = VALUES(`default_commission_pct`),
+  `whitelabel_commission_flat` = VALUES(`whitelabel_commission_flat`);
 
 SET FOREIGN_KEY_CHECKS = 1;

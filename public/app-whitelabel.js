@@ -3056,8 +3056,7 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
     if (typeof global.getAppBuyoutPrice === 'function') {
       return global.getAppBuyoutPrice(appType, API.getPlatformConfig());
     }
-    const monthly = getAppPrice(appType, API.getPlatformConfig());
-    return Math.max(950000, Math.round((monthly * 24) / 50000) * 50000);
+    return 199000;
   }
 
   function isLicenseExpired(lic) {
@@ -3202,6 +3201,11 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
     const lic = existingLicense || {};
     const tenants = API.getTenants();
     const platform = API.getPlatformConfig();
+    const affiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
+    const affSettings = typeof API.getAffiliateSettings === 'function' ? API.getAffiliateSettings() : { whitelabel_commission_flat: 50000 };
+    const defaultWlCommFlat = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
+      ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
+      : 50000;
     const appKeys = Object.keys(BUKAS_CONFIG.appMeta || {});
     const defaultApp = lic.app_type || 'toko';
     const defaultFormat = String(lic.key_format || 'alphanumeric').toLowerCase() === 'uuid' ? 'uuid' : 'alphanumeric';
@@ -3300,7 +3304,7 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Lisensi (Rp)</label>
-              <input type="number" name="buyout_price" id="sa-wl-buyout-price" min="0" step="50000" required value="${defaultPrice}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="number" name="buyout_price" id="sa-wl-buyout-price" min="0" step="1000" required value="${defaultPrice}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
 
@@ -3359,9 +3363,26 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
             </label>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">WA Support pada Layar Aktivasi</label>
-            <input type="tel" name="support_wa" value="${escapeHtml(lic.support_wa || platform.owner_wa || '')}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mitra Affiliate / Referral (Opsional)</label>
+              <select name="referred_by" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">-- Penjualan Langsung (Tanpa Affiliate) --</option>
+                ${affiliates
+                  .map((a) => {
+                    const aWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
+                      ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
+                      : defaultWlCommFlat;
+                    return `<option value="${escapeHtml(a.id)}" ${lic.referred_by === a.id ? 'selected' : ''}>${escapeHtml(a.name)} · ${escapeHtml(a.code)} (Komisi ${formatRp(aWlFlat)}/app)</option>`;
+                  })
+                  .join('')}
+              </select>
+              <p class="text-[11px] text-slate-500 mt-1">Saat status <strong>Aktif</strong>, komisi flat white-label (${formatRp(defaultWlCommFlat)}/aplikasi) otomatis masuk saldo mitra.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">WA Support pada Layar Aktivasi</label>
+              <input type="tel" name="support_wa" value="${escapeHtml(lic.support_wa || platform.owner_wa || '')}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -3507,6 +3528,7 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
           logo_url: sanitizeLogoUrl(String(fd.get('logo_url') || '').trim()),
           white_label: fd.get('white_label') === 'on',
           allow_localhost: fd.get('allow_localhost') === 'on',
+          referred_by: String(fd.get('referred_by') || '').trim() || null,
           status: nextStatus,
           revision: isEdit ? (Number(lic.revision) || 1) + 1 : 1,
           issued_at: isEdit ? lic.issued_at || todayISO() : todayISO(),
@@ -3515,22 +3537,27 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
         };
 
         try {
+          const hadRecordedBefore = Boolean(lic.affiliate_commission_recorded);
           const signed = await signLicenseRecord(record);
           record.license_key = signed.key;
           record.serial_key = signed.serial_key;
           record.key_format = signed.key_format;
           record.public_jwk = signed.publicJwk;
           record.key_id = signed.key_id;
-          API.saveStandaloneLicense(record);
+          const savedRec = API.saveStandaloneLicense(record);
           UI_STATE.lastGeneratedId = record.id;
           UI.closeModal();
+          const commAddedNote =
+            !hadRecordedBefore && savedRec && savedRec.affiliate_commission_recorded && savedRec.referred_code
+              ? ` · Komisi affiliate ${savedRec.referred_code} (${formatRp(savedRec.affiliate_commission_amount || defaultWlCommFlat)}) otomatis dicatat!`
+              : '';
           UI.toast(
-            isEdit
+            (isEdit
               ? `Lisensi ${record.license_id} diperbarui (Rev #${record.revision}) · Kode: ${record.serial_key}`
-              : `Kunci lisensi ${formatKeyFormatLabel(record.key_format)} berhasil di-generate!`,
+              : `Kunci lisensi ${formatKeyFormatLabel(record.key_format)} berhasil di-generate!`) + commAddedNote,
             'success'
           );
-          if (typeof onSaved === 'function') onSaved(record);
+          if (typeof onSaved === 'function') onSaved(savedRec || record);
         } catch (err) {
           UI.toast('Gagal menandatangani kunci lisensi: ' + ((err && err.message) || 'Unknown error'), 'error');
         }
@@ -3656,6 +3683,11 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
     const licenses = API.getStandaloneLicenses();
     const appKeys = Object.keys(BUKAS_CONFIG.appMeta || {});
     const platform = API.getPlatformConfig();
+    const activeAffiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
+    const affSettings = typeof API.getAffiliateSettings === 'function' ? API.getAffiliateSettings() : { whitelabel_commission_flat: 50000 };
+    const defaultWlCommFlat = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
+      ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
+      : 50000;
 
     // Auto-backfill serial_key & ECDSA signature on any seeded/legacy license records
     const needsSignOrSerial = licenses.filter(
@@ -3753,6 +3785,11 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
                           ${lic.allow_localhost ? '<span class="text-[11px] text-slate-400">(+localhost)</span>' : ''}
                           <span aria-hidden="true" class="text-slate-300">·</span>
                           <span class="text-slate-500 truncate">${escapeHtml(lic.buyer_name || '-')}</span>
+                          ${
+                            lic.referred_code
+                              ? `<span aria-hidden="true" class="text-slate-300">·</span><span class="font-mono text-[11px] font-semibold text-cyan-700">Ref: ${escapeHtml(lic.referred_code)}</span>`
+                              : ''
+                          }
                         </div>
                       </div>
                     </div>
@@ -3872,15 +3909,20 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
         sel.addEventListener('change', () => {
           const lic = API.getStandaloneLicense(sel.getAttribute('data-wl-status-select'));
           if (!lic) return;
+          const hadRecordedBefore = Boolean(lic.affiliate_commission_recorded);
           const nextStatus = sel.value;
           lic.status = nextStatus;
           if (nextStatus === 'active' && !lic.activated_at) {
             lic.activated_at = todayISO();
           }
           lic.updated_at = todayISO();
-          API.saveStandaloneLicense(lic);
+          const savedLic = API.saveStandaloneLicense(lic);
+          const commNote =
+            !hadRecordedBefore && savedLic && savedLic.affiliate_commission_recorded && savedLic.referred_code
+              ? ` Komisi affiliate ${savedLic.referred_code} (${formatRp(savedLic.affiliate_commission_amount || defaultWlCommFlat)}) otomatis dicatat.`
+              : '';
           const msgMap = {
-            active: `Lisensi ${lic.license_id} berhasil DIAKTIFKAN.`,
+            active: `Lisensi ${lic.license_id} berhasil DIAKTIFKAN.${commNote}`,
             pending: `Lisensi ${lic.license_id} diubah ke status Menunggu Aktivasi.`,
             revoked: `Lisensi ${lic.license_id} telah DITANGGUHKAN.`,
           };
@@ -4086,22 +4128,36 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
                 </div>
               </div>
 
-              <!-- Baris 3: WhatsApp, Status, Harga & Tombol Generate -->
+              <!-- Baris 3: WhatsApp, Mitra Affiliate, Status, Harga & Tombol Generate -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 pt-1">
-                <div class="lg:col-span-3">
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Pembeli (Opsional)</label>
+                <div class="lg:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Pembeli</label>
                   <input type="tel" name="buyer_wa" placeholder="62812xxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div class="lg:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Mitra Affiliate (Opsional)</label>
+                  <select name="referred_by" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">-- Penjualan Langsung --</option>
+                    ${activeAffiliates
+                      .map((a) => {
+                        const aWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
+                          ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
+                          : defaultWlCommFlat;
+                        return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · ${escapeHtml(a.code)} (${formatRp(aWlFlat)}/app)</option>`;
+                      })
+                      .join('')}
+                  </select>
+                </div>
+                <div class="lg:col-span-2">
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Status Awal</label>
                   <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <option value="active">Aktif Langsung</option>
-                    <option value="pending">Menunggu Aktivasi (Pending)</option>
+                    <option value="pending">Pending</option>
                   </select>
                 </div>
-                <div class="lg:col-span-3">
+                <div class="lg:col-span-2">
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Lisensi (Rp)</label>
-                  <input type="number" name="buyout_price" id="sa-wl-qgen-price" min="0" step="50000" value="${defaultGenPrice}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <input type="number" name="buyout_price" id="sa-wl-qgen-price" min="0" step="1000" value="${defaultGenPrice}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div class="lg:col-span-3 flex items-end">
                   <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
@@ -4312,6 +4368,7 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
           logo_url: '',
           white_label: true,
           allow_localhost: true,
+          referred_by: String(fd.get('referred_by') || '').trim() || null,
           status: statusVal,
           revision: 1,
           issued_at: todayISO(),
@@ -4326,9 +4383,13 @@ CREATE TABLE IF NOT EXISTS \`undangan_wishes\` (
           record.key_format = signed.key_format;
           record.public_jwk = signed.publicJwk;
           record.key_id = signed.key_id;
-          API.saveStandaloneLicense(record);
+          const savedRec = API.saveStandaloneLicense(record);
           UI_STATE.lastGeneratedId = record.id;
-          UI.toast(`Kunci ${formatKeyFormatLabel(record.key_format)} (${record.serial_key}) berhasil di-generate!`, 'success');
+          const commNote =
+            savedRec && savedRec.affiliate_commission_recorded && savedRec.referred_code
+              ? ` · Komisi affiliate ${savedRec.referred_code} (${formatRp(savedRec.affiliate_commission_amount || defaultWlCommFlat)}) otomatis dicatat!`
+              : '';
+          UI.toast(`Kunci ${formatKeyFormatLabel(record.key_format)} (${record.serial_key}) berhasil di-generate!${commNote}`, 'success');
           if (typeof onMutate === 'function') onMutate();
           else renderSuperAdminLicensesTab(container, { onMutate, onPreviewStandalone });
         } catch (err) {
