@@ -1729,6 +1729,8 @@
         rental: ['owner'],
         tokoonline: ['owner'],
         undangan: ['owner'],
+        hris: ['hrd', 'owner'],
+        eoffice: ['admin', 'pimpinan', 'owner'],
       };
       const allowed = map[appType] || ['owner', 'admin'];
       return allowed.includes(r);
@@ -1880,6 +1882,20 @@
           .forEach((c) => {
             sales.push({ date: String(c.date || todayISO()).slice(0, 10), revenue: safeNonNeg(c.amount), profit: safeNonNeg(c.amount) });
             addItem(c.category || 'Amplop Digital / Kas Acara', 1, c.amount);
+          });
+      } else if (appType === 'hris') {
+        (tenant.cashflow || [])
+          .filter((c) => c.type === 'in' && !c.is_refund)
+          .forEach((c) => {
+            sales.push({ date: String(c.date || todayISO()).slice(0, 10), revenue: safeNonNeg(c.amount), profit: safeNonNeg(c.amount) });
+            addItem(c.category || 'Anggaran Operasional & Payroll', 1, c.amount);
+          });
+      } else if (appType === 'eoffice') {
+        (tenant.cashflow || [])
+          .filter((c) => c.type === 'in' && !c.is_refund)
+          .forEach((c) => {
+            sales.push({ date: String(c.date || todayISO()).slice(0, 10), revenue: safeNonNeg(c.amount), profit: safeNonNeg(c.amount) });
+            addItem(c.category || 'Anggaran Sekretariat & Operasional', 1, c.amount);
           });
       } else {
         // Sekolah & generic fallback from cashflow pemasukan

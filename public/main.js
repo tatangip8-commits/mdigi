@@ -1655,6 +1655,8 @@
     const pRental = getAppPrice('rental', platform);
     const pTokoOnline = getAppPrice('tokoonline', platform);
     const pUndangan = getAppPrice('undangan', platform);
+    const pHris = getAppPrice('hris', platform);
+    const pEoffice = getAppPrice('eoffice', platform);
     const pToko = getAppPrice('toko', platform);
     const pBengkel = getAppPrice('bengkel', platform);
     const pPercetakan = getAppPrice('percetakan', platform);
@@ -1672,6 +1674,8 @@
       pRental,
       pTokoOnline,
       pUndangan,
+      pHris,
+      pEoffice,
       pToko,
       pBengkel,
       pPercetakan,
@@ -1687,13 +1691,13 @@
         label: 'WhatsApp / Status WA',
         badge: 'Paling Ampuh Closing',
         text:
-          `Masih catat kasir, orderan online, komisi, atau kirim undangan pakai link rawan dikira penipuan? 😅\n\n` +
-          `Pakai *mdigi.my.id* aja — 16 Aplikasi Undangan Digital Anti-Phishing, Toko Online, Kasir POS, Jasa, Pendidikan & Pembukuan siap pakai mulai *${shortMin}/bulan*:\n` +
-          `✅ Undangan Digital Pernikahan & Acara Resmi Instansi — *bisa unduh Kartu Gambar HD (PNG/JPG) per nama tamu tanpa kirim link* + QR Check-In!\n` +
+          `Masih catat kasir, surat-menyurat & arsip kantor, absensi & payroll karyawan, atau orderan usaha secara manual? 😅\n\n` +
+          `Pakai *mdigi.my.id* aja — 18 Aplikasi E-Office, HRIS Payroll, Undangan Digital, Toko Online, Kasir POS, Jasa, Pendidikan & Pembukuan siap pakai mulai *${shortMin}/bulan*:\n` +
+          `✅ E-Office Persuratan & Arsip Digital (Surat Masuk/Keluar, Disposisi, TTE QR Kop Surat, JRA & Notulen)!\n` +
+          `✅ HRIS, Absensi GPS/Swafoto & Payroll Otomatis (BPJS + PPh 21 TER + Slip Gaji WA)!\n` +
           `✅ QRIS Dinamis *0% potongan* (uang 100% langsung masuk rekening sendiri)\n` +
-          `✅ Toko Online UMKM anti penuh storage (Auto-Kompres WebP ≤60 KB & Checkout WA)\n` +
-          `✅ Cetak struk Bluetooth 58mm, komisi karyawan, laba rugi & arus kas otomatis\n\n` +
-          `Tersedia khusus untuk: *Undangan & Event, Toko Online UMKM, Cuci Mobil/Doorsmeer, Barbershop/Salon, Servis HP/Laptop, Rental/Sewa, Sekolah, Bimbel, Pesantren, PAUD/Daycare, Apotek, Klinik/Bidan, Bengkel, Toko, Laundry & Percetakan*.\n\n` +
+          `✅ Cetak struk Bluetooth 58mm, kop surat A4, komisi karyawan, laba rugi & arus kas otomatis\n\n` +
+          `Tersedia khusus untuk: *E-Office & Arsip, HRIS & Payroll, Undangan & Event, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik/Bidan, Bengkel, Toko, Laundry & Percetakan*.\n\n` +
           `👇 Coba Demo Gratis langsung tanpa daftar & tanpa login:\n${shareUrl}`,
       },
       {
@@ -1701,9 +1705,11 @@
         label: 'Facebook / Grup UMKM',
         badge: 'Cocok Share ke Grup',
         text:
-          `[REKOMENDASI 16 APLIKASI UNDANGAN DIGITAL, TOKO ONLINE, KASIR, JASA, PENDIDIKAN & PEMBUKUAN ANTI BONCOS]\n\n` +
-          `Punya usaha WO/Event, Toko Online UMKM, Cuci Mobil, Barbershop/Salon, Servis HP/Laptop, Rental, Bengkel, Laundry, Percetakan, Toko, Apotek, Klinik/Bidan, atau lembaga Sekolah, Bimbel, Pesantren & PAUD?\n\n` +
+          `[REKOMENDASI 18 APLIKASI E-OFFICE, HRIS PAYROLL, UNDANGAN DIGITAL, TOKO ONLINE, KASIR, JASA & PEMBUKUAN ANTI BONCOS]\n\n` +
+          `Punya kantor/PT/CV/Instansi/Yayasan/UMKM, WO/Event, Toko Online, Cuci Mobil, Barbershop, Servis HP, Rental, Bengkel, Laundry, Percetakan, Toko, Apotek, Klinik/Bidan, atau Sekolah/Bimbel/Pesantren/PAUD?\n\n` +
           `Kenalan sama mdigi.my.id — aplikasi berbasis web (ringan di HP/laptop, tidak perlu instal aplikasi berat):\n` +
+          `• E-Office Persuratan & Arsip Digital (Surat Masuk/Keluar, Disposisi, TTE QR Kop Surat, Arsip JRA & Notulen): ${formatRp(pEoffice)}/bln\n` +
+          `• HRIS, Absensi GPS & Payroll UMKM (Swafoto, Cuti/Lembur, BPJS, PPh 21 TER & Slip Gaji WA): ${formatRp(pHris)}/bln\n` +
           `• Undangan & Event (Pernikahan & Resmi Instansi, Unduh Kartu Gambar PNG Anti-Phishing + QR Check-In): ${formatRp(pUndangan)}/bln\n` +
           `• Toko Online UMKM (Etalase Web, Auto-WebP ≤60 KB, Resi & Checkout WA): ${formatRp(pTokoOnline)}/bln\n` +
           `• Cuci Mobil & Motor (Antrean, Komisi Pencuci & Loyalitas 5x Gratis 1x): ${formatRp(pCuciMobil)}/bln\n` +
@@ -1714,7 +1720,7 @@
           `• Toko, Bengkel, Percetakan, Laundry, Apotek & Klinik/Bidan: mulai ${formatRp(pToko)}/bln\n\n` +
           `Keunggulannya:\n` +
           `✔️ QRIS Dinamis 0% potongan — uang langsung masuk rekening Anda sendiri\n` +
-          `✔️ Support printer Bluetooth 58mm + kirim nota/laporan otomatis ke WA\n` +
+          `✔️ Support printer Bluetooth 58mm, Kop Surat A4 + kirim nota/disposisi/slip gaji ke WA\n` +
           `✔️ Bisa langsung tes DEMO GRATIS sekarang tanpa login!\n\n` +
           `Cek & coba demonya di sini:\n${shareUrl}`,
       },
@@ -1723,19 +1729,19 @@
         label: 'Instagram / Threads',
         badge: 'Caption Feed & Reels',
         text:
-          `Undangan digital anti-phishing, toko online, usaha jasa, retail & lembaga pendidikan makin rapi — mulai ${shortMin}/bulan aja! 🚀\n\n` +
-          `Satu platform untuk undangan kartu gambar PNG tanpa link, etalase toko online, kasir, komisi staf, antrean, cetak struk 58mm, sampai QRIS Dinamis 0% potongan.\n\n` +
-          `16 pilihan aplikasi siap pakai:\n` +
-          `💌 Undangan & Event · 🛍️ Toko Online UMKM · 🚗 Cuci Mobil · 💈 Barbershop · 📱 Servis HP · 🔑 Rental · 🎓 Sekolah · 📚 Bimbel · 🕌 Pesantren · 🧸 PAUD · 💊 Apotek · 🩺 Klinik · 🔧 Bengkel · 🛒 Toko · 🧺 Laundry · 🖨️ Percetakan\n\n` +
+          `E-Office persuratan & arsip, HRIS payroll, undangan digital, toko online, usaha jasa, retail & pendidikan makin rapi — mulai ${shortMin}/bulan aja! 🚀\n\n` +
+          `Satu platform untuk tata naskah & TTE QR, absensi GPS/payroll PPh 21 TER, undangan kartu gambar PNG, toko online, kasir, cetak struk 58mm, sampai QRIS Dinamis 0% potongan.\n\n` +
+          `18 pilihan aplikasi siap pakai:\n` +
+          `🗂️ E-Office & Arsip · 💼 HRIS & Payroll · 💌 Undangan & Event · 🛍️ Toko Online · 🚗 Cuci Mobil · 💈 Barbershop · 📱 Servis HP · 🔑 Rental · 🎓 Sekolah · 📚 Bimbel · 🕌 Pesantren · 🧸 PAUD · 💊 Apotek · 🩺 Klinik · 🔧 Bengkel · 🛒 Toko · 🧺 Laundry · 🖨️ Percetakan\n\n` +
           `Coba Demo Gratis tanpa login di 👉 ${shareUrl}\n\n` +
-          `#undangandigital #undanganinstansi #tokoonlineumkm #aplikasikasir #aplikasicucimobil #aplikasibarbershop #aplikasiservishp #aplikasirental #aplikasisekolah #pembukuanumkm #mdigi`,
+          `#eofficeindonesia #arsipdigital #persuratandinas #aplikasihris #payrollumkm #undangandigital #tokoonlineumkm #aplikasikasir #mdigi`,
       },
       {
         id: 'x',
         label: 'X / Telegram',
         badge: 'Ringkas & Padat',
         text:
-          `16 aplikasi undangan digital (unduh kartu gambar PNG anti-phishing), toko online UMKM, kasir, jasa, pendidikan & pembukuan siap pakai mulai ${shortMin}/bln (QRIS 0% potongan, Auto-WebP, struk 58mm). Coba demo gratis 👉 ${shareUrl}`,
+          `18 aplikasi E-Office persuratan & arsip JRA, HRIS absensi GPS & payroll PPh 21 TER, undangan digital, toko online UMKM, kasir, jasa & pendidikan siap pakai mulai ${shortMin}/bln (QRIS 0%). Coba demo gratis 👉 ${shareUrl}`,
       },
     ];
   }
@@ -1919,6 +1925,8 @@
     if (appType === 'rental') return global.AppRental;
     if (appType === 'tokoonline') return global.AppTokoOnline;
     if (appType === 'undangan') return global.AppUndangan;
+    if (appType === 'hris') return global.AppHris;
+    if (appType === 'eoffice') return global.AppEoffice;
     if (appType === 'percetakan') return global.AppPercetakan;
     if (appType === 'laundry') return global.AppLaundry;
     if (appType === 'apotek') return global.AppApotek;
@@ -2625,7 +2633,7 @@
       return;
     }
 
-    const allPrices = ['undangan', 'tokoonline', 'sekolah', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'].map((k) => getAppPrice(k, platform));
+    const allPrices = ['eoffice', 'hris', 'undangan', 'tokoonline', 'sekolah', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'].map((k) => getAppPrice(k, platform));
     const minP = Math.min.apply(null, allPrices);
     const maxP = Math.max.apply(null, allPrices);
     const yearlyMonths = Number(platform.yearly_months) || 10;
@@ -2866,8 +2874,10 @@
     updateViewSeoMeta({ view: 'landing', category: STATE.landingCategory });
 
     const platform = API.getPlatformConfig();
-    const allAppKeys = ['undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeys = ['eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const enabledAppsMap = platform.enabled_apps || {
+      eoffice: true,
+      hris: true,
       undangan: true,
       tokoonline: true,
       cucimobil: true,
@@ -2923,6 +2933,24 @@
     const isBuyout = pricingMode === 'buyout';
 
     const allProducts = [
+      {
+        key: 'eoffice',
+        categoryGroup: 'perkantoran',
+        categoryLabel: 'Perkantoran & HR',
+        isNew: true,
+        title: 'mdigi E-Office & Arsip',
+        shortSpec: 'Surat masuk/keluar, disposisi digital, TTE QR kop surat, arsip JRA & notulen',
+        demoId: 'tenant-sinergi-office',
+      },
+      {
+        key: 'hris',
+        categoryGroup: 'perkantoran',
+        categoryLabel: 'Perkantoran & HR',
+        isNew: true,
+        title: 'mdigi HRIS & Payroll',
+        shortSpec: 'Absensi GPS/swafoto, cuti/lembur, BPJS & PPh 21 TER, slip gaji WA',
+        demoId: 'tenant-nusantara-corp',
+      },
       {
         key: 'undangan',
         categoryGroup: 'jasa',
@@ -3071,6 +3099,7 @@
 
     const categoryTabs = [
       { id: 'all', label: 'Semua', count: allProducts.length },
+      { id: 'perkantoran', label: 'Perkantoran & HR', count: allProducts.filter((p) => p.categoryGroup === 'perkantoran').length },
       { id: 'jasa', label: 'Jasa & Servis', count: allProducts.filter((p) => p.categoryGroup === 'jasa').length },
       { id: 'kesehatan', label: 'Kesehatan', count: allProducts.filter((p) => p.categoryGroup === 'kesehatan').length },
       { id: 'retail', label: 'Retail & UMKM', count: allProducts.filter((p) => p.categoryGroup === 'retail').length },
@@ -3086,10 +3115,26 @@
       {
         image: BUKAS_CONFIG.images.hero,
         kicker: `${priceLeadLabel} · Atau Beli Putus ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK}/Lisensi`,
-        title: `${allProducts.length} Aplikasi Usaha Siap Pakai Hari Ini`,
+        title: `${allProducts.length} Aplikasi Usaha & Perkantoran Siap Pakai`,
         subtitle: 'Bisa langganan bulanan atau beli putus White-Label tanpa langganan pakai merek & domain Anda sendiri.',
         ctaLabel: 'Pilih Aplikasi',
         ctaAction: 'catalog',
+      },
+      {
+        image: BUKAS_CONFIG.images.eoffice || BUKAS_CONFIG.images.hero,
+        kicker: 'Rilis Terbaru · E-Office, Persuratan Dinas & Arsip Digital',
+        title: 'E-Office Persuratan, Disposisi & Arsip Digital — Lengkap TTE QR',
+        subtitle: 'Kelola buku agenda surat masuk/keluar, penomoran otomatis bulan Romawi, lembar disposisi, Tanda Tangan Elektronik QR Kop Surat A4, arsip JRA & notulen rapat.',
+        ctaLabel: demoEnabled ? 'Coba Demo E-Office & Arsip' : 'Lihat Perkantoran & HR',
+        ctaAction: demoEnabled && visibleKeys.includes('eoffice') ? 'demo:tenant-sinergi-office' : 'cat:perkantoran',
+      },
+      {
+        image: BUKAS_CONFIG.images.hris || BUKAS_CONFIG.images.hero,
+        kicker: 'Populer · HRIS, Absensi GPS & Payroll Indonesia',
+        title: 'HRIS, Absensi GPS & Payroll Otomatis — BPJS & PPh 21 TER',
+        subtitle: 'Kelola absensi GPS/Swafoto, approval cuti & lembur PP 35/2021, hitung gaji otomatis lengkap BPJS & PPh 21 TER (PP 58/2023), cetak slip gaji & kirim via WhatsApp.',
+        ctaLabel: demoEnabled ? 'Coba Demo HRIS & Payroll' : 'Lihat Perkantoran & HR',
+        ctaAction: demoEnabled && visibleKeys.includes('hris') ? 'demo:tenant-nusantara-corp' : 'cat:perkantoran',
       },
       {
         image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.hero,
@@ -3101,25 +3146,17 @@
       },
       {
         image: BUKAS_CONFIG.images.undangan || BUKAS_CONFIG.images.hero,
-        kicker: 'Rilis Terbaru · Anti-Phishing Tanpa Kirim Link',
+        kicker: 'Populer · Anti-Phishing Tanpa Kirim Link',
         title: 'Undangan Digital & Event — Unduh Kartu Gambar HD PNG/JPG',
         subtitle: 'Untuk Pernikahan & Acara Resmi Instansi (Kop Surat & Nomor Surat). Kirim undangan aman lewat WA berupa gambar HD + QR Check-In tanpa bikin tamu takut klik link!',
         ctaLabel: demoEnabled ? 'Coba Demo Undangan' : 'Lihat Kategori Jasa',
         ctaAction: demoEnabled && visibleKeys.includes('undangan') ? 'demo:tenant-undangan-raya' : 'cat:jasa',
       },
       {
-        image: BUKAS_CONFIG.images.tokoonline || BUKAS_CONFIG.images.bannerBengkelUmkm,
-        kicker: 'Populer · Hemat Storage & 0-EP',
-        title: 'Toko Online UMKM — Auto-WebP ≤60 KB & Checkout WA',
-        subtitle: 'Punya etalase toko online sendiri dengan keranjang, QRIS Dinamis 0%, pelacakan resi & mode CDN Cloudflare R2.',
-        ctaLabel: demoEnabled ? 'Coba Demo Toko Online' : 'Lihat Kategori Retail',
-        ctaAction: demoEnabled && visibleKeys.includes('tokoonline') ? 'demo:tenant-kopi-nusantara' : 'cat:retail',
-      },
-      {
         image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.bengkel,
         kicker: savedMonths > 0 ? `Promo Tahunan · Hemat ${savedMonths} Bulan` : 'Paket Tahunan Hemat',
         title: `${minMonthlyPrice === maxMonthlyPrice ? 'Bayar' : 'Mulai'} ${formatRp(minAnnualTotal)} untuk 1 Tahun Penuh`,
-        subtitle: 'Berlaku untuk Undangan & Event, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Percetakan & Laundry.',
+        subtitle: 'Berlaku untuk HRIS & Payroll, Undangan & Event, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Percetakan & Laundry.',
         ctaLabel: 'Lihat Harga Tahunan',
         ctaAction: 'annual',
       },
@@ -3857,6 +3894,8 @@
     const pRental = getAppPrice('rental', platform);
     const pTokoOnline = getAppPrice('tokoonline', platform);
     const pUndangan = getAppPrice('undangan', platform);
+    const pHris = getAppPrice('hris', platform);
+    const pEoffice = getAppPrice('eoffice', platform);
     const pPercetakan = getAppPrice('percetakan', platform);
     const pToko = getAppPrice('toko', platform);
     const pLaundry = getAppPrice('laundry', platform);
@@ -3877,12 +3916,14 @@
         <form id="sa-create-tenant-form" class="p-6 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Lembaga / Usaha</label>
-              <input type="text" name="name" required placeholder="Contoh: Undangan Raya WO / Kopi Nusantara Store / Kilat Doorsmeer" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan / Sekolah / Lembaga / Usaha</label>
+              <input type="text" name="name" required placeholder="Contoh: PT Sinergi Karya / PT Nusantara / Undangan Raya WO" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Aplikasi</label>
               <select name="app_type" id="sa-new-app-type" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="eoffice">mdigi E-Office &amp; Arsip (${formatRp(pEoffice)}/bln)</option>
+                <option value="hris">mdigi HRIS &amp; Payroll (${formatRp(pHris)}/bln)</option>
                 <option value="undangan">mdigi Undangan &amp; Event (${formatRp(pUndangan)}/bln)</option>
                 <option value="tokoonline">mdigi Toko Online UMKM (${formatRp(pTokoOnline)}/bln)</option>
                 <option value="cucimobil">mdigi Cuci Mobil &amp; Motor (${formatRp(pCuciMobil)}/bln)</option>
@@ -4187,6 +4228,8 @@
       getAppPrice('rental', platform),
       getAppPrice('tokoonline', platform),
       getAppPrice('undangan', platform),
+      getAppPrice('hris', platform),
+      getAppPrice('eoffice', platform),
       getAppPrice('toko', platform),
       getAppPrice('bengkel', platform),
       getAppPrice('percetakan', platform),
@@ -4401,6 +4444,34 @@
         link,
         `(Kode referensi: *${aff.code}*)`,
       ].join('\n'),
+      hris: [
+        `Halo HRD, Owner PT/CV & Pengusaha UMKM!`,
+        `Masih rekap absensi, cuti, lembur & hitung gaji karyawan pakai spreadsheet manual yang rawan salah hitung BPJS & PPh 21?`,
+        `Pakai *mdigi HRIS, Absensi & Payroll* — sistem HR profesional serba otomatis:`,
+        `• Absensi Online GPS Geofencing + Swafoto (WFO/WFH/Dinas Luar) & deteksi keterlambatan otomatis`,
+        `• Approval Cuti Tahunan (potong kuota live), Izin, Sakit & Lembur PP 35/2021`,
+        `• Payroll Otomatis lengkap BPJS Kesehatan, BPJS TK (JHT+JP) & PPh 21 TER (PP 58/2023)`,
+        `• Cetak Slip Gaji A4/A5/58mm, kirim slip via WA & catat otomatis ke Buku Kas (BKU)`,
+        `• Hanya *${formatRp(getAppPrice('hris', platform))}/bulan* (karyawan unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      eoffice: [
+        `Halo Sekretaris, Tata Usaha, Direktur & Pengelola Instansi/Perusahaan!`,
+        `Surat masuk/keluar masih dicatat di buku agenda fisik, disposisi sering lupa ditindaklanjuti, dan arsip kontrak susah dicari saat dibutuhkan?`,
+        `Pakai *mdigi E-Office, Persuratan & Arsip Digital* — kantor rapi tanpa kertas (paperless):`,
+        `• Buku Agenda Surat Masuk & Keluar dengan penomoran surat otomatis (Kode/Unit/Bulan Romawi/Tahun)`,
+        `• 6 Template Naskah Resmi + Persetujuan Pimpinan dengan Tanda Tangan Elektronik QR (TTE) & Kop Surat A4`,
+        `• Lembar Disposisi Digital, tracking progres tindak lanjut staf & pengingat otomatis via WA`,
+        `• Arsip Digital Terklasifikasi (000–600) lengkap Jadwal Retensi Arsip (JRA) & Notulen Rapat (MoM)`,
+        `• Hanya *${formatRp(getAppPrice('eoffice', platform))}/bulan* (surat & arsip unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
     };
 
     UI.openModal(`
@@ -4417,6 +4488,8 @@
             ${[
               { id: 'semua', label: 'Semua App' },
               { id: 'whitelabel', label: 'White-Label' },
+              { id: 'eoffice', label: 'E-Office & Arsip' },
+              { id: 'hris', label: 'HRIS & Payroll' },
               { id: 'undangan', label: 'Undangan & Event' },
               { id: 'tokoonline', label: 'Toko Online' },
               { id: 'cucimobil', label: 'Cuci Mobil' },
@@ -4509,7 +4582,7 @@
     const affSettings = API.getAffiliateSettings();
     const storageStats = API.getStorageStats();
 
-    const allAppKeysSA = ['undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeysSA = ['eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const allAppPricesSA = allAppKeysSA.map((k) => getAppPrice(k, platform));
     const minAppPrice = Math.min.apply(null, allAppPricesSA);
     const maxAppPrice = Math.max.apply(null, allAppPricesSA);
@@ -4524,6 +4597,8 @@
     const priceRangeFull =
       minAppPrice === maxAppPrice ? formatRp(minAppPrice) : `${formatRp(minAppPrice)}–${formatRp(maxAppPrice)}`;
     const enabledApps = platform.enabled_apps || {
+      eoffice: true,
+      hris: true,
       undangan: true,
       tokoonline: true,
       cucimobil: true,
@@ -4547,6 +4622,8 @@
 
     const activeItems = enriched.filter((x) => !x.status.locked);
     const totalMrr = activeItems.reduce((sum, x) => sum + Number(x.tenant.price_monthly || 0), 0);
+    const activeEoffice = activeItems.filter((x) => x.tenant.app_type === 'eoffice').length;
+    const activeHris = activeItems.filter((x) => x.tenant.app_type === 'hris').length;
     const activeUndangan = activeItems.filter((x) => x.tenant.app_type === 'undangan').length;
     const activeTokoOnline = activeItems.filter((x) => x.tenant.app_type === 'tokoonline').length;
     const activeCuciMobil = activeItems.filter((x) => x.tenant.app_type === 'cucimobil').length;
@@ -4782,6 +4859,8 @@
     // Build main viewport content per active menu
     let mainContentHtml = '';
     const appDist = [
+      { key: 'eoffice', label: 'E-Office', fullLabel: 'mdigi E-Office & Arsip', active: activeEoffice, total: enriched.filter((x) => x.tenant.app_type === 'eoffice').length },
+      { key: 'hris', label: 'HRIS & Payroll', fullLabel: 'mdigi HRIS & Payroll', active: activeHris, total: enriched.filter((x) => x.tenant.app_type === 'hris').length },
       { key: 'undangan', label: 'Undangan', fullLabel: 'mdigi Undangan & Event', active: activeUndangan, total: enriched.filter((x) => x.tenant.app_type === 'undangan').length },
       { key: 'tokoonline', label: 'Toko Online', fullLabel: 'mdigi Toko Online UMKM', active: activeTokoOnline, total: enriched.filter((x) => x.tenant.app_type === 'tokoonline').length },
       { key: 'cucimobil', label: 'Cuci Mobil', fullLabel: 'mdigi Cuci Mobil & Motor', active: activeCuciMobil, total: enriched.filter((x) => x.tenant.app_type === 'cucimobil').length },
@@ -4893,7 +4972,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Harga &amp; Katalog</div>
-              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(priceRangeShort)} · ${enabledAppCount}/16 app</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(priceRangeShort)} · ${enabledAppCount}/18 app</div>
             </div>
           </button>
           <button type="button" data-sa-tab="platform" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
@@ -4941,7 +5020,7 @@
               <span>Katalog &amp; Penyimpanan</span>
               <span class="font-mono font-semibold text-slate-700 tabular-nums">${storageStats.kb} KB</span>
             </div>
-            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${enabledAppCount} / 16 <span class="text-sm font-sans font-medium text-slate-400">app</span></div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${enabledAppCount} / 18 <span class="text-sm font-sans font-medium text-slate-400">app</span></div>
             <div class="text-xs text-slate-500 mt-1.5 truncate">Demo publik: ${platform.demo_public_enabled !== false ? 'Aktif' : 'Nonaktif'} · ${faqsList.length} FAQ</div>
           </div>
         </section>
@@ -4952,7 +5031,7 @@
             <div class="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="font-display font-bold text-sm text-slate-900">Performa MRR per Aplikasi</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Kontribusi pendapatan bulanan &amp; status tayang 16 modul vertikal</p>
+                <p class="text-xs text-slate-500 mt-0.5">Kontribusi pendapatan bulanan &amp; status tayang 18 modul vertikal</p>
               </div>
               <button type="button" data-sa-tab="catalog" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0">Atur Katalog →</button>
             </div>
@@ -5136,7 +5215,7 @@
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="text-xs font-medium text-slate-500">Total Tenant</div>
             <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${activeItems.length} <span class="text-sm font-sans font-medium text-slate-400">/ ${tenants.length}</span></div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">16 kategori usaha, jasa, event &amp; pendidikan</div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">18 kategori perkantoran E-Office/HRIS, usaha, jasa &amp; pendidikan</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
@@ -5166,6 +5245,8 @@
               <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
                 ${[
                   { id: 'all', label: 'Semua (' + tenants.length + ')' },
+                  { id: 'eoffice', label: 'E-Office & Arsip' },
+                  { id: 'hris', label: 'HRIS & Payroll' },
                   { id: 'undangan', label: 'Undangan & Event' },
                   { id: 'tokoonline', label: 'Toko Online' },
                   { id: 'cucimobil', label: 'Cuci Mobil' },
@@ -5636,6 +5717,8 @@
       `;
     } else if (tab === 'catalog') {
       const appItems = [
+        { key: 'eoffice', label: 'mdigi E-Office & Arsip', desc: 'Surat Masuk/Keluar, Penomoran Otomatis, Disposisi Digital, TTE QR Kop Surat, Arsip JRA & Notulen' },
+        { key: 'hris', label: 'mdigi HRIS & Payroll', desc: 'Absensi Online GPS/Swafoto, Cuti & Lembur, Payroll BPJS & PPh 21 TER, Slip Gaji WA' },
         { key: 'undangan', label: 'mdigi Undangan & Event', desc: 'Undangan Pernikahan & Resmi Instansi (Kop Surat), Unduh Kartu PNG Anti-Phishing & QR Check-In' },
         { key: 'tokoonline', label: 'mdigi Toko Online UMKM', desc: 'Etalase Web + Keranjang WA, Auto-Kompres WebP ≤60 KB, Mode CDN R2 & 0-EP JSON' },
         { key: 'cucimobil', label: 'mdigi Cuci Mobil & Motor', desc: 'Kasir Plat Nomor, Antrean 4 Tahap, Komisi Pencuci & Loyalitas 5x Gratis 1x' },
@@ -5725,10 +5808,10 @@
           </div>
         </form>
 
-        <!-- Form 2: Harga, Aktivasi & Tagline 10 Modul Vertikal -->
+        <!-- Form 2: Harga, Aktivasi & Tagline 18 Modul Vertikal -->
         <form id="sa-catalog-apps-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="border-b border-slate-100 pb-4">
-            <h2 class="font-display font-bold text-base text-slate-900">Harga &amp; Katalog 16 Aplikasi Vertikal</h2>
+            <h2 class="font-display font-bold text-base text-slate-900">Harga &amp; Katalog 18 Aplikasi Vertikal</h2>
             <p class="text-xs text-slate-500 mt-0.5">Atur harga langganan bulanan, harga beli putus per lisensi (White-Label), visibilitas di Landing Page, serta tagline singkat masing-masing aplikasi.</p>
           </div>
 
@@ -5904,6 +5987,8 @@
     } else if (tab === 'roles') {
       const roleScopes = [
         { id: 'platform', label: 'Platform (Super Admin)', icon: 'shield' },
+        { id: 'eoffice', label: 'mdigi E-Office & Arsip', icon: 'file-text' },
+        { id: 'hris', label: 'mdigi HRIS & Payroll', icon: 'briefcase' },
         { id: 'undangan', label: 'mdigi Undangan & Event', icon: 'mail-open' },
         { id: 'tokoonline', label: 'mdigi Toko Online UMKM', icon: 'shopping-bag' },
         { id: 'cucimobil', label: 'mdigi Cuci Mobil & Motor', icon: 'car' },
@@ -6821,6 +6906,8 @@
         if (!requirePlatformAccess('catalog')) return;
         const fd = new FormData(catalogForm);
         const nextEnabled = {
+          eoffice: fd.get('enabled_eoffice') === 'on',
+          hris: fd.get('enabled_hris') === 'on',
           undangan: fd.get('enabled_undangan') === 'on',
           tokoonline: fd.get('enabled_tokoonline') === 'on',
           cucimobil: fd.get('enabled_cucimobil') === 'on',
@@ -6843,6 +6930,8 @@
           return;
         }
         const nextPrices = {
+          eoffice: Number(fd.get('price_eoffice')) || 59000,
+          hris: Number(fd.get('price_hris')) || 69000,
           undangan: Number(fd.get('price_undangan')) || 39000,
           tokoonline: Number(fd.get('price_tokoonline')) || 49000,
           cucimobil: Number(fd.get('price_cucimobil')) || 49000,
@@ -6861,6 +6950,8 @@
           bengkel: Number(fd.get('price_bengkel')) || 39000,
         };
         const nextBuyoutPrices = {
+          eoffice: Number(fd.get('buyout_eoffice')) || 199000,
+          hris: Number(fd.get('buyout_hris')) || 199000,
           undangan: Number(fd.get('buyout_undangan')) || 199000,
           tokoonline: Number(fd.get('buyout_tokoonline')) || 199000,
           cucimobil: Number(fd.get('buyout_cucimobil')) || 199000,
@@ -6879,6 +6970,8 @@
           bengkel: Number(fd.get('buyout_bengkel')) || 199000,
         };
         const nextTaglines = {
+          eoffice: String(fd.get('tagline_eoffice') || '').trim(),
+          hris: String(fd.get('tagline_hris') || '').trim(),
           undangan: String(fd.get('tagline_undangan') || '').trim(),
           tokoonline: String(fd.get('tagline_tokoonline') || '').trim(),
           cucimobil: String(fd.get('tagline_cucimobil') || '').trim(),
@@ -7468,6 +7561,18 @@
       primaryIcon = 'image-down';
       counts.tamu = (d.guests || []).filter((g) => g.rsvp === 'Belum Konfirmasi').length;
       counts.checkin = (d.guests || []).filter((g) => g.rsvp === 'Hadir' && !g.checked_in).length;
+    } else if (app === 'hris') {
+      primaryTab = 'absensi';
+      primaryLabel = 'Absensi GPS';
+      primaryIcon = 'map-pin';
+      counts.cuti = (d.hris_leaves || []).filter((l) => l.status === 'Menunggu').length;
+      counts.payroll = (d.hris_payrolls || []).filter((p) => p.status !== 'Dibayar').length;
+    } else if (app === 'eoffice') {
+      primaryTab = 'keluar';
+      primaryLabel = 'Buat Surat';
+      primaryIcon = 'send';
+      counts.disposisi = (d.eoffice_dispositions || []).filter((dp) => dp.status !== 'Selesai').length;
+      counts.keluar = (d.eoffice_outgoing || []).filter((o) => o.status === 'Menunggu TTE').length;
     }
     return { counts, primaryTab, primaryLabel, primaryIcon };
   }
@@ -8585,6 +8690,36 @@
       if (appType === 'paud' && d.pickup_cutoff) {
         highlights.push(`Batas Penjemputan Normal: ${d.pickup_cutoff} WIB`);
       }
+    } else if (appType === 'hris') {
+      sectionTitle = 'Struktur Divisi & Jam Kerja Perusahaan';
+      ctaVerb = 'Hubungi HRD';
+      (d.hris_shifts || []).forEach((sh) => {
+        highlights.push(`${sh.name}: ${sh.start_time} – ${sh.end_time} WIB`);
+      });
+      const divs = Array.from(new Set((d.hris_employees || []).filter((e) => e.status === 'Aktif').map((e) => e.division || 'Umum')));
+      divs.forEach((dv) => {
+        const cnt = (d.hris_employees || []).filter((e) => e.status === 'Aktif' && (e.division || 'Umum') === dv).length;
+        items.push({
+          name: `Divisi ${dv}`,
+          sub: `${cnt} personel aktif · Terintegrasi Absensi GPS & Payroll`,
+          price: 0,
+          unit: '',
+        });
+      });
+    } else if (appType === 'eoffice') {
+      sectionTitle = 'Layanan Sekretariat, Persuratan & Klasifikasi Arsip';
+      ctaVerb = 'Hubungi Sekretariat';
+      const cfg = d.eoffice_config || {};
+      if (cfg.org_code) highlights.push(`Kode Tata Naskah: ${cfg.org_code}`);
+      if (cfg.signer_title) highlights.push(`Pejabat Penandatangan TTE: ${cfg.signer_title}`);
+      (d.eoffice_classifications || []).slice(0, 6).forEach((cls) => {
+        items.push({
+          name: `${cls.code} — ${cls.name}`,
+          sub: `Jadwal Retensi Arsip (JRA) ${cls.retention_years || 5} tahun`,
+          price: 0,
+          unit: '',
+        });
+      });
     }
 
     return {

@@ -47,6 +47,8 @@ const ALLOWED_APP_TYPES = [
     'barbershop' => ['label' => 'Barbershop & Salon', 'role' => 'owner'],
     'servishp'   => ['label' => 'Servis HP & Laptop', 'role' => 'owner'],
     'rental'     => ['label' => 'Rental Mobil, Kamera & Alat', 'role' => 'owner'],
+    'hris'       => ['label' => 'HRIS, Absensi GPS & Payroll UMKM', 'role' => 'hrd'],
+    'eoffice'    => ['label' => 'E-Office, Persuratan & Arsip Digital', 'role' => 'admin'],
 ];
 
 $LOCK_FILE   = __DIR__ . '/.installed.lock';

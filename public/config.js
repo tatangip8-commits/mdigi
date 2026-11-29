@@ -444,6 +444,8 @@
         undangan: base + '/src/assets/images/app_mdigi_undangan_1795870566512.jpg',
         undanganWedding: base + '/src/assets/images/undangan_wedding_floral_1795870568343.jpg',
         undanganInstansi: base + '/src/assets/images/undangan_instansi_hall_1795870570592.jpg',
+        hris: base + '/src/assets/images/app_mdigi_hris_1795980071829.jpg',
+        eoffice: base + '/src/assets/images/app_mdigi_eoffice_1795981627708.jpg',
       };
     })(),
 
@@ -644,6 +646,34 @@
           { id: 'panitia', label: 'Panitia Registrasi & Check-In' },
         ],
       },
+      hris: {
+        label: 'mdigi HRIS & Payroll',
+        short: 'HRIS & Payroll',
+        tagline: 'Absensi GPS/Swafoto, Cuti & Lembur, Payroll BPJS & PPh 21 TER, Slip Gaji WA',
+        icon: 'briefcase',
+        colorText: 'text-indigo-700',
+        colorBg: 'bg-indigo-50',
+        demoTenantId: 'tenant-nusantara-corp',
+        roles: [
+          { id: 'hrd', label: 'Owner / HRD & Payroll' },
+          { id: 'manager', label: 'Manajer Divisi' },
+          { id: 'karyawan', label: 'Portal Karyawan (ESS)' },
+        ],
+      },
+      eoffice: {
+        label: 'mdigi E-Office & Arsip',
+        short: 'E-Office & Arsip',
+        tagline: 'Surat Masuk/Keluar, Disposisi Digital, TTE QR Kop Surat, Arsip JRA & Notulen',
+        icon: 'file-text',
+        colorText: 'text-blue-700',
+        colorBg: 'bg-blue-50',
+        demoTenantId: 'tenant-sinergi-office',
+        roles: [
+          { id: 'admin', label: 'Admin Tata Usaha / Sekretaris' },
+          { id: 'pimpinan', label: 'Direktur / Pimpinan' },
+          { id: 'staf', label: 'Staf / Kepala Bagian' },
+        ],
+      },
     },
 
     seo: {
@@ -656,15 +686,15 @@
       privateRobots: 'noindex, nofollow',
       views: {
         landing: {
-          title: 'mdigi.my.id — 16 Aplikasi Kasir, Toko Online, Undangan Digital & Jasa Mulai 29rb',
+          title: 'mdigi.my.id — 18 Aplikasi E-Office, HRIS Payroll, Kasir, Toko Online & Bisnis Mulai 29rb',
           description:
-            'Kelola Undangan Digital Resmi Instansi & Pernikahan (Unduh Gambar Anti-Link), Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Laundry & Percetakan. QRIS 0%!',
+            'Kelola E-Office Persuratan & Arsip Digital, HRIS Absensi GPS & Payroll PPh 21 TER, Undangan Digital, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Laundry & Percetakan. QRIS 0%!',
           keywords:
-            'aplikasi undangan digital pernikahan, undangan resmi instansi gambar png, undangan anti phishing tanpa link, qr check in tamu, aplikasi toko online umkm, aplikasi kasir, aplikasi pembukuan umkm, cuci mobil, barbershop, servis hp, rental, sekolah spp, bimbel, pesantren, paud, apotek, klinik, bengkel, laundry, percetakan, qris dinamis 0 persen, mdigi.my.id',
+            'aplikasi e-office indonesia, persuratan dinas disposisi digital, arsip digital jra, tanda tangan elektronik qr, aplikasi hris umkm, aplikasi absensi gps swafoto, aplikasi payroll bpjs pph 21 ter, aplikasi undangan digital, aplikasi toko online umkm, aplikasi kasir, aplikasi pembukuan umkm, mdigi.my.id',
           canonicalPath: '/',
           ogType: 'website',
           imageKey: 'hero',
-          imageAlt: 'Kantor mdigi.my.id — Platform 16 Aplikasi Kasir, Toko Online, Undangan Digital & Pembukuan UMKM Indonesia',
+          imageAlt: 'Kantor mdigi.my.id — Platform 18 Aplikasi E-Office, HRIS Payroll, Kasir, Toko Online & Pembukuan UMKM Indonesia',
           robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         },
         landingCategories: {
@@ -964,6 +994,30 @@
           schemaCategory: 'LifestyleApplication',
           imageKey: 'undangan',
         },
+        hris: {
+          titleSuffix: 'mdigi HRIS, Absensi & Payroll',
+          defaultTitle: 'mdigi HRIS & Payroll — Absensi GPS/Swafoto, Cuti/Lembur, BPJS & PPh 21 TER',
+          descriptionTemplate:
+            'Portal HRIS & Payroll resmi {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Absensi GPS Geofencing, approval cuti/lembur, payroll BPJS & PPh 21 TER (PP 58/2023), serta slip gaji WhatsApp.',
+          loginDescriptionTemplate:
+            'Portal login HRD, Manajer & Karyawan {tenantName} ({appLabel}). Kelola absensi harian GPS, pengajuan cuti/lembur, penggajian otomatis, dan slip gaji elektronik.',
+          keywords:
+            'aplikasi hris indonesia, absensi online gps swafoto, payroll otomatis bpjs pph 21 ter, slip gaji whatsapp, cuti lembur karyawan, {tenantName}, mdigi hris',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'hris',
+        },
+        eoffice: {
+          titleSuffix: 'mdigi E-Office, Persuratan & Arsip Digital',
+          defaultTitle: 'mdigi E-Office — Persuratan Dinas, Disposisi Digital, TTE QR & Arsip JRA',
+          descriptionTemplate:
+            'Portal E-Office resmi {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Buku agenda surat masuk/keluar, penomoran otomatis, lembar disposisi, TTE QR Kop Surat, arsip digital JRA & notulen rapat.',
+          loginDescriptionTemplate:
+            'Portal login Tata Usaha, Direktur & Staf {tenantName} ({appLabel}). Kelola surat masuk/keluar, disposisi, tanda tangan elektronik QR, dan arsip perusahaan.',
+          keywords:
+            'aplikasi e-office indonesia, aplikasi persuratan dinas, surat masuk surat keluar, disposisi digital, arsip digital jra, tanda tangan elektronik qr, notulen rapat mom, {tenantName}, mdigi eoffice',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'eoffice',
+        },
       },
     },
 
@@ -987,7 +1041,7 @@
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang, Kunci)', group: 'Operasional' },
           { id: 'licenses', label: 'Paket Standalone White-Label & Lisensi', group: 'Operasional' },
           { id: 'affiliate', label: 'Program Affiliate & Cairkan Komisi', group: 'Operasional' },
-          { id: 'catalog', label: 'Harga & Katalog 16 Aplikasi', group: 'Pengaturan' },
+          { id: 'catalog', label: 'Harga & Katalog 17 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -1294,6 +1348,48 @@
         ],
         lockedCells: { owner: ['pengaturan'] },
       },
+      hris: {
+        label: 'mdigi HRIS & Payroll',
+        desc: 'Centang menu dan hak akses untuk Owner/HRD, Manajer Divisi, dan Portal Karyawan (ESS).',
+        roles: [
+          { id: 'hrd', label: 'Owner / HRD & Payroll' },
+          { id: 'manager', label: 'Manajer Divisi' },
+          { id: 'karyawan', label: 'Portal Karyawan (ESS)' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Beranda Eksekutif HRD & Tren Kehadiran', group: 'Menu' },
+          { id: 'absensi', label: 'Absensi Online GPS/Geofence & Swafoto', group: 'Menu' },
+          { id: 'cuti', label: 'Approval Cuti, Izin, Sakit & Lembur', group: 'Menu' },
+          { id: 'payroll', label: 'Payroll BPJS, PPh 21 TER & Slip Gaji WA', group: 'Menu' },
+          { id: 'karyawan', label: 'Database Karyawan, Shift & Aturan Geofence', group: 'Menu' },
+          { id: 'ess', label: 'Portal Karyawan Mandiri (ESS)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) Pengeluaran Gaji', group: 'Menu' },
+          { id: 'pengaturan', label: 'Pengaturan Perusahaan & Subdomain', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Edit Karyawan, Approval & Proses Payroll', group: 'Hak Aksi' },
+        ],
+        lockedCells: { hrd: ['pengaturan'], karyawan: ['ess'] },
+      },
+      eoffice: {
+        label: 'mdigi E-Office & Arsip',
+        desc: 'Centang menu dan hak akses untuk Admin Tata Usaha, Direktur/Pimpinan, dan Staf/Kepala Bagian.',
+        roles: [
+          { id: 'admin', label: 'Admin Tata Usaha / Sekretaris' },
+          { id: 'pimpinan', label: 'Direktur / Pimpinan' },
+          { id: 'staf', label: 'Staf / Kepala Bagian' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan E-Office & Antrean Prioritas', group: 'Menu' },
+          { id: 'masuk', label: 'Buku Agenda Surat Masuk & Scan Lampiran', group: 'Menu' },
+          { id: 'keluar', label: 'Surat Keluar, Penomoran Otomatis & TTE QR', group: 'Menu' },
+          { id: 'disposisi', label: 'Lembar Disposisi & Tracking Tindak Lanjut', group: 'Menu' },
+          { id: 'arsip', label: 'Arsip Digital, Kode Klasifikasi & Retensi JRA', group: 'Menu' },
+          { id: 'notulen', label: 'Notulen Rapat (MoM) & Memo Internal', group: 'Menu' },
+          { id: 'aruskas', label: 'Kas Operasional Sekretariat & ATK (BKU)', group: 'Menu' },
+          { id: 'pengaturan', label: 'Konfigurasi Kop Surat & Tata Naskah', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Edit Surat, Disposisi & Persetujuan TTE', group: 'Hak Aksi' },
+        ],
+        lockedCells: { admin: ['pengaturan'], staf: ['disposisi'] },
+      },
     },
 
     defaultRolePermissions: {
@@ -1368,6 +1464,16 @@
       undangan: {
         owner: { dashboard: true, kartu: true, tamu: true, checkin: true, acara: true, aruskas: true, pengaturan: true, can_edit: true },
         panitia: { dashboard: true, kartu: true, tamu: true, checkin: true, acara: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      hris: {
+        hrd: { dashboard: true, absensi: true, cuti: true, payroll: true, karyawan: true, ess: true, aruskas: true, pengaturan: true, can_edit: true },
+        manager: { dashboard: true, absensi: true, cuti: true, payroll: false, karyawan: true, ess: true, aruskas: false, pengaturan: false, can_edit: true },
+        karyawan: { dashboard: false, absensi: false, cuti: false, payroll: false, karyawan: false, ess: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      eoffice: {
+        admin: { dashboard: true, masuk: true, keluar: true, disposisi: true, arsip: true, notulen: true, aruskas: true, pengaturan: true, can_edit: true },
+        pimpinan: { dashboard: true, masuk: true, keluar: true, disposisi: true, arsip: true, notulen: true, aruskas: true, pengaturan: false, can_edit: true },
+        staf: { dashboard: true, masuk: false, keluar: true, disposisi: true, arsip: true, notulen: true, aruskas: false, pengaturan: false, can_edit: true },
       },
     },
 
@@ -1708,6 +1814,48 @@
           'Amplop Digital QRIS Dinamis 0% + Galeri Auto-Kompres WebP ≤60 KB & Static JSON 0-EP',
         ],
       },
+      hris: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk PT, CV, Kantor Cabang, Startup, Pabrik, Agensi & UMKM Berkembang',
+        monthly: 69000,
+        limit: 'Semua Fitur · Karyawan Unlimited & Payroll Otomatis',
+        demoTitle: 'PT Nusantara Karya Mandiri (6 karyawan, 3 divisi, GPS Geofence & Payroll PPh 21 TER)',
+        demoHighlights: [
+          'Uji Absensi Online GPS/Geofencing (radius meter) + Swafoto + deteksi telat otomatis',
+          'Approval Cuti Tahunan (potong kuota otomatis), Izin, Sakit & Lembur PP 35/2021',
+          'Hitung Payroll otomatis: BPJS Kesehatan 1%/4%, BPJS TK (JHT+JP) & PPh 21 TER (PP 58/2023)',
+          'Cetak Slip Gaji A4/A5/58mm, kirim ringkasan via WA & catat gaji otomatis ke Buku Kas (BKU)',
+        ],
+        features: [
+          'Absensi Online GPS Geofencing (Haversine) + Swafoto + mode WFO, WFH & Dinas Luar',
+          'Approval Cuti Tahunan (saldo cuti live), Izin, Sakit & Lembur terhubung langsung ke Payroll',
+          'Mesin Payroll Indonesia: Gaji Pokok, Tunjangan, Lembur PP 35/2021, BPJS Kes/TK & PPh 21 TER',
+          'Bayar Gaji 1-Klik langsung tercatat sebagai pengeluaran di Buku Kas Umum (BKU)',
+          'Cetak Slip Gaji Profesional (A4/A5/Thermal 58mm), kirim via WhatsApp & Ekspor CSV Payroll',
+          'Database Karyawan PKWT/PKWTT (alert kontrak berakhir), Shift Kerja & Portal Karyawan (ESS)',
+        ],
+      },
+      eoffice: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk PT, CV, Instansi, Yayasan, Sekolah, Klinik, BUMN & Kantor Cabang',
+        monthly: 59000,
+        limit: 'Semua Fitur · Surat, Disposisi & Arsip Unlimited',
+        demoTitle: 'PT Sinergi Karya Nusantara (Surat Masuk/Keluar, Disposisi, TTE QR & Arsip JRA)',
+        demoHighlights: [
+          'Coba Buku Agenda Surat Masuk dengan nomor agenda otomatis & unggah foto scan',
+          'Buat Surat Keluar dari 6 template resmi + generator nomor surat bulan Romawi otomatis',
+          'Setujui surat dengan Tanda Tangan Elektronik QR (TTE) & cetak Kop Surat Resmi A4',
+          'Terbitkan Lembar Disposisi Digital, pantau Arsip JRA & kelola Notulen Rapat (MoM)',
+        ],
+        features: [
+          'Buku Agenda Surat Masuk & Keluar dengan penomoran otomatis (Kode/Unit/Bulan Romawi/Tahun)',
+          '6 Template Naskah Resmi Siap Pakai (SK, Surat Tugas, Undangan, Penawaran, Keterangan, Nota Dinas)',
+          'Alur Approval Pimpinan & Tanda Tangan Elektronik QR Verifikasi + Cetak Kop Surat Resmi A4',
+          'Lembar Disposisi Digital dengan instruksi, tenggat, tracking progres staf & pengingat WhatsApp',
+          'Arsip Digital Terklasifikasi (000–600), pemetaan rak fisik & pengingat Jadwal Retensi (JRA)',
+          'Notulen Rapat (MoM) dengan checklist Action Items, Memo Internal & Buku Kas Sekretariat',
+        ],
+      },
     },
 
     faqs: [
@@ -1777,6 +1925,8 @@
           rental: 59000,
           tokoonline: 49000,
           undangan: 39000,
+          hris: 69000,
+          eoffice: 59000,
         },
         app_buyout_prices: {
           sekolah: 199000,
@@ -1795,6 +1945,8 @@
           rental: 199000,
           tokoonline: 199000,
           undangan: 199000,
+          hris: 199000,
+          eoffice: 199000,
         },
         yearly_months: 10,
         tax_enabled: true,
@@ -1821,6 +1973,8 @@
           rental: true,
           tokoonline: true,
           undangan: true,
+          hris: true,
+          eoffice: true,
         },
         app_taglines: {
           sekolah: BUKAS_CONFIG.appMeta.sekolah.tagline,
@@ -1839,6 +1993,8 @@
           rental: BUKAS_CONFIG.appMeta.rental.tagline,
           tokoonline: BUKAS_CONFIG.appMeta.tokoonline.tagline,
           undangan: BUKAS_CONFIG.appMeta.undangan.tagline,
+          hris: BUKAS_CONFIG.appMeta.hris.tagline,
+          eoffice: BUKAS_CONFIG.appMeta.eoffice.tagline,
         },
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
         role_permissions: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultRolePermissions)),
@@ -3672,6 +3828,422 @@
             media_config: { max_kb: 60, max_width: 800, r2_public_url: '' },
           },
         },
+        {
+          id: 'tenant-nusantara-corp',
+          name: 'PT Nusantara Karya Mandiri',
+          subdomain: 'nusantarahr',
+          app_type: 'hris',
+          plan: 'Langganan Penuh',
+          price_monthly: 69000,
+          status: 'active',
+          expires_at: offsetDateISO(180),
+          created_at: offsetDateISO(-45),
+          settings: {
+            address: 'Menara Karya Lt. 8, Jl. HR Rasuna Said Kav. X-5, Jakarta Selatan',
+            admin_wa: '6281234567901',
+            bank_account: 'BCA 5420198811 a.n. PT Nusantara Karya Mandiri',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin – Jumat, 08:00 – 17:00 WIB',
+            public_bio: 'Portal resmi HRIS, Absensi Online GPS, Cuti/Lembur & Payroll PT Nusantara Karya Mandiri.',
+            public_page_enabled: true,
+            footer_note: 'Divisi Human Capital & Payroll — PT Nusantara Karya Mandiri',
+            logo: '',
+            auth: { initialized: false, users: [] },
+          },
+          cashflow: [
+            { id: 'cf-hr-1', date: d9, type: 'in', category: 'Anggaran Operasional & Payroll', description: 'Droping Dana Payroll Bulanan dari Kas Pusat', amount: 65000000, method: 'Transfer Bank' },
+            { id: 'cf-hr-2', date: d4, type: 'out', category: 'Gaji & Payroll Karyawan', description: 'Tunjangan Kesehatan & Operasional Kantor', amount: 3850000, method: 'Transfer Bank' },
+          ],
+          data: {
+            hris_config: {
+              office_name: 'Kantor Pusat PT Nusantara Karya Mandiri',
+              office_lat: -6.2297,
+              office_lng: 106.8315,
+              geofence_radius_m: 150,
+              work_days_per_month: 22,
+              late_tolerance_min: 10,
+              late_penalty_per_min: 1000,
+              overtime_mode: 'pp35',
+              overtime_flat_rate: 35000,
+              bpjs_kes_enabled: true,
+              bpjs_tk_enabled: true,
+              pph21_enabled: true,
+              default_annual_leave: 12,
+            },
+            hris_shifts: [
+              { id: 'sh-reg', name: 'Shift Reguler (Office)', start_time: '08:00', end_time: '17:00', break_min: 60 },
+              { id: 'sh-pagi', name: 'Shift Pagi Operasional', start_time: '07:00', end_time: '15:00', break_min: 60 },
+              { id: 'sh-siang', name: 'Shift Siang Operasional', start_time: '14:00', end_time: '22:00', break_min: 60 },
+            ],
+            hris_employees: [
+              { id: 'emp-101', nik: 'NKM-001', name: 'Rizky Pratama, S.E.', position: 'Finance & Tax Manager', division: 'Keuangan', contract_type: 'PKWTT', join_date: '2022-03-01', contract_end: '', shift_id: 'sh-reg', base_salary: 10500000, fixed_allowance: 2000000, meal_transport_daily: 50000, ptkp: 'K/1', annual_leave_balance: 10, phone: '6281211110001', bank_account: 'BCA 1200881101', bpjs_kes_active: true, bpjs_tk_active: true, status: 'Aktif' },
+              { id: 'emp-102', nik: 'NKM-002', name: 'Ayu Lestari, S.Psi.', position: 'HRD & GA Lead', division: 'HR & GA', contract_type: 'PKWTT', join_date: '2022-07-15', contract_end: '', shift_id: 'sh-reg', base_salary: 8500000, fixed_allowance: 1500000, meal_transport_daily: 45000, ptkp: 'TK/0', annual_leave_balance: 11, phone: '6281211110002', bank_account: 'Mandiri 1320091122', bpjs_kes_active: true, bpjs_tk_active: true, status: 'Aktif' },
+              { id: 'emp-103', nik: 'NKM-003', name: 'Dimas Nugroho, S.Kom.', position: 'Full-Stack Developer', division: 'IT & Digital', contract_type: 'PKWTT', join_date: '2023-01-10', contract_end: '', shift_id: 'sh-reg', base_salary: 9000000, fixed_allowance: 1200000, meal_transport_daily: 45000, ptkp: 'TK/0', annual_leave_balance: 9, phone: '6281211110003', bank_account: 'BCA 8820114433', bpjs_kes_active: true, bpjs_tk_active: true, status: 'Aktif' },
+              { id: 'emp-104', nik: 'NKM-004', name: 'Siti Rahmawati', position: 'Staff Accounting', division: 'Keuangan', contract_type: 'PKWT', join_date: '2025-05-01', contract_end: offsetDateISO(18), shift_id: 'sh-reg', base_salary: 5800000, fixed_allowance: 700000, meal_transport_daily: 35000, ptkp: 'TK/0', annual_leave_balance: 8, phone: '6281211110004', bank_account: 'BRI 0098112233', bpjs_kes_active: true, bpjs_tk_active: true, status: 'Aktif' },
+              { id: 'emp-105', nik: 'NKM-005', name: 'Budi Santoso', position: 'Supervisor Gudang & Logistik', division: 'Operasional', contract_type: 'PKWTT', join_date: '2021-11-01', contract_end: '', shift_id: 'sh-pagi', base_salary: 6500000, fixed_allowance: 1000000, meal_transport_daily: 40000, ptkp: 'K/2', annual_leave_balance: 12, phone: '6281211110005', bank_account: 'BNI 0441122334', bpjs_kes_active: true, bpjs_tk_active: true, status: 'Aktif' },
+              { id: 'emp-106', nik: 'NKM-006', name: 'Nadia Putri', position: 'Digital Marketing Specialist', division: 'Marketing', contract_type: 'PKWT', join_date: '2025-08-01', contract_end: offsetDateISO(32), shift_id: 'sh-reg', base_salary: 6200000, fixed_allowance: 800000, meal_transport_daily: 35000, ptkp: 'TK/0', annual_leave_balance: 10, phone: '6281211110006', bank_account: 'BCA 5510992211', bpjs_kes_active: true, bpjs_tk_active: true, status: 'Aktif' },
+            ],
+            hris_attendance: [
+              { id: 'att-1', employee_id: 'emp-101', employee_name: 'Rizky Pratama, S.E.', date: d0, clock_in: '07:54', clock_out: '', work_mode: 'WFO', distance_m: 18, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-2', employee_id: 'emp-102', employee_name: 'Ayu Lestari, S.Psi.', date: d0, clock_in: '07:58', clock_out: '', work_mode: 'WFO', distance_m: 24, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-3', employee_id: 'emp-103', employee_name: 'Dimas Nugroho, S.Kom.', date: d0, clock_in: '08:18', clock_out: '', work_mode: 'WFH', distance_m: 0, geofence_ok: true, late_minutes: 18, note: 'Deploy release server' },
+              { id: 'att-4', employee_id: 'emp-104', employee_name: 'Siti Rahmawati', date: d0, clock_in: '08:03', clock_out: '', work_mode: 'WFO', distance_m: 31, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-5', employee_id: 'emp-105', employee_name: 'Budi Santoso', date: d0, clock_in: '06:55', clock_out: '', work_mode: 'WFO', distance_m: 42, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-6', employee_id: 'emp-101', employee_name: 'Rizky Pratama, S.E.', date: d1, clock_in: '07:55', clock_out: '17:12', work_mode: 'WFO', distance_m: 14, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-7', employee_id: 'emp-102', employee_name: 'Ayu Lestari, S.Psi.', date: d1, clock_in: '08:02', clock_out: '17:05', work_mode: 'WFO', distance_m: 21, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-8', employee_id: 'emp-103', employee_name: 'Dimas Nugroho, S.Kom.', date: d1, clock_in: '08:05', clock_out: '19:30', work_mode: 'WFO', distance_m: 29, geofence_ok: true, late_minutes: 0, note: 'Lembur integrasi API' },
+              { id: 'att-9', employee_id: 'emp-104', employee_name: 'Siti Rahmawati', date: d1, clock_in: '08:22', clock_out: '17:04', work_mode: 'WFO', distance_m: 35, geofence_ok: true, late_minutes: 22, note: 'Macet hujan' },
+              { id: 'att-10', employee_id: 'emp-105', employee_name: 'Budi Santoso', date: d1, clock_in: '06:58', clock_out: '15:10', work_mode: 'WFO', distance_m: 40, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-11', employee_id: 'emp-106', employee_name: 'Nadia Putri', date: d1, clock_in: '08:00', clock_out: '17:15', work_mode: 'Dinas Luar', distance_m: 0, geofence_ok: true, late_minutes: 0, note: 'Meeting vendor konten' },
+              { id: 'att-12', employee_id: 'emp-101', employee_name: 'Rizky Pratama, S.E.', date: d2, clock_in: '07:52', clock_out: '17:08', work_mode: 'WFO', distance_m: 15, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-13', employee_id: 'emp-102', employee_name: 'Ayu Lestari, S.Psi.', date: d2, clock_in: '07:59', clock_out: '17:01', work_mode: 'WFO', distance_m: 19, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-14', employee_id: 'emp-103', employee_name: 'Dimas Nugroho, S.Kom.', date: d2, clock_in: '08:04', clock_out: '17:15', work_mode: 'WFH', distance_m: 0, geofence_ok: true, late_minutes: 0, note: '' },
+              { id: 'att-15', employee_id: 'emp-105', employee_name: 'Budi Santoso', date: d2, clock_in: '07:15', clock_out: '15:05', work_mode: 'WFO', distance_m: 38, geofence_ok: true, late_minutes: 15, note: '' },
+            ],
+            hris_leaves: [
+              { id: 'lv-1', employee_id: 'emp-106', employee_name: 'Nadia Putri', kind: 'Cuti Tahunan', start_date: offsetDateISO(3), end_date: offsetDateISO(4), days: 2, overtime_hours: 0, overtime_multiplier: 1, reason: 'Acara keluarga di Yogyakarta', status: 'Menunggu', created_at: d0 },
+              { id: 'lv-2', employee_id: 'emp-103', employee_name: 'Dimas Nugroho, S.Kom.', kind: 'Lembur', start_date: d1, end_date: d1, days: 0, overtime_hours: 3, overtime_multiplier: 1.75, reason: 'Migrasi server & backup akhir bulan', status: 'Disetujui', created_at: d1, reviewed_at: d1 },
+              { id: 'lv-3', employee_id: 'emp-105', employee_name: 'Budi Santoso', kind: 'Lembur', start_date: d0, end_date: d0, days: 0, overtime_hours: 2, overtime_multiplier: 1.75, reason: 'Stock opname kiriman kontainer', status: 'Menunggu', created_at: d0 },
+            ],
+            hris_payrolls: [
+              {
+                id: 'pay-' + m.replace('-', '') + '-emp-101',
+                period: m,
+                employee_id: 'emp-101',
+                employee_name: 'Rizky Pratama, S.E.',
+                employee_nik: 'NKM-001',
+                position: 'Finance & Tax Manager',
+                division: 'Keuangan',
+                bank_account: 'BCA 1200881101',
+                status: 'Draft',
+                paid_at: '',
+                base_salary: 10500000,
+                fixed_allowance: 2000000,
+                daily_allowance_total: 1100000,
+                overtime_hours: 0,
+                overtime_pay: 0,
+                bonus: 0,
+                gross_income: 13600000,
+                present_days: 22,
+                late_minutes: 0,
+                late_deduction: 0,
+                unpaid_leave_days: 0,
+                unpaid_leave_deduction: 0,
+                bpjs_kes_emp: 120000,
+                bpjs_kes_comp: 480000,
+                bpjs_tk_emp: 350423,
+                bpjs_jht_emp: 250000,
+                bpjs_jp_emp: 100423,
+                bpjs_tk_comp: 730846,
+                ptkp: 'K/1',
+                ter_category: 'B',
+                ter_rate_pct: 5.0,
+                pph21: 707375,
+                kasbon: 0,
+                other_deduction: 0,
+                total_deductions: 1177798,
+                take_home_pay: 12422202,
+              },
+              {
+                id: 'pay-' + m.replace('-', '') + '-emp-103',
+                period: m,
+                employee_id: 'emp-103',
+                employee_name: 'Dimas Nugroho, S.Kom.',
+                employee_nik: 'NKM-003',
+                position: 'Full-Stack Developer',
+                division: 'IT & Digital',
+                bank_account: 'BCA 8820114433',
+                status: 'Draft',
+                paid_at: '',
+                base_salary: 9000000,
+                fixed_allowance: 1200000,
+                daily_allowance_total: 990000,
+                overtime_hours: 3,
+                overtime_pay: 309538,
+                bonus: 0,
+                gross_income: 11499538,
+                present_days: 22,
+                late_minutes: 18,
+                late_deduction: 18000,
+                unpaid_leave_days: 0,
+                unpaid_leave_deduction: 0,
+                bpjs_kes_emp: 102000,
+                bpjs_kes_comp: 408000,
+                bpjs_tk_emp: 304423,
+                bpjs_jht_emp: 204000,
+                bpjs_jp_emp: 100423,
+                bpjs_tk_comp: 633326,
+                ptkp: 'TK/0',
+                ter_category: 'A',
+                ter_rate_pct: 4.0,
+                pph21: 478505,
+                kasbon: 0,
+                other_deduction: 0,
+                total_deductions: 902928,
+                take_home_pay: 10596610,
+              },
+            ],
+          },
+        },
+        {
+          id: 'tenant-sinergi-office',
+          name: 'PT Sinergi Karya Nusantara',
+          subdomain: 'sinergioffice',
+          app_type: 'eoffice',
+          plan: 'Langganan Penuh',
+          price_monthly: 59000,
+          status: 'active',
+          expires_at: offsetDateISO(180),
+          created_at: offsetDateISO(-40),
+          settings: {
+            address: 'Gedung Graha Sinergi Lt. 5, Jl. Jend. Sudirman Kav. 28, Jakarta Pusat',
+            admin_wa: '6281234567902',
+            bank_account: 'Mandiri 122000991188 a.n. PT Sinergi Karya Nusantara',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin – Jumat, 08:00 – 17:00 WIB',
+            public_bio: 'Portal resmi E-Office Persuratan Dinas, Disposisi & Arsip Digital PT Sinergi Karya Nusantara.',
+            public_page_enabled: true,
+            footer_note: 'Sekretariat Direksi & Tata Usaha — PT Sinergi Karya Nusantara',
+            logo: '',
+            auth: { initialized: false, users: [] },
+          },
+          cashflow: [
+            { id: 'cf-eo-1', date: d9, type: 'in', category: 'Anggaran Operasional Kantor', description: 'Alokasi Kas Kecil Sekretariat & Pengiriman Dokumen', amount: 8500000, method: 'Transfer Bank' },
+            { id: 'cf-eo-2', date: d4, type: 'out', category: 'ATK & Kertas Kop', description: 'Cetak Kertas Kop Surat & Ordner Arsip 2026', amount: 1450000, method: 'Transfer Bank' },
+            { id: 'cf-eo-3', date: d1, type: 'out', category: 'Biaya Kurir & Pengiriman Surat', description: 'Pengiriman Kontrak Asli & Meterai 10.000 (20 pcs)', amount: 345000, method: 'Tunai' },
+          ],
+          data: {
+            eoffice_config: {
+              org_code: 'SKN',
+              city: 'Jakarta',
+              signer_name: 'Drs. Hendra Wijaya, M.M.',
+              signer_title: 'Direktur Utama',
+              signer_nip: 'DIR-2021-001',
+              letterhead_sub: 'Sekretariat Direksi, Tata Usaha & Manajemen Arsip Digital',
+              units: [
+                'Direksi / Pimpinan',
+                'Sekretariat & Tata Usaha',
+                'Divisi Keuangan & Pajak',
+                'Divisi HRD & Umum',
+                'Divisi Operasional & Proyek',
+                'Divisi Pemasaran & Klien',
+                'Divisi IT & Digital',
+                'Divisi Legal & Kepatuhan',
+              ],
+            },
+            eoffice_classifications: [
+              { code: '000', name: 'Umum & Kesekretariatan', retention_years: 2 },
+              { code: '100', name: 'Legalitas, Akta & Perizinan', retention_years: 10 },
+              { code: '200', name: 'SDM & Kepegawaian', retention_years: 5 },
+              { code: '300', name: 'Keuangan, Pajak & Audit', retention_years: 10 },
+              { code: '400', name: 'Operasional, Proyek & Pengadaan', retention_years: 5 },
+              { code: '500', name: 'Perjanjian, MoU & Kerja Sama', retention_years: 5 },
+              { code: '600', name: 'Pemasaran, Klien & Humas', retention_years: 3 },
+            ],
+            eoffice_incoming: [
+              {
+                id: 'in-101',
+                agenda_no: 'AGD/001/XI/2026',
+                letter_no: '412/DPMPTSP-JKT/XI/2026',
+                letter_date: d2,
+                received_date: d1,
+                sender: 'Dinas Penanaman Modal & PTSP DKI Jakarta',
+                subject: 'Undangan Verifikasi Lapangan Pembaruan Izin Operasional',
+                classification: '100',
+                priority: 'Sangat Segera',
+                status: 'Didisposisikan',
+                summary: 'Verifikasi dijadwalkan pekan depan, wajib menyiapkan berkas NIB, Akta Perubahan, dan bukti sewa gedung.',
+                attachment_url: '',
+                attachment_image: '',
+              },
+              {
+                id: 'in-102',
+                agenda_no: 'AGD/002/XI/2026',
+                letter_no: '089/MITRA-LOG/XI/2026',
+                letter_date: d4,
+                received_date: d2,
+                sender: 'PT Mitra Logistik Nusantara',
+                subject: 'Penawaran Perpanjangan Kontrak Pengiriman & Tarif Korporasi 2027',
+                classification: '500',
+                priority: 'Penting',
+                status: 'Diproses',
+                summary: 'Pengajuan penyesuaian tarif kontrak pengiriman tahunan sebesar 4% beserta SLA pengiriman same-day.',
+                attachment_url: '',
+                attachment_image: '',
+              },
+              {
+                id: 'in-103',
+                agenda_no: 'AGD/003/XI/2026',
+                letter_no: 'S-221/KPP-PRATAMA/XI/2026',
+                letter_date: d1,
+                received_date: d0,
+                sender: 'KPP Pratama Jakarta Setiabudi',
+                subject: 'Imbauan Pelaporan SPT Masa & Pemutakhiran Data NPWP 16 Digit',
+                classification: '300',
+                priority: 'Segera',
+                status: 'Baru',
+                summary: 'Diminta memastikan sinkronisasi NPWP/NIK karyawan sebelum pelaporan masa Desember.',
+                attachment_url: '',
+                attachment_image: '',
+              },
+            ],
+            eoffice_outgoing: [
+              {
+                id: 'out-101',
+                letter_no: '001/SK-DIR/SKN/XI/2026',
+                letter_date: d4,
+                recipient: 'Seluruh Kepala Divisi & Staf',
+                recipient_org: 'PT Sinergi Karya Nusantara',
+                subject: 'Keputusan Direksi tentang Pembentukan Tim Digitalisasi Arsip 2026',
+                classification: '100',
+                priority: 'Penting',
+                attachment_note: '1 Lampiran',
+                cc_list: 'Dewan Komisaris, Arsip Tata Usaha',
+                body:
+                  'Menimbang perlunya percepatan tata kelola persuratan tanpa kertas (paperless office) dan ketertiban arsip perusahaan:\n\n' +
+                  'MEMUTUSKAN:\n' +
+                  'Pertama: Menetapkan seluruh surat masuk, surat keluar, dan disposisi wajib dicatat melalui portal E-Office mulai bulan berjalan.\n' +
+                  'Kedua: Seluruh perjanjian aktif wajib dipindai dan diberi jadwal retensi arsip (JRA) oleh Sekretariat.',
+                signer_name: 'Drs. Hendra Wijaya, M.M.',
+                signer_title: 'Direktur Utama',
+                status: 'Disetujui & Terbit',
+                verify_code: 'TTE-8K4M-2P9Q',
+                signed_at: d4,
+              },
+              {
+                id: 'out-102',
+                letter_no: '002/ST/SKN/XI/2026',
+                letter_date: d0,
+                recipient: 'Bpk. Agus Firmansyah (Manajer Proyek)',
+                recipient_org: 'Divisi Operasional & Proyek',
+                subject: 'Surat Tugas Supervisi Proyek & Penyerahan Berita Acara di Surabaya',
+                classification: '200',
+                priority: 'Segera',
+                attachment_note: '1 Berkas BAST',
+                cc_list: 'Divisi Keuangan, HRD',
+                body:
+                  'Dengan ini menugaskan kepada Bpk. Agus Firmansyah untuk melaksanakan supervisi lapangan dan penandatanganan Berita Acara Serah Terima (BAST) bersama klien di Surabaya selama 2 hari kerja.\n\n' +
+                  'Segala biaya perjalanan dinas dibebankan pada anggaran proyek terkait sesuai ketentuan perusahaan.',
+                signer_name: 'Drs. Hendra Wijaya, M.M.',
+                signer_title: 'Direktur Utama',
+                status: 'Menunggu TTE',
+                verify_code: '',
+                signed_at: '',
+              },
+            ],
+            eoffice_dispositions: [
+              {
+                id: 'disp-101',
+                incoming_id: 'in-101',
+                agenda_no: 'AGD/001/XI/2026',
+                letter_subject: 'Undangan Verifikasi Lapangan Pembaruan Izin Operasional',
+                from_role: 'Direktur Utama',
+                to_unit: 'Divisi Legal & Kepatuhan',
+                to_person: 'Ratna Dewi, S.H.',
+                to_wa: '6281211119001',
+                instruction: 'Hadiri / Wakili',
+                urgency: 'Sangat Segera',
+                deadline: offsetDateISO(2),
+                note: 'Siapkan bundel NIB, akta terbaru, dan koordinasikan ruang penerimaan tim verifikasi.',
+                status: 'Menunggu',
+                followup_note: '',
+                created_at: d1,
+                completed_at: '',
+              },
+              {
+                id: 'disp-102',
+                incoming_id: 'in-102',
+                agenda_no: 'AGD/002/XI/2026',
+                letter_subject: 'Penawaran Perpanjangan Kontrak Pengiriman & Tarif Korporasi 2027',
+                from_role: 'Direktur Utama',
+                to_unit: 'Divisi Keuangan & Pajak',
+                to_person: 'Rina Kartika, S.E.',
+                to_wa: '6281211119002',
+                instruction: 'Telaah & Laporkan',
+                urgency: 'Segera',
+                deadline: offsetDateISO(4),
+                note: 'Bandingkan dengan 2 vendor pembanding sebelum rapat direksi pekan depan.',
+                status: 'Diproses',
+                followup_note: 'Sedang menyusun matriks perbandingan biaya ekspedisi dari 3 vendor.',
+                created_at: d2,
+                completed_at: '',
+              },
+            ],
+            eoffice_archives: [
+              {
+                id: 'arc-101',
+                doc_no: 'AKTA/008/NOT-JKT/2021',
+                title: 'Akta Pendirian & SK Kemenkumham PT Sinergi Karya Nusantara',
+                classification: '100',
+                doc_date: '2021-04-12',
+                retention_until: '2031-04-12',
+                physical_location: 'Brankas Legal · Map Merah 01',
+                access_level: 'Rahasia',
+                file_url: '',
+                notes: 'Dokumen legalitas utama perusahaan beserta NIB berbasis risiko.',
+                status: 'Aktif',
+              },
+              {
+                id: 'arc-102',
+                doc_no: 'MOU/014/SKN/2024',
+                title: 'Perjanjian Sewa Ruang Kantor Graha Sinergi Lt. 5',
+                classification: '500',
+                doc_date: '2024-12-15',
+                retention_until: offsetDateISO(24),
+                physical_location: 'Lemari Legal · Ordner Kontrak 02',
+                access_level: 'Terbatas',
+                file_url: '',
+                notes: 'Segera evaluasi opsi perpanjangan sewa 2 tahun sebelum tanggal berakhir.',
+                status: 'Aktif',
+              },
+              {
+                id: 'arc-103',
+                doc_no: '001/SK-DIR/SKN/XI/2026',
+                title: '[Surat Keluar] Keputusan Direksi tentang Pembentukan Tim Digitalisasi Arsip 2026',
+                classification: '100',
+                doc_date: d4,
+                retention_until: '2036-11-25',
+                physical_location: 'Ordner SK Direksi 2026',
+                access_level: 'Umum',
+                file_url: '',
+                notes: 'Terverifikasi TTE: TTE-8K4M-2P9Q.',
+                status: 'Aktif',
+              },
+            ],
+            eoffice_minutes: [
+              {
+                id: 'mom-101',
+                title: 'Rapat Koordinasi Kesiapan Audit & Digitalisasi Arsip Q4',
+                meeting_date: d2,
+                meeting_time: '09:30 - 11:15 WIB',
+                location: 'Ruang Rapat Utama Lt. 5',
+                chair: 'Drs. Hendra Wijaya, M.M.',
+                attendees: 'Direktur Utama, Sekretaris, Kepala Legal, Kepala Keuangan, Kepala IT',
+                decisions:
+                  '1. Semua surat keluar mulai bulan ini menggunakan Tanda Tangan QR verifikasi E-Office.\n' +
+                  '2. Kontrak sewa gedung yang habis dalam 30 hari wajib dinegosiasikan ulang paling lambat minggu depan.',
+                action_items: [
+                  { id: 'ai-1', task: 'Kirim surat permintaan penawaran perpanjangan sewa ke pengelola gedung', pic: 'Divisi Legal', due: offsetDateISO(3), done: false },
+                  { id: 'ai-2', task: 'Migrasi indeks seluruh folder kontrak 2024-2026 ke Arsip Digital', pic: 'Sekretariat', due: offsetDateISO(7), done: true },
+                ],
+              },
+            ],
+            eoffice_memos: [
+              {
+                id: 'memo-101',
+                memo_no: 'MEMO/001/XI/2026',
+                memo_date: d1,
+                author: 'Sekretariat & Tata Usaha',
+                target_unit: 'Seluruh Divisi',
+                priority: 'Penting',
+                title: 'Batas Akhir Pengajuan Surat Keluar & Permintaan Nomor Surat Harian',
+                content:
+                  'Untuk menjaga kerapian registrasi dan persetujuan TTE Direksi, pengajuan draft surat keluar yang membutuhkan penandatanganan pada hari yang sama harap masuk ke portal E-Office maksimal pukul 14:30 WIB.',
+                read_count: 14,
+              },
+            ],
+          },
+        },
       ],
       standalone_licenses: [
         {
@@ -3816,6 +4388,8 @@
             'tenant-nusantara-rental',
             'tenant-kopi-nusantara',
             'tenant-undangan-raya',
+            'tenant-nusantara-corp',
+            'tenant-sinergi-office',
           ];
           const missingIds = demoIdsToEnsure.filter((id) => !parsed.tenants.some((t) => t.id === id));
           if (missingIds.length > 0) {
@@ -3882,9 +4456,9 @@
                 dirty = true;
               }
             });
-            // Ensure all 16 app_prices and app_buyout_prices keys exist
-            const all16AppKeys = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan'];
-            all16AppKeys.forEach((appKey) => {
+            // Ensure all 18 app_prices and app_buyout_prices keys exist
+            const all18AppKeys = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'];
+            all18AppKeys.forEach((appKey) => {
               if (pc.app_prices && !(Number(pc.app_prices[appKey]) > 0)) {
                 pc.app_prices[appKey] = defaults.app_prices[appKey];
                 dirty = true;
@@ -3894,7 +4468,7 @@
                 dirty = true;
               }
             });
-            // One-time migration: sync flat Rp 199.000 buyout price across all 16 apps
+            // One-time migration: sync flat Rp 199.000 buyout price across all 17 apps
             if (!pc._buyout_199k_synced) {
               pc.app_buyout_prices = Object.assign({}, defaults.app_buyout_prices);
               if (Array.isArray(pc.faqs)) {
@@ -3924,7 +4498,7 @@
               });
             }
             // Backfill newly added verticals into enabled_apps, app_taglines & role_permissions
-            ['apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan'].forEach((appKey) => {
+            ['apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'].forEach((appKey) => {
               if (pc.enabled_apps && pc.enabled_apps[appKey] === undefined) {
                 pc.enabled_apps[appKey] = true;
                 dirty = true;
@@ -4586,7 +5160,7 @@
           }
         });
 
-        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan'];
+        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'];
         const cleanTenants = [];
         const seenSubs = new Set();
         for (let i = 0; i < parsed.tenants.length; i++) {
@@ -5004,6 +5578,61 @@
           ],
           wishes: [],
           media_config: { max_kb: 60, max_width: 800, r2_public_url: '' },
+        };
+      } else if (app_type === 'hris') {
+        appData = {
+          hris_config: {
+            office_name: String(name || 'Kantor Pusat').trim(),
+            office_lat: -6.2088,
+            office_lng: 106.8456,
+            geofence_radius_m: 150,
+            work_days_per_month: 22,
+            late_tolerance_min: 10,
+            late_penalty_per_min: 1000,
+            overtime_mode: 'pp35',
+            overtime_flat_rate: 35000,
+            bpjs_kes_enabled: true,
+            bpjs_tk_enabled: true,
+            pph21_enabled: true,
+            default_annual_leave: 12,
+          },
+          hris_shifts: [
+            { id: 'sh-reg', name: 'Shift Reguler (Office)', start_time: '08:00', end_time: '17:00', break_min: 60 },
+            { id: 'sh-pagi', name: 'Shift Pagi Operasional', start_time: '07:00', end_time: '15:00', break_min: 60 },
+          ],
+          hris_employees: [
+            { id: 'emp-init-1', nik: 'EMP-001', name: 'Admin HRD Contoh', position: 'HR & Finance', division: 'HR & GA', contract_type: 'PKWTT', join_date: todayISO(), contract_end: '', shift_id: 'sh-reg', base_salary: 6500000, fixed_allowance: 1000000, meal_transport_daily: 40000, ptkp: 'TK/0', annual_leave_balance: 12, phone: admin_wa || '', bank_account: '', bpjs_kes_active: true, bpjs_tk_active: true, status: 'Aktif' },
+          ],
+          hris_attendance: [],
+          hris_leaves: [],
+          hris_payrolls: [],
+        };
+      } else if (app_type === 'eoffice') {
+        const cleanCode = String(name || 'EO').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3) || 'EO';
+        appData = {
+          eoffice_config: {
+            org_code: cleanCode,
+            city: 'Jakarta',
+            signer_name: 'Pimpinan / Direktur',
+            signer_title: 'Direktur Utama',
+            signer_nip: '',
+            letterhead_sub: 'Tata Usaha, Persuratan Dinas & Arsip Digital',
+            units: ['Direksi / Pimpinan', 'Sekretariat & Tata Usaha', 'Divisi Keuangan', 'Divisi HRD & Umum', 'Divisi Operasional', 'Divisi Pemasaran'],
+          },
+          eoffice_classifications: [
+            { code: '000', name: 'Umum & Kesekretariatan', retention_years: 2 },
+            { code: '100', name: 'Legalitas, Akta & Perizinan', retention_years: 10 },
+            { code: '200', name: 'SDM & Kepegawaian', retention_years: 5 },
+            { code: '300', name: 'Keuangan, Pajak & Audit', retention_years: 10 },
+            { code: '400', name: 'Operasional, Proyek & Pengadaan', retention_years: 5 },
+            { code: '500', name: 'Perjanjian, MoU & Kerja Sama', retention_years: 5 },
+          ],
+          eoffice_incoming: [],
+          eoffice_outgoing: [],
+          eoffice_dispositions: [],
+          eoffice_archives: [],
+          eoffice_minutes: [],
+          eoffice_memos: [],
         };
       } else {
         appData = {

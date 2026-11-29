@@ -1,6 +1,6 @@
 -- ============================================================================
 -- mdigi.my.id — Platform Multi-Tenant Database Schema (MySQL 8.0+ / MariaDB 10.4+)
--- Mencakup: SuperAdmin, Multi-Tenant (16 Modul Aplikasi), Affiliate & Lisensi White-Label
+-- Mencakup: SuperAdmin, Multi-Tenant (18 Modul Aplikasi), Affiliate & Lisensi White-Label
 -- Siap di-import langsung melalui phpMyAdmin di Hosting cPanel atau MySQL CLI
 -- Charset: utf8mb4_unicode_ci | Engine: InnoDB
 -- ============================================================================
@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS `tenants` (
   `app_type` ENUM(
     'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-    'rental', 'tokoonline', 'undangan'
+    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'
   ) NOT NULL,
   `plan` VARCHAR(80) NOT NULL DEFAULT 'Langganan Penuh',
   `price_monthly` INT UNSIGNED NOT NULL DEFAULT 29000,
@@ -158,7 +158,7 @@ CREATE TABLE IF NOT EXISTS `affiliate_commissions` (
   `app_type` ENUM(
     'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-    'rental', 'tokoonline', 'undangan'
+    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'
   ) NOT NULL,
   `event_type` VARCHAR(120) NOT NULL,
   `commission_type` ENUM('percent', 'flat') NOT NULL DEFAULT 'percent',
@@ -266,7 +266,7 @@ CREATE TABLE IF NOT EXISTS `standalone_licenses` (
   `app_type` ENUM(
     'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-    'rental', 'tokoonline', 'undangan'
+    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'
   ) NOT NULL,
   `domain` VARCHAR(180) NOT NULL,
   `buyer_name` VARCHAR(180) NOT NULL,
@@ -1655,7 +1655,336 @@ CREATE TABLE IF NOT EXISTS `undangan_wishes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- 21. DATA AWAL PLATFORM (16 APLIKASI AKTIF, TANPA KATA SANDI HARDCODED)
+-- 21. MODUL: HRIS, ABSENSI GPS & PAYROLL UMKM (MULTI-TENANT)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `hris_config` (
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `office_name` VARCHAR(180) NOT NULL DEFAULT 'Kantor Pusat',
+  `office_lat` DECIMAL(10,7) NOT NULL DEFAULT -6.2088000,
+  `office_lng` DECIMAL(10,7) NOT NULL DEFAULT 106.8456000,
+  `geofence_radius_m` INT UNSIGNED NOT NULL DEFAULT 150,
+  `work_days_per_month` TINYINT UNSIGNED NOT NULL DEFAULT 22,
+  `late_tolerance_min` SMALLINT UNSIGNED NOT NULL DEFAULT 10,
+  `late_penalty_per_min` INT UNSIGNED NOT NULL DEFAULT 1000,
+  `overtime_mode` ENUM('pp35', 'flat') NOT NULL DEFAULT 'pp35',
+  `overtime_flat_rate` INT UNSIGNED NOT NULL DEFAULT 35000,
+  `bpjs_kes_enabled` TINYINT(1) NOT NULL DEFAULT 1,
+  `bpjs_tk_enabled` TINYINT(1) NOT NULL DEFAULT 1,
+  `pph21_enabled` TINYINT(1) NOT NULL DEFAULT 1,
+  `default_annual_leave` TINYINT UNSIGNED NOT NULL DEFAULT 12,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`tenant_id`),
+  CONSTRAINT `fk_hris_cfg_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hris_shifts` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `name` VARCHAR(120) NOT NULL,
+  `start_time` VARCHAR(10) NOT NULL DEFAULT '08:00',
+  `end_time` VARCHAR(10) NOT NULL DEFAULT '17:00',
+  `break_min` SMALLINT UNSIGNED NOT NULL DEFAULT 60,
+  PRIMARY KEY (`id`),
+  KEY `idx_hris_shift_tenant` (`tenant_id`),
+  CONSTRAINT `fk_hris_shift_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hris_employees` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `nik` VARCHAR(40) NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `position` VARCHAR(120) NOT NULL,
+  `division` VARCHAR(100) NOT NULL DEFAULT 'Umum',
+  `contract_type` ENUM('PKWTT', 'PKWT', 'Magang', 'Freelance') NOT NULL DEFAULT 'PKWTT',
+  `join_date` DATE NULL,
+  `contract_end` DATE NULL,
+  `shift_id` VARCHAR(64) NULL,
+  `base_salary` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `fixed_allowance` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `meal_transport_daily` INT UNSIGNED NOT NULL DEFAULT 0,
+  `ptkp` VARCHAR(10) NOT NULL DEFAULT 'TK/0',
+  `annual_leave_balance` SMALLINT UNSIGNED NOT NULL DEFAULT 12,
+  `phone` VARCHAR(30) NULL,
+  `bank_account` VARCHAR(150) NULL,
+  `bpjs_kes_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `bpjs_tk_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `status` ENUM('Aktif', 'Nonaktif') NOT NULL DEFAULT 'Aktif',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_hris_emp_nik` (`tenant_id`, `nik`),
+  KEY `idx_hris_emp_div` (`tenant_id`, `division`, `status`),
+  CONSTRAINT `fk_hris_emp_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hris_attendance` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `employee_id` VARCHAR(64) NOT NULL,
+  `employee_name` VARCHAR(150) NOT NULL,
+  `att_date` DATE NOT NULL,
+  `clock_in` VARCHAR(10) NULL,
+  `clock_out` VARCHAR(10) NULL,
+  `work_mode` ENUM('WFO', 'WFH', 'Dinas Luar') NOT NULL DEFAULT 'WFO',
+  `lat` DECIMAL(10,7) NULL,
+  `lng` DECIMAL(10,7) NULL,
+  `distance_m` INT UNSIGNED NULL,
+  `geofence_ok` TINYINT(1) NOT NULL DEFAULT 1,
+  `late_minutes` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  `selfie_url` MEDIUMTEXT NULL,
+  `note` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_hris_att_date` (`tenant_id`, `att_date`, `employee_id`),
+  CONSTRAINT `fk_hris_att_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_hris_att_emp`
+    FOREIGN KEY (`employee_id`) REFERENCES `hris_employees` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hris_leaves` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `employee_id` VARCHAR(64) NOT NULL,
+  `employee_name` VARCHAR(150) NOT NULL,
+  `kind` ENUM('Cuti Tahunan', 'Sakit', 'Izin Khusus', 'Izin Unpaid', 'Lembur') NOT NULL DEFAULT 'Cuti Tahunan',
+  `start_date` DATE NOT NULL,
+  `end_date` DATE NOT NULL,
+  `days` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  `overtime_hours` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `overtime_multiplier` DECIMAL(4,2) NOT NULL DEFAULT 1.50,
+  `reason` TEXT NULL,
+  `status` ENUM('Menunggu', 'Disetujui', 'Ditolak') NOT NULL DEFAULT 'Menunggu',
+  `reviewed_at` DATE NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_hris_lv_status` (`tenant_id`, `status`, `start_date`),
+  CONSTRAINT `fk_hris_lv_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_hris_lv_emp`
+    FOREIGN KEY (`employee_id`) REFERENCES `hris_employees` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hris_payrolls` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `period` CHAR(7) NOT NULL,
+  `employee_id` VARCHAR(64) NOT NULL,
+  `employee_name` VARCHAR(150) NOT NULL,
+  `employee_nik` VARCHAR(40) NOT NULL,
+  `position` VARCHAR(120) NULL,
+  `division` VARCHAR(100) NULL,
+  `base_salary` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `fixed_allowance` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `daily_allowance_total` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `overtime_hours` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `overtime_pay` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `bonus` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `gross_income` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `bpjs_kes_emp` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `bpjs_tk_emp` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `pph21` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `late_deduction` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `unpaid_leave_deduction` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `kasbon` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `other_deduction` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `total_deductions` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `take_home_pay` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `status` ENUM('Draft', 'Dibayar') NOT NULL DEFAULT 'Draft',
+  `paid_at` DATE NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_hris_pay_period_emp` (`tenant_id`, `period`, `employee_id`),
+  CONSTRAINT `fk_hris_pay_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_hris_pay_emp`
+    FOREIGN KEY (`employee_id`) REFERENCES `hris_employees` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 22. MODUL: E-OFFICE, PERSURATAN & ARSIP DIGITAL (MULTI-TENANT)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `eoffice_config` (
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `org_code` VARCHAR(30) NOT NULL DEFAULT 'SKN',
+  `city` VARCHAR(100) NOT NULL DEFAULT 'Jakarta',
+  `signer_name` VARCHAR(150) NOT NULL DEFAULT 'Direktur Utama',
+  `signer_title` VARCHAR(150) NOT NULL DEFAULT 'Direktur Utama',
+  `signer_nip` VARCHAR(60) NULL,
+  `letterhead_sub` VARCHAR(255) NULL,
+  `units_json` JSON NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`tenant_id`),
+  CONSTRAINT `fk_eo_cfg_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `eoffice_classifications` (
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `code` VARCHAR(20) NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `retention_years` TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  PRIMARY KEY (`tenant_id`, `code`),
+  CONSTRAINT `fk_eo_cls_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `eoffice_incoming` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `agenda_no` VARCHAR(60) NOT NULL,
+  `letter_no` VARCHAR(120) NOT NULL,
+  `letter_date` DATE NOT NULL,
+  `received_date` DATE NOT NULL,
+  `sender` VARCHAR(180) NOT NULL,
+  `subject` VARCHAR(255) NOT NULL,
+  `classification` VARCHAR(20) NOT NULL DEFAULT '000',
+  `priority` ENUM('Biasa', 'Penting', 'Segera', 'Sangat Segera', 'Rahasia') NOT NULL DEFAULT 'Biasa',
+  `summary` TEXT NULL,
+  `attachment_url` TEXT NULL,
+  `attachment_image` MEDIUMTEXT NULL,
+  `status` ENUM('Baru', 'Didisposisikan', 'Diproses', 'Selesai') NOT NULL DEFAULT 'Baru',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_eo_in_agenda` (`tenant_id`, `agenda_no`),
+  KEY `idx_eo_in_status` (`tenant_id`, `status`, `received_date`),
+  CONSTRAINT `fk_eo_in_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `eoffice_outgoing` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `letter_no` VARCHAR(120) NOT NULL,
+  `letter_date` DATE NOT NULL,
+  `recipient` VARCHAR(180) NOT NULL,
+  `recipient_org` VARCHAR(180) NULL,
+  `subject` VARCHAR(255) NOT NULL,
+  `classification` VARCHAR(20) NOT NULL DEFAULT '000',
+  `priority` ENUM('Biasa', 'Penting', 'Segera', 'Rahasia') NOT NULL DEFAULT 'Biasa',
+  `attachment_note` VARCHAR(120) NULL,
+  `cc_list` VARCHAR(255) NULL,
+  `body` MEDIUMTEXT NOT NULL,
+  `signer_name` VARCHAR(150) NOT NULL,
+  `signer_title` VARCHAR(150) NOT NULL,
+  `status` ENUM('Draft', 'Menunggu TTE', 'Disetujui & Terbit', 'Ditolak') NOT NULL DEFAULT 'Draft',
+  `verify_code` VARCHAR(40) NULL,
+  `signed_at` DATE NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_eo_out_no` (`tenant_id`, `letter_no`),
+  KEY `idx_eo_out_status` (`tenant_id`, `status`, `letter_date`),
+  CONSTRAINT `fk_eo_out_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `eoffice_dispositions` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `incoming_id` VARCHAR(64) NOT NULL,
+  `agenda_no` VARCHAR(60) NOT NULL,
+  `letter_subject` VARCHAR(255) NOT NULL,
+  `from_role` VARCHAR(120) NOT NULL,
+  `to_unit` VARCHAR(120) NOT NULL,
+  `to_person` VARCHAR(150) NULL,
+  `to_wa` VARCHAR(30) NULL,
+  `instruction` VARCHAR(120) NOT NULL,
+  `urgency` ENUM('Biasa', 'Segera', 'Sangat Segera') NOT NULL DEFAULT 'Biasa',
+  `deadline` DATE NOT NULL,
+  `note` TEXT NULL,
+  `status` ENUM('Menunggu', 'Diproses', 'Selesai') NOT NULL DEFAULT 'Menunggu',
+  `followup_note` TEXT NULL,
+  `completed_at` DATE NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_eo_disp_status` (`tenant_id`, `status`, `deadline`),
+  CONSTRAINT `fk_eo_disp_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_eo_disp_in`
+    FOREIGN KEY (`incoming_id`) REFERENCES `eoffice_incoming` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `eoffice_archives` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `doc_no` VARCHAR(120) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `classification` VARCHAR(20) NOT NULL DEFAULT '000',
+  `doc_date` DATE NOT NULL,
+  `retention_until` DATE NOT NULL,
+  `physical_location` VARCHAR(180) NULL,
+  `access_level` ENUM('Umum', 'Terbatas', 'Rahasia') NOT NULL DEFAULT 'Umum',
+  `file_url` TEXT NULL,
+  `notes` TEXT NULL,
+  `status` ENUM('Aktif', 'Inaktif', 'Musnah') NOT NULL DEFAULT 'Aktif',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_eo_arc_class` (`tenant_id`, `classification`, `retention_until`),
+  CONSTRAINT `fk_eo_arc_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `eoffice_minutes` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `meeting_date` DATE NOT NULL,
+  `meeting_time` VARCHAR(60) NULL,
+  `location` VARCHAR(180) NULL,
+  `chair` VARCHAR(150) NULL,
+  `attendees` TEXT NULL,
+  `decisions` MEDIUMTEXT NULL,
+  `action_items_json` JSON NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_eo_mom_date` (`tenant_id`, `meeting_date`),
+  CONSTRAINT `fk_eo_mom_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `eoffice_memos` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `memo_no` VARCHAR(60) NOT NULL,
+  `memo_date` DATE NOT NULL,
+  `author` VARCHAR(150) NOT NULL,
+  `target_unit` VARCHAR(150) NOT NULL,
+  `priority` ENUM('Biasa', 'Penting', 'Segera') NOT NULL DEFAULT 'Biasa',
+  `title` VARCHAR(255) NOT NULL,
+  `content` MEDIUMTEXT NOT NULL,
+  `read_count` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_eo_memo_no` (`tenant_id`, `memo_no`),
+  CONSTRAINT `fk_eo_memo_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 23. DATA AWAL PLATFORM (18 APLIKASI AKTIF, TANPA KATA SANDI HARDCODED)
 -- ============================================================================
 
 INSERT INTO `platform_settings` (
@@ -1669,13 +1998,15 @@ INSERT INTO `platform_settings` (
     'sekolah', TRUE, 'percetakan', TRUE, 'toko', TRUE, 'laundry', TRUE,
     'apotek', TRUE, 'klinik', TRUE, 'bengkel', TRUE, 'bimbel', TRUE,
     'pesantren', TRUE, 'paud', TRUE, 'cucimobil', TRUE, 'barbershop', TRUE,
-    'servishp', TRUE, 'rental', TRUE, 'tokoonline', TRUE, 'undangan', TRUE
+    'servishp', TRUE, 'rental', TRUE, 'tokoonline', TRUE, 'undangan', TRUE,
+    'hris', TRUE, 'eoffice', TRUE
   ),
   JSON_OBJECT(
     'sekolah', 199000, 'percetakan', 199000, 'toko', 199000, 'laundry', 199000,
     'apotek', 199000, 'klinik', 199000, 'bengkel', 199000, 'bimbel', 199000,
     'pesantren', 199000, 'paud', 199000, 'cucimobil', 199000, 'barbershop', 199000,
-    'servishp', 199000, 'rental', 199000, 'tokoonline', 199000, 'undangan', 199000
+    'servishp', 199000, 'rental', 199000, 'tokoonline', 199000, 'undangan', 199000,
+    'hris', 199000, 'eoffice', 199000
   ),
   0
 ) ON DUPLICATE KEY UPDATE

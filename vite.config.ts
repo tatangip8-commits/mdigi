@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM',
           short_name: 'mdigi.my.id',
           description:
-            '16 aplikasi kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
+            '18 aplikasi E-Office Persuratan & Arsip, HRIS Payroll, kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
           theme_color: '#059669',
           background_color: '#f8fafc',
           display: 'standalone',
@@ -239,6 +239,8 @@ export default defineConfig(() => {
             'app-rental.js',
             'app-tokoonline.js',
             'app-undangan.js',
+            'app-hris.js',
+            'app-eoffice.js',
             'app-whitelabel.js',
             'main.js',
           ];
@@ -303,6 +305,8 @@ export default defineConfig(() => {
             'app-rental.js',
             'app-tokoonline.js',
             'app-undangan.js',
+            'app-hris.js',
+            'app-eoffice.js',
             'app-whitelabel.js',
             'main.js',
           ];
