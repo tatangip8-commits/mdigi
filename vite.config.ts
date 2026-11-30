@@ -18,6 +18,7 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'sw-push-handler.js',
         ],
         manifest: {
           id: '/',
@@ -53,6 +54,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          importScripts: ['/sw-push-handler.js'],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
@@ -223,6 +225,7 @@ export default defineConfig(() => {
           const scriptOrder = [
             'config.js',
             'app-enterprise.js',
+            'app-notifications.js',
             'app-sekolah.js',
             'app-percetakan.js',
             'app-toko.js',
@@ -289,6 +292,7 @@ export default defineConfig(() => {
           const scriptOrder = [
             'config.js',
             'app-enterprise.js',
+            'app-notifications.js',
             'app-sekolah.js',
             'app-percetakan.js',
             'app-toko.js',

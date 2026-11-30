@@ -117,6 +117,23 @@ CREATE TABLE IF NOT EXISTS `app_cashflows` (
   KEY `idx_app_cf_type` (`type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `app_push_subscriptions` (
+  `id` VARCHAR(64) NOT NULL,
+  `user_id` VARCHAR(64) NULL,
+  `role` VARCHAR(40) NULL,
+  `endpoint` VARCHAR(512) NOT NULL,
+  `p256dh` VARCHAR(255) NOT NULL,
+  `auth_key` VARCHAR(128) NOT NULL,
+  `user_agent` VARCHAR(255) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_app_push_endpoint` (`endpoint`(255)),
+  KEY `idx_app_push_user` (`user_id`),
+  KEY `idx_app_push_active` (`is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================================
 -- 2. MODUL 1: SEKOLAH (SINGLE-TENANT)
 -- ============================================================================

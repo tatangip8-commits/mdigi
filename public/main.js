@@ -1605,6 +1605,21 @@
               })
               .catch(() => {});
           });
+
+          // Handle click on native PWA / Web Push notification to jump to the target operational tab
+          navigator.serviceWorker.addEventListener('message', (event) => {
+            try {
+              const data = event && event.data;
+              if (!data || data.type !== 'MDIGI_NOTIF_CLICK') return;
+              if (STATE.mode === 'tenant' && data.tab) {
+                if (!data.tenantId || !STATE.tenantId || STATE.tenantId === data.tenantId) {
+                  STATE.activeTab = String(data.tab);
+                  STATE.mobileNavOpen = false;
+                  renderAll();
+                }
+              }
+            } catch (e) {}
+          });
         }
       } catch (e) {}
     }
@@ -2274,6 +2289,255 @@
   /* ========================================================================
      2. BAGIAN A — LANDING PAGE PENAWARAN mdigi.my.id (TEMA TERANG BERSIH)
      ======================================================================== */
+  function openLegalModal(initialTab) {
+    const platform = API.getPlatformConfig();
+    const brandName = platform.brand_name || 'mdigi.my.id';
+    const ownerName = platform.owner_name || BUKAS_CONFIG.ownerName;
+    const ownerWa = platform.owner_wa || BUKAS_CONFIG.ownerWa;
+    const ownerEmail = platform.owner_email || 'halo@mdigi.my.id';
+    let activeTab = ['terms', 'privacy', 'abuse'].includes(initialTab) ? initialTab : 'terms';
+
+    const closeLegalOverlay = () => {
+      const existing = document.getElementById('mdigi-legal-overlay');
+      if (existing) existing.remove();
+    };
+    closeLegalOverlay();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'mdigi-legal-overlay';
+    overlay.className = 'fixed inset-0 z-[75] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto';
+
+    const renderContent = () => {
+      const termsHtml = `
+        <div class="space-y-4 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-amber-950">
+            <p class="font-bold">Pemberitahuan Mengikat secara Hukum</p>
+            <p class="mt-1">Dengan mendaftar, mengakses, berlangganan, atau membeli lisensi aplikasi di <strong>${escapeHtml(brandName)}</strong>, Anda ("Pengguna") menyatakan telah membaca, memahami, dan menyetujui untuk terikat secara sah pada seluruh Syarat &amp; Ketentuan ini berdasarkan hukum Negara Kesatuan Republik Indonesia (Pasal 1320 &amp; 1338 KUHPerdata serta UU ITE).</p>
+          </div>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 1 — Kedudukan Pengelola Platform (Safe Harbor)</h4>
+            <p><strong>${escapeHtml(brandName)}</strong> ("Pengelola") bertindak semata-mata sebagai <strong>penyedia perangkat lunak dan infrastruktur teknologi informasi</strong> (baik layanan Cloud SaaS maupun paket Standalone White-Label). Pengelola <strong>BUKAN</strong> pihak dalam transaksi jual-beli, pembayaran, pelayanan kesehatan, kegiatan pendidikan, hubungan ketenagakerjaan, penerbitan surat resmi, maupun perikatan hukum apa pun antara Pengguna dengan pelanggan, siswa, santri, pasien, tamu, karyawan, atau pihak ketiga lainnya.</p>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 2 — Dasar Hukum Republik Indonesia</h4>
+            <p>Syarat &amp; Ketentuan ini tunduk dan ditafsirkan berdasarkan peraturan perundang-undangan yang berlaku di Republik Indonesia, antara lain:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>UU No. 11 Tahun 2008 jo. UU No. 19 Tahun 2016 jo. UU No. 1 Tahun 2024 tentang Informasi dan Transaksi Elektronik (UU ITE);</li>
+              <li>UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP);</li>
+              <li>UU No. 28 Tahun 2014 tentang Hak Cipta;</li>
+              <li>PP No. 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik (PP PSTE);</li>
+              <li>Kitab Undang-Undang Hukum Perdata (KUHPerdata) dan Kitab Undang-Undang Hukum Pidana (KUHP).</li>
+            </ul>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 3 — Larangan Penyalahgunaan &amp; Aktivitas Melanggar Hukum</h4>
+            <p>Pengguna <strong>DILARANG KERAS</strong> menggunakan aplikasi, subdomain, etalase publik, undangan digital, pesan WhatsApp, notifikasi Web Push, QRIS, maupun fitur dokumen/surat untuk:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>Penipuan &amp; Phishing:</strong> Menyebarkan informasi menyesatkan, situs/undangan tiruan, tautan phishing, file berbahaya/APK ilegal, penipuan jual-beli, investasi bodong, atau penggalangan dana ilegal (Pasal 28 ayat (1) UU ITE &amp; KUHP);</li>
+              <li><strong>Barang &amp; Usaha Terlarang:</strong> Perjudian online, pencucian uang (TPPU), pinjaman online ilegal, penjualan narkotika, obat keras/terlarang tanpa izin edar BPOM &amp; kewenangan farmasi, senjata ilegal, konten pornografi, SARA, atau ujaran kebencian;</li>
+              <li><strong>Pemalsuan Dokumen &amp; Identitas:</strong> Memalsukan surat dinas instansi pemerintah/swasta, memalsukan kop surat, nomor surat, tanda tangan pejabat/TTE QR, slip gaji, atau kwitansi resmi tanpa kewenangan sah;</li>
+              <li><strong>Spam &amp; Gangguan Sistem:</strong> Mengirim pesan spam massal via WhatsApp/Web Push tanpa persetujuan penerima, meretas, menyuntikkan skrip berbahaya (XSS/SQLi), atau mengganggu stabilitas server.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 4 — Pembatasan Tanggung Jawab QRIS, Medis, HRIS &amp; E-Office</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>Pembayaran QRIS 0%:</strong> ${escapeHtml(brandName)} bukan Penyelenggara Jasa Pembayaran (PJP) dan tidak pernah menampung atau memotong dana pelanggan Pengguna. String QRIS diinput sendiri oleh Pengguna dari rekening miliknya; segala sengketa transaksi, kesalahan nominal, atau dugaan penipuan pembayaran sepenuhnya menjadi tanggung jawab Pengguna.</li>
+              <li><strong>Klinik, Bidan &amp; Apotek:</strong> Fitur rekam medis ringan, resep, dan stok obat hanyalah alat bantu pencatatan administratif. Kebenaran diagnosa, tindakan medis, perizinan praktik (SIP/SIPA/SIA), dan kepatuhan regulasi Kemenkes/BPOM merupakan tanggung jawab mutlak pemilik fasilitas &amp; tenaga kesehatan.</li>
+              <li><strong>HRIS, Payroll &amp; E-Office:</strong> Perhitungan BPJS/PPh 21 TER dan fitur TTE QR internal bersifat alat bantu operasional. Pelaporan pajak resmi ke DJP, kepatuhan hukum ketenagakerjaan, serta penggunaan sertifikat elektronik tersertifikasi (PSrE/BSrE) apabila diwajibkan undang-undang tetap menjadi kewajiban masing-masing perusahaan/instansi.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 5 — Tanggung Jawab Penuh Pengguna &amp; Indemnifikasi</h4>
+            <p>Segala konsekuensi hukum—baik <strong>perdata, pidana, maupun sanksi administratif</strong>—yang timbul akibat konten, data, transaksi, dokumen, atau penyalahgunaan aplikasi adalah <strong>tanggung jawab penuh dan tunggal Pengguna</strong>. Pengguna dengan ini <strong>membebaskan, melindungi, dan mengganti rugi (indemnify &amp; hold harmless)</strong> Pengelola, pemilik, pengembang, serta mitra ${escapeHtml(brandName)} dari segala tuntutan, gugatan, somasi, laporan kepolisian, denda, atau kerugian pihak ketiga mana pun.</p>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 6 — Hak Pemblokiran Sepihak &amp; Kerja Sama Penegak Hukum</h4>
+            <p>Pengelola berhak <strong>sewaktu-waktu tanpa pemberitahuan sebelumnya dan tanpa kewajiban pengembalian dana (no refund)</strong> untuk menangguhkan, mengunci, mencabut lisensi, atau menghapus permanen akun/subdomain/konten yang terindikasi melanggar hukum atau merugikan masyarakat. Pengelola berhak penuh bekerja sama serta menyerahkan data pendaftaran dan log aktivitas kepada aparat penegak hukum Republik Indonesia (Kepolisian RI, Kejaksaan, Pengadilan, Kementerian Komdigi, OJK, PPATK) berdasarkan permintaan/ketentuan hukum yang sah.</p>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 7 — Hak Cipta &amp; Ketentuan Khusus Lisensi White-Label</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>Seluruh kode sumber, desain, dan sistem lisensi dilindungi <strong>UU No. 28 Tahun 2014 tentang Hak Cipta</strong>.</li>
+              <li>Lisensi <strong>Standalone White-Label</strong> hanya berlaku untuk <strong>1 (satu) domain terikat</strong> sesuai sertifikat lisensi. Pembeli dilarang keras menggandakan ke domain lain tanpa izin, membajak/menghapus proteksi lisensi, melakukan <em>reverse engineering</em>, atau menjual kembali paket kode sumber kepada pihak ketiga.</li>
+              <li>Pembeli White-Label yang mengoperasikan aplikasi di hosting dan domain miliknya sendiri bertindak secara <strong>100% mandiri</strong> sebagai Penyelenggara Sistem Elektronik dan Pengendali Data atas seluruh isi dan penggunaan situsnya, sehingga Pengelola terbebas sepenuhnya dari segala tanggung jawab atas operasional situs mandiri tersebut.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 8 — Pembayaran, Non-Refund, Affiliate &amp; Penyelesaian Sengketa</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>Pembayaran langganan maupun pembelian lisensi White-Label bersifat <strong>final dan tidak dapat dikembalikan (non-refundable)</strong> karena fasilitas Demo Penuh telah disediakan gratis untuk diuji sebelum pembelian.</li>
+              <li>Mitra Affiliate dilarang melakukan promosi menyesatkan, klaim palsu, spam, atau mencemarkan nama baik; pelanggaran berakibat pembatalan komisi dan pencabutan status mitra.</li>
+              <li>Layanan disediakan sebagaimana adanya (<em>"as is"</em>). Pengelola dibebaskan dari tanggung jawab akibat keadaan kahar (<em>force majeure</em>), gangguan jaringan/WhatsApp/pihak ketiga, maupun kehilangan data karena kelalaian Pengguna tidak melakukan cadangan (Backup JSON/SQL).</li>
+              <li>Sengketa diselesaikan terlebih dahulu secara musyawarah mufakat dalam 30 hari kalender; apabila tidak tercapai, diselesaikan menurut hukum Republik Indonesia melalui Pengadilan Negeri sesuai domisili hukum Pengelola.</li>
+            </ul>
+          </section>
+        </div>
+      `;
+
+      const privacyHtml = `
+        <div class="space-y-4 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-slate-800">
+            <p class="font-bold">Kepatuhan UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</p>
+            <p class="mt-1">Kebijakan ini menjelaskan pembagian peran Pengendali Data dan Pemroses Data guna melindungi privasi sekaligus memperjelas batas tanggung jawab hukum antara Pengelola dan Pengguna.</p>
+          </div>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">1. Pengguna sebagai Pengendali Data Pribadi</h4>
+            <p>Untuk seluruh data pelanggan, siswa, santri, pasien, tamu undangan, karyawan (termasuk NIK, GPS absensi, swafoto, dan slip gaji), maupun surat/arsip yang dimasukkan ke dalam aplikasi, <strong>Pengguna (Tenant / Pembeli White-Label) adalah Pengendali Data Pribadi</strong> yang sah menurut UU PDP. Pengguna wajib memastikan telah memperoleh persetujuan sah dari subjek data terkait sebelum mengumpulkan dan mengolah data tersebut.</p>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">2. Data yang Diproses untuk Operasional</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>Data Pendaftaran Akun/Lisensi:</strong> Nama usaha/instansi, nama PIC, nomor WhatsApp aktif, domain/subdomain, dan riwayat pembayaran langganan/lisensi.</li>
+              <li><strong>Notifikasi PWA &amp; Web Push:</strong> Apabila Pengguna mengaktifkan notifikasi perangkat, browser menyimpan izin lokal dan (jika server Web Push dikonfigurasi) token langganan push endpoint untuk mengirim pemberitahuan operasional. Pengguna dapat menonaktifkannya kapan saja dari Pusat Notifikasi atau pengaturan browser.</li>
+              <li><strong>Penyimpanan Lokal &amp; Offline Cache:</strong> Fitur offline PWA menyimpan salinan cache aman di perangkat Pengguna agar laporan keuangan tetap dapat diakses saat sinyal terputus.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">3. Kewajiban Keamanan Akun &amp; Backup Mandiri</h4>
+            <p>Pengguna bertanggung jawab penuh menjaga kerahasiaan username, kata sandi (PBKDF2-SHA256), kunci lisensi, serta pembatasan hak akses staf (Multi-Role RBAC). Pengguna wajib mengunduh cadangan data berkala (Backup JSON / SQL). Pengelola tidak bertanggung jawab atas kebocoran atau kehilangan data akibat perangkat tidak aman, sandi lemah/dibagikan, atau penghapusan data browser oleh Pengguna.</p>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">4. Pengungkapan Data atas Perintah Hukum</h4>
+            <p>Pengelola tidak menjual data Pengguna kepada pihak ketiga. Namun, Pengelola berhak mengungkapkan data identitas pendaftar dan catatan transaksi/lisensi apabila diwajibkan oleh perintah hukum, penetapan pengadilan, atau permintaan resmi aparat penegak hukum Republik Indonesia dalam penanganan dugaan tindak pidana atau penyalahgunaan sistem.</p>
+          </section>
+        </div>
+      `;
+
+      const abuseHtml = `
+        <div class="space-y-4 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 text-rose-950 space-y-1.5">
+            <p class="font-bold">Mekanisme Notice &amp; Takedown (Pelaporan Penyalahgunaan)</p>
+            <p>Sesuai prinsip tata kelola Sistem Elektronik (PP No. 71 Tahun 2019 &amp; UU ITE), <strong>${escapeHtml(brandName)}</strong> menindak tegas setiap akun atau subdomain yang disalahgunakan untuk penipuan, phishing, pemalsuan surat/identitas, transaksi ilegal, maupun pelanggaran hak cipta.</p>
+          </div>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Cara Melaporkan Pelanggaran</h4>
+            <p>Jika Anda menemukan subdomain di <span class="font-mono font-semibold">*.mdigi.my.id</span> yang diduga melanggar hukum atau merugikan pihak lain, harap kirimkan laporan tertulis dilengkapi:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>Alamat URL / subdomain yang dilaporkan;</li>
+              <li>Kronologi singkat dan jenis pelanggaran (penipuan, phishing, konten ilegal, pemalsuan dokumen, dsb.);</li>
+              <li>Bukti pendukung (tangkapan layar, bukti transfer, atau nomor laporan polisi jika ada);</li>
+              <li>Identitas dan kontak pelapor yang dapat diverifikasi.</li>
+            </ul>
+          </section>
+
+          <section class="space-y-1.5">
+            <h4 class="font-display font-bold text-sm text-slate-900">Tindakan Cepat Pengelola</h4>
+            <p>Setelah menerima laporan dengan bukti yang cukup, Pengelola akan melakukan verifikasi dan berhak segera <strong>membekukan/menghapus akses subdomain</strong> terkait serta mendokumentasikan data pelanggar untuk keperluan tindak lanjut aparat penegak hukum.</p>
+            <p class="text-slate-500">Kontak Resmi Pengaduan: Email <span class="font-mono text-slate-800">${escapeHtml(ownerEmail)}</span> atau WhatsApp Admin <span class="font-mono text-slate-800">+${escapeHtml(ownerWa)}</span>.</p>
+          </section>
+
+          <div class="pt-1">
+            <button type="button" id="legal-report-abuse-wa-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold hover:bg-rose-700 transition-colors">
+              <i data-lucide="flag" class="w-4 h-4"></i>
+              Laporkan Penyalahgunaan via WhatsApp
+            </button>
+          </div>
+        </div>
+      `;
+
+      overlay.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden my-auto flex flex-col max-h-[88vh]">
+          <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-3 shrink-0">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Perlindungan Hukum · Hukum Republik Indonesia</div>
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">Syarat &amp; Ketentuan Layanan ${escapeHtml(brandName)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Berlaku untuk seluruh Pengguna SaaS, Pembeli Lisensi White-Label &amp; Mitra Affiliate · Pembaruan 2026</p>
+            </div>
+            <button type="button" id="legal-overlay-close-x" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0" aria-label="Tutup">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="px-5 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto shrink-0">
+            ${[
+              { id: 'terms', label: 'Syarat & Ketentuan (8 Pasal)' },
+              { id: 'privacy', label: 'Kebijakan Privasi (UU PDP)' },
+              { id: 'abuse', label: 'Laporkan Penyalahgunaan' },
+            ]
+              .map(
+                (t) => `
+              <button type="button" data-legal-tab="${t.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                activeTab === t.id
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
+              }">${t.label}</button>`
+              )
+              .join('')}
+          </div>
+
+          <div class="p-5 sm:p-6 overflow-y-auto flex-1">
+            ${activeTab === 'terms' ? termsHtml : activeTab === 'privacy' ? privacyHtml : abuseHtml}
+          </div>
+
+          <div class="px-5 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <span class="text-[11px] text-slate-500">Pengelola: ${escapeHtml(ownerName)} · ${escapeHtml(brandName)}</span>
+            <button type="button" id="legal-overlay-close-btn" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
+              Saya Mengerti &amp; Tutup
+            </button>
+          </div>
+        </div>
+      `;
+
+      overlay.querySelectorAll('[data-legal-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.getAttribute('data-legal-tab') || 'terms';
+          renderContent();
+        });
+      });
+
+      const closeX = overlay.querySelector('#legal-overlay-close-x');
+      if (closeX) closeX.addEventListener('click', closeLegalOverlay);
+      const closeBtn = overlay.querySelector('#legal-overlay-close-btn');
+      if (closeBtn) closeBtn.addEventListener('click', closeLegalOverlay);
+
+      const abuseBtn = overlay.querySelector('#legal-report-abuse-wa-btn');
+      if (abuseBtn) {
+        abuseBtn.addEventListener('click', () => {
+          closeLegalOverlay();
+          UI.openWaModal({
+            phone: ownerWa,
+            recipientName: ownerName,
+            title: 'Laporan Penyalahgunaan (Abuse Report) — ' + brandName,
+            message: [
+              `Halo Admin *${brandName}*, saya ingin melaporkan dugaan penyalahgunaan layanan (Notice & Takedown):`,
+              '',
+              '• URL / Subdomain terlapor: ',
+              '• Jenis pelanggaran (Penipuan / Phishing / Pemalsuan / Konten Ilegal): ',
+              '• Kronologi & bukti singkat: ',
+              '• Nama & Kontak Pelapor: ',
+              '',
+              'Mohon segera ditinjau dan ditindaklanjuti. Terima kasih.',
+            ].join('\n'),
+          });
+        });
+      }
+
+      refreshIcons();
+    };
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeLegalOverlay();
+    });
+
+    document.body.appendChild(overlay);
+    renderContent();
+  }
+  window.openMdigiLegalModal = openLegalModal;
+
   function openPlanOrderModal(appType, planObj) {
     const platform = API.getPlatformConfig();
     const monthlyPrice = getAppPrice(appType, platform);
@@ -2332,7 +2596,18 @@
             <input type="text" name="note" placeholder="Misal: ingin aktif hari ini / tanya migrasi data" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           </div>
 
-          <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="order-agree-terms" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+            <span class="text-[11px] text-slate-600 leading-relaxed">
+              Saya menyatakan data di atas benar dan menyetujui
+              <button type="button" data-open-legal="terms" class="font-semibold text-emerald-700 hover:underline">Syarat &amp; Ketentuan</button>
+              serta
+              <button type="button" data-open-legal="privacy" class="font-semibold text-emerald-700 hover:underline">Kebijakan Privasi (UU PDP)</button>,
+              termasuk bertanggung jawab penuh atas penggunaan akun sesuai hukum RI.
+            </span>
+          </label>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
             <button type="button" id="order-pay-qris-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
               <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i>
               Bayar QRIS
@@ -2379,6 +2654,7 @@
         wa ? `• No. WA PIC: ${wa}` : '',
         refCode ? `• Kode Affiliate: *${refCode}*${refAff ? ' (' + refAff.name + ')' : ''}` : '',
         note ? `• Catatan: ${note}` : '',
+        '• Persetujuan: Menyetujui Syarat & Ketentuan Layanan serta Kebijakan Privasi mdigi.my.id',
         '',
         'Mohon dibantu aktivasi subdomain mdigi.my.id. Terima kasih!',
       ]
@@ -2387,9 +2663,25 @@
     };
 
     const form = document.getElementById('landing-order-form');
+    if (form) {
+      form.querySelectorAll('[data-open-legal]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openLegalModal(btn.getAttribute('data-open-legal') || 'terms');
+        });
+      });
+    }
+
     const qrisBtn = document.getElementById('order-pay-qris-btn');
     if (qrisBtn && form) {
       qrisBtn.addEventListener('click', () => {
+        const agreeBox = document.getElementById('order-agree-terms');
+        if (agreeBox && !agreeBox.checked) {
+          UI.toast('Harap centang persetujuan Syarat & Ketentuan terlebih dahulu.', 'warning');
+          agreeBox.focus();
+          return;
+        }
         const fd = new FormData(form);
         const biz = String(fd.get('business_name') || '').trim();
         const wa = String(fd.get('customer_wa') || '').trim();
@@ -2413,6 +2705,11 @@
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        const agreeBox = document.getElementById('order-agree-terms');
+        if (agreeBox && !agreeBox.checked) {
+          UI.toast('Harap centang persetujuan Syarat & Ketentuan terlebih dahulu.', 'warning');
+          return;
+        }
         const fd = new FormData(form);
         const biz = String(fd.get('business_name') || '').trim();
         const wa = String(fd.get('customer_wa') || '').trim();
@@ -2513,6 +2810,15 @@
             </div>
           </div>
 
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="buyout-agree-terms" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+            <span class="text-[11px] text-slate-600 leading-relaxed">
+              Saya menyetujui
+              <button type="button" data-open-legal="terms" class="font-semibold text-emerald-700 hover:underline">Syarat &amp; Ketentuan Lisensi White-Label</button>
+              (1 lisensi = 1 domain, dilarang membajak/menjual ulang kode, serta bertanggung jawab penuh secara hukum atas operasional domain mandiri saya).
+            </span>
+          </label>
+
           <div class="flex items-center justify-end gap-2 pt-1">
             <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
             <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm">
@@ -2540,8 +2846,21 @@
 
     const form = document.getElementById('buyout-order-form');
     if (form) {
+      form.querySelectorAll('[data-open-legal]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openLegalModal(btn.getAttribute('data-open-legal') || 'terms');
+        });
+      });
+
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        const agreeBox = document.getElementById('buyout-agree-terms');
+        if (agreeBox && !agreeBox.checked) {
+          UI.toast('Harap centang persetujuan Syarat & Ketentuan Lisensi terlebih dahulu.', 'warning');
+          return;
+        }
         const fd = new FormData(form);
         const brandName = String(fd.get('brand_name') || '').trim();
         const targetDomain = String(fd.get('target_domain') || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -2562,6 +2881,7 @@
           `• Domain Tujuan: *${targetDomain}*`,
           `• Pemesan: ${buyerName} (${buyerWa})`,
           refCode ? `• Kode Referral: ${refCode}` : '',
+          '• Persetujuan: Menyetujui Syarat & Ketentuan Lisensi White-Label mdigi.my.id (Hukum RI)',
           '',
           'Mohon info pembayaran & penerbitan paket ZIP + kunci lisensi resminya. Terima kasih!',
         ]
@@ -2684,7 +3004,15 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1">Target Promosi (Opsional)</label>
             <input type="text" name="note" placeholder="Misal: Komunitas UMKM / Sekolah Swasta / Grup WA" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           </div>
-          <div class="flex items-center justify-end gap-2 pt-2">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="affiliate-agree-terms" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+            <span class="text-[11px] text-slate-600 leading-relaxed">
+              Saya menyetujui
+              <button type="button" data-open-legal="terms" class="font-semibold text-emerald-700 hover:underline">Syarat &amp; Ketentuan Mitra Affiliate</button>
+              dan berkomitmen melakukan promosi secara jujur, bebas spam, serta sesuai hukum RI.
+            </span>
+          </label>
+          <div class="flex items-center justify-end gap-2 pt-1">
             <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
             <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
               <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -2697,11 +3025,24 @@
 
     const form = document.getElementById('join-affiliate-form');
     if (form) {
+      form.querySelectorAll('[data-open-legal]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openLegalModal(btn.getAttribute('data-open-legal') || 'terms');
+        });
+      });
+
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         if (API.getAffiliateSettings().registration_open === false) {
           UI.toast('Pendaftaran Program Affiliate sedang ditutup.', 'warning');
           UI.closeModal();
+          return;
+        }
+        const agreeBox = document.getElementById('affiliate-agree-terms');
+        if (agreeBox && !agreeBox.checked) {
+          UI.toast('Harap centang persetujuan Syarat & Ketentuan Mitra Affiliate terlebih dahulu.', 'warning');
           return;
         }
         const fd = new FormData(form);
@@ -2717,6 +3058,7 @@
           `• No. WA: ${wa}`,
           `• Rekening Pencairan: ${bank}`,
           note ? `• Rencana Promosi: ${note}` : '',
+          '• Persetujuan: Menyetujui Syarat & Ketentuan Mitra Affiliate mdigi.my.id',
           '',
           'Mohon dibantu pembuatan kode & link referral affiliate saya. Terima kasih!',
         ]
@@ -2747,26 +3089,67 @@
     const isBuyoutMode = STATE.pricingMode === 'buyout';
     const isAnnual = STATE.pricingMode === 'annual' || (STATE.pricingMode !== 'buyout' && STATE.pricingAnnual);
 
+    const rolesList = Array.isArray(meta.roles) ? meta.roles : [];
+    const platformStandards = [
+      { icon: 'smartphone', text: 'Bisa diinstall di HP Android & iPhone (PWA Layar Penuh)' },
+      { icon: 'bell-ring', text: 'Notifikasi aktif otomatis meski aplikasi ditutup (Web Push)' },
+      { icon: 'wifi-off', text: 'Laporan keuangan tetap bisa dibuka offline & auto-sinkron' },
+      { icon: 'qr-code', text: 'QRIS Dinamis 0% potongan & kirim nota/tagihan WA 1-klik' },
+      { icon: 'printer', text: 'Cetak struk Thermal 58mm, dokumen A4/A5 PDF & Mode Gelap' },
+    ];
+
     UI.openModal(`
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden my-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden my-auto">
         <div class="grid grid-cols-1 sm:grid-cols-12">
-          <div class="sm:col-span-5 bg-slate-100 relative min-h-[200px]">
-            <img
-              src="${BUKAS_CONFIG.images[appKey] || BUKAS_CONFIG.images.hero}"
-              alt="${escapeHtml(meta.label)}"
-              referrerpolicy="no-referrer"
-              onerror="this.style.display='none'"
-              class="w-full h-full object-cover"
-            />
+          <div class="sm:col-span-5 bg-slate-50 border-b sm:border-b-0 sm:border-r border-slate-200 flex flex-col">
+            <div class="aspect-[16/10] sm:aspect-[4/3] bg-slate-100 relative overflow-hidden shrink-0">
+              <img
+                src="${BUKAS_CONFIG.images[appKey] || BUKAS_CONFIG.images.hero}"
+                alt="${escapeHtml(meta.label)}"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sudah Termasuk di Semua Paket</div>
+                <ul class="mt-2.5 space-y-2 text-xs text-slate-700">
+                  ${platformStandards
+                    .map(
+                      (st) => `
+                    <li class="flex items-start gap-2">
+                      <i data-lucide="${st.icon}" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                      <span class="leading-snug">${st.text}</span>
+                    </li>`
+                    )
+                    .join('')}
+                </ul>
+              </div>
+              ${
+                rolesList.length > 0
+                  ? `
+                <div class="pt-3 border-t border-slate-200">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Multi-Role &amp; Hak Akses</div>
+                  <div class="mt-1.5 text-xs text-slate-700 font-medium leading-relaxed">
+                    ${rolesList.map((r) => escapeHtml(r.label)).join(' · ')}
+                  </div>
+                </div>
+              `
+                  : ''
+              }
+            </div>
           </div>
-          <div class="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
+
+          <div class="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div>
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <div class="text-xs font-semibold text-slate-500">${escapeHtml(meta.short)} · ${escapeHtml(plan.limit)}</div>
+                  <div class="text-xs font-semibold text-emerald-700">${escapeHtml(meta.short)} · ${escapeHtml(plan.limit)}</div>
                   <h3 class="font-display font-extrabold text-xl text-slate-900 mt-0.5">${escapeHtml(meta.label)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(plan.audience || '')}</p>
                 </div>
-                <button type="button" onclick="UI.closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Tutup">
+                <button type="button" onclick="UI.closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0" aria-label="Tutup">
                   <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -2807,17 +3190,20 @@
                 }
               </div>
 
-              <ul class="mt-3.5 space-y-2 text-xs sm:text-sm text-slate-700">
-                ${(plan.features || [])
-                  .map(
-                    (f) => `
-                  <li class="flex items-start gap-2">
-                    <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-                    <span>${escapeHtml(f)}</span>
-                  </li>`
-                  )
-                  .join('')}
-              </ul>
+              <div class="mt-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Fitur Lengkap Aplikasi</div>
+                <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-700">
+                  ${(plan.features || [])
+                    .map(
+                      (f) => `
+                    <li class="flex items-start gap-2">
+                      <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                      <span class="leading-snug">${escapeHtml(f)}</span>
+                    </li>`
+                    )
+                    .join('')}
+                </ul>
+              </div>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
@@ -2825,13 +3211,13 @@
                 demoEnabled
                   ? `<button type="button" id="qv-demo-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs sm:text-sm font-bold hover:bg-slate-50 transition-colors whitespace-nowrap">
                       <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                      Demo
+                      Coba Demo
                     </button>`
                   : ''
               }
               <button type="button" id="qv-buyout-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-600 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap">
                 <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                Beli Aplikasi
+                Beli Putus
               </button>
               <button type="button" id="qv-buy-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
                 Berlangganan
@@ -3114,9 +3500,9 @@
     const slides = [
       {
         image: BUKAS_CONFIG.images.hero,
-        kicker: `${priceLeadLabel} · Atau Beli Putus ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK}/Lisensi`,
-        title: `${allProducts.length} Aplikasi Usaha & Perkantoran Siap Pakai`,
-        subtitle: 'Bisa langganan bulanan atau beli putus White-Label tanpa langganan pakai merek & domain Anda sendiri.',
+        kicker: `Install Android & iPhone (PWA) · Notif Aktif Meski Ditutup · ${priceLeadLabel}`,
+        title: `${allProducts.length} Aplikasi Bisnis & Perkantoran Profesional Siap Pakai`,
+        subtitle: 'Bisa diinstall langsung di HP Android & iPhone, notifikasi real-time aktif walau aplikasi ditutup, laporan bisa offline & QRIS 0% — tersedia langganan atau beli putus White-Label.',
         ctaLabel: 'Pilih Aplikasi',
         ctaAction: 'catalog',
       },
@@ -3124,7 +3510,7 @@
         image: BUKAS_CONFIG.images.eoffice || BUKAS_CONFIG.images.hero,
         kicker: 'Rilis Terbaru · E-Office, Persuratan Dinas & Arsip Digital',
         title: 'E-Office Persuratan, Disposisi & Arsip Digital — Lengkap TTE QR',
-        subtitle: 'Kelola buku agenda surat masuk/keluar, penomoran otomatis bulan Romawi, lembar disposisi, Tanda Tangan Elektronik QR Kop Surat A4, arsip JRA & notulen rapat.',
+        subtitle: 'Kelola buku agenda surat masuk/keluar, penomoran otomatis bulan Romawi, lembar disposisi + notifikasi tenggat ke HP, TTE QR Kop Surat A4, arsip JRA & notulen rapat.',
         ctaLabel: demoEnabled ? 'Coba Demo E-Office & Arsip' : 'Lihat Perkantoran & HR',
         ctaAction: demoEnabled && visibleKeys.includes('eoffice') ? 'demo:tenant-sinergi-office' : 'cat:perkantoran',
       },
@@ -3132,7 +3518,7 @@
         image: BUKAS_CONFIG.images.hris || BUKAS_CONFIG.images.hero,
         kicker: 'Populer · HRIS, Absensi GPS & Payroll Indonesia',
         title: 'HRIS, Absensi GPS & Payroll Otomatis — BPJS & PPh 21 TER',
-        subtitle: 'Kelola absensi GPS/Swafoto, approval cuti & lembur PP 35/2021, hitung gaji otomatis lengkap BPJS & PPh 21 TER (PP 58/2023), cetak slip gaji & kirim via WhatsApp.',
+        subtitle: 'Absensi GPS/Swafoto langsung dari HP Android & iPhone, notifikasi approval cuti/lembur, hitung gaji otomatis lengkap BPJS & PPh 21 TER (PP 58/2023), cetak slip gaji & kirim via WA.',
         ctaLabel: demoEnabled ? 'Coba Demo HRIS & Payroll' : 'Lihat Perkantoran & HR',
         ctaAction: demoEnabled && visibleKeys.includes('hris') ? 'demo:tenant-nusantara-corp' : 'cat:perkantoran',
       },
@@ -3140,7 +3526,7 @@
         image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.hero,
         kicker: `Paket Standalone White-Label · ${buyoutFlat ? '' : 'Mulai '}${formatRp(minBuyoutPrice)} / Lisensi`,
         title: 'Beli Putus Tanpa Langganan — Pakai Merek & Domain Sendiri',
-        subtitle: 'Sekali bayar seumur hidup per lisensi domain. Tanpa biaya bulanan, tanpa branding mdigi.my.id, paket ZIP siap unggah ke cPanel atau Cloudflare Pages.',
+        subtitle: 'Sekali bayar seumur hidup per lisensi domain. Tetap mendukung install Android/iPhone & Web Push Notification, tanpa branding mdigi.my.id, paket ZIP siap unggah ke cPanel atau Cloudflare.',
         ctaLabel: 'Lihat Harga Per Lisensi',
         ctaAction: 'whitelabel',
       },
@@ -3156,7 +3542,7 @@
         image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.bengkel,
         kicker: savedMonths > 0 ? `Promo Tahunan · Hemat ${savedMonths} Bulan` : 'Paket Tahunan Hemat',
         title: `${minMonthlyPrice === maxMonthlyPrice ? 'Bayar' : 'Mulai'} ${formatRp(minAnnualTotal)} untuk 1 Tahun Penuh`,
-        subtitle: 'Berlaku untuk HRIS & Payroll, Undangan & Event, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Percetakan & Laundry.',
+        subtitle: 'Berlaku untuk E-Office & Arsip, HRIS & Payroll, Undangan & Event, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Percetakan & Laundry.',
         ctaLabel: 'Lihat Harga Tahunan',
         ctaAction: 'annual',
       },
@@ -3214,14 +3600,19 @@
                 <div>
                   <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
                     <span class="truncate">${escapeHtml(card.categoryLabel)}${card.isNew ? ' · <span class="text-emerald-700">Baru</span>' : ''}</span>
-                    <button type="button" data-quickview-app="${card.key}" class="text-slate-500 hover:text-slate-900 underline underline-offset-2 shrink-0">Detail</button>
+                    <button type="button" data-quickview-app="${card.key}" class="text-emerald-700 hover:text-emerald-900 font-bold underline underline-offset-2 shrink-0">Lihat Fitur</button>
                   </div>
 
                   <button type="button" data-quickview-app="${card.key}" class="block text-left mt-1">
                     <h3 class="font-display font-bold text-base text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug">${escapeHtml(card.title)}</h3>
                   </button>
 
-                  <p class="text-xs text-slate-500 mt-1 line-clamp-1">${escapeHtml(specText)}</p>
+                  <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(specText)}</p>
+
+                  <div class="mt-2 flex items-center gap-3 text-[11px] font-medium text-slate-600">
+                    <span class="inline-flex items-center gap-1"><i data-lucide="smartphone" class="w-3 h-3 text-emerald-600 shrink-0"></i>Android &amp; iPhone</span>
+                    <span class="inline-flex items-center gap-1"><i data-lucide="bell-ring" class="w-3 h-3 text-emerald-600 shrink-0"></i>Notif Real-Time</span>
+                  </div>
 
                   ${
                     isBuyout
@@ -3294,6 +3685,7 @@
 
               <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
                 <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Katalog</a>
+                <a href="#keunggulan" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Keunggulan</a>
                 <a href="#white-label" class="hover:text-emerald-700 font-semibold text-slate-800 transition-colors whitespace-nowrap shrink-0">Beli Aplikasi &amp; White-Label</a>
                 <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">FAQ</a>
               </nav>
@@ -3324,6 +3716,7 @@
             <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
               <div class="flex flex-col gap-1 text-sm font-medium text-slate-700">
                 <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Katalog Aplikasi</a>
+                <a href="#keunggulan" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Keunggulan &amp; Teknologi</a>
                 <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-emerald-700 hover:text-emerald-800">Beli Aplikasi &amp; White-Label</a>
                 <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
               </div>
@@ -3479,30 +3872,85 @@
               ${renderProductGridHtml()}
             </div>
 
-            <!-- Compact Single-Line Storefront Trust Strip -->
-            <div class="mt-8 pt-6 border-t border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-slate-600">
-              <div class="flex items-center gap-2">
-                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                <span><strong class="text-slate-900">QRIS 0%</strong> langsung ke rekening Anda</span>
+            <!-- SECTION 2A: STANDAR TEKNOLOGI PROFESIONAL DI SEMUA 18 APLIKASI -->
+            <div id="keunggulan" class="mt-12 pt-10 border-t border-slate-200 scroll-mt-20">
+              <div class="max-w-2xl mb-6">
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Standar Profesional · Termasuk di Semua ${allProducts.length} Aplikasi</div>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight mt-1">
+                  Lebih Modern &amp; Andal Dibanding Aplikasi Kasir atau Kantor Biasa
+                </h2>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  Setiap aplikasi mdigi.my.id—baik langganan bulanan maupun beli putus White-Label—sudah membawa teknologi aplikasi modern siap pakai di HP maupun komputer.
+                </p>
               </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="key-round" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                <span><strong class="text-slate-900">Tersedia Beli Putus</strong> White-Label 1x bayar</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                <span><strong class="text-slate-900">Kirim WA</strong> struk &amp; tagihan 1-klik</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="printer" class="w-4 h-4 text-slate-700 shrink-0"></i>
-                <span><strong class="text-slate-900">Struk 58mm</strong> &amp; nota A5/PDF</span>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Bisa Diinstall di HP Android &amp; iPhone</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Didukung teknologi PWA: pasang 1-klik ke Layar Utama Android &amp; iPhone/iPad (iOS Safari) dengan ikon sendiri dan tampilan layar penuh, tetap ringan tanpa menguras memori HP.
+                  </p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Notifikasi Aktif Meskipun Aplikasi Ditutup</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Service Worker &amp; Web Push mengirim pemberitahuan real-time langsung ke layar perangkat untuk pesanan baru, stok menipis, obat ED, order siap ambil, pengajuan cuti &amp; disposisi surat.
+                  </p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="wifi-off" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Akses Offline &amp; Sinkronisasi Otomatis</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Laporan keuangan (Buku Kas Umum / BKU) tetap bisa dibuka walau koneksi internet terputus, dan otomatis tersinkronisasi kembali ketika perangkat terhubung jaringan.
+                  </p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">QRIS Dinamis 0% Potongan &amp; WA 1-Klik</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Nominal tagihan terisi otomatis di QRIS milik rekening Anda sendiri (0% potongan platform) + kirim struk, tagihan SPP, ACC biaya &amp; pengingat kontrol langsung ke WhatsApp.
+                  </p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Multi-Role Ketat &amp; Halaman Publik</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Pisahkan hak akses Owner/Pimpinan, Admin/Kasir, Operator/Teknisi, hingga mode Read-Only &amp; Portal Wali/Karyawan — plus halaman publik/etalase online di subdomain usaha Anda.
+                  </p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Struk 58mm, Dokumen A4/PDF &amp; Dark Mode</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Siap cetak struk thermal Bluetooth 58mm, Kop Surat &amp; Slip Gaji A4/A5, grafik performa Chart.js, Mode Gelap nyaman di mata, serta ekspor backup JSON kapan saja.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         <!-- SECTION 2B: PAKET BELI PUTUS & WHITE-LABEL (TANPA LANGGANAN) + HARGA PER LISENSI -->
-        <section id="white-label" class="py-12 bg-white border-t border-slate-200">
+        <section id="white-label" class="py-12 bg-white border-t border-slate-200 scroll-mt-16">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div class="lg:col-span-6 space-y-3">
@@ -3516,7 +3964,7 @@
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-700">
                   <span class="inline-flex items-center gap-1.5 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> 1x Bayar, Aktif Selamanya</span>
                   <span class="inline-flex items-center gap-1.5 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> 100% Tanpa Branding Platform</span>
-                  <span class="inline-flex items-center gap-1.5 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> Paket ZIP Siap Upload cPanel / Cloudflare</span>
+                  <span class="inline-flex items-center gap-1.5 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> Paket ZIP + Web Installer 1 Klik</span>
                 </div>
                 <div class="pt-2">
                   <button type="button" id="wl-consult-wa-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold hover:bg-slate-50 transition-colors whitespace-nowrap">
@@ -3535,7 +3983,8 @@
                   </div>
                   <ul class="space-y-1.5 text-xs text-slate-600">
                     <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Terima beres di subdomain <span class="font-mono">.mdigi.my.id</span></li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Tanpa perlu beli hosting atau domain</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Install di HP Android/iPhone &amp; Notifikasi Push aktif</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Tanpa perlu beli hosting atau domain sendiri</li>
                     <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Cocok untuk mulai cepat dengan modal ringan</li>
                   </ul>
                 </div>
@@ -3551,8 +4000,9 @@
                   </div>
                   <ul class="space-y-1.5 text-xs text-slate-700">
                     <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> Sekali bayar selamanya, 0 biaya bulanan</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> Domain, logo &amp; identitas merek Anda sendiri</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> File standalone + kunci aktivasi lisensi resmi</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> Domain, logo &amp; ikon aplikasi PWA merek sendiri</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> Lengkap Web Push Notification &amp; tabel database MySQL</li>
+                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> File standalone + Web Installer 1 Klik &amp; kunci resmi</li>
                   </ul>
                 </div>
               </div>
@@ -3593,11 +4043,19 @@
 
         <!-- FOOTER -->
         <footer class="bg-slate-950 text-slate-400">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>${UI.renderBrandLogo({ dark: true, size: 'md' })}</div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-              <button type="button" id="footer-share-btn" class="hover:text-white transition-colors">Bagikan Web</button>
-              <button type="button" id="footer-affiliate-btn" class="${affiliateRegOpen ? 'text-emerald-400 hover:text-emerald-300 font-semibold' : 'text-slate-500 hover:text-slate-300 font-medium'} transition-colors">${affiliateRegOpen ? 'Program Affiliate' : 'Program Affiliate (Ditutup)'}</button>
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-4">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>${UI.renderBrandLogo({ dark: true, size: 'md' })}</div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                <button type="button" id="footer-terms-btn" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</button>
+                <button type="button" id="footer-privacy-btn" class="hover:text-white transition-colors">Kebijakan Privasi (UU PDP)</button>
+                <button type="button" id="footer-abuse-btn" class="hover:text-rose-300 transition-colors">Laporkan Penyalahgunaan</button>
+                <button type="button" id="footer-share-btn" class="hover:text-white transition-colors">Bagikan Web</button>
+                <button type="button" id="footer-affiliate-btn" class="${affiliateRegOpen ? 'text-emerald-400 hover:text-emerald-300 font-semibold' : 'text-slate-500 hover:text-slate-300 font-medium'} transition-colors">${affiliateRegOpen ? 'Program Affiliate' : 'Program Affiliate (Ditutup)'}</button>
+              </div>
+            </div>
+            <div class="pt-4 border-t border-slate-800/80 text-[11px] text-slate-500 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span>mdigi.my.id bertindak sebagai penyedia perangkat lunak (SaaS &amp; White-Label). Seluruh konten, transaksi, dokumen, dan operasional pada akun/domain merupakan tanggung jawab penuh masing-masing pengguna sesuai hukum Republik Indonesia.</span>
             </div>
           </div>
         </footer>
@@ -3859,6 +4317,13 @@
         openShareWebModal();
       });
     }
+    const footerTerms = document.getElementById('footer-terms-btn');
+    if (footerTerms) footerTerms.addEventListener('click', () => openLegalModal('terms'));
+    const footerPrivacy = document.getElementById('footer-privacy-btn');
+    if (footerPrivacy) footerPrivacy.addEventListener('click', () => openLegalModal('privacy'));
+    const footerAbuse = document.getElementById('footer-abuse-btn');
+    if (footerAbuse) footerAbuse.addEventListener('click', () => openLegalModal('abuse'));
+
     const footerShare = document.getElementById('footer-share-btn');
     if (footerShare) footerShare.addEventListener('click', openShareWebModal);
 
@@ -7847,6 +8312,7 @@
                     </button>`
                   : ''
               }
+              ${window.AppNotifications ? window.AppNotifications.renderBellButton(tenant) : ''}
               ${ThemeManager.renderToggleButton()}
               <button type="button" id="tenant-logout-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 hover:text-rose-700 transition-colors whitespace-nowrap shrink-0">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -7951,6 +8417,24 @@
       tenantOpenPublicBtn.addEventListener('click', () => {
         openTenantPublic(tenant.subdomain);
       });
+    }
+
+    const tenantNotifBellBtn = document.getElementById('tenant-notif-bell-btn');
+    if (tenantNotifBellBtn && window.AppNotifications) {
+      tenantNotifBellBtn.addEventListener('click', () => {
+        window.AppNotifications.openCenterModal(tenant, {
+          onNavigate: (nextTab) => {
+            if (nextTab) {
+              STATE.activeTab = nextTab;
+              STATE.mobileNavOpen = false;
+              renderTenantWorkspace(root);
+            }
+          },
+        });
+      });
+    }
+    if (window.AppNotifications && typeof window.AppNotifications.syncTenant === 'function') {
+      window.AppNotifications.syncTenant(tenant);
     }
 
     const tenantLogoutBtn = document.getElementById('tenant-logout-btn');

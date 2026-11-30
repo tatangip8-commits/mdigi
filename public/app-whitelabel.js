@@ -2142,6 +2142,23 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
       '  KEY `idx_app_cf_type` (`type`)',
       ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;',
       '',
+      'CREATE TABLE IF NOT EXISTS `app_push_subscriptions` (',
+      '  `id` VARCHAR(64) NOT NULL,',
+      '  `user_id` VARCHAR(64) NULL,',
+      '  `role` VARCHAR(40) NULL,',
+      '  `endpoint` VARCHAR(512) NOT NULL,',
+      '  `p256dh` VARCHAR(255) NOT NULL,',
+      '  `auth_key` VARCHAR(128) NOT NULL,',
+      '  `user_agent` VARCHAR(255) NULL,',
+      '  `is_active` TINYINT(1) NOT NULL DEFAULT 1,',
+      '  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,',
+      '  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,',
+      '  PRIMARY KEY (`id`),',
+      '  UNIQUE KEY `uq_app_push_endpoint` (`endpoint`(255)),',
+      '  KEY `idx_app_push_user` (`user_id`),',
+      '  KEY `idx_app_push_active` (`is_active`)',
+      ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;',
+      '',
       '-- ============================================================================',
       `-- 2. TABEL MODUL TERPILIH: ${meta.label.toUpperCase()}`,
       '-- ============================================================================',
@@ -2785,16 +2802,16 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
       seedTenant,
     };
 
-    // Pruned bundle: ONLY config.js + app-enterprise.js + the 1 chosen app module + main.js
+    // Pruned bundle: ONLY config.js + app-enterprise.js + app-notifications.js + the 1 chosen app module + main.js
     const scriptContents = opts.scriptLoader
-      ? await Promise.all(['config.js', 'app-enterprise.js', appScript, 'main.js'].map((f) => opts.scriptLoader(f)))
-      : await Promise.all(['config.js', 'app-enterprise.js', appScript, 'main.js'].map((f) => fetchPublicScriptText(f)));
+      ? await Promise.all(['config.js', 'app-enterprise.js', 'app-notifications.js', appScript, 'main.js'].map((f) => opts.scriptLoader(f)))
+      : await Promise.all(['config.js', 'app-enterprise.js', 'app-notifications.js', appScript, 'main.js'].map((f) => fetchPublicScriptText(f)));
 
     const bundleHeader = `/* ==========================================================================
    ${brandName.toUpperCase()} — STANDALONE WHITE-LABEL EDITION (${meta.label})
    License ID : ${license.license_id}
    Bound Host : ${domain}
-   Modules    : config.js, app-enterprise.js, ${appScript}, main.js (15 modul lain dihapus)
+   Modules    : config.js, app-enterprise.js, app-notifications.js, ${appScript}, main.js (17 modul lain dihapus)
    ========================================================================== */\n`;
 
     const standaloneBundleJs = [
@@ -2929,6 +2946,23 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
       '  atau Token Kriptografi ECDSA P-256 (MDIGI1...).',
       '- Kunci hanya berlaku pada domain terikat di atas dan tidak dapat',
       '  dipindahkan ke domain lain tanpa re-issue resmi dari penerbit.',
+      '',
+      'KETENTUAN HUKUM & PEMBATASAN TANGGUNG JAWAB LISENSI (HUKUM RI):',
+      '1. HAK CIPTA (UU No. 28 Tahun 2014): Lisensi ini memberikan hak pakai',
+      '   non-eksklusif hanya untuk 1 (satu) domain terikat di atas. Dilarang',
+      '   keras membajak, menghapus proteksi lisensi, melakukan reverse',
+      '   engineering, menggandakan, atau menjual ulang paket kode ini tanpa',
+      '   izin tertulis dari penerbit.',
+      '2. TANGGUNG JAWAB MANDIRI & LARANGAN PENYALAHGUNAAN (UU ITE & UU PDP):',
+      '   Pembeli yang mengoperasikan aplikasi ini di server/domain sendiri',
+      '   bertindak secara 100% mandiri sebagai Penyelenggara Sistem Elektronik',
+      '   dan Pengendali Data Pribadi. Dilarang digunakan untuk penipuan,',
+      '   phishing, pemalsuan surat/identitas, transaksi ilegal, obat/barang',
+      '   terlarang, atau aktivitas melanggar hukum Republik Indonesia.',
+      '3. PEMBEBASAN TUNTUTAN (INDEMNIFIKASI): Penerbit & pengembang',
+      '   dibebaskan sepenuhnya dari segala tuntutan perdata, pidana, denda,',
+      '   maupun sengketa pihak ketiga yang timbul akibat operasional, konten,',
+      '   transaksi QRIS, dokumen, atau penyalahgunaan di domain pembeli.',
     ].join('\n');
 
     const htaccess = `# ${brandName} — Standalone SPA Routing & Security Rules for cPanel / Apache

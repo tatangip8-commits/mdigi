@@ -1491,12 +1491,13 @@
           'Data simulasi aman untuk dicoba sepuasnya',
         ],
         features: [
-          'Jumlah siswa, kelas & transaksi tanpa batas (Unlimited)',
-          'Tagihan SPP rutin & bebas + tagih 1-klik ke WhatsApp wali',
-          'Tabungan siswa terpisah & buku tabungan digital',
-          'Modul Penggajian Guru & Staf + Slip Gaji 58mm/A5',
-          'Portal Wali Murid cek NIS + QRIS Dinamis 0% potongan',
-          'Buku Kas Umum (BKU), grafik Chart.js & akses Kepsek Read-Only',
+          'Jumlah siswa, kelas & transaksi tanpa batas (Unlimited) + Halaman Publik Sekolah',
+          'Tagihan SPP rutin & bebas + tagih 1-klik ke WhatsApp wali murid',
+          'Tabungan siswa terpisah, buku tabungan digital & cetak mutasi',
+          'Modul Penggajian Guru & Staf otomatis + Slip Gaji 58mm/A5',
+          'Portal Wali Murid cek NIS + bayar QRIS Dinamis 0% potongan',
+          'Notifikasi operasional otomatis tunggakan SPP & jatuh tempo tagihan (aktif di HP)',
+          'Buku Kas Umum (BKU) bisa dibuka offline, grafik Chart.js & akses Kepsek Read-Only',
         ],
       },
       percetakan: {
@@ -1512,12 +1513,13 @@
           'Uji peran Admin/Kasir dan Operator Produksi',
         ],
         features: [
-          'Nota order cetak tanpa batas setiap bulan (Unlimited)',
-          'Kalkulator cetak per m² (P × L), per lembar/pcs & finishing',
-          'Papan Tracking: Desain → Cetak → Siap Ambil → Selesai',
-          'Sistem DP (Uang Muka), pelunasan piutang & QRIS Dinamis 0%',
-          'Notifikasi WA otomatis saat order siap diambil & nota 58mm/A5',
-          'Peran terpisah Admin/Kasir & Operator + Arus Kas BKU PDF',
+          'Nota order cetak tanpa batas + Etalase Katalog Publik untuk terima order online',
+          'Kalkulator cetak otomatis per m² (P × L), per lembar/pcs & biaya finishing',
+          'Papan Tracking Produksi: Desain → Cetak → Siap Ambil → Selesai',
+          'Sistem DP (Uang Muka), pelunasan piutang & QRIS Dinamis 0% potongan',
+          'Notifikasi real-time order baru, antrean produksi & order siap diambil meski app ditutup',
+          'Kabari pelanggan 1-klik ke WhatsApp saat cetakan selesai + cetak nota 58mm/A5',
+          'Peran terpisah Admin/Kasir & Operator Produksi + Arus Kas BKU PDF (akses offline)',
         ],
       },
       toko: {
@@ -1533,12 +1535,13 @@
           'Coba cetak struk Thermal 58mm & kirim struk ke WA',
         ],
         features: [
-          'Input produk, SKU & kategori tanpa batas (Unlimited)',
-          'Kasir POS cepat + hitung kembalian tunai & QRIS Dinamis 0%',
-          'Pemotongan stok otomatis & peringatan stok menipis (< 5 pcs)',
-          'Pencatatan harga modal & estimasi laba kotor harian otomatis',
-          'Cetak struk Thermal 58mm, riwayat struk & kirim rincian WA',
-          'Pemisahan peran Owner/Admin & Kasir POS + Buku Kas Umum',
+          'Input produk, SKU, barcode & kategori tanpa batas (Unlimited) + Katalog Publik',
+          'Kasir POS cepat + hitung kembalian tunai, diskon & QRIS Dinamis 0% potongan',
+          'Pemotongan stok otomatis + notifikasi real-time stok kritis & habis di HP Owner',
+          'Pencatatan HPP harga modal & laporan laba kotor harian otomatis',
+          'Cetak struk Thermal Bluetooth 58mm, riwayat struk & kirim rincian ke WhatsApp',
+          'Pemisahan peran Owner/Admin & Kasir POS agar stok dan laporan laba tetap aman',
+          'Buku Kas Umum (BKU) dapat diakses offline & sinkron otomatis saat sinyal pulih',
         ],
       },
       laundry: {
@@ -1554,12 +1557,13 @@
           'Uji peran Kasir/Admin dan Operator Cuci & Setrika',
         ],
         features: [
-          'Nota cucian & daftar layanan tanpa batas (Unlimited)',
-          'Kasir timbang kiloan (desimal), satuan/pcs & pilihan parfum',
+          'Nota cucian & daftar layanan tanpa batas (Unlimited) + Halaman Daftar Tarif Publik',
+          'Kasir timbang kiloan (desimal), satuan/pcs, ekspres & pilihan parfum',
           'Tracking 5 tahap: Antrean → Cuci → Setrika → Siap Ambil → Selesai',
-          'Fleksibel bayar Lunas, DP, atau Bayar Saat Ambil (QRIS 0%)',
-          'Kabari pelanggan 1-klik ke WA saat cucian siap diambil',
-          'Cetak nota Thermal 58mm/A5, peran Operator & Arus Kas BKU',
+          'Fleksibel bayar Lunas, DP, atau Bayar Saat Ambil dengan QRIS Dinamis 0% potongan',
+          'Notifikasi real-time cucian siap diambil & tenggat ekspres langsung ke HP Admin',
+          'Kabari pelanggan 1-klik ke WhatsApp saat cucian wangi & siap diambil',
+          'Cetak nota Thermal 58mm/A5, peran Operator terpisah & Arus Kas BKU akses offline',
         ],
       },
       apotek: {
@@ -1575,12 +1579,13 @@
           'Cetak struk 58mm + salinan resep A5 & kirim aturan pakai WA',
         ],
         features: [
-          'SKU obat, alkes & transaksi penjualan tanpa batas (Unlimited)',
-          'Mode kasir Penjualan Bebas (OTC) & Tebus Resep + embalase',
-          'Kontrol nomor batch & peringatan otomatis obat hampir/lewat ED',
-          'Pemotongan stok otomatis, estimasi laba & QRIS Dinamis 0%',
-          'Cetak struk Thermal 58mm, Salinan Resep A5 & aturan pakai WA',
-          'Peran terpisah Apoteker/Owner & Kasir TTK + Arus Kas BKU',
+          'SKU obat, alkes & transaksi penjualan tanpa batas (Unlimited) + Katalog Publik',
+          'Mode kasir Penjualan Bebas (OTC) & Tebus Resep Dokter + biaya tuslah/embalase',
+          'Kontrol nomor batch + notifikasi otomatis obat hampir/lewat ED (≤90 hari) ke HP',
+          'Pemotongan stok otomatis, peringatan stok kritis, estimasi laba & QRIS Dinamis 0%',
+          'Cetak struk Thermal 58mm, Salinan Resep A5 & kirim etiket aturan pakai via WA',
+          'Peran terpisah Apoteker/Owner & Kasir TTK dengan kontrol hak akses ketat',
+          'Laporan penjualan & Buku Kas Umum (BKU) dapat diakses offline & cetak PDF',
         ],
       },
       klinik: {
@@ -1596,12 +1601,13 @@
           'Cetak kwitansi medis 58mm/A5 & kirim pengingat kontrol WA',
         ],
         features: [
-          'Database pasien (No. RM) & riwayat kunjungan tanpa batas',
-          'Antrean pasien lintas Poli Umum, KIA/Bidan, KB & Imunisasi',
-          'Rekam medis ringan (Keluhan, TTV, Diagnosa, Terapi & Alergi)',
-          'Kasir tindakan + obat klinik dengan QRIS Dinamis 0% potongan',
-          'Pengingat jadwal kontrol 1-klik ke WhatsApp & cetak kwitansi A5',
-          'Peran Dokter/Bidan Owner & Admin Pendaftaran + Arus Kas BKU',
+          'Database pasien (No. RM) & riwayat kunjungan tanpa batas + Info Layanan Publik',
+          'Antrean pasien lintas Poli Umum, KIA/Bidan, KB & Imunisasi secara real-time',
+          'Rekam medis ringan lengkap (Keluhan, TTV, Diagnosa, Terapi & Peringatan Alergi)',
+          'Notifikasi otomatis pasien menunggu bayar, antrean masuk & jadwal kontrol hari ini',
+          'Kasir tindakan + obat klinik dengan QRIS Dinamis 0% potongan & cetak kwitansi A5',
+          'Pengingat jadwal kontrol pasien 1-klik ke WhatsApp untuk meningkatkan kunjungan ulang',
+          'Peran Dokter/Bidan Owner & Admin Pendaftaran + Arus Kas BKU akses offline',
         ],
       },
       bengkel: {
@@ -1617,12 +1623,13 @@
           'Cetak nota servis + garansi 58mm/A5 & pelunasan QRIS Dinamis',
         ],
         features: [
-          'Work Order (WO), jasa servis & stok sparepart tanpa batas',
-          'Catat No. Polisi, tipe kendaraan, odometer KM, mekanik & garansi',
-          'Potong stok oli & sparepart otomatis saat Work Order dibuat',
+          'Work Order (WO), jasa servis & stok sparepart tanpa batas + Halaman Publik Bengkel',
+          'Catat No. Polisi, tipe kendaraan, odometer KM, mekanik & masa garansi servis',
+          'Potong stok oli & sparepart otomatis saat Work Order dibuat + alert stok menipis',
           'Tracking 5 tahap: Antrean → Cek → Kerja → Siap Ambil → Selesai',
-          'Kabari WA otomatis saat kendaraan selesai + QRIS Dinamis 0%',
-          'Peran terpisah Admin/Service Advisor & Mekanik + Arus Kas BKU',
+          'Notifikasi real-time progres Work Order, unit siap diambil & stok oli kritis di HP',
+          'Kabari pelanggan 1-klik ke WhatsApp saat unit selesai + QRIS Dinamis 0% & nota 58mm',
+          'Peran terpisah Admin/Service Advisor & Mekanik + Arus Kas BKU akses offline',
         ],
       },
       bimbel: {
@@ -1638,12 +1645,13 @@
           'Hitung & bayar honor tentor otomatis dari sesi mengajar ke BKU',
         ],
         features: [
-          'Sistem paket berbasis kuota (4x, 8x, 12x pertemuan) potong otomatis',
-          'Alert otomatis siswa sisa kuota ≤2x untuk perpanjangan cepat',
-          'Perpanjangan paket via Tunai, Transfer & QRIS Dinamis 0% potongan',
-          'Hitung honor tentor otomatis per sesi mengajar + cetak slip honor',
-          'Kirim laporan materi & kehadiran belajar 1-klik ke WA orang tua',
-          'Peran Owner/Admin & Tentor + Grafik Analitik Owner & Arus Kas BKU',
+          'Sistem paket berbasis kuota (4x, 8x, 12x pertemuan) potong otomatis saat absen',
+          'Notifikasi real-time siswa sisa kuota ≤2x / habis agar perpanjangan paket tepat waktu',
+          'Perpanjangan paket via Tunai, Transfer & QRIS Dinamis 0% potongan langsung ke rekening',
+          'Hitung honor tentor otomatis per sesi mengajar + cetak slip honor 58mm/A5 ke BKU',
+          'Kirim laporan materi & kehadiran belajar 1-klik ke WhatsApp orang tua',
+          'Halaman Publik daftar program kursus untuk mempermudah pendaftaran siswa baru',
+          'Peran Owner/Admin & Tentor + Grafik Analitik Owner & Arus Kas BKU akses offline',
         ],
       },
       pesantren: {
@@ -1659,12 +1667,13 @@
           'Uji Portal Wali Santri (cek NIS, bayar Syahriah QRIS 0% & cek hafalan)',
         ],
         features: [
-          'Loket Syahriah / SPP pondok & uang makan dengan QRIS Dinamis 0%',
-          'Buku Mutabaah Tahfidz digital (Ziyadah, Murajaah, Juz & Predikat)',
-          'Dompet uang saku cashless santri (top-up wali & jajan kantin aman)',
-          'Catat perizinan santri pulang/sakit & kirim surat izin resmi ke WA',
-          'Portal Wali Santri mandiri (cek NIS: tagihan, tahfidz & saldo saku)',
-          'Peran Pengasuh/Bendahara, Ustadz/Musyrif & Wali + Arus Kas BKU',
+          'Loket Syahriah / SPP pondok & uang makan dengan QRIS Dinamis 0% potongan',
+          'Buku Mutabaah Tahfidz digital (Ziyadah, Murajaah, Juz, Halaman & Predikat)',
+          'Dompet uang saku cashless santri (top-up wali & jajan kantin aman terpisah dari kas)',
+          'Perizinan pulang/sakit santri + notifikasi real-time santri izin di luar pondok & tunggakan',
+          'Kirim surat izin resmi & laporan setoran hafalan 1-klik ke WhatsApp wali santri',
+          'Portal Wali Santri mandiri (cek NIS: tagihan, progres tahfidz & saldo uang saku)',
+          'Peran Pengasuh/Bendahara, Ustadz/Musyrif & Wali + Arus Kas BKU akses offline',
         ],
       },
       paud: {
@@ -1680,12 +1689,13 @@
           'Kelola SPP, catering, info alergi anak & daftar penjemput resmi',
         ],
         features: [
-          'Buku Penghubung Digital harian (mood, makan, tidur siang, suhu °C)',
-          '1-klik kirim laporan perkembangan anak yang hangat ke WA orang tua',
-          'Absensi antar-jemput aman (catat pengantar, penjemput & denda telat)',
-          'Profil anak lengkap dengan peringatan alergi & penjemput resmi',
-          'Tagihan SPP, catering & denda otomatis via QRIS Dinamis 0% + kuitansi',
-          'Peran Kepala/Owner PAUD & Bunda Kelas + Grafik Analitik & BKU',
+          'Buku Penghubung Digital harian (mood, porsi makan, tidur siang, suhu °C & catatan)',
+          '1-klik kirim laporan perkembangan anak yang hangat ke WhatsApp orang tua',
+          'Absensi antar-jemput aman (catat pengantar, verifikasi penjemput resmi & denda telat)',
+          'Notifikasi real-time anak belum dijemput, keterlambatan jemput & tunggakan SPP/catering',
+          'Profil anak lengkap dengan peringatan alergi makanan/obat untuk keamanan kelas',
+          'Tagihan SPP, catering & denda otomatis via QRIS Dinamis 0% + cetak kuitansi resmi',
+          'Peran Kepala/Owner PAUD & Bunda Kelas + Grafik Analitik & BKU akses offline',
         ],
       },
       cucimobil: {
@@ -1701,12 +1711,13 @@
           'Hitung & cairkan komisi tukang cuci (% atau flat/unit) langsung ke BKU',
         ],
         features: [
-          'Kasir masuk cepat berbasis Plat Nomor, ukuran kendaraan & add-on waxing',
-          'Kartu member loyalitas otomatis per plat nomor (Cuci 5x Gratis 1x)',
-          'Papan antrean 4 tahap (Antre → Dicuci → Vakum/Wax → Siap Ambil)',
-          'Hitung komisi tukang cuci otomatis (% atau flat per unit) + slip ke BKU',
-          'Notifikasi WA 1-klik saat kendaraan selesai + QRIS Dinamis 0% & struk 58mm',
-          'Peran Owner/Kasir & Tim Pencuci + Grafik Analitik Owner & Arus Kas BKU',
+          'Kasir masuk cepat berbasis Plat Nomor, ukuran kendaraan & add-on detailing/waxing',
+          'Kartu member loyalitas otomatis per plat nomor (Cuci 5x Gratis 1x tanpa kartu fisik)',
+          'Papan antrean 4 tahap real-time (Antre → Dicuci → Vakum/Wax → Siap Ambil)',
+          'Notifikasi real-time status antrean & kendaraan siap diambil langsung ke HP Kasir/Owner',
+          'Hitung komisi tukang cuci otomatis (% atau flat per unit) + cetak slip komisi ke BKU',
+          'Kabari pelanggan 1-klik ke WhatsApp saat kendaraan kinclong + QRIS Dinamis 0% & 58mm',
+          'Peran Owner/Kasir & Tim Pencuci + Grafik Analitik Owner & Arus Kas BKU akses offline',
         ],
       },
       barbershop: {
@@ -1722,12 +1733,13 @@
           'Coba booking antrean kursi & pengingat WA pelanggan yang belum balik ≥21 hari',
         ],
         features: [
-          'Kasir gabungan Jasa Cukur/Treatment + Produk Retail (pomade, serum, clay)',
-          'Hitung komisi capster/terapis terpisah (% jasa vs % upsell produk) ke BKU',
-          'Booking slot & antrean kursi per capster agar pelanggan tidak menunggu lama',
-          'Riwayat gaya potong pelanggan + pengingat WA repeat order otomatis (≥21 hr)',
-          'QRIS Dinamis 0% potongan, struk thermal 58mm & estimasi laba bersih',
-          'Peran Owner/Kasir & Capster/Terapis + Grafik Analitik Owner & BKU',
+          'Kasir gabungan Jasa Cukur/Treatment + Produk Retail (pomade, serum, clay, tonik)',
+          'Hitung komisi capster/terapis terpisah (% jasa vs % upsell produk) langsung ke BKU',
+          'Booking slot & antrean kursi per capster + Halaman Publik daftar harga & jadwal',
+          'Notifikasi real-time booking kursi masuk, antrean aktif & stok produk grooming menipis',
+          'Riwayat gaya potong pelanggan + pengingat WA repeat order otomatis (≥21 hari)',
+          'QRIS Dinamis 0% potongan, cetak struk Thermal 58mm & estimasi laba bersih harian',
+          'Peran Owner/Kasir & Capster/Terapis + Grafik Analitik Owner & BKU akses offline',
         ],
       },
       servishp: {
@@ -1743,12 +1755,13 @@
           'Hitung laba bersih otomatis (Biaya − Modal Sparepart − Komisi Teknisi)',
         ],
         features: [
-          'Form terima servis lengkap (Merk/Tipe, IMEI/SN, keluhan, kelengkapan & DP)',
-          'Papan progres 5 tahap + tombol WA minta ACC biaya & kabari unit selesai',
-          'Manajemen stok sparepart (LCD, baterai, IC, SSD) potong otomatis per tiket',
-          'Kalkulator laba bersih & komisi teknisi otomatis langsung cair ke BKU',
-          'Pelacak masa garansi otomatis (7/14/30/90 hari) + QRIS Dinamis 0%',
-          'Peran Owner/Front Desk & Teknisi Servis + Grafik Analitik Owner & BKU',
+          'Form terima servis lengkap (Merk/Tipe, IMEI/SN, keluhan, kelengkapan, pola & DP)',
+          'Papan progres 5 tahap + tombol WA minta ACC estimasi biaya & kabari unit selesai',
+          'Notifikasi real-time tiket menunggu ACC biaya, unit siap diambil & stok sparepart kritis',
+          'Manajemen stok sparepart (LCD, baterai, IC, SSD) potong otomatis per tiket servis',
+          'Kalkulator laba bersih & komisi teknisi otomatis langsung tercatat ke Buku Kas (BKU)',
+          'Pelacak masa garansi otomatis (7/14/30/90 hari) + QRIS Dinamis 0% & nota 58mm/A5',
+          'Peran Owner/Front Desk & Teknisi Servis + Grafik Analitik Owner & BKU akses offline',
         ],
       },
       rental: {
@@ -1764,12 +1777,13 @@
           'Pantau laporan ROI & frekuensi sewa tiap unit aset + pengingat WA jatuh tempo',
         ],
         features: [
-          'Kalender & validasi Anti Double-Booking agar 1 unit tidak ter-order 2 kali',
-          'Catat jaminan identitas (E-KTP/SIM/STNK), uang deposit & kondisi unit',
-          'Alert unit terlambat kembali + kalkulator denda keterlambatan per jam otomatis',
-          'Pengembalian deposit otomatis dipotong denda/kerusakan + nota kontrak 58mm',
-          'Laporan performa & ROI pendapatan per unit + tombol Mode Servis armada',
-          'Pengingat WA jatuh tempo 1-klik, QRIS Dinamis 0% & Grafik Analitik Owner',
+          'Kalender & validasi Anti Double-Booking otomatis agar 1 unit tidak ter-order 2 kali',
+          'Catat jaminan identitas (E-KTP/SIM/STNK), uang deposit & checklist kondisi unit',
+          'Notifikasi real-time unit terlambat kembali & jatuh tempo hari ini langsung ke HP',
+          'Kalkulator denda keterlambatan per jam otomatis + potong deposit & cetak kontrak 58mm',
+          'Laporan performa & ROI pendapatan per unit aset + tombol Mode Servis armada',
+          'Halaman Publik katalog armada/unit + pengingat WA jatuh tempo 1-klik & QRIS 0%',
+          'Peran Owner/Admin & Petugas Serah-Terima + Grafik Analitik Owner & BKU akses offline',
         ],
       },
       tokoonline: {
@@ -1788,9 +1802,10 @@
           'Etalase Toko Online modern + filter kategori, varian, keranjang & pelacakan pesanan',
           'Auto-Kompresi Foto ke WebP ≤60 KB langsung di browser (hemat hingga 98% storage)',
           'Mode Link Gambar CDN / Cloudflare R2 (0 KB disk) + Export Static JSON (0 Entry Process)',
+          'Notifikasi real-time pesanan masuk baru, menunggu verifikasi bayar & stok produk menipis',
           'Checkout QRIS Dinamis 0% potongan, Transfer Bank, COD & kirim order 1-klik ke WA',
           'Pipeline Pesanan (Bayar → Packing → Input Resi WA → Selesai) + Cetak Label 58mm',
-          'Potong stok otomatis, hitung laba HPP, Buku Kas Umum (BKU) & Grafik Analitik Owner',
+          'Potong stok otomatis, hitung laba HPP, Buku Kas Umum (BKU) akses offline & Grafik Owner',
         ],
       },
       undangan: {
@@ -1810,7 +1825,8 @@
           '2 Mode Instan: Pernikahan (4 tema premium) & Acara Resmi Instansi (Kop Surat, No. Surat, NIP)',
           'Generator Teks WA Aman Tanpa Link + Impor Massal Tamu & Unduh Gambar PNG per Tamu',
           'Pos Check-In QR Hari-H, tanda VIP/Nomor Meja & pelacak pengambilan suvenir/seminar kit',
-          'Halaman Publik Subdomain (?to=Nama+Tamu), Countdown, Google Maps, Simpan Kalender (.ics) & RSVP',
+          'Notifikasi real-time konfirmasi kehadiran (RSVP) baru & pantauan tamu VIP belum check-in',
+          'Halaman Publik Subdomain (?to=Nama+Tamu), Countdown, Google Maps, Simpan Kalender (.ics)',
           'Amplop Digital QRIS Dinamis 0% + Galeri Auto-Kompres WebP ≤60 KB & Static JSON 0-EP',
         ],
       },
@@ -1829,10 +1845,11 @@
         features: [
           'Absensi Online GPS Geofencing (Haversine) + Swafoto + mode WFO, WFH & Dinas Luar',
           'Approval Cuti Tahunan (saldo cuti live), Izin, Sakit & Lembur terhubung langsung ke Payroll',
+          'Notifikasi real-time pengajuan cuti/lembur menunggu ACC, keterlambatan & kontrak PKWT habis',
           'Mesin Payroll Indonesia: Gaji Pokok, Tunjangan, Lembur PP 35/2021, BPJS Kes/TK & PPh 21 TER',
           'Bayar Gaji 1-Klik langsung tercatat sebagai pengeluaran di Buku Kas Umum (BKU)',
           'Cetak Slip Gaji Profesional (A4/A5/Thermal 58mm), kirim via WhatsApp & Ekspor CSV Payroll',
-          'Database Karyawan PKWT/PKWTT (alert kontrak berakhir), Shift Kerja & Portal Karyawan (ESS)',
+          'Database Karyawan PKWT/PKWTT, Shift Kerja & Portal Karyawan Mandiri (ESS) installable di HP',
         ],
       },
       eoffice: {
@@ -1852,6 +1869,7 @@
           '6 Template Naskah Resmi Siap Pakai (SK, Surat Tugas, Undangan, Penawaran, Keterangan, Nota Dinas)',
           'Alur Approval Pimpinan & Tanda Tangan Elektronik QR Verifikasi + Cetak Kop Surat Resmi A4',
           'Lembar Disposisi Digital dengan instruksi, tenggat, tracking progres staf & pengingat WhatsApp',
+          'Notifikasi real-time surat masuk baru, disposisi mendekati tenggat, antrean TTE & retensi JRA',
           'Arsip Digital Terklasifikasi (000–600), pemetaan rak fisik & pengingat Jadwal Retensi (JRA)',
           'Notulen Rapat (MoM) dengan checklist Action Items, Memo Internal & Buku Kas Sekretariat',
         ],
@@ -1860,28 +1878,32 @@
 
     faqs: [
       {
+        q: 'Apakah aplikasi bisa diinstall di HP Android dan iPhone seperti aplikasi asli?',
+        a: 'Bisa! Seluruh 18 aplikasi mdigi.my.id dibangun dengan teknologi Progressive Web App (PWA) modern. Cukup klik tombol "Pasang App" di Chrome Android atau "Tambahkan ke Layar Utama" di Safari iPhone/iPad agar aplikasi tampil layar penuh dengan ikon sendiri di HP—jauh lebih ringan daripada aplikasi konvensional, sekaligus tetap dapat dibuka dari tablet dan laptop.',
+      },
+      {
+        q: 'Apakah notifikasi operasional tetap aktif meskipun aplikasi sedang ditutup?',
+        a: 'Ya! Semua aplikasi dilengkapi Pusat Notifikasi Operasional & Service Worker Web Push. Setelah Anda mengaktifkan izin notifikasi, pemberitahuan status penting—seperti pesanan baru, cucian/servis siap diambil, stok menipis, obat mendekati ED, pengajuan cuti, hingga disposisi surat & TTE—akan tetap muncul di layar HP Android, iPhone (iOS 16.4+ yang dipasang ke Layar Utama), maupun laptop walaupun tab aplikasi sedang ditutup.',
+      },
+      {
         q: 'Apakah mdigi.my.id memotong uang dari pembayaran QRIS pelanggan saya?',
         a: 'Tidak sama sekali (0% potongan dari mdigi.my.id). Anda cukup memasukkan gambar QRIS statis milik rekening sekolah atau usaha Anda sendiri. mdigi.my.id mengubahnya secara otomatis menjadi QRIS Dinamis sesuai nominal tagihan menggunakan standar CRC16-CCITT, sehingga dana masuk 100% langsung ke rekening Anda.',
       },
       {
-        q: 'Apakah harus menginstal aplikasi berat di HP atau komputer?',
-        a: 'Tidak perlu instalasi. mdigi.my.id berjalan langsung di browser HP Android, iPhone, tablet, maupun laptop dengan koneksi internet ringan. Bisa langsung dihubungkan ke printer Bluetooth Thermal 58mm atau printer kantor A4/A5.',
+        q: 'Apakah laporan keuangan tetap bisa dibuka saat internet mati (offline)?',
+        a: 'Ya! Berkat caching PWA & Background Sync, laporan keuangan (Arus Kas / BKU) yang telah dimuat tetap dapat dibuka meski koneksi internet terputus, lalu otomatis tersinkronisasi kembali ketika perangkat kembali online.',
       },
       {
-        q: 'Bagaimana jika langganan habis? Apakah data keuangan saya hilang?',
-        a: 'Data Anda tetap aman tersimpan. Jika masa aktif berakhir, aplikasi hanya menampilkan layar kunci perpanjangan sementara. Begitu Anda memperpanjang langganan melalui Admin mdigi.my.id, seluruh data siswa, orderan, stok, cucian, dan BKU langsung terbuka kembali utuh.',
+        q: 'Bagaimana jika langganan habis? Apakah data usaha saya hilang?',
+        a: 'Data Anda tetap aman tersimpan. Jika masa aktif berakhir, aplikasi hanya menampilkan layar kunci perpanjangan sementara. Begitu Anda memperpanjang langganan melalui Admin mdigi.my.id, seluruh data transaksi, stok, arsip, dan BKU langsung terbuka kembali utuh.',
       },
       {
-        q: 'Bisakah Kepala Sekolah atau Owner memantau laporan tanpa takut salah klik?',
-        a: 'Bisa. Di mdigi Sekolah tersedia mode khusus Kepala Sekolah Read-Only yang hanya bisa melihat grafik, mengecek tunggakan, dan mencetak laporan PDF tanpa bisa mengubah atau menghapus transaksi.',
-      },
-      {
-        q: 'Kenapa tidak ada fitur upload foto bukti transfer di dalam aplikasi?',
-        a: 'Untuk menjaga aplikasi tetap ringan, cepat, dan biaya langganan tetap terjangkau (mulai Rp 29.000/bulan per aplikasi), seluruh konfirmasi transfer diarahkan langsung ke WhatsApp Bendahara/Admin yang sudah otomatis terisi rincian tagihannya.',
+        q: 'Bisakah Owner atau Pimpinan memantau laporan tanpa takut salah klik?',
+        a: 'Bisa. Setiap aplikasi mendukung pemisahan peran (Multi-Role RBAC) seperti Owner/Pimpinan, Admin/Kasir, Operator/Teknisi, hingga mode Read-Only khusus pantau laporan & grafik PDF tanpa risiko mengubah atau menghapus transaksi.',
       },
       {
         q: 'Apakah tersedia paket beli putus (White-Label) tanpa biaya langganan bulanan?',
-        a: 'Tersedia! Anda bisa membeli lisensi Standalone White-Label sekali bayar (Rp 199.000 per lisensi untuk semua aplikasi) tanpa biaya langganan bulanan. Anda akan mendapatkan paket aplikasi khusus 1 modul terpilih dengan logo & domain sendiri, siap dipasang di hosting cPanel atau Cloudflare Pages, dilengkapi Web Installer 1 Klik & kunci aktivasi lisensi resmi.',
+        a: 'Tersedia! Anda bisa membeli lisensi Standalone White-Label sekali bayar (Rp 199.000 per lisensi untuk semua aplikasi) tanpa biaya langganan bulanan. Anda akan mendapatkan paket aplikasi khusus 1 modul terpilih dengan logo & domain sendiri, tetap mendukung install PWA Android/iPhone & notifikasi Web Push, lengkap dengan Web Installer 1 Klik & kunci aktivasi lisensi resmi.',
       },
     ],
   };
@@ -4630,6 +4652,20 @@
             }
           });
         }
+        // Auto-migrate: upgrade legacy FAQ copy to highlight PWA Android/iPhone & active background push notifications
+        if (parsed && parsed.platform_config && Array.isArray(parsed.platform_config.faqs)) {
+          const faqs = parsed.platform_config.faqs;
+          const legacyInstallIdx = faqs.findIndex((f) => f && /menginstal aplikasi berat/i.test(String(f.q || '')));
+          if (legacyInstallIdx !== -1) {
+            faqs[legacyInstallIdx] = { q: BUKAS_CONFIG.faqs[0].q, a: BUKAS_CONFIG.faqs[0].a };
+            dirty = true;
+          }
+          const hasPushFaq = faqs.some((f) => f && /notifikasi.*ditutup|notifikasi operasional/i.test(String(f.q || '')));
+          if (!hasPushFaq) {
+            faqs.splice(1, 0, { q: BUKAS_CONFIG.faqs[1].q, a: BUKAS_CONFIG.faqs[1].a });
+            dirty = true;
+          }
+        }
         if (dirty) {
           safeStorageSet(STORAGE_KEY, JSON.stringify(parsed));
         }
@@ -5301,8 +5337,17 @@
       const db = this._read();
       const idx = db.tenants.findIndex((t) => t.id === id);
       if (idx === -1) return null;
+      let beforeTenant = null;
+      try {
+        beforeTenant = JSON.parse(JSON.stringify(db.tenants[idx]));
+      } catch (e) {}
       updaterFn(db.tenants[idx]);
       this._write(db);
+      try {
+        if (global.AppNotifications && typeof global.AppNotifications.handleTenantUpdate === 'function') {
+          global.AppNotifications.handleTenantUpdate(beforeTenant, db.tenants[idx]);
+        }
+      } catch (e) {}
       return db.tenants[idx];
     },
 

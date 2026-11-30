@@ -241,6 +241,27 @@ CREATE TABLE IF NOT EXISTS `tenant_cashflows` (
     ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `tenant_push_subscriptions` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `user_id` VARCHAR(64) NULL,
+  `role` VARCHAR(40) NULL,
+  `endpoint` VARCHAR(512) NOT NULL,
+  `p256dh` VARCHAR(255) NOT NULL,
+  `auth_key` VARCHAR(128) NOT NULL,
+  `user_agent` VARCHAR(255) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_tenant_push_endpoint` (`tenant_id`, `endpoint`(255)),
+  KEY `idx_tenant_push_tenant` (`tenant_id`, `is_active`),
+  KEY `idx_tenant_push_user` (`user_id`),
+  CONSTRAINT `fk_tenant_push_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================================
 -- 4. MANAJEMEN LISENSI STANDALONE WHITE-LABEL (UUID / ALPHANUMERIC + ECDSA P-256)
 -- ============================================================================
