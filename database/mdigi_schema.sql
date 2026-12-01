@@ -78,8 +78,9 @@ CREATE TABLE IF NOT EXISTS `platform_sessions` (
 
 CREATE TABLE IF NOT EXISTS `affiliate_settings` (
   `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
-  `default_commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
-  `whitelabel_commission_flat` INT UNSIGNED NOT NULL DEFAULT 50000 COMMENT 'Komisi flat per aplikasi white-label terjual (Rp)',
+  `default_commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `subscription_commission_flat` INT UNSIGNED NOT NULL DEFAULT 10000 COMMENT 'Komisi flat per penjualan aplikasi langganan (Rp)',
+  `whitelabel_commission_flat` INT UNSIGNED NOT NULL DEFAULT 10000 COMMENT 'Komisi flat per lisensi white-label terjual (Rp)',
   `commission_mode` ENUM('recurring', 'first_only') NOT NULL DEFAULT 'recurring',
   `min_payout` INT UNSIGNED NOT NULL DEFAULT 50000,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -92,8 +93,9 @@ CREATE TABLE IF NOT EXISTS `affiliates` (
   `code` VARCHAR(40) NOT NULL,
   `wa` VARCHAR(30) NOT NULL,
   `bank` VARCHAR(255) NOT NULL DEFAULT '',
-  `commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
-  `whitelabel_commission_flat` INT UNSIGNED NOT NULL DEFAULT 50000 COMMENT 'Komisi flat per aplikasi white-label untuk mitra ini (Rp)',
+  `commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `subscription_commission_flat` INT UNSIGNED NOT NULL DEFAULT 10000 COMMENT 'Komisi flat per penjualan aplikasi untuk mitra ini (Rp)',
+  `whitelabel_commission_flat` INT UNSIGNED NOT NULL DEFAULT 10000 COMMENT 'Komisi flat per lisensi white-label untuk mitra ini (Rp)',
   `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
   `clicks` INT UNSIGNED NOT NULL DEFAULT 0,
   `note` TEXT NULL,
@@ -161,10 +163,10 @@ CREATE TABLE IF NOT EXISTS `affiliate_commissions` (
     'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'
   ) NOT NULL,
   `event_type` VARCHAR(120) NOT NULL,
-  `commission_type` ENUM('percent', 'flat') NOT NULL DEFAULT 'percent',
+  `commission_type` ENUM('percent', 'flat') NOT NULL DEFAULT 'flat',
   `sale_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
-  `commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
-  `commission_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `commission_amount` BIGINT UNSIGNED NOT NULL DEFAULT 10000,
   `status` ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
   `payout_ref` VARCHAR(100) NULL,
   `paid_at` DATE NULL,
@@ -2036,11 +2038,12 @@ INSERT INTO `platform_settings` (
   `app_buyout_prices_json` = VALUES(`app_buyout_prices_json`);
 
 INSERT INTO `affiliate_settings` (
-  `id`, `default_commission_pct`, `whitelabel_commission_flat`, `commission_mode`, `min_payout`
+  `id`, `default_commission_pct`, `subscription_commission_flat`, `whitelabel_commission_flat`, `commission_mode`, `min_payout`
 ) VALUES (
-  1, 20.00, 50000, 'recurring', 50000
+  1, 0.00, 10000, 10000, 'recurring', 50000
 ) ON DUPLICATE KEY UPDATE
   `default_commission_pct` = VALUES(`default_commission_pct`),
+  `subscription_commission_flat` = VALUES(`subscription_commission_flat`),
   `whitelabel_commission_flat` = VALUES(`whitelabel_commission_flat`);
 
 SET FOREIGN_KEY_CHECKS = 1;

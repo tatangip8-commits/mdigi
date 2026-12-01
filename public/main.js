@@ -2953,27 +2953,23 @@
       return;
     }
 
-    const allPrices = ['eoffice', 'hris', 'undangan', 'tokoonline', 'sekolah', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'].map((k) => getAppPrice(k, platform));
-    const minP = Math.min.apply(null, allPrices);
-    const maxP = Math.max.apply(null, allPrices);
-    const yearlyMonths = Number(platform.yearly_months) || 10;
-    const estMinMonthly = Math.round((minP * affSettings.default_commission_pct) / 100);
-    const estMaxMonthly = Math.round((maxP * affSettings.default_commission_pct) / 100);
-    const estMaxAnnual = Math.round((maxP * yearlyMonths * affSettings.default_commission_pct) / 100);
+    const subFlatComm = Number.isFinite(Number(affSettings.subscription_commission_flat))
+      ? Math.max(0, Math.round(Number(affSettings.subscription_commission_flat)))
+      : 10000;
     const wlFlatComm = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-      : 50000;
-    const estRangeText =
-      estMinMonthly === estMaxMonthly
-        ? `${formatRp(estMinMonthly)}/bln`
-        : `${formatRp(estMinMonthly)}–${formatRp(estMaxMonthly)}/bln`;
+      : 10000;
+    const isSameFlat = subFlatComm === wlFlatComm;
+    const subtitleCommHtml = isSameFlat
+      ? `Komisi Flat <strong class="text-emerald-700">${formatRp(subFlatComm)}</strong> / penjualan aplikasi atau lisensi`
+      : `Aplikasi <strong class="text-emerald-700">${formatRp(subFlatComm)}/penjualan</strong> · Lisensi White-Label <strong class="text-emerald-700">${formatRp(wlFlatComm)}/lisensi</strong>`;
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">Gabung Mitra Affiliate mdigi.my.id</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Langganan ${affSettings.default_commission_pct}% (${estRangeText}) · White-Label <strong class="text-emerald-700">${formatRp(wlFlatComm)}/aplikasi</strong></p>
+            <p class="text-xs text-slate-500 mt-0.5">${subtitleCommHtml}</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -2981,12 +2977,12 @@
         </div>
         <form id="join-affiliate-form" class="p-6 space-y-4">
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
-            <p>Bagikan link referral unik Anda ke sekolah, percetakan, toko, atau laundry. ${
+            <p>Bagikan link referral unik Anda ke sekolah, kantor, percetakan, toko, klinik, atau UMKM. ${
               affSettings.commission_mode === 'recurring'
-                ? 'Komisi langganan berjalan berulang setiap perpanjangan tenant (s.d. ' + formatRp(estMaxAnnual) + '/thn).'
-                : 'Dapatkan komisi langsung dari setiap closing tenant baru.'
+                ? 'Dapatkan komisi flat <strong class="font-mono text-emerald-800">' + formatRp(subFlatComm) + '</strong> dari setiap penjualan aplikasi langganan sekaligus tiap perpanjangan aktif.'
+                : 'Dapatkan komisi flat <strong class="font-mono text-emerald-800">' + formatRp(subFlatComm) + '</strong> dari setiap closing penjualan aplikasi baru.'
             }</p>
-            <p class="font-semibold text-emerald-800">Bonus Penjualan White-Label (Beli Putus): komisi flat <span class="font-mono font-bold">${formatRp(wlFlatComm)}</span> untuk setiap 1 aplikasi white-label terjual!</p>
+            <p class="font-semibold text-emerald-800">Penjualan Lisensi White-Label (Beli Putus): komisi flat <span class="font-mono font-bold">${formatRp(wlFlatComm)}</span> untuk setiap 1 lisensi aplikasi terjual!</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
@@ -4430,13 +4426,17 @@
               <select name="referred_by" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="">— Penjualan Langsung (Tanpa Affiliate) —</option>
                 ${activeAffiliates
-                  .map(
-                    (a) =>
-                      `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · Kode ${escapeHtml(a.code)} (Komisi ${a.commission_pct}%)</option>`
-                  )
+                  .map((a) => {
+                    const aSubFlat = Number.isFinite(Number(a.subscription_commission_flat))
+                      ? Math.max(0, Math.round(Number(a.subscription_commission_flat)))
+                      : Number.isFinite(Number(API.getAffiliateSettings().subscription_commission_flat))
+                        ? Math.max(0, Math.round(Number(API.getAffiliateSettings().subscription_commission_flat)))
+                        : 10000;
+                    return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · Kode ${escapeHtml(a.code)} (Komisi ${formatRp(aSubFlat)}/penjualan)</option>`;
+                  })
                   .join('')}
               </select>
-              <p class="text-[11px] text-slate-500 mt-1">Jika dipilih, komisi closing langsung masuk ke saldo pending mitra affiliate tersebut.</p>
+              <p class="text-[11px] text-slate-500 mt-1">Jika dipilih, komisi flat closing langsung masuk ke saldo pending mitra affiliate tersebut.</p>
             </div>
           </div>
 
@@ -4490,30 +4490,35 @@
   function openAffiliateFormModal(existingAff) {
     const isEdit = Boolean(existingAff);
     const settings = API.getAffiliateSettings();
+    const fallbackSubFlat = Number.isFinite(Number(settings.subscription_commission_flat))
+      ? Math.max(0, Math.round(Number(settings.subscription_commission_flat)))
+      : 10000;
+    const fallbackWlFlat = Number.isFinite(Number(settings.whitelabel_commission_flat))
+      ? Math.max(0, Math.round(Number(settings.whitelabel_commission_flat)))
+      : 10000;
     const d = existingAff || {
       name: '',
       code: '',
       wa: '',
       bank: '',
-      commission_pct: settings.default_commission_pct || 20,
-      whitelabel_commission_flat: Number.isFinite(Number(settings.whitelabel_commission_flat))
-        ? Math.max(0, Math.round(Number(settings.whitelabel_commission_flat)))
-        : 50000,
+      subscription_commission_flat: fallbackSubFlat,
+      whitelabel_commission_flat: fallbackWlFlat,
       status: 'active',
       note: '',
     };
+    const defaultSubFlat = Number.isFinite(Number(d.subscription_commission_flat))
+      ? Math.max(0, Math.round(Number(d.subscription_commission_flat)))
+      : fallbackSubFlat;
     const defaultWlFlat = Number.isFinite(Number(d.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(d.whitelabel_commission_flat)))
-      : Number.isFinite(Number(settings.whitelabel_commission_flat))
-        ? Math.max(0, Math.round(Number(settings.whitelabel_commission_flat)))
-        : 50000;
+      : fallbackWlFlat;
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">${isEdit ? 'Edit Mitra Affiliate' : 'Tambah Mitra Affiliate Baru'}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Buat kode referral unik &amp; atur komisi langganan (%) serta flat white-label (Rp/app).</p>
+            <p class="text-xs text-slate-500 mt-0.5">Buat kode referral unik &amp; atur komisi flat penjualan aplikasi serta lisensi white-label (Rp).</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -4525,19 +4530,19 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral Unik</label>
-              <input type="text" name="code" value="${escapeHtml(d.code)}" placeholder="Otomatis jika kosong (cth: ARIF20)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Langganan (%)</label>
-              <input type="number" name="commission_pct" min="1" max="80" required value="${Number(d.commission_pct) || 20}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi White-Label (Rp / Aplikasi)</label>
-              <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${defaultWlFlat}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" name="code" value="${escapeHtml(d.code)}" placeholder="Otomatis jika kosong (cth: ARIF10)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Mitra</label>
               <input type="tel" name="wa" required value="${escapeHtml(d.wa)}" placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Penjualan Aplikasi (Rp / Transaksi)</label>
+              <input type="number" name="subscription_commission_flat" min="0" step="1000" required value="${defaultSubFlat}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Lisensi White-Label (Rp / Lisensi)</label>
+              <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${defaultWlFlat}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Status Mitra</label>
@@ -4576,11 +4581,13 @@
           return;
         }
         const fd = new FormData(form);
+        const rawSub = Number(fd.get('subscription_commission_flat'));
         const rawWl = Number(fd.get('whitelabel_commission_flat'));
         const payload = {
           name: String(fd.get('name') || ''),
           code: String(fd.get('code') || ''),
-          commission_pct: Number(fd.get('commission_pct') || 20),
+          commission_pct: 0,
+          subscription_commission_flat: Number.isFinite(rawSub) && rawSub >= 0 ? Math.round(rawSub) : defaultSubFlat,
           whitelabel_commission_flat: Number.isFinite(rawWl) && rawWl >= 0 ? Math.round(rawWl) : defaultWlFlat,
           wa: String(fd.get('wa') || ''),
           bank: String(fd.get('bank') || ''),
@@ -4703,11 +4710,16 @@
       getAppPrice('klinik', platform)
     );
     const affSettings = API.getAffiliateSettings();
+    const subFlat = Number.isFinite(Number(aff.subscription_commission_flat))
+      ? Math.max(0, Math.round(Number(aff.subscription_commission_flat)))
+      : Number.isFinite(Number(affSettings.subscription_commission_flat))
+        ? Math.max(0, Math.round(Number(affSettings.subscription_commission_flat)))
+        : 10000;
     const wlFlat = Number.isFinite(Number(aff.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(aff.whitelabel_commission_flat)))
       : Number.isFinite(Number(affSettings.whitelabel_commission_flat))
         ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-        : 50000;
+        : 10000;
     const wlUnitPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice('toko', platform) : 199000;
     const scripts = {
       semua: [
@@ -5026,11 +5038,15 @@
       sendWaBtn.addEventListener('click', () => {
         const body = ta.value;
         UI.closeModal();
+        const commSummaryText =
+          subFlat === wlFlat
+            ? `komisi flat *${formatRp(subFlat)}/penjualan aplikasi atau lisensi*`
+            : `komisi aplikasi *${formatRp(subFlat)}/penjualan* & lisensi white-label *${formatRp(wlFlat)}/lisensi*`;
         UI.openWaModal({
           phone: aff.wa,
           recipientName: aff.name + ' (Mitra Affiliate)',
           title: 'Kirim Bahan Promosi ke Mitra Affiliate',
-          message: `Halo Kak *${aff.name}*, berikut materi promosi & link referral resmi Anda (*${aff.code}*, komisi langganan *${aff.commission_pct}%* & penjualan white-label *${formatRp(wlFlat)}/aplikasi*). Tinggal forward ke grup WA / calon pelanggan:\n\n---\n${body}`,
+          message: `Halo Kak *${aff.name}*, berikut materi promosi & link referral resmi Anda (*${aff.code}*, ${commSummaryText}). Tinggal forward ke grup WA / calon pelanggan:\n\n---\n${body}`,
         });
       });
     }
@@ -5922,12 +5938,12 @@
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1 min-w-[260px]">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Langganan Default (%)</label>
-                <input type="number" name="default_commission_pct" min="1" max="80" required value="${Number(affSettings.default_commission_pct) || 20}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                <label class="block text-xs font-semibold text-emerald-800 mb-1">Komisi Penjualan Aplikasi (Rp / Transaksi)</label>
+                <input type="number" name="subscription_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.subscription_commission_flat)) ? Math.round(Number(affSettings.subscription_commission_flat)) : 10000}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-emerald-800 mb-1">Komisi White-Label (Rp / Aplikasi)</label>
-                <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.whitelabel_commission_flat)) ? Math.round(Number(affSettings.whitelabel_commission_flat)) : 50000}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <label class="block text-xs font-semibold text-emerald-800 mb-1">Komisi Lisensi White-Label (Rp / Lisensi)</label>
+                <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.whitelabel_commission_flat)) ? Math.round(Number(affSettings.whitelabel_commission_flat)) : 10000}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Skema Komisi Langganan</label>
@@ -6016,13 +6032,16 @@
                         .reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
                       const myTenantsCount = tenants.filter((t) => t.referred_by === a.id).length;
                       const myWlCount = standaloneLicenses.filter((l) => l.referred_by === a.id).length;
+                      const mySubFlat = Number.isFinite(Number(a.subscription_commission_flat))
+                        ? Math.max(0, Math.round(Number(a.subscription_commission_flat)))
+                        : Number.isFinite(Number(affSettings.subscription_commission_flat))
+                          ? Math.max(0, Math.round(Number(affSettings.subscription_commission_flat)))
+                          : 10000;
                       const myWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
                         ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
                         : Number.isFinite(Number(affSettings.whitelabel_commission_flat))
                           ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-                          : 50000;
-                      const estMinMonth = Math.round((minAppPrice * (Number(a.commission_pct) || 20)) / 100);
-                      const estMaxMonth = Math.round((maxAppPrice * (Number(a.commission_pct) || 20)) / 100);
+                          : 10000;
                       const refUrl = buildReferralUrl(a.code);
 
                       return `
@@ -6047,8 +6066,8 @@
                             </div>
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-mono text-sm font-bold text-slate-900 tabular-nums">${a.commission_pct}% <span class="font-sans text-[11px] font-normal text-slate-400">(${estMinMonth === estMaxMonth ? formatRp(estMinMonth) : `${formatRp(estMinMonth)}–${formatRp(estMaxMonth)}`}/bln)</span></div>
-                            <div class="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums mt-0.5">WL: ${formatRp(myWlFlat)}/aplikasi</div>
+                            <div class="font-mono text-sm font-bold text-slate-900 tabular-nums">${formatRp(mySubFlat)} <span class="font-sans text-[11px] font-normal text-slate-400">/ aplikasi</span></div>
+                            <div class="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums mt-0.5">Lisensi WL: ${formatRp(myWlFlat)}/lisensi</div>
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
                             <div class="font-mono text-xs font-semibold text-slate-900 tabular-nums">${myTenantsCount} tenant · ${myWlCount} WL · ${myComms.length} trx</div>
@@ -6150,7 +6169,7 @@
                           <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">${formatRp(c.sale_amount)}</td>
                           <td class="py-3.5 px-4 text-right whitespace-nowrap">
                             <div class="font-mono text-xs font-bold text-slate-900 tabular-nums">${formatRp(c.commission_amount)}</div>
-                            <div class="font-mono text-[11px] ${isFlat ? 'text-emerald-700 font-semibold' : 'text-slate-500'} tabular-nums">${isFlat ? 'Flat / Aplikasi' : c.commission_pct + '%'}</div>
+                            <div class="font-mono text-[11px] ${isFlat ? 'text-emerald-700 font-semibold' : 'text-slate-500'} tabular-nums">${isFlat ? (c.license_id ? 'Flat / Lisensi' : 'Flat / Aplikasi') : c.commission_pct + '%'}</div>
                           </td>
                           <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="text-xs font-semibold ${isPaid ? 'text-emerald-700' : 'text-amber-600'}">
@@ -7224,10 +7243,12 @@
         e.preventDefault();
         if (!requirePlatformAccess('affiliate')) return;
         const fd = new FormData(settingsForm);
+        const rawSubFlat = Number(fd.get('subscription_commission_flat'));
         const rawWlFlat = Number(fd.get('whitelabel_commission_flat'));
         API.updateAffiliateSettings({
-          default_commission_pct: Math.min(80, Math.max(1, Number(fd.get('default_commission_pct')) || 20)),
-          whitelabel_commission_flat: Number.isFinite(rawWlFlat) && rawWlFlat >= 0 ? Math.round(rawWlFlat) : 50000,
+          default_commission_pct: 0,
+          subscription_commission_flat: Number.isFinite(rawSubFlat) && rawSubFlat >= 0 ? Math.round(rawSubFlat) : 10000,
+          whitelabel_commission_flat: Number.isFinite(rawWlFlat) && rawWlFlat >= 0 ? Math.round(rawWlFlat) : 10000,
           commission_mode: String(fd.get('commission_mode') || 'recurring'),
           min_payout: Math.max(0, Number(fd.get('min_payout')) || 0),
           closed_message: String(fd.get('closed_message') || '').trim(),

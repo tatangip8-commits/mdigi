@@ -3500,10 +3500,10 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
     const tenants = API.getTenants();
     const platform = API.getPlatformConfig();
     const affiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
-    const affSettings = typeof API.getAffiliateSettings === 'function' ? API.getAffiliateSettings() : { whitelabel_commission_flat: 50000 };
+    const affSettings = typeof API.getAffiliateSettings === 'function' ? API.getAffiliateSettings() : { whitelabel_commission_flat: 10000 };
     const defaultWlCommFlat = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-      : 50000;
+      : 10000;
     const appKeys = Object.keys(BUKAS_CONFIG.appMeta || {});
     const defaultApp = lic.app_type || 'toko';
     const defaultFormat = String(lic.key_format || 'alphanumeric').toLowerCase() === 'uuid' ? 'uuid' : 'alphanumeric';
@@ -3671,11 +3671,11 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
                     const aWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
                       ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
                       : defaultWlCommFlat;
-                    return `<option value="${escapeHtml(a.id)}" ${lic.referred_by === a.id ? 'selected' : ''}>${escapeHtml(a.name)} · ${escapeHtml(a.code)} (Komisi ${formatRp(aWlFlat)}/app)</option>`;
+                    return `<option value="${escapeHtml(a.id)}" ${lic.referred_by === a.id ? 'selected' : ''}>${escapeHtml(a.name)} · ${escapeHtml(a.code)} (Komisi ${formatRp(aWlFlat)}/lisensi)</option>`;
                   })
                   .join('')}
               </select>
-              <p class="text-[11px] text-slate-500 mt-1">Saat status <strong>Aktif</strong>, komisi flat white-label (${formatRp(defaultWlCommFlat)}/aplikasi) otomatis masuk saldo mitra.</p>
+              <p class="text-[11px] text-slate-500 mt-1">Saat status <strong>Aktif</strong>, komisi flat white-label (${formatRp(defaultWlCommFlat)}/lisensi) otomatis masuk saldo mitra.</p>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">WA Support pada Layar Aktivasi</label>
@@ -3982,10 +3982,10 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
     const appKeys = Object.keys(BUKAS_CONFIG.appMeta || {});
     const platform = API.getPlatformConfig();
     const activeAffiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
-    const affSettings = typeof API.getAffiliateSettings === 'function' ? API.getAffiliateSettings() : { whitelabel_commission_flat: 50000 };
+    const affSettings = typeof API.getAffiliateSettings === 'function' ? API.getAffiliateSettings() : { whitelabel_commission_flat: 10000 };
     const defaultWlCommFlat = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-      : 50000;
+      : 10000;
 
     // Auto-backfill serial_key & ECDSA signature on any seeded/legacy license records
     const needsSignOrSerial = licenses.filter(
@@ -4441,7 +4441,7 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
                         const aWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
                           ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
                           : defaultWlCommFlat;
-                        return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · ${escapeHtml(a.code)} (${formatRp(aWlFlat)}/app)</option>`;
+                        return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · ${escapeHtml(a.code)} (${formatRp(aWlFlat)}/lisensi)</option>`;
                       })
                       .join('')}
                   </select>
