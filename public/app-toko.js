@@ -219,9 +219,12 @@
         },
       });
 
-      document.getElementById('toko-goto-pos').addEventListener('click', () => {
-        if (window.BukasApp) window.BukasApp.setActiveTab('pos');
-      });
+      const gotoPos = document.getElementById('toko-goto-pos');
+      if (gotoPos) {
+        gotoPos.addEventListener('click', () => {
+          if (window.BukasApp) window.BukasApp.setActiveTab('pos');
+        });
+      }
 
       container.querySelectorAll('[data-quick-restock]').forEach((btn) => {
         btn.addEventListener('click', () => {

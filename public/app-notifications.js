@@ -211,7 +211,11 @@
     };
 
     // Universal: Masa aktif langganan mendekati habis (khusus mode SaaS)
-    if (tenant.expired_date && !(global.MDIGI_STANDALONE_CONFIG && global.MDIGI_STANDALONE_CONFIG.enabled)) {
+    const isStandaloneApp = Boolean(
+      (global.__MDIGI_STANDALONE__ && global.__MDIGI_STANDALONE__.enabled !== false) ||
+        (global.MDIGI_STANDALONE_CONFIG && global.MDIGI_STANDALONE_CONFIG.enabled)
+    );
+    if (tenant.expired_date && !isStandaloneApp) {
       const rem = daysBetween(today, tenant.expired_date);
       if (rem !== null && rem <= 5) {
         pushAlert({

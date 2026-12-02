@@ -1619,13 +1619,8 @@
           },
         });
         if (global.ChartRegistry && typeof global.ChartRegistry.register === 'function') {
-          global.ChartRegistry.register(ch);
+          global.ChartRegistry.register('und-rsvp-chart', ch);
         }
-      }
-
-      if (global.EnterpriseSuite && global.EnterpriseSuite.isTenantOwnerRole('undangan', role)) {
-        const mount = document.getElementById('und-owner-analytics-mount');
-        if (mount) global.EnterpriseSuite.renderOwnerAnalyticsWidget(mount, tenant);
       }
 
       container.querySelectorAll('[data-und-goto]').forEach((b) => {

@@ -35,6 +35,7 @@
     affiliateFilter: 'all', // 'all' | 'active' | 'inactive'
     affiliateSearch: '',
     commissionFilter: 'all', // 'all' | 'pending' | 'paid'
+    commissionSourceFilter: 'all', // 'all' | 'subscription' | 'whitelabel'
     activeRefCode: '',
     mobileNavOpen: false,
     landingMobileMenuOpen: false,
@@ -2006,6 +2007,7 @@
         STATE.affiliateSearch = '';
         STATE.affiliateFilter = 'all';
         STATE.commissionFilter = 'all';
+        STATE.commissionSourceFilter = 'all';
         if (STATE.mode === 'superadmin') {
           STATE.mode = 'platform-login';
         }
@@ -2953,16 +2955,35 @@
       return;
     }
 
+    const subEnabled = affSettings.subscription_commission_enabled !== false;
+    const subType = affSettings.subscription_commission_type === 'percent' ? 'percent' : 'flat';
     const subFlatComm = Number.isFinite(Number(affSettings.subscription_commission_flat))
       ? Math.max(0, Math.round(Number(affSettings.subscription_commission_flat)))
       : 10000;
+    const subPctComm = Number.isFinite(Number(affSettings.default_commission_pct)) && Number(affSettings.default_commission_pct) > 0
+      ? Math.round(Number(affSettings.default_commission_pct))
+      : 20;
+    const wlEnabled = affSettings.whitelabel_commission_enabled !== false;
+    const wlType = affSettings.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
     const wlFlatComm = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
       : 10000;
-    const isSameFlat = subFlatComm === wlFlatComm;
-    const subtitleCommHtml = isSameFlat
-      ? `Komisi Flat <strong class="text-emerald-700">${formatRp(subFlatComm)}</strong> / penjualan aplikasi atau lisensi`
-      : `Aplikasi <strong class="text-emerald-700">${formatRp(subFlatComm)}/penjualan</strong> · Lisensi White-Label <strong class="text-emerald-700">${formatRp(wlFlatComm)}/lisensi</strong>`;
+    const wlPctComm = Number.isFinite(Number(affSettings.whitelabel_commission_pct)) && Number(affSettings.whitelabel_commission_pct) > 0
+      ? Math.round(Number(affSettings.whitelabel_commission_pct))
+      : 10;
+
+    const subLabelShort = !subEnabled
+      ? 'Nonaktif'
+      : subType === 'percent'
+        ? `${subPctComm}% / langganan`
+        : `${formatRp(subFlatComm)} / transaksi`;
+    const wlLabelShort = !wlEnabled
+      ? 'Nonaktif'
+      : wlType === 'percent'
+        ? `${wlPctComm}% / lisensi`
+        : `${formatRp(wlFlatComm)} / lisensi`;
+
+    const subtitleCommHtml = `Langganan <strong class="text-cyan-700">${subLabelShort}</strong> · Lisensi White-Label <strong class="text-emerald-700">${wlLabelShort}</strong>`;
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
@@ -2977,12 +2998,20 @@
         </div>
         <form id="join-affiliate-form" class="p-6 space-y-4">
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
-            <p>Bagikan link referral unik Anda ke sekolah, kantor, percetakan, toko, klinik, atau UMKM. ${
-              affSettings.commission_mode === 'recurring'
-                ? 'Dapatkan komisi flat <strong class="font-mono text-emerald-800">' + formatRp(subFlatComm) + '</strong> dari setiap penjualan aplikasi langganan sekaligus tiap perpanjangan aktif.'
-                : 'Dapatkan komisi flat <strong class="font-mono text-emerald-800">' + formatRp(subFlatComm) + '</strong> dari setiap closing penjualan aplikasi baru.'
-            }</p>
-            <p class="font-semibold text-emerald-800">Penjualan Lisensi White-Label (Beli Putus): komisi flat <span class="font-mono font-bold">${formatRp(wlFlatComm)}</span> untuk setiap 1 lisensi aplikasi terjual!</p>
+            ${
+              subEnabled
+                ? `<p><strong class="text-cyan-800">Komisi Langganan Aplikasi:</strong> <span class="font-mono font-bold text-slate-900">${subLabelShort}</span> — ${
+                    affSettings.commission_mode === 'recurring'
+                      ? 'berlaku pada closing baru sekaligus tiap perpanjangan aktif tenant.'
+                      : 'berlaku satu kali saat closing tenant baru.'
+                  }</p>`
+                : `<p class="text-slate-500"><strong>Komisi Langganan Aplikasi:</strong> sedang tidak aktif saat ini.</p>`
+            }
+            ${
+              wlEnabled
+                ? `<p class="font-semibold text-emerald-800">Komisi Jual Lisensi White-Label (Beli Putus): <span class="font-mono font-bold">${wlLabelShort}</span> untuk setiap 1 lisensi aktif terjual!</p>`
+                : `<p class="text-slate-500"><strong>Komisi Jual Lisensi White-Label:</strong> sedang tidak aktif saat ini.</p>`
+            }
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
@@ -4427,16 +4456,16 @@
                 <option value="">— Penjualan Langsung (Tanpa Affiliate) —</option>
                 ${activeAffiliates
                   .map((a) => {
-                    const aSubFlat = Number.isFinite(Number(a.subscription_commission_flat))
-                      ? Math.max(0, Math.round(Number(a.subscription_commission_flat)))
-                      : Number.isFinite(Number(API.getAffiliateSettings().subscription_commission_flat))
-                        ? Math.max(0, Math.round(Number(API.getAffiliateSettings().subscription_commission_flat)))
-                        : 10000;
-                    return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · Kode ${escapeHtml(a.code)} (Komisi ${formatRp(aSubFlat)}/penjualan)</option>`;
+                    const subCalc = API.calculateAffiliateCommission('subscription', a, 0);
+                    return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · Kode ${escapeHtml(a.code)} (Komisi Langganan: ${escapeHtml(subCalc.label)})</option>`;
                   })
                   .join('')}
               </select>
-              <p class="text-[11px] text-slate-500 mt-1">Jika dipilih, komisi flat closing langsung masuk ke saldo pending mitra affiliate tersebut.</p>
+              <p class="text-[11px] text-slate-500 mt-1">${
+                API.getAffiliateSettings().subscription_commission_enabled !== false
+                  ? 'Jika dipilih, komisi langganan otomatis masuk ke saldo pending mitra affiliate tersebut.'
+                  : 'Catatan: Komisi langganan saat ini sedang dinonaktifkan pada pengaturan affiliate.'
+              }</p>
             </div>
           </div>
 
@@ -4490,39 +4519,52 @@
   function openAffiliateFormModal(existingAff) {
     const isEdit = Boolean(existingAff);
     const settings = API.getAffiliateSettings();
+    const fallbackSubType = settings.subscription_commission_type === 'percent' ? 'percent' : 'flat';
     const fallbackSubFlat = Number.isFinite(Number(settings.subscription_commission_flat))
       ? Math.max(0, Math.round(Number(settings.subscription_commission_flat)))
       : 10000;
+    const fallbackSubPct = Number.isFinite(Number(settings.default_commission_pct)) && Number(settings.default_commission_pct) > 0
+      ? Math.min(80, Math.max(1, Math.round(Number(settings.default_commission_pct))))
+      : 20;
+    const fallbackWlType = settings.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
     const fallbackWlFlat = Number.isFinite(Number(settings.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(settings.whitelabel_commission_flat)))
       : 10000;
+    const fallbackWlPct = Number.isFinite(Number(settings.whitelabel_commission_pct)) && Number(settings.whitelabel_commission_pct) > 0
+      ? Math.min(80, Math.max(1, Math.round(Number(settings.whitelabel_commission_pct))))
+      : 10;
+
     const d = existingAff || {
       name: '',
       code: '',
       wa: '',
       bank: '',
+      subscription_commission_type: fallbackSubType,
       subscription_commission_flat: fallbackSubFlat,
+      commission_pct: fallbackSubPct,
+      whitelabel_commission_type: fallbackWlType,
       whitelabel_commission_flat: fallbackWlFlat,
+      whitelabel_commission_pct: fallbackWlPct,
       status: 'active',
       note: '',
     };
-    const defaultSubFlat = Number.isFinite(Number(d.subscription_commission_flat))
-      ? Math.max(0, Math.round(Number(d.subscription_commission_flat)))
-      : fallbackSubFlat;
-    const defaultWlFlat = Number.isFinite(Number(d.whitelabel_commission_flat))
-      ? Math.max(0, Math.round(Number(d.whitelabel_commission_flat)))
-      : fallbackWlFlat;
+    const defaultSubType = d.subscription_commission_type === 'percent' ? 'percent' : d.subscription_commission_type === 'flat' ? 'flat' : fallbackSubType;
+    const defaultSubFlat = Number.isFinite(Number(d.subscription_commission_flat)) ? Math.max(0, Math.round(Number(d.subscription_commission_flat))) : fallbackSubFlat;
+    const defaultSubPct = Number.isFinite(Number(d.commission_pct)) && Number(d.commission_pct) > 0 ? Math.min(80, Math.max(1, Math.round(Number(d.commission_pct)))) : fallbackSubPct;
+    const defaultWlType = d.whitelabel_commission_type === 'percent' ? 'percent' : d.whitelabel_commission_type === 'flat' ? 'flat' : fallbackWlType;
+    const defaultWlFlat = Number.isFinite(Number(d.whitelabel_commission_flat)) ? Math.max(0, Math.round(Number(d.whitelabel_commission_flat))) : fallbackWlFlat;
+    const defaultWlPct = Number.isFinite(Number(d.whitelabel_commission_pct)) && Number(d.whitelabel_commission_pct) > 0 ? Math.min(80, Math.max(1, Math.round(Number(d.whitelabel_commission_pct)))) : fallbackWlPct;
 
     UI.openModal(`
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">${isEdit ? 'Edit Mitra Affiliate' : 'Tambah Mitra Affiliate Baru'}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Buat kode referral unik &amp; atur komisi flat penjualan aplikasi serta lisensi white-label (Rp).</p>
+            <p class="text-xs text-slate-500 mt-0.5">Atur kode referral serta tarif terpisah untuk komisi langganan dan komisi jual lisensi.</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
-        <form id="sa-affiliate-form" class="p-6 space-y-4">
+        <form id="sa-affiliate-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Mitra / Sales / Reseller</label>
@@ -4536,14 +4578,59 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Mitra</label>
               <input type="tel" name="wa" required value="${escapeHtml(d.wa)}" placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Penjualan Aplikasi (Rp / Transaksi)</label>
-              <input type="number" name="subscription_commission_flat" min="0" step="1000" required value="${defaultSubFlat}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+
+          <!-- Blok Terpisah 1: Komisi Langganan Aplikasi -->
+          <div class="rounded-xl border border-cyan-200 bg-cyan-50/40 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-cyan-900">1. Komisi Langganan Aplikasi (SaaS)</span>
+              <span class="text-[11px] font-semibold ${settings.subscription_commission_enabled !== false ? 'text-cyan-700' : 'text-rose-600'}">${settings.subscription_commission_enabled !== false ? 'Global Aktif' : 'Global Nonaktif'}</span>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Komisi Lisensi White-Label (Rp / Lisensi)</label>
-              <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${defaultWlFlat}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tipe Komisi Langganan</label>
+                <select name="subscription_commission_type" id="sa-aff-modal-sub-type" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                  <option value="flat" ${defaultSubType === 'flat' ? 'selected' : ''}>Flat (Rp / Transaksi)</option>
+                  <option value="percent" ${defaultSubType === 'percent' ? 'selected' : ''}>Persentase (% dari Tagihan)</option>
+                </select>
+              </div>
+              <div id="sa-aff-modal-sub-flat-wrap" class="${defaultSubType === 'flat' ? '' : 'hidden'}">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nominal Flat (Rp / Transaksi)</label>
+                <input type="number" name="subscription_commission_flat" min="0" step="1000" value="${defaultSubFlat}" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-white text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+              <div id="sa-aff-modal-sub-pct-wrap" class="${defaultSubType === 'percent' ? '' : 'hidden'}">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Persentase Langganan (%)</label>
+                <input type="number" name="commission_pct" min="1" max="80" value="${defaultSubPct}" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-white text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
             </div>
+          </div>
+
+          <!-- Blok Terpisah 2: Komisi Jual Lisensi White-Label -->
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-900">2. Komisi Jual Lisensi White-Label (Beli Putus)</span>
+              <span class="text-[11px] font-semibold ${settings.whitelabel_commission_enabled !== false ? 'text-emerald-700' : 'text-rose-600'}">${settings.whitelabel_commission_enabled !== false ? 'Global Aktif' : 'Global Nonaktif'}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tipe Komisi Jual Lisensi</label>
+                <select name="whitelabel_commission_type" id="sa-aff-modal-wl-type" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="flat" ${defaultWlType === 'flat' ? 'selected' : ''}>Flat (Rp / Lisensi)</option>
+                  <option value="percent" ${defaultWlType === 'percent' ? 'selected' : ''}>Persentase (% dari Harga Lisensi)</option>
+                </select>
+              </div>
+              <div id="sa-aff-modal-wl-flat-wrap" class="${defaultWlType === 'flat' ? '' : 'hidden'}">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nominal Flat (Rp / Lisensi)</label>
+                <input type="number" name="whitelabel_commission_flat" min="0" step="1000" value="${defaultWlFlat}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div id="sa-aff-modal-wl-pct-wrap" class="${defaultWlType === 'percent' ? '' : 'hidden'}">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Persentase Lisensi (%)</label>
+                <input type="number" name="whitelabel_commission_pct" min="1" max="80" value="${defaultWlPct}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Status Mitra</label>
               <select name="status" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
@@ -4572,6 +4659,27 @@
       </div>
     `);
 
+    const subTypeSel = document.getElementById('sa-aff-modal-sub-type');
+    const subFlatWrap = document.getElementById('sa-aff-modal-sub-flat-wrap');
+    const subPctWrap = document.getElementById('sa-aff-modal-sub-pct-wrap');
+    if (subTypeSel && subFlatWrap && subPctWrap) {
+      subTypeSel.addEventListener('change', () => {
+        const isPct = subTypeSel.value === 'percent';
+        subFlatWrap.classList.toggle('hidden', isPct);
+        subPctWrap.classList.toggle('hidden', !isPct);
+      });
+    }
+    const wlTypeSel = document.getElementById('sa-aff-modal-wl-type');
+    const wlFlatWrap = document.getElementById('sa-aff-modal-wl-flat-wrap');
+    const wlPctWrap = document.getElementById('sa-aff-modal-wl-pct-wrap');
+    if (wlTypeSel && wlFlatWrap && wlPctWrap) {
+      wlTypeSel.addEventListener('change', () => {
+        const isPct = wlTypeSel.value === 'percent';
+        wlFlatWrap.classList.toggle('hidden', isPct);
+        wlPctWrap.classList.toggle('hidden', !isPct);
+      });
+    }
+
     const form = document.getElementById('sa-affiliate-form');
     if (form) {
       form.addEventListener('submit', (e) => {
@@ -4581,14 +4689,19 @@
           return;
         }
         const fd = new FormData(form);
-        const rawSub = Number(fd.get('subscription_commission_flat'));
-        const rawWl = Number(fd.get('whitelabel_commission_flat'));
+        const rawSubFlat = Number(fd.get('subscription_commission_flat'));
+        const rawSubPct = Number(fd.get('commission_pct'));
+        const rawWlFlat = Number(fd.get('whitelabel_commission_flat'));
+        const rawWlPct = Number(fd.get('whitelabel_commission_pct'));
         const payload = {
           name: String(fd.get('name') || ''),
           code: String(fd.get('code') || ''),
-          commission_pct: 0,
-          subscription_commission_flat: Number.isFinite(rawSub) && rawSub >= 0 ? Math.round(rawSub) : defaultSubFlat,
-          whitelabel_commission_flat: Number.isFinite(rawWl) && rawWl >= 0 ? Math.round(rawWl) : defaultWlFlat,
+          subscription_commission_type: String(fd.get('subscription_commission_type') || defaultSubType),
+          subscription_commission_flat: Number.isFinite(rawSubFlat) && rawSubFlat >= 0 ? Math.round(rawSubFlat) : defaultSubFlat,
+          commission_pct: Number.isFinite(rawSubPct) && rawSubPct > 0 ? Math.min(80, Math.max(1, Math.round(rawSubPct))) : defaultSubPct,
+          whitelabel_commission_type: String(fd.get('whitelabel_commission_type') || defaultWlType),
+          whitelabel_commission_flat: Number.isFinite(rawWlFlat) && rawWlFlat >= 0 ? Math.round(rawWlFlat) : defaultWlFlat,
+          whitelabel_commission_pct: Number.isFinite(rawWlPct) && rawWlPct > 0 ? Math.min(80, Math.max(1, Math.round(rawWlPct))) : defaultWlPct,
           wa: String(fd.get('wa') || ''),
           bank: String(fd.get('bank') || ''),
           status: String(fd.get('status') || 'active'),
@@ -4710,16 +4823,8 @@
       getAppPrice('klinik', platform)
     );
     const affSettings = API.getAffiliateSettings();
-    const subFlat = Number.isFinite(Number(aff.subscription_commission_flat))
-      ? Math.max(0, Math.round(Number(aff.subscription_commission_flat)))
-      : Number.isFinite(Number(affSettings.subscription_commission_flat))
-        ? Math.max(0, Math.round(Number(affSettings.subscription_commission_flat)))
-        : 10000;
-    const wlFlat = Number.isFinite(Number(aff.whitelabel_commission_flat))
-      ? Math.max(0, Math.round(Number(aff.whitelabel_commission_flat)))
-      : Number.isFinite(Number(affSettings.whitelabel_commission_flat))
-        ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-        : 10000;
+    const subCalc = API.calculateAffiliateCommission('subscription', aff, 0, affSettings);
+    const wlCalc = API.calculateAffiliateCommission('whitelabel', aff, 0, affSettings);
     const wlUnitPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice('toko', platform) : 199000;
     const scripts = {
       semua: [
@@ -5038,10 +5143,7 @@
       sendWaBtn.addEventListener('click', () => {
         const body = ta.value;
         UI.closeModal();
-        const commSummaryText =
-          subFlat === wlFlat
-            ? `komisi flat *${formatRp(subFlat)}/penjualan aplikasi atau lisensi*`
-            : `komisi aplikasi *${formatRp(subFlat)}/penjualan* & lisensi white-label *${formatRp(wlFlat)}/lisensi*`;
+        const commSummaryText = `komisi langganan *${subCalc.label}* & jual lisensi white-label *${wlCalc.label}*`;
         UI.openWaModal({
           phone: aff.wa,
           recipientName: aff.name + ' (Mitra Affiliate)',
@@ -5160,10 +5262,15 @@
       return true;
     });
 
-    const filteredCommissions =
-      STATE.commissionFilter === 'all'
-        ? commissions
-        : commissions.filter((c) => c.status === STATE.commissionFilter);
+    const getCommissionSource = (c) =>
+      c && (c.commission_source === 'whitelabel' || Boolean(c.license_id)) ? 'whitelabel' : 'subscription';
+    const subCommCount = commissions.filter((c) => getCommissionSource(c) === 'subscription').length;
+    const wlCommCount = commissions.filter((c) => getCommissionSource(c) === 'whitelabel').length;
+    const filteredCommissions = commissions.filter((c) => {
+      if (STATE.commissionFilter !== 'all' && c.status !== STATE.commissionFilter) return false;
+      if (STATE.commissionSourceFilter !== 'all' && getCommissionSource(c) !== STATE.commissionSourceFilter) return false;
+      return true;
+    });
 
     const standaloneLicenses = typeof API.getStandaloneLicenses === 'function' ? API.getStandaloneLicenses() : [];
 
@@ -5933,38 +6040,136 @@
           </div>
         </div>
 
-        <!-- Pengaturan Skema Komisi Global -->
-        <form id="sa-aff-settings-form" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <!-- Pengaturan Terpisah: Komisi Langganan (SaaS) vs Komisi Jual Lisensi White-Label -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- KARTU 1: Pengaturan Komisi Langganan Aplikasi (SaaS) -->
+          <form id="sa-aff-sub-settings-form" class="bg-white rounded-2xl border border-cyan-200/90 p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="repeat" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-display font-bold text-sm text-slate-900">Komisi Langganan Aplikasi (SaaS)</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Berlaku saat mitra mendatangkan pelanggan langganan bulanan / tahunan.</p>
+                  </div>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer shrink-0 ${affSettings.subscription_commission_enabled !== false ? 'text-cyan-800' : 'text-slate-400'}">
+                  <input type="checkbox" name="subscription_commission_enabled" ${affSettings.subscription_commission_enabled !== false ? 'checked' : ''} class="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500" />
+                  <span>${affSettings.subscription_commission_enabled !== false ? 'Aktif' : 'Nonaktif'}</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Perhitungan</label>
+                  <select name="subscription_commission_type" id="sa-sub-comm-type" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <option value="flat" ${affSettings.subscription_commission_type !== 'percent' ? 'selected' : ''}>Flat (Rp / Transaksi)</option>
+                    <option value="percent" ${affSettings.subscription_commission_type === 'percent' ? 'selected' : ''}>Persentase (% dari Tagihan)</option>
+                  </select>
+                </div>
+                <div id="sa-sub-flat-field" class="${affSettings.subscription_commission_type === 'percent' ? 'hidden' : ''}">
+                  <label class="block text-xs font-semibold text-cyan-900 mb-1">Nominal Flat Langganan (Rp)</label>
+                  <input type="number" name="subscription_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.subscription_commission_flat)) ? Math.round(Number(affSettings.subscription_commission_flat)) : 10000}" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-cyan-50/40 text-sm font-mono font-bold text-cyan-950 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                </div>
+                <div id="sa-sub-pct-field" class="${affSettings.subscription_commission_type === 'percent' ? '' : 'hidden'}">
+                  <label class="block text-xs font-semibold text-cyan-900 mb-1">Persentase Langganan (%)</label>
+                  <input type="number" name="default_commission_pct" min="1" max="80" required value="${Number(affSettings.default_commission_pct) || 20}" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-cyan-50/40 text-sm font-mono font-bold text-cyan-950 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Skema Perpanjangan Langganan</label>
+                  <select name="commission_mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <option value="recurring" ${affSettings.commission_mode === 'recurring' ? 'selected' : ''}>Recurring (Closing Baru + Tiap Perpanjangan)</option>
+                    <option value="first_only" ${affSettings.commission_mode === 'first_only' ? 'selected' : ''}>Sekali Bayar (Closing Pertama Saja)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+              <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+                <input type="checkbox" name="sync_all_sub" class="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500" />
+                <span>Terapkan ke semua mitra</span>
+              </label>
+              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold hover:bg-cyan-800 transition-colors whitespace-nowrap">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                Simpan Komisi Langganan
+              </button>
+            </div>
+          </form>
+
+          <!-- KARTU 2: Pengaturan Komisi Jual Lisensi White-Label -->
+          <form id="sa-aff-wl-settings-form" class="bg-white rounded-2xl border border-emerald-200/90 p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-display font-bold text-sm text-slate-900">Komisi Jual Lisensi White-Label</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Berlaku terpisah saat mitra menjual lisensi standalone / beli putus.</p>
+                  </div>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer shrink-0 ${affSettings.whitelabel_commission_enabled !== false ? 'text-emerald-800' : 'text-slate-400'}">
+                  <input type="checkbox" name="whitelabel_commission_enabled" ${affSettings.whitelabel_commission_enabled !== false ? 'checked' : ''} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span>${affSettings.whitelabel_commission_enabled !== false ? 'Aktif' : 'Nonaktif'}</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Perhitungan</label>
+                  <select name="whitelabel_commission_type" id="sa-wl-comm-type" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="flat" ${affSettings.whitelabel_commission_type !== 'percent' ? 'selected' : ''}>Flat (Rp / Lisensi)</option>
+                    <option value="percent" ${affSettings.whitelabel_commission_type === 'percent' ? 'selected' : ''}>Persentase (% Harga Lisensi)</option>
+                  </select>
+                </div>
+                <div id="sa-wl-flat-field" class="${affSettings.whitelabel_commission_type === 'percent' ? 'hidden' : ''}">
+                  <label class="block text-xs font-semibold text-emerald-900 mb-1">Nominal Flat Lisensi (Rp)</label>
+                  <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.whitelabel_commission_flat)) ? Math.round(Number(affSettings.whitelabel_commission_flat)) : 10000}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-950 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div id="sa-wl-pct-field" class="${affSettings.whitelabel_commission_type === 'percent' ? '' : 'hidden'}">
+                  <label class="block text-xs font-semibold text-emerald-900 mb-1">Persentase Harga Lisensi (%)</label>
+                  <input type="number" name="whitelabel_commission_pct" min="1" max="80" required value="${Number(affSettings.whitelabel_commission_pct) || 10}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-950 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2 rounded-lg bg-emerald-50/60 border border-emerald-100 px-3 py-2 text-[11px] text-emerald-900 leading-relaxed">
+                  Komisi dicatat otomatis <strong>1 kali</strong> ketika lisensi White-Label diterbitkan atau diubah statusnya menjadi <strong>Aktif</strong>, tanpa terpengaruh aturan langganan.
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+              <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+                <input type="checkbox" name="sync_all_wl" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                <span>Terapkan ke semua mitra</span>
+              </label>
+              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                Simpan Komisi Lisensi
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Pengaturan Umum Pencairan & Pesan Penutupan -->
+        <form id="sa-aff-general-settings-form" class="bg-white rounded-2xl border border-slate-200 p-5">
           <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1 min-w-[260px]">
-              <div>
-                <label class="block text-xs font-semibold text-emerald-800 mb-1">Komisi Penjualan Aplikasi (Rp / Transaksi)</label>
-                <input type="number" name="subscription_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.subscription_commission_flat)) ? Math.round(Number(affSettings.subscription_commission_flat)) : 10000}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-emerald-800 mb-1">Komisi Lisensi White-Label (Rp / Lisensi)</label>
-                <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.whitelabel_commission_flat)) ? Math.round(Number(affSettings.whitelabel_commission_flat)) : 10000}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Skema Komisi Langganan</label>
-                <select name="commission_mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                  <option value="recurring" ${affSettings.commission_mode === 'recurring' ? 'selected' : ''}>Recurring (Closing + Tiap Perpanjangan)</option>
-                  <option value="first_only" ${affSettings.commission_mode === 'first_only' ? 'selected' : ''}>Sekali Bayar (Closing Pertama Saja)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Minimal Pencairan (Rp)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 flex-1 min-w-[260px]">
+              <div class="sm:col-span-4 lg:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Minimal Pencairan Saldo (Rp)</label>
                 <input type="number" name="min_payout" min="0" step="5000" required value="${Number(affSettings.min_payout) || 50000}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              </div>
+              <div class="sm:col-span-8 lg:col-span-9">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pesan Keterangan Saat Pendaftaran Ditutup (Opsional)</label>
+                <input type="text" name="closed_message" maxlength="240" value="${escapeHtml(affSettings.closed_message || '')}" placeholder="Contoh: Kuota pendaftaran Mitra Affiliate periode ini telah penuh. Nantikan pembukaan gelombang berikutnya." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
               </div>
             </div>
             <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
               <i data-lucide="save" class="w-4 h-4"></i>
-              Simpan Aturan
+              Simpan Pengaturan Umum
             </button>
-          </div>
-          <div class="pt-3 border-t border-slate-100">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Pesan Keterangan Saat Pendaftaran Ditutup (Opsional)</label>
-            <input type="text" name="closed_message" maxlength="240" value="${escapeHtml(affSettings.closed_message || '')}" placeholder="Contoh: Kuota pendaftaran Mitra Affiliate periode ini telah penuh. Nantikan pembukaan gelombang berikutnya." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           </div>
         </form>
 
@@ -6032,16 +6237,8 @@
                         .reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
                       const myTenantsCount = tenants.filter((t) => t.referred_by === a.id).length;
                       const myWlCount = standaloneLicenses.filter((l) => l.referred_by === a.id).length;
-                      const mySubFlat = Number.isFinite(Number(a.subscription_commission_flat))
-                        ? Math.max(0, Math.round(Number(a.subscription_commission_flat)))
-                        : Number.isFinite(Number(affSettings.subscription_commission_flat))
-                          ? Math.max(0, Math.round(Number(affSettings.subscription_commission_flat)))
-                          : 10000;
-                      const myWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
-                        ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
-                        : Number.isFinite(Number(affSettings.whitelabel_commission_flat))
-                          ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-                          : 10000;
+                      const mySubCalc = API.calculateAffiliateCommission('subscription', a, 0, affSettings);
+                      const myWlCalc = API.calculateAffiliateCommission('whitelabel', a, 0, affSettings);
                       const refUrl = buildReferralUrl(a.code);
 
                       return `
@@ -6066,8 +6263,12 @@
                             </div>
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-mono text-sm font-bold text-slate-900 tabular-nums">${formatRp(mySubFlat)} <span class="font-sans text-[11px] font-normal text-slate-400">/ aplikasi</span></div>
-                            <div class="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums mt-0.5">Lisensi WL: ${formatRp(myWlFlat)}/lisensi</div>
+                            <div class="font-mono text-xs font-bold tabular-nums ${mySubCalc.enabled ? 'text-cyan-800' : 'text-slate-400 line-through'}">
+                              <span class="font-sans text-[11px] font-medium text-slate-500">Langganan:</span> ${escapeHtml(mySubCalc.label)}
+                            </div>
+                            <div class="font-mono text-xs font-bold tabular-nums mt-0.5 ${myWlCalc.enabled ? 'text-emerald-700' : 'text-slate-400 line-through'}">
+                              <span class="font-sans text-[11px] font-medium text-slate-500">Lisensi WL:</span> ${escapeHtml(myWlCalc.label)}
+                            </div>
                           </td>
                           <td class="py-4 px-4 text-right whitespace-nowrap">
                             <div class="font-mono text-xs font-semibold text-slate-900 tabular-nums">${myTenantsCount} tenant · ${myWlCount} WL · ${myComms.length} trx</div>
@@ -6115,19 +6316,35 @@
               <h2 class="font-display font-bold text-base text-slate-900">Riwayat Mutasi Komisi &amp; Pencairan</h2>
               <p class="text-xs text-slate-500 mt-0.5">Tercatat otomatis setiap kali tenant referral didaftarkan, diperpanjang, atau lisensi white-label diaktifkan.</p>
             </div>
-            <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs">
-              ${[
-                { id: 'all', label: 'Semua (' + commissions.length + ')' },
-                { id: 'pending', label: 'Pending (' + pendingCommList.length + ')' },
-                { id: 'paid', label: 'Lunas (' + paidCommList.length + ')' },
-              ]
-                .map(
-                  (f) => `
-                <button type="button" data-comm-filter="${f.id}" class="px-3 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  STATE.commissionFilter === f.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }">${f.label}</button>`
-                )
-                .join('')}
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs">
+                ${[
+                  { id: 'all', label: 'Semua Sumber' },
+                  { id: 'subscription', label: 'Langganan (' + subCommCount + ')' },
+                  { id: 'whitelabel', label: 'Lisensi WL (' + wlCommCount + ')' },
+                ]
+                  .map(
+                    (f) => `
+                  <button type="button" data-comm-source-filter="${f.id}" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    STATE.commissionSourceFilter === f.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  }">${f.label}</button>`
+                  )
+                  .join('')}
+              </div>
+              <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs">
+                ${[
+                  { id: 'all', label: 'Semua (' + commissions.length + ')' },
+                  { id: 'pending', label: 'Pending (' + pendingCommList.length + ')' },
+                  { id: 'paid', label: 'Lunas (' + paidCommList.length + ')' },
+                ]
+                  .map(
+                    (f) => `
+                  <button type="button" data-comm-filter="${f.id}" class="px-3 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    STATE.commissionFilter === f.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  }">${f.label}</button>`
+                  )
+                  .join('')}
+              </div>
             </div>
           </div>
 
@@ -6141,7 +6358,7 @@
                   <tr>
                     <th class="py-3 px-5">Tanggal</th>
                     <th class="py-3 px-4">Mitra Affiliate</th>
-                    <th class="py-3 px-4">Tenant / Lisensi &amp; Sumber</th>
+                    <th class="py-3 px-4">Tenant / Lisensi &amp; Jenis</th>
                     <th class="py-3 px-4 text-right">Nilai Transaksi</th>
                     <th class="py-3 px-4 text-right">Komisi</th>
                     <th class="py-3 px-4">Status</th>
@@ -6154,7 +6371,8 @@
                       const aff = affById[c.affiliate_id];
                       const appShort = (BUKAS_CONFIG.appMeta[c.app_type] || {}).short || c.app_type;
                       const isPaid = c.status === 'paid';
-                      const isFlat = c.commission_type === 'flat' || Boolean(c.license_id) || (!Number(c.commission_pct) && Number(c.commission_amount) > 0);
+                      const isWl = getCommissionSource(c) === 'whitelabel';
+                      const isFlat = c.commission_type === 'flat' || (!Number(c.commission_pct) && Number(c.commission_amount) > 0);
                       return `
                         <tr class="hover:bg-slate-50/70">
                           <td class="py-3.5 px-5 font-mono text-xs text-slate-600 whitespace-nowrap">${formatDateID(c.created_at)}</td>
@@ -6164,12 +6382,14 @@
                           </td>
                           <td class="py-3.5 px-4">
                             <div class="font-semibold text-xs text-slate-900">${escapeHtml(c.tenant_name)}</div>
-                            <div class="text-[11px] text-slate-500">${escapeHtml(appShort)} · ${escapeHtml(c.event_type)}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">
+                              <span class="font-semibold ${isWl ? 'text-emerald-700' : 'text-cyan-700'}">${isWl ? 'Lisensi WL' : 'Langganan'}</span> · ${escapeHtml(appShort)} · ${escapeHtml(c.event_type)}
+                            </div>
                           </td>
                           <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">${formatRp(c.sale_amount)}</td>
                           <td class="py-3.5 px-4 text-right whitespace-nowrap">
                             <div class="font-mono text-xs font-bold text-slate-900 tabular-nums">${formatRp(c.commission_amount)}</div>
-                            <div class="font-mono text-[11px] ${isFlat ? 'text-emerald-700 font-semibold' : 'text-slate-500'} tabular-nums">${isFlat ? (c.license_id ? 'Flat / Lisensi' : 'Flat / Aplikasi') : c.commission_pct + '%'}</div>
+                            <div class="font-mono text-[11px] ${isWl ? 'text-emerald-700 font-semibold' : 'text-cyan-700 font-semibold'} tabular-nums">${isFlat ? (isWl ? 'Flat / Lisensi' : 'Flat / Transaksi') : c.commission_pct + '%'}</div>
                           </td>
                           <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="text-xs font-semibold ${isPaid ? 'text-emerald-700' : 'text-amber-600'}">
@@ -7237,23 +7457,94 @@
       platformToggleAffBtn.addEventListener('click', () => handleAffiliateRegToggle('platform'));
     }
 
-    const settingsForm = document.getElementById('sa-aff-settings-form');
-    if (settingsForm) {
-      settingsForm.addEventListener('submit', (e) => {
+    const subTypeSelect = document.getElementById('sa-sub-comm-type');
+    const subFlatField = document.getElementById('sa-sub-flat-field');
+    const subPctField = document.getElementById('sa-sub-pct-field');
+    if (subTypeSelect && subFlatField && subPctField) {
+      subTypeSelect.addEventListener('change', () => {
+        const isPct = subTypeSelect.value === 'percent';
+        subFlatField.classList.toggle('hidden', isPct);
+        subPctField.classList.toggle('hidden', !isPct);
+      });
+    }
+
+    const wlTypeSelect = document.getElementById('sa-wl-comm-type');
+    const wlFlatField = document.getElementById('sa-wl-flat-field');
+    const wlPctField = document.getElementById('sa-wl-pct-field');
+    if (wlTypeSelect && wlFlatField && wlPctField) {
+      wlTypeSelect.addEventListener('change', () => {
+        const isPct = wlTypeSelect.value === 'percent';
+        wlFlatField.classList.toggle('hidden', isPct);
+        wlPctField.classList.toggle('hidden', !isPct);
+      });
+    }
+
+    const subSettingsForm = document.getElementById('sa-aff-sub-settings-form');
+    if (subSettingsForm) {
+      subSettingsForm.addEventListener('submit', (e) => {
         e.preventDefault();
         if (!requirePlatformAccess('affiliate')) return;
-        const fd = new FormData(settingsForm);
+        const fd = new FormData(subSettingsForm);
         const rawSubFlat = Number(fd.get('subscription_commission_flat'));
-        const rawWlFlat = Number(fd.get('whitelabel_commission_flat'));
+        const rawSubPct = Number(fd.get('default_commission_pct'));
+        const syncAll = fd.get('sync_all_sub') === 'on';
         API.updateAffiliateSettings({
-          default_commission_pct: 0,
+          subscription_commission_enabled: fd.get('subscription_commission_enabled') === 'on',
+          subscription_commission_type: String(fd.get('subscription_commission_type') || 'flat'),
           subscription_commission_flat: Number.isFinite(rawSubFlat) && rawSubFlat >= 0 ? Math.round(rawSubFlat) : 10000,
-          whitelabel_commission_flat: Number.isFinite(rawWlFlat) && rawWlFlat >= 0 ? Math.round(rawWlFlat) : 10000,
+          default_commission_pct: Number.isFinite(rawSubPct) && rawSubPct > 0 ? Math.min(80, Math.max(1, Math.round(rawSubPct))) : 20,
           commission_mode: String(fd.get('commission_mode') || 'recurring'),
+          sync_scope: syncAll ? 'subscription' : undefined,
+        });
+        UI.toast(
+          syncAll
+            ? 'Pengaturan komisi langganan disimpan & diterapkan ke seluruh mitra.'
+            : 'Pengaturan komisi langganan berhasil diperbarui.',
+          'success'
+        );
+        renderSuperAdmin(root);
+        refreshIcons();
+      });
+    }
+
+    const wlSettingsForm = document.getElementById('sa-aff-wl-settings-form');
+    if (wlSettingsForm) {
+      wlSettingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!requirePlatformAccess('affiliate')) return;
+        const fd = new FormData(wlSettingsForm);
+        const rawWlFlat = Number(fd.get('whitelabel_commission_flat'));
+        const rawWlPct = Number(fd.get('whitelabel_commission_pct'));
+        const syncAll = fd.get('sync_all_wl') === 'on';
+        API.updateAffiliateSettings({
+          whitelabel_commission_enabled: fd.get('whitelabel_commission_enabled') === 'on',
+          whitelabel_commission_type: String(fd.get('whitelabel_commission_type') || 'flat'),
+          whitelabel_commission_flat: Number.isFinite(rawWlFlat) && rawWlFlat >= 0 ? Math.round(rawWlFlat) : 10000,
+          whitelabel_commission_pct: Number.isFinite(rawWlPct) && rawWlPct > 0 ? Math.min(80, Math.max(1, Math.round(rawWlPct))) : 10,
+          sync_scope: syncAll ? 'whitelabel' : undefined,
+        });
+        UI.toast(
+          syncAll
+            ? 'Pengaturan komisi jual lisensi disimpan & diterapkan ke seluruh mitra.'
+            : 'Pengaturan komisi jual lisensi White-Label berhasil diperbarui.',
+          'success'
+        );
+        renderSuperAdmin(root);
+        refreshIcons();
+      });
+    }
+
+    const generalAffForm = document.getElementById('sa-aff-general-settings-form');
+    if (generalAffForm) {
+      generalAffForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!requirePlatformAccess('affiliate')) return;
+        const fd = new FormData(generalAffForm);
+        API.updateAffiliateSettings({
           min_payout: Math.max(0, Number(fd.get('min_payout')) || 0),
           closed_message: String(fd.get('closed_message') || '').trim(),
         });
-        UI.toast('Aturan komisi program affiliate berhasil diperbarui.', 'success');
+        UI.toast('Pengaturan umum pencairan & pendaftaran affiliate diperbarui.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -7285,6 +7576,14 @@
     root.querySelectorAll('[data-comm-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         STATE.commissionFilter = btn.getAttribute('data-comm-filter');
+        renderSuperAdmin(root);
+        refreshIcons();
+      });
+    });
+
+    root.querySelectorAll('[data-comm-source-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        STATE.commissionSourceFilter = btn.getAttribute('data-comm-source-filter');
         renderSuperAdmin(root);
         refreshIcons();
       });

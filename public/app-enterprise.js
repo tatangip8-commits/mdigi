@@ -2599,13 +2599,17 @@
 
         // 2. Top Products / Modules across Platform
         const platformCfg = API.getPlatformConfig();
-        const appRows = Object.keys(BUKAS_CONFIG.apps || {}).map((key) => {
+        const appMetaMap = (BUKAS_CONFIG && BUKAS_CONFIG.appMeta) || {};
+        const appRows = Object.keys(appMetaMap).map((key) => {
           const list = tenants.filter((t) => t.app_type === key);
-          const activeCount = list.filter((t) => !API.getTenantStatus(t).locked).length;
-          const unitPrice = global.getAppPrice ? global.getAppPrice(key, platformCfg) : 49000;
+          const activeCount = list.filter((t) => {
+            const st = typeof global.getTenantStatus === 'function' ? global.getTenantStatus(t) : { locked: Boolean(t.suspended) };
+            return !st.locked;
+          }).length;
+          const unitPrice = typeof global.getAppPrice === 'function' ? global.getAppPrice(key, platformCfg) : 49000;
           return {
             key,
-            label: (BUKAS_CONFIG.apps[key] && BUKAS_CONFIG.apps[key].short) || key,
+            label: (appMetaMap[key] && (appMetaMap[key].shortName || appMetaMap[key].name)) || key,
             activeCount,
             totalCount: list.length,
             mrr: activeCount * unitPrice,

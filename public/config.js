@@ -2026,10 +2026,18 @@
         },
       },
       affiliate_settings: {
-        default_commission_pct: 0,
+        // Pengaturan Komisi Langganan (SaaS / Aplikasi Bulanan & Tahunan)
+        subscription_commission_enabled: true,
+        subscription_commission_type: 'flat', // 'flat' | 'percent'
         subscription_commission_flat: 10000,
-        whitelabel_commission_flat: 10000,
+        default_commission_pct: 20,
         commission_mode: 'recurring', // 'recurring' | 'first_only'
+        // Pengaturan Komisi Jual Lisensi White-Label (Beli Putus)
+        whitelabel_commission_enabled: true,
+        whitelabel_commission_type: 'flat', // 'flat' | 'percent'
+        whitelabel_commission_flat: 10000,
+        whitelabel_commission_pct: 10,
+        // Pengaturan Umum Pencairan & Pendaftaran
         min_payout: 50000,
         registration_open: true,
         closed_message: '',
@@ -2042,9 +2050,12 @@
           code: 'RIZKYPRO',
           wa: '6281234001122',
           bank: 'BCA 5210-8834-11 a.n. Rizky Pratama',
-          commission_pct: 0,
+          subscription_commission_type: 'flat',
           subscription_commission_flat: 10000,
+          commission_pct: 20,
+          whitelabel_commission_type: 'flat',
           whitelabel_commission_flat: 10000,
+          whitelabel_commission_pct: 10,
           status: 'active',
           clicks: 54,
           joined_at: offsetDateISO(-55),
@@ -2056,9 +2067,12 @@
           code: 'SARIUMKM',
           wa: '6281355667788',
           bank: 'BRI 0421-01-007721-50-2 a.n. Sari Wulandari',
-          commission_pct: 0,
+          subscription_commission_type: 'flat',
           subscription_commission_flat: 10000,
+          commission_pct: 20,
+          whitelabel_commission_type: 'flat',
           whitelabel_commission_flat: 10000,
+          whitelabel_commission_pct: 10,
           status: 'active',
           clicks: 38,
           joined_at: offsetDateISO(-38),
@@ -2070,9 +2084,12 @@
           code: 'DEDISALES',
           wa: '6281577889900',
           bank: 'Mandiri 132-00-4455667-8 a.n. Dedi Kurniawan',
-          commission_pct: 0,
+          subscription_commission_type: 'flat',
           subscription_commission_flat: 10000,
+          commission_pct: 20,
+          whitelabel_commission_type: 'flat',
           whitelabel_commission_flat: 10000,
+          whitelabel_commission_pct: 10,
           status: 'active',
           clicks: 19,
           joined_at: offsetDateISO(-21),
@@ -3154,14 +3171,14 @@
           plan: 'Langganan Penuh',
           price_monthly: 49000,
           admin_wa: '6281277001122',
-          expiry_date: offsetDateISO(58),
-          is_locked: false,
+          expired_date: offsetDateISO(58),
+          suspended: false,
           referred_by: 'aff-rizky',
           created_at: offsetDateISO(-18),
           settings: {
             logo: '',
             address: 'Jl. Raya Margonda No. 118, Depok',
-            qris_static: SAMPLE_STATIC_QRIS_BENGKEL,
+            qris_static: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_BENGKEL),
             footer: 'Terima kasih telah mencuci di Kilat Doorsmeer · Cuci 5x Gratis 1x!',
           },
           cashflow: [
@@ -3239,14 +3256,14 @@
           plan: 'Langganan Penuh',
           price_monthly: 49000,
           admin_wa: '6281377889900',
-          expiry_date: offsetDateISO(52),
-          is_locked: false,
+          expired_date: offsetDateISO(52),
+          suspended: false,
           referred_by: 'aff-sari',
           created_at: offsetDateISO(-16),
           settings: {
             logo: '',
             address: 'Jl. Kemang Selatan Raya No. 45, Jakarta Selatan',
-            qris_static: SAMPLE_STATIC_QRIS_TOKO,
+            qris_static: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_TOKO),
             footer: 'Tampil rapi & percaya diri bersama Raja Barbershop!',
           },
           cashflow: [
@@ -3338,14 +3355,14 @@
           plan: 'Langganan Penuh',
           price_monthly: 49000,
           admin_wa: '6281255443322',
-          expiry_date: offsetDateISO(61),
-          is_locked: false,
+          expired_date: offsetDateISO(61),
+          suspended: false,
           referred_by: 'aff-rizky',
           created_at: offsetDateISO(-15),
           settings: {
             logo: '',
             address: 'ITC Roxy Mas Lt. 2 Blok C No. 18, Jakarta Pusat',
-            qris_static: SAMPLE_STATIC_QRIS_BENGKEL,
+            qris_static: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_BENGKEL),
             footer: 'Garansi berlaku sesuai nota & segel utuh · Dokter Gadget Care',
           },
           cashflow: [
@@ -3422,14 +3439,14 @@
           plan: 'Langganan Penuh',
           price_monthly: 59000,
           admin_wa: '6281288776655',
-          expiry_date: offsetDateISO(64),
-          is_locked: false,
+          expired_date: offsetDateISO(64),
+          suspended: false,
           referred_by: 'aff-sari',
           created_at: offsetDateISO(-14),
           settings: {
             logo: '',
             address: 'Jl. Setiabudi No. 82, Bandung',
-            qris_static: SAMPLE_STATIC_QRIS_BENGKEL,
+            qris_static: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_BENGKEL),
             footer: 'Berkendara & berkarya aman bersama Nusantara Rent Car & Gear',
           },
           cashflow: [
@@ -3785,7 +3802,7 @@
             operating_hours: 'Layanan Tamu & Protokol 08:00 – 21:00 WIB',
             public_bio: 'Undangan digital pernikahan & acara resmi instansi dengan kartu gambar anti-phishing (tanpa link) dan QR Check-In.',
             public_page_enabled: true,
-            qris_static: BUKAS_CONFIG.sampleStaticQris,
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
           },
           cashflow: [
             { id: 'und-cf-1', date: d6, type: 'in', category: 'Amplop Digital QRIS', amount: 1500000, note: 'Tanda kasih H. Ahmad Subagyo & Rekan' },
@@ -3869,8 +3886,9 @@
           app_type: 'hris',
           plan: 'Langganan Penuh',
           price_monthly: 69000,
-          status: 'active',
-          expires_at: offsetDateISO(180),
+          admin_wa: '6281234567901',
+          expired_date: offsetDateISO(180),
+          suspended: false,
           created_at: offsetDateISO(-45),
           settings: {
             address: 'Menara Karya Lt. 8, Jl. HR Rasuna Said Kav. X-5, Jakarta Selatan',
@@ -4026,8 +4044,9 @@
           app_type: 'eoffice',
           plan: 'Langganan Penuh',
           price_monthly: 59000,
-          status: 'active',
-          expires_at: offsetDateISO(180),
+          admin_wa: '6281234567902',
+          expired_date: offsetDateISO(180),
+          suspended: false,
           created_at: offsetDateISO(-40),
           settings: {
             address: 'Gedung Graha Sinergi Lt. 5, Jl. Jend. Sudirman Kav. 28, Jakarta Pusat',
@@ -4593,27 +4612,36 @@
           }
           dirty = true;
         }
-        // Auto-migrate: ensure affiliate registration_open, closed_message & flat Rp 10.000 commission keys exist
+        // Auto-migrate: ensure affiliate registration_open, closed_message & separated subscription vs white-label commission keys exist
         if (parsed && parsed.affiliate_settings && typeof parsed.affiliate_settings === 'object') {
-          if (typeof parsed.affiliate_settings.registration_open !== 'boolean') {
-            parsed.affiliate_settings.registration_open = true;
+          const aset = parsed.affiliate_settings;
+          if (typeof aset.registration_open !== 'boolean') {
+            aset.registration_open = true;
             dirty = true;
           }
-          if (typeof parsed.affiliate_settings.closed_message !== 'string') {
-            parsed.affiliate_settings.closed_message = '';
+          if (typeof aset.closed_message !== 'string') {
+            aset.closed_message = '';
             dirty = true;
           }
-          if (!parsed.affiliate_settings.commission_flat_10k_v1) {
-            parsed.affiliate_settings.default_commission_pct = 0;
-            parsed.affiliate_settings.subscription_commission_flat = 10000;
-            parsed.affiliate_settings.whitelabel_commission_flat = 10000;
-            parsed.affiliate_settings.commission_flat_10k_v1 = true;
+          if (!aset.commission_flat_10k_v1) {
+            aset.subscription_commission_enabled = true;
+            aset.subscription_commission_type = 'flat';
+            aset.default_commission_pct = 20;
+            aset.subscription_commission_flat = 10000;
+            aset.whitelabel_commission_enabled = true;
+            aset.whitelabel_commission_type = 'flat';
+            aset.whitelabel_commission_flat = 10000;
+            aset.whitelabel_commission_pct = 10;
+            aset.commission_flat_10k_v1 = true;
             if (Array.isArray(parsed.affiliates)) {
               parsed.affiliates.forEach((a) => {
                 if (a && typeof a === 'object') {
-                  a.commission_pct = 0;
+                  a.subscription_commission_type = 'flat';
                   a.subscription_commission_flat = 10000;
+                  a.commission_pct = 20;
+                  a.whitelabel_commission_type = 'flat';
                   a.whitelabel_commission_flat = 10000;
+                  a.whitelabel_commission_pct = 10;
                 }
               });
             }
@@ -4621,6 +4649,7 @@
               const seedCommIds = new Set(['comm-1', 'comm-2', 'comm-3', 'comm-4', 'comm-5', 'comm-6', 'comm-7']);
               parsed.affiliate_commissions.forEach((c) => {
                 if (c && seedCommIds.has(c.id)) {
+                  c.commission_source = 'subscription';
                   c.commission_type = 'flat';
                   c.commission_pct = 0;
                   c.commission_amount = 10000;
@@ -4629,32 +4658,79 @@
             }
             dirty = true;
           }
-          if (!Number.isFinite(Number(parsed.affiliate_settings.subscription_commission_flat)) || Number(parsed.affiliate_settings.subscription_commission_flat) < 0) {
-            parsed.affiliate_settings.subscription_commission_flat = 10000;
+          if (typeof aset.subscription_commission_enabled !== 'boolean') {
+            aset.subscription_commission_enabled = true;
             dirty = true;
           }
-          if (!Number.isFinite(Number(parsed.affiliate_settings.whitelabel_commission_flat)) || Number(parsed.affiliate_settings.whitelabel_commission_flat) < 0) {
-            parsed.affiliate_settings.whitelabel_commission_flat = 10000;
+          if (aset.subscription_commission_type !== 'flat' && aset.subscription_commission_type !== 'percent') {
+            aset.subscription_commission_type = 'flat';
+            dirty = true;
+          }
+          if (!Number.isFinite(Number(aset.subscription_commission_flat)) || Number(aset.subscription_commission_flat) < 0) {
+            aset.subscription_commission_flat = 10000;
+            dirty = true;
+          }
+          if (!Number.isFinite(Number(aset.default_commission_pct)) || Number(aset.default_commission_pct) <= 0) {
+            aset.default_commission_pct = 20;
+            dirty = true;
+          }
+          if (typeof aset.whitelabel_commission_enabled !== 'boolean') {
+            aset.whitelabel_commission_enabled = true;
+            dirty = true;
+          }
+          if (aset.whitelabel_commission_type !== 'flat' && aset.whitelabel_commission_type !== 'percent') {
+            aset.whitelabel_commission_type = 'flat';
+            dirty = true;
+          }
+          if (!Number.isFinite(Number(aset.whitelabel_commission_flat)) || Number(aset.whitelabel_commission_flat) < 0) {
+            aset.whitelabel_commission_flat = 10000;
+            dirty = true;
+          }
+          if (!Number.isFinite(Number(aset.whitelabel_commission_pct)) || Number(aset.whitelabel_commission_pct) <= 0) {
+            aset.whitelabel_commission_pct = 10;
             dirty = true;
           }
         }
         if (parsed && Array.isArray(parsed.affiliates)) {
-          const fallbackSubFlat =
-            parsed.affiliate_settings && Number.isFinite(Number(parsed.affiliate_settings.subscription_commission_flat))
-              ? Math.max(0, Math.round(Number(parsed.affiliate_settings.subscription_commission_flat)))
-              : 10000;
-          const fallbackWlFlat =
-            parsed.affiliate_settings && Number.isFinite(Number(parsed.affiliate_settings.whitelabel_commission_flat))
-              ? Math.max(0, Math.round(Number(parsed.affiliate_settings.whitelabel_commission_flat)))
-              : 10000;
+          const aset = parsed.affiliate_settings || {};
+          const fallbackSubType = aset.subscription_commission_type === 'percent' ? 'percent' : 'flat';
+          const fallbackSubFlat = Number.isFinite(Number(aset.subscription_commission_flat))
+            ? Math.max(0, Math.round(Number(aset.subscription_commission_flat)))
+            : 10000;
+          const fallbackSubPct = Number.isFinite(Number(aset.default_commission_pct)) && Number(aset.default_commission_pct) > 0
+            ? Math.min(80, Math.max(1, Math.round(Number(aset.default_commission_pct))))
+            : 20;
+          const fallbackWlType = aset.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
+          const fallbackWlFlat = Number.isFinite(Number(aset.whitelabel_commission_flat))
+            ? Math.max(0, Math.round(Number(aset.whitelabel_commission_flat)))
+            : 10000;
+          const fallbackWlPct = Number.isFinite(Number(aset.whitelabel_commission_pct)) && Number(aset.whitelabel_commission_pct) > 0
+            ? Math.min(80, Math.max(1, Math.round(Number(aset.whitelabel_commission_pct))))
+            : 10;
           parsed.affiliates.forEach((a) => {
             if (a && typeof a === 'object') {
+              if (a.subscription_commission_type !== 'flat' && a.subscription_commission_type !== 'percent') {
+                a.subscription_commission_type = fallbackSubType;
+                dirty = true;
+              }
               if (!Number.isFinite(Number(a.subscription_commission_flat)) || Number(a.subscription_commission_flat) < 0) {
                 a.subscription_commission_flat = fallbackSubFlat;
                 dirty = true;
               }
+              if (!Number.isFinite(Number(a.commission_pct)) || Number(a.commission_pct) <= 0) {
+                a.commission_pct = fallbackSubPct;
+                dirty = true;
+              }
+              if (a.whitelabel_commission_type !== 'flat' && a.whitelabel_commission_type !== 'percent') {
+                a.whitelabel_commission_type = fallbackWlType;
+                dirty = true;
+              }
               if (!Number.isFinite(Number(a.whitelabel_commission_flat)) || Number(a.whitelabel_commission_flat) < 0) {
                 a.whitelabel_commission_flat = fallbackWlFlat;
+                dirty = true;
+              }
+              if (!Number.isFinite(Number(a.whitelabel_commission_pct)) || Number(a.whitelabel_commission_pct) <= 0) {
+                a.whitelabel_commission_pct = fallbackWlPct;
                 dirty = true;
               }
             }
@@ -4680,15 +4756,42 @@
             dirty = true;
           }
         }
-        // Auto-migrate: fix legacy 5919BERSIH KILAT LAUNDRY length -> 5920
+        // Auto-migrate: fix legacy 5919BERSIH KILAT LAUNDRY length -> 5920, normalize expired_date/suspended, and finalize static QRIS
         if (parsed && Array.isArray(parsed.tenants)) {
           parsed.tenants.forEach((t) => {
-            if (t.settings && typeof t.settings.qris_static === 'string' && t.settings.qris_static.includes('5919BERSIH KILAT LAUNDRY')) {
-              const fixedRaw = t.settings.qris_static.replace('5919BERSIH KILAT LAUNDRY', '5920BERSIH KILAT LAUNDRY');
-              const idx63 = fixedRaw.lastIndexOf('6304');
-              const base = idx63 !== -1 ? fixedRaw.slice(0, idx63 + 4) : fixedRaw;
-              t.settings.qris_static = QRISUtil.finalizeStatic(base);
+            if (!t || typeof t !== 'object') return;
+            if (!t.expired_date) {
+              const fallbackExp = t.expiry_date || t.expires_at;
+              t.expired_date =
+                typeof fallbackExp === 'string' && /^\d{4}-\d{2}-\d{2}/.test(fallbackExp)
+                  ? fallbackExp.slice(0, 10)
+                  : offsetDateISO(60);
               dirty = true;
+            }
+            if (typeof t.suspended !== 'boolean') {
+              t.suspended = Boolean(t.is_locked);
+              dirty = true;
+            }
+            if (!t.admin_wa && t.settings && t.settings.admin_wa) {
+              t.admin_wa = t.settings.admin_wa;
+              dirty = true;
+            }
+            if (t.settings && typeof t.settings === 'object') {
+              if (!t.settings.qris_static) {
+                t.settings.qris_static = BUKAS_CONFIG.ownerQrisStatic;
+                dirty = true;
+              } else if (typeof t.settings.qris_static === 'string') {
+                if (t.settings.qris_static.includes('5919BERSIH KILAT LAUNDRY')) {
+                  const fixedRaw = t.settings.qris_static.replace('5919BERSIH KILAT LAUNDRY', '5920BERSIH KILAT LAUNDRY');
+                  const idx63 = fixedRaw.lastIndexOf('6304');
+                  const base = idx63 !== -1 ? fixedRaw.slice(0, idx63 + 4) : fixedRaw;
+                  t.settings.qris_static = QRISUtil.finalizeStatic(base);
+                  dirty = true;
+                } else if (t.settings.qris_static.endsWith('6304')) {
+                  t.settings.qris_static = QRISUtil.finalizeStatic(t.settings.qris_static);
+                  dirty = true;
+                }
+              }
             }
           });
         }
@@ -5311,26 +5414,37 @@
         const impCommPct = Number(rawAffSet.default_commission_pct);
         const impSubFlat = Number(rawAffSet.subscription_commission_flat);
         const impWlFlat = Number(rawAffSet.whitelabel_commission_flat);
+        const impWlPct = Number(rawAffSet.whitelabel_commission_pct);
         const impMinPay = Number(rawAffSet.min_payout);
         parsed.affiliate_settings = {
-          default_commission_pct: Number.isFinite(impCommPct) ? Math.min(80, Math.max(0, Math.round(impCommPct))) : 0,
+          subscription_commission_enabled: rawAffSet.subscription_commission_enabled !== false,
+          subscription_commission_type: rawAffSet.subscription_commission_type === 'percent' ? 'percent' : 'flat',
           subscription_commission_flat: Number.isFinite(impSubFlat) && impSubFlat >= 0 ? Math.min(100000000, Math.round(impSubFlat)) : 10000,
-          whitelabel_commission_flat: Number.isFinite(impWlFlat) && impWlFlat >= 0 ? Math.min(100000000, Math.round(impWlFlat)) : 10000,
+          default_commission_pct: Number.isFinite(impCommPct) && impCommPct > 0 ? Math.min(80, Math.max(1, Math.round(impCommPct))) : 20,
           commission_mode: rawAffSet.commission_mode === 'first_only' ? 'first_only' : 'recurring',
+          whitelabel_commission_enabled: rawAffSet.whitelabel_commission_enabled !== false,
+          whitelabel_commission_type: rawAffSet.whitelabel_commission_type === 'percent' ? 'percent' : 'flat',
+          whitelabel_commission_flat: Number.isFinite(impWlFlat) && impWlFlat >= 0 ? Math.min(100000000, Math.round(impWlFlat)) : 10000,
+          whitelabel_commission_pct: Number.isFinite(impWlPct) && impWlPct > 0 ? Math.min(80, Math.max(1, Math.round(impWlPct))) : 10,
           min_payout: Number.isFinite(impMinPay) && impMinPay >= 0 ? Math.min(100000000, Math.round(impMinPay)) : 50000,
           registration_open: rawAffSet.registration_open !== false,
           closed_message: String(rawAffSet.closed_message || '').trim().slice(0, 240),
           commission_flat_10k_v1: true,
         };
         if (Array.isArray(parsed.affiliates)) {
+          const defSubType = parsed.affiliate_settings.subscription_commission_type;
           const defSubFlat = parsed.affiliate_settings.subscription_commission_flat;
+          const defSubPct = parsed.affiliate_settings.default_commission_pct;
+          const defWlType = parsed.affiliate_settings.whitelabel_commission_type;
           const defWlFlat = parsed.affiliate_settings.whitelabel_commission_flat;
+          const defWlPct = parsed.affiliate_settings.whitelabel_commission_pct;
           parsed.affiliates = parsed.affiliates
             .filter((a) => a && typeof a === 'object' && a.name && a.code)
             .map((a, idx) => {
               const pct = Number(a.commission_pct);
               const subFlat = Number(a.subscription_commission_flat);
               const wlFlat = Number(a.whitelabel_commission_flat);
+              const wlPct = Number(a.whitelabel_commission_pct);
               return {
                 id: String(a.id || 'aff-imp-' + idx).slice(0, 64),
                 name: String(a.name || '').trim().slice(0, 120),
@@ -5340,9 +5454,12 @@
                   .slice(0, 14) || 'MITRA' + idx,
                 wa: normalizePhone(a.wa || ''),
                 bank: String(a.bank || 'Belum diisi').trim().slice(0, 160),
-                commission_pct: Number.isFinite(pct) ? Math.min(80, Math.max(0, Math.round(pct))) : 0,
+                subscription_commission_type: a.subscription_commission_type === 'percent' ? 'percent' : a.subscription_commission_type === 'flat' ? 'flat' : defSubType,
                 subscription_commission_flat: Number.isFinite(subFlat) && subFlat >= 0 ? Math.min(100000000, Math.round(subFlat)) : defSubFlat,
+                commission_pct: Number.isFinite(pct) && pct > 0 ? Math.min(80, Math.max(1, Math.round(pct))) : defSubPct,
+                whitelabel_commission_type: a.whitelabel_commission_type === 'percent' ? 'percent' : a.whitelabel_commission_type === 'flat' ? 'flat' : defWlType,
                 whitelabel_commission_flat: Number.isFinite(wlFlat) && wlFlat >= 0 ? Math.min(100000000, Math.round(wlFlat)) : defWlFlat,
+                whitelabel_commission_pct: Number.isFinite(wlPct) && wlPct > 0 ? Math.min(80, Math.max(1, Math.round(wlPct))) : defWlPct,
                 status: a.status === 'inactive' ? 'inactive' : 'active',
                 clicks: Number.isFinite(Number(a.clicks)) && Number(a.clicks) >= 0 ? Math.round(Number(a.clicks)) : 0,
                 joined_at: String(a.joined_at || todayISO()).slice(0, 24),
@@ -5783,19 +5900,12 @@
 
       db.tenants.push(newTenant);
 
-      // Catat komisi affiliate flat otomatis saat closing tenant baru (default Rp 10.000 / penjualan aplikasi)
+      // Catat komisi affiliate langganan otomatis saat closing tenant baru (terpisah dari komisi lisensi White-Label)
       if (aff && aff.status === 'active') {
         const isYear = days >= 365;
         const saleAmount = isYear ? globalMonthly * yearlyMonths : globalMonthly;
-        const settingsSubFlat = Number((db.affiliate_settings || {}).subscription_commission_flat);
-        const affSubFlat = Number(aff.subscription_commission_flat);
-        const commAmount =
-          Number.isFinite(affSubFlat) && affSubFlat >= 0
-            ? Math.round(affSubFlat)
-            : Number.isFinite(settingsSubFlat) && settingsSubFlat >= 0
-              ? Math.round(settingsSubFlat)
-              : 10000;
-        if (commAmount > 0) {
+        const calc = this.calculateAffiliateCommission('subscription', aff, saleAmount, db.affiliate_settings);
+        if (calc.enabled && calc.amount > 0) {
           if (!Array.isArray(db.affiliate_commissions)) db.affiliate_commissions = [];
           db.affiliate_commissions.unshift({
             id: 'comm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
@@ -5803,11 +5913,12 @@
             tenant_id: newTenant.id,
             tenant_name: newTenant.name,
             app_type: newTenant.app_type,
-            event_type: isYear ? 'Closing Baru (1 Tahun)' : 'Closing Baru (1 Bulan)',
-            commission_type: 'flat',
+            event_type: isYear ? 'Closing Langganan (1 Tahun)' : 'Closing Langganan (1 Bulan)',
+            commission_source: 'subscription',
+            commission_type: calc.type,
             sale_amount: saleAmount,
-            commission_pct: 0,
-            commission_amount: commAmount,
+            commission_pct: calc.type === 'percent' ? calc.pct : 0,
+            commission_amount: calc.amount,
             status: 'pending',
             created_at: todayISO(),
             paid_at: null,
@@ -5833,24 +5944,21 @@
       tenant.expired_date = base.toISOString().slice(0, 10);
       tenant.suspended = false;
 
-      // Catat komisi recurring affiliate flat otomatis jika mode recurring aktif
-      const affSettings = db.affiliate_settings || { commission_mode: 'recurring', subscription_commission_flat: 10000 };
+      // Catat komisi recurring affiliate langganan otomatis jika komisi langganan & mode recurring aktif
+      const affSettings = db.affiliate_settings || {};
       const yearlyMonths = Number((db.platform_config || {}).yearly_months) || 10;
-      if (tenant.referred_by && affSettings.commission_mode === 'recurring') {
+      if (
+        tenant.referred_by &&
+        affSettings.subscription_commission_enabled !== false &&
+        (affSettings.commission_mode || 'recurring') === 'recurring'
+      ) {
         const aff = (db.affiliates || []).find((a) => a.id === tenant.referred_by && a.status === 'active');
         if (aff) {
           const isYear = addDays >= 365;
           const monthlyPrice = Number(tenant.price_monthly) || getAppPrice(tenant.app_type, db.platform_config);
           const saleAmount = isYear ? monthlyPrice * yearlyMonths : monthlyPrice;
-          const settingsSubFlat = Number(affSettings.subscription_commission_flat);
-          const affSubFlat = Number(aff.subscription_commission_flat);
-          const commAmount =
-            Number.isFinite(affSubFlat) && affSubFlat >= 0
-              ? Math.round(affSubFlat)
-              : Number.isFinite(settingsSubFlat) && settingsSubFlat >= 0
-                ? Math.round(settingsSubFlat)
-                : 10000;
-          if (commAmount > 0) {
+          const calc = this.calculateAffiliateCommission('subscription', aff, saleAmount, affSettings);
+          if (calc.enabled && calc.amount > 0) {
             if (!Array.isArray(db.affiliate_commissions)) db.affiliate_commissions = [];
             db.affiliate_commissions.unshift({
               id: 'comm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
@@ -5858,11 +5966,12 @@
               tenant_id: tenant.id,
               tenant_name: tenant.name,
               app_type: tenant.app_type,
-              event_type: isYear ? 'Perpanjangan +1 Tahun' : 'Perpanjangan +30 Hari',
-              commission_type: 'flat',
+              event_type: isYear ? 'Perpanjangan Langganan +1 Tahun' : 'Perpanjangan Langganan +30 Hari',
+              commission_source: 'subscription',
+              commission_type: calc.type,
               sale_amount: saleAmount,
-              commission_pct: 0,
-              commission_amount: commAmount,
+              commission_pct: calc.type === 'percent' ? calc.pct : 0,
+              commission_amount: calc.amount,
               status: 'pending',
               created_at: todayISO(),
               paid_at: null,
@@ -5883,16 +5992,93 @@
     },
 
     /* ---------------- AFFILIATE PROGRAM CRUD (SUPER ADMIN OWNER) ---------------- */
+    calculateAffiliateCommission(kind, aff, saleAmount, settingsOverride) {
+      const s = settingsOverride && typeof settingsOverride === 'object' ? settingsOverride : this.getAffiliateSettings();
+      const sale = Math.max(0, Number(saleAmount) || 0);
+      if (kind === 'whitelabel') {
+        const enabled = s.whitelabel_commission_enabled !== false;
+        const type =
+          aff && (aff.whitelabel_commission_type === 'percent' || aff.whitelabel_commission_type === 'flat')
+            ? aff.whitelabel_commission_type
+            : s.whitelabel_commission_type === 'percent'
+              ? 'percent'
+              : 'flat';
+        const settingsFlat = Number.isFinite(Number(s.whitelabel_commission_flat)) && Number(s.whitelabel_commission_flat) >= 0
+          ? Math.round(Number(s.whitelabel_commission_flat))
+          : 10000;
+        const flat =
+          aff && Number.isFinite(Number(aff.whitelabel_commission_flat)) && Number(aff.whitelabel_commission_flat) >= 0
+            ? Math.round(Number(aff.whitelabel_commission_flat))
+            : settingsFlat;
+        const settingsPct = Number.isFinite(Number(s.whitelabel_commission_pct)) && Number(s.whitelabel_commission_pct) > 0
+          ? Math.min(80, Math.max(1, Math.round(Number(s.whitelabel_commission_pct))))
+          : 10;
+        const pct =
+          aff && Number.isFinite(Number(aff.whitelabel_commission_pct)) && Number(aff.whitelabel_commission_pct) > 0
+            ? Math.min(80, Math.max(1, Math.round(Number(aff.whitelabel_commission_pct))))
+            : settingsPct;
+        const amount = !enabled ? 0 : type === 'percent' ? Math.round((sale * pct) / 100) : flat;
+        return {
+          enabled,
+          source: 'whitelabel',
+          type,
+          flat,
+          pct,
+          amount,
+          label: !enabled ? 'Nonaktif' : type === 'percent' ? `${pct}% / lisensi` : `${formatRp(flat)} / lisensi`,
+        };
+      }
+      // Default: 'subscription' (Langganan Aplikasi SaaS)
+      const enabled = s.subscription_commission_enabled !== false;
+      const type =
+        aff && (aff.subscription_commission_type === 'percent' || aff.subscription_commission_type === 'flat')
+          ? aff.subscription_commission_type
+          : s.subscription_commission_type === 'percent'
+            ? 'percent'
+            : 'flat';
+      const settingsFlat = Number.isFinite(Number(s.subscription_commission_flat)) && Number(s.subscription_commission_flat) >= 0
+        ? Math.round(Number(s.subscription_commission_flat))
+        : 10000;
+      const flat =
+        aff && Number.isFinite(Number(aff.subscription_commission_flat)) && Number(aff.subscription_commission_flat) >= 0
+          ? Math.round(Number(aff.subscription_commission_flat))
+          : settingsFlat;
+      const settingsPct = Number.isFinite(Number(s.default_commission_pct)) && Number(s.default_commission_pct) > 0
+        ? Math.min(80, Math.max(1, Math.round(Number(s.default_commission_pct))))
+        : 20;
+      const pct =
+        aff && Number.isFinite(Number(aff.commission_pct)) && Number(aff.commission_pct) > 0
+          ? Math.min(80, Math.max(1, Math.round(Number(aff.commission_pct))))
+          : settingsPct;
+      const amount = !enabled ? 0 : type === 'percent' ? Math.round((sale * pct) / 100) : flat;
+      return {
+        enabled,
+        source: 'subscription',
+        type,
+        flat,
+        pct,
+        amount,
+        label: !enabled ? 'Nonaktif' : type === 'percent' ? `${pct}% / langganan` : `${formatRp(flat)} / transaksi`,
+      };
+    },
+
     getAffiliateSettings() {
       const db = this._read();
       const s = db.affiliate_settings && typeof db.affiliate_settings === 'object' ? db.affiliate_settings : {};
       const subFlat = Number(s.subscription_commission_flat);
+      const subPct = Number(s.default_commission_pct);
       const wlFlat = Number(s.whitelabel_commission_flat);
+      const wlPct = Number(s.whitelabel_commission_pct);
       return {
-        default_commission_pct: Number.isFinite(Number(s.default_commission_pct)) ? Math.min(80, Math.max(0, Math.round(Number(s.default_commission_pct)))) : 0,
+        subscription_commission_enabled: s.subscription_commission_enabled !== false,
+        subscription_commission_type: s.subscription_commission_type === 'percent' ? 'percent' : 'flat',
         subscription_commission_flat: Number.isFinite(subFlat) && subFlat >= 0 ? Math.min(100000000, Math.round(subFlat)) : 10000,
-        whitelabel_commission_flat: Number.isFinite(wlFlat) && wlFlat >= 0 ? Math.min(100000000, Math.round(wlFlat)) : 10000,
+        default_commission_pct: Number.isFinite(subPct) && subPct > 0 ? Math.min(80, Math.max(1, Math.round(subPct))) : 20,
         commission_mode: s.commission_mode === 'first_only' ? 'first_only' : 'recurring',
+        whitelabel_commission_enabled: s.whitelabel_commission_enabled !== false,
+        whitelabel_commission_type: s.whitelabel_commission_type === 'percent' ? 'percent' : 'flat',
+        whitelabel_commission_flat: Number.isFinite(wlFlat) && wlFlat >= 0 ? Math.min(100000000, Math.round(wlFlat)) : 10000,
+        whitelabel_commission_pct: Number.isFinite(wlPct) && wlPct > 0 ? Math.min(80, Math.max(1, Math.round(wlPct))) : 10,
         min_payout: Number.isFinite(Number(s.min_payout)) && Number(s.min_payout) >= 0 ? Math.round(Number(s.min_payout)) : 50000,
         registration_open: s.registration_open !== false,
         closed_message: String(s.closed_message || '').trim(),
@@ -5905,20 +6091,36 @@
       const cur = this.getAffiliateSettings();
       const p = partial && typeof partial === 'object' ? partial : {};
       const next = Object.assign({}, cur);
+      if (p.subscription_commission_enabled !== undefined) {
+        next.subscription_commission_enabled = Boolean(p.subscription_commission_enabled);
+      }
+      if (p.subscription_commission_type !== undefined) {
+        next.subscription_commission_type = p.subscription_commission_type === 'percent' ? 'percent' : 'flat';
+      }
       if (p.default_commission_pct !== undefined) {
         const pct = Number(p.default_commission_pct);
-        next.default_commission_pct = Number.isFinite(pct) ? Math.min(80, Math.max(0, Math.round(pct))) : cur.default_commission_pct;
+        next.default_commission_pct = Number.isFinite(pct) && pct > 0 ? Math.min(80, Math.max(1, Math.round(pct))) : cur.default_commission_pct;
       }
       if (p.subscription_commission_flat !== undefined) {
         const subFlat = Number(p.subscription_commission_flat);
         next.subscription_commission_flat = Number.isFinite(subFlat) && subFlat >= 0 ? Math.min(100000000, Math.round(subFlat)) : cur.subscription_commission_flat;
       }
+      if (p.commission_mode !== undefined) {
+        next.commission_mode = p.commission_mode === 'first_only' ? 'first_only' : 'recurring';
+      }
+      if (p.whitelabel_commission_enabled !== undefined) {
+        next.whitelabel_commission_enabled = Boolean(p.whitelabel_commission_enabled);
+      }
+      if (p.whitelabel_commission_type !== undefined) {
+        next.whitelabel_commission_type = p.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
+      }
       if (p.whitelabel_commission_flat !== undefined) {
         const wlFlat = Number(p.whitelabel_commission_flat);
         next.whitelabel_commission_flat = Number.isFinite(wlFlat) && wlFlat >= 0 ? Math.min(100000000, Math.round(wlFlat)) : cur.whitelabel_commission_flat;
       }
-      if (p.commission_mode !== undefined) {
-        next.commission_mode = p.commission_mode === 'first_only' ? 'first_only' : 'recurring';
+      if (p.whitelabel_commission_pct !== undefined) {
+        const wlPct = Number(p.whitelabel_commission_pct);
+        next.whitelabel_commission_pct = Number.isFinite(wlPct) && wlPct > 0 ? Math.min(80, Math.max(1, Math.round(wlPct))) : cur.whitelabel_commission_pct;
       }
       if (p.min_payout !== undefined) {
         const mp = Number(p.min_payout);
@@ -5932,6 +6134,23 @@
       }
       next.commission_flat_10k_v1 = true;
       db.affiliate_settings = next;
+      if (p.sync_scope === 'subscription' && Array.isArray(db.affiliates)) {
+        db.affiliates.forEach((a) => {
+          if (a && typeof a === 'object') {
+            a.subscription_commission_type = next.subscription_commission_type;
+            a.subscription_commission_flat = next.subscription_commission_flat;
+            a.commission_pct = next.default_commission_pct;
+          }
+        });
+      } else if (p.sync_scope === 'whitelabel' && Array.isArray(db.affiliates)) {
+        db.affiliates.forEach((a) => {
+          if (a && typeof a === 'object') {
+            a.whitelabel_commission_type = next.whitelabel_commission_type;
+            a.whitelabel_commission_flat = next.whitelabel_commission_flat;
+            a.whitelabel_commission_pct = next.whitelabel_commission_pct;
+          }
+        });
+      }
       this._write(db);
       return db.affiliate_settings;
     },
@@ -5951,17 +6170,26 @@
       return this.getAffiliates().find((a) => a.code.toUpperCase() === clean) || null;
     },
 
-    createAffiliate({ name, code, wa, bank, commission_pct, subscription_commission_flat, whitelabel_commission_flat, note }) {
+    createAffiliate({
+      name,
+      code,
+      wa,
+      bank,
+      subscription_commission_type,
+      subscription_commission_flat,
+      commission_pct,
+      whitelabel_commission_type,
+      whitelabel_commission_flat,
+      whitelabel_commission_pct,
+      note,
+    }) {
       const db = this._read();
       if (!Array.isArray(db.affiliates)) db.affiliates = [];
-      const defaultSubFlat = Number.isFinite(Number((db.affiliate_settings || {}).subscription_commission_flat))
-        ? Math.max(0, Math.round(Number(db.affiliate_settings.subscription_commission_flat)))
-        : 10000;
-      const defaultWlFlat = Number.isFinite(Number((db.affiliate_settings || {}).whitelabel_commission_flat))
-        ? Math.max(0, Math.round(Number(db.affiliate_settings.whitelabel_commission_flat)))
-        : 10000;
+      const aset = this.getAffiliateSettings();
       const parsedSubFlat = Number(subscription_commission_flat);
+      const parsedSubPct = Number(commission_pct);
       const parsedWlFlat = Number(whitelabel_commission_flat);
+      const parsedWlPct = Number(whitelabel_commission_pct);
       let cleanCode = String(code || name || '')
         .toUpperCase()
         .replace(/[^A-Z0-9]+/g, '')
@@ -5976,9 +6204,34 @@
         code: cleanCode,
         wa: normalizePhone(wa || ''),
         bank: String(bank || 'Belum diisi').trim(),
-        commission_pct: Number.isFinite(Number(commission_pct)) ? Math.min(80, Math.max(0, Math.round(Number(commission_pct)))) : 0,
-        subscription_commission_flat: Number.isFinite(parsedSubFlat) && parsedSubFlat >= 0 ? Math.min(100000000, Math.round(parsedSubFlat)) : defaultSubFlat,
-        whitelabel_commission_flat: Number.isFinite(parsedWlFlat) && parsedWlFlat >= 0 ? Math.min(100000000, Math.round(parsedWlFlat)) : defaultWlFlat,
+        subscription_commission_type:
+          subscription_commission_type === 'percent'
+            ? 'percent'
+            : subscription_commission_type === 'flat'
+              ? 'flat'
+              : aset.subscription_commission_type,
+        subscription_commission_flat:
+          Number.isFinite(parsedSubFlat) && parsedSubFlat >= 0
+            ? Math.min(100000000, Math.round(parsedSubFlat))
+            : aset.subscription_commission_flat,
+        commission_pct:
+          Number.isFinite(parsedSubPct) && parsedSubPct > 0
+            ? Math.min(80, Math.max(1, Math.round(parsedSubPct)))
+            : aset.default_commission_pct,
+        whitelabel_commission_type:
+          whitelabel_commission_type === 'percent'
+            ? 'percent'
+            : whitelabel_commission_type === 'flat'
+              ? 'flat'
+              : aset.whitelabel_commission_type,
+        whitelabel_commission_flat:
+          Number.isFinite(parsedWlFlat) && parsedWlFlat >= 0
+            ? Math.min(100000000, Math.round(parsedWlFlat))
+            : aset.whitelabel_commission_flat,
+        whitelabel_commission_pct:
+          Number.isFinite(parsedWlPct) && parsedWlPct > 0
+            ? Math.min(80, Math.max(1, Math.round(parsedWlPct)))
+            : aset.whitelabel_commission_pct,
         status: 'active',
         clicks: 0,
         joined_at: todayISO(),
@@ -6006,17 +6259,34 @@
       if (partial.name !== undefined) cur.name = String(partial.name).trim();
       if (partial.wa !== undefined) cur.wa = normalizePhone(partial.wa);
       if (partial.bank !== undefined) cur.bank = String(partial.bank).trim();
-      if (partial.commission_pct !== undefined) cur.commission_pct = Math.min(80, Math.max(0, Number(partial.commission_pct) || 0));
+      if (partial.subscription_commission_type !== undefined) {
+        cur.subscription_commission_type = partial.subscription_commission_type === 'percent' ? 'percent' : 'flat';
+      }
+      if (partial.commission_pct !== undefined) {
+        const pct = Number(partial.commission_pct);
+        if (Number.isFinite(pct) && pct > 0) {
+          cur.commission_pct = Math.min(80, Math.max(1, Math.round(pct)));
+        }
+      }
       if (partial.subscription_commission_flat !== undefined) {
         const subFlat = Number(partial.subscription_commission_flat);
         if (Number.isFinite(subFlat) && subFlat >= 0) {
           cur.subscription_commission_flat = Math.min(100000000, Math.round(subFlat));
         }
       }
+      if (partial.whitelabel_commission_type !== undefined) {
+        cur.whitelabel_commission_type = partial.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
+      }
       if (partial.whitelabel_commission_flat !== undefined) {
         const wlFlat = Number(partial.whitelabel_commission_flat);
         if (Number.isFinite(wlFlat) && wlFlat >= 0) {
           cur.whitelabel_commission_flat = Math.min(100000000, Math.round(wlFlat));
+        }
+      }
+      if (partial.whitelabel_commission_pct !== undefined) {
+        const wlPct = Number(partial.whitelabel_commission_pct);
+        if (Number.isFinite(wlPct) && wlPct > 0) {
+          cur.whitelabel_commission_pct = Math.min(80, Math.max(1, Math.round(wlPct)));
         }
       }
       if (partial.status !== undefined) cur.status = partial.status === 'inactive' ? 'inactive' : 'active';
@@ -6162,8 +6432,12 @@
         clean.referred_code = '';
       }
 
+      if (!clean.id) {
+        clean.id = clean.license_id || 'lic-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      }
+
       const idx = db.standalone_licenses.findIndex(
-        (l) => l.id === clean.id || (clean.license_id && l.license_id === clean.license_id)
+        (l) => (clean.id && l.id === clean.id) || (clean.license_id && l.license_id === clean.license_id)
       );
       let saved;
       if (idx === -1) {
@@ -6174,24 +6448,22 @@
         saved = db.standalone_licenses[idx];
       }
 
-      // Auto-record flat white-label affiliate commission (default Rp 10.000 / lisensi) once when license is active
+      // Auto-record white-label license affiliate commission (terpisah dari komisi langganan SaaS) once when license is active
       if (saved && saved.status === 'active' && saved.referred_by) {
         const aff = (db.affiliates || []).find((a) => a.id === saved.referred_by && a.status === 'active');
         if (!Array.isArray(db.affiliate_commissions)) db.affiliate_commissions = [];
         const alreadyRecorded =
           Boolean(saved.affiliate_commission_recorded) ||
           db.affiliate_commissions.some(
-            (c) => c && (c.license_id === saved.id || (saved.license_id && c.license_id === saved.license_id))
+            (c) =>
+              c &&
+              c.license_id &&
+              ((saved.id && c.license_id === saved.id) || (saved.license_id && c.license_id === saved.license_id))
           );
         if (aff && !alreadyRecorded) {
-          const settingsFlat = Number((db.affiliate_settings || {}).whitelabel_commission_flat);
-          const affFlat = Number(aff.whitelabel_commission_flat);
-          const flatAmount = Number.isFinite(affFlat) && affFlat >= 0
-            ? Math.round(affFlat)
-            : Number.isFinite(settingsFlat) && settingsFlat >= 0
-              ? Math.round(settingsFlat)
-              : 10000;
-          if (flatAmount > 0) {
+          const saleAmount = Number(saved.buyout_price) || 0;
+          const calc = this.calculateAffiliateCommission('whitelabel', aff, saleAmount, db.affiliate_settings);
+          if (calc.enabled && calc.amount > 0) {
             db.affiliate_commissions.unshift({
               id: 'comm-wl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
               affiliate_id: aff.id,
@@ -6199,18 +6471,22 @@
               license_id: saved.id,
               tenant_name: `${saved.brand_name || saved.buyer_name || 'Klien White-Label'} (${saved.license_id || saved.domain})`,
               app_type: saved.app_type,
-              event_type: 'Penjualan Lisensi White-Label (Flat/Lisensi)',
-              commission_type: 'flat',
-              sale_amount: Number(saved.buyout_price) || 0,
-              commission_pct: 0,
-              commission_amount: flatAmount,
+              event_type:
+                calc.type === 'percent'
+                  ? `Penjualan Lisensi White-Label (${calc.pct}%)`
+                  : 'Penjualan Lisensi White-Label (Flat/Lisensi)',
+              commission_source: 'whitelabel',
+              commission_type: calc.type,
+              sale_amount: saleAmount,
+              commission_pct: calc.type === 'percent' ? calc.pct : 0,
+              commission_amount: calc.amount,
               status: 'pending',
               created_at: todayISO(),
               paid_at: null,
               payout_ref: '',
             });
             saved.affiliate_commission_recorded = true;
-            saved.affiliate_commission_amount = flatAmount;
+            saved.affiliate_commission_amount = calc.amount;
           }
         }
       }
@@ -6255,16 +6531,20 @@
   }
 
   function daysRemaining(expiredDateISO) {
+    if (!expiredDateISO || typeof expiredDateISO !== 'string') return 0;
+    const datePart = expiredDateISO.slice(0, 10);
     const today = new Date(todayISO() + 'T12:00:00');
-    const exp = new Date(expiredDateISO + 'T12:00:00');
-    return Math.round((exp - today) / (1000 * 60 * 60 * 24));
+    const exp = new Date(datePart + 'T12:00:00');
+    const diff = Math.round((exp - today) / (1000 * 60 * 60 * 24));
+    return Number.isFinite(diff) ? diff : 0;
   }
 
   function getTenantStatus(tenant) {
-    if (tenant.suspended) {
-      return { code: 'suspended', label: 'Dikunci / Suspend', days: daysRemaining(tenant.expired_date), locked: true };
+    const expDate = tenant && (tenant.expired_date || tenant.expiry_date || tenant.expires_at);
+    const days = daysRemaining(expDate);
+    if (tenant && (tenant.suspended || tenant.is_locked)) {
+      return { code: 'suspended', label: 'Dikunci / Suspend', days, locked: true };
     }
-    const days = daysRemaining(tenant.expired_date);
     if (days < 0) {
       return { code: 'expired', label: 'Expired', days, locked: true };
     }
@@ -6838,6 +7118,40 @@
       };
 
       renderInner();
+    },
+
+    openPrintPreview(opts) {
+      const o = opts && typeof opts === 'object' ? opts : {};
+      const byPaper = o.htmlByPaper && typeof o.htmlByPaper === 'object' ? Object.assign({}, o.htmlByPaper) : {};
+      if (o.html58) byPaper['58mm'] = o.html58;
+      if (o.htmlA5) byPaper['A5'] = o.htmlA5;
+      if (o.htmlA4) byPaper['A4'] = o.htmlA4;
+      const paperKeys = Object.keys(byPaper);
+      return this.openPrintModal({
+        title: o.title || 'Pratinjau Cetak Dokumen',
+        paper: o.paper || o.defaultPaper || (paperKeys[0] || '58mm'),
+        htmlByPaper: paperKeys.length > 0 ? byPaper : null,
+        htmlContent: o.htmlContent || (paperKeys.length > 0 ? byPaper[paperKeys[0]] : ''),
+        waSummary: o.waSummary || '',
+        waPhone: o.waPhone || (o.tenant && ((o.tenant.settings && o.tenant.settings.admin_wa) || o.tenant.admin_wa)) || '',
+        waName: o.waName || (o.tenant && o.tenant.name) || '',
+      });
+    },
+
+    openDynamicQrisModal(opts) {
+      const o = opts && typeof opts === 'object' ? opts : {};
+      return this.openQrisModal({
+        title: o.title,
+        subtitle: o.subtitle,
+        merchantName: o.merchantName || o.title || 'Merchant QRIS',
+        staticQris: o.staticQris || o.qrisStatic,
+        amount: o.amount,
+        taxBreakdown: o.taxBreakdown,
+        waPhone: o.waPhone,
+        waName: o.waName,
+        waMessage: o.waMessage,
+        onConfirmPaid: typeof o.onConfirmPaid === 'function' ? o.onConfirmPaid : o.onConfirm,
+      });
     },
 
     /**

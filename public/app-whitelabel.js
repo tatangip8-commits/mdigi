@@ -3500,10 +3500,19 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
     const tenants = API.getTenants();
     const platform = API.getPlatformConfig();
     const affiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
-    const affSettings = typeof API.getAffiliateSettings === 'function' ? API.getAffiliateSettings() : { whitelabel_commission_flat: 10000 };
+    const affSettings =
+      typeof API.getAffiliateSettings === 'function'
+        ? API.getAffiliateSettings()
+        : { whitelabel_commission_enabled: true, whitelabel_commission_type: 'flat', whitelabel_commission_flat: 10000, whitelabel_commission_pct: 10 };
     const defaultWlCommFlat = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
       : 10000;
+    const wlCommEnabled = affSettings.whitelabel_commission_enabled !== false;
+    const defaultWlRuleLabel = !wlCommEnabled
+      ? 'Nonaktif'
+      : affSettings.whitelabel_commission_type === 'percent'
+        ? `${Number(affSettings.whitelabel_commission_pct) || 10}% dari harga lisensi`
+        : `${formatRp(defaultWlCommFlat)}/lisensi`;
     const appKeys = Object.keys(BUKAS_CONFIG.appMeta || {});
     const defaultApp = lic.app_type || 'toko';
     const defaultFormat = String(lic.key_format || 'alphanumeric').toLowerCase() === 'uuid' ? 'uuid' : 'alphanumeric';
@@ -3668,14 +3677,19 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
                 <option value="">-- Penjualan Langsung (Tanpa Affiliate) --</option>
                 ${affiliates
                   .map((a) => {
-                    const aWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
-                      ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
-                      : defaultWlCommFlat;
-                    return `<option value="${escapeHtml(a.id)}" ${lic.referred_by === a.id ? 'selected' : ''}>${escapeHtml(a.name)} · ${escapeHtml(a.code)} (Komisi ${formatRp(aWlFlat)}/lisensi)</option>`;
+                    const wlCalc =
+                      typeof API.calculateAffiliateCommission === 'function'
+                        ? API.calculateAffiliateCommission('whitelabel', a, defaultPrice, affSettings)
+                        : { enabled: wlCommEnabled, label: `${formatRp(defaultWlCommFlat)} / lisensi` };
+                    return `<option value="${escapeHtml(a.id)}" ${lic.referred_by === a.id ? 'selected' : ''}>${escapeHtml(a.name)} · ${escapeHtml(a.code)} (Komisi ${escapeHtml(wlCalc.label)})</option>`;
                   })
                   .join('')}
               </select>
-              <p class="text-[11px] text-slate-500 mt-1">Saat status <strong>Aktif</strong>, komisi flat white-label (${formatRp(defaultWlCommFlat)}/lisensi) otomatis masuk saldo mitra.</p>
+              <p class="text-[11px] text-slate-500 mt-1">${
+                wlCommEnabled
+                  ? `Saat status <strong>Aktif</strong>, komisi jual lisensi (${escapeHtml(defaultWlRuleLabel)}) otomatis masuk saldo mitra.`
+                  : 'Komisi jual lisensi White-Label saat ini <strong>Nonaktif</strong> di Pengaturan Affiliate.'
+              }</p>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">WA Support pada Layar Aktivasi</label>
@@ -3982,7 +3996,10 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
     const appKeys = Object.keys(BUKAS_CONFIG.appMeta || {});
     const platform = API.getPlatformConfig();
     const activeAffiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
-    const affSettings = typeof API.getAffiliateSettings === 'function' ? API.getAffiliateSettings() : { whitelabel_commission_flat: 10000 };
+    const affSettings =
+      typeof API.getAffiliateSettings === 'function'
+        ? API.getAffiliateSettings()
+        : { whitelabel_commission_enabled: true, whitelabel_commission_type: 'flat', whitelabel_commission_flat: 10000, whitelabel_commission_pct: 10 };
     const defaultWlCommFlat = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
       ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
       : 10000;
@@ -4438,10 +4455,11 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
                     <option value="">-- Penjualan Langsung --</option>
                     ${activeAffiliates
                       .map((a) => {
-                        const aWlFlat = Number.isFinite(Number(a.whitelabel_commission_flat))
-                          ? Math.max(0, Math.round(Number(a.whitelabel_commission_flat)))
-                          : defaultWlCommFlat;
-                        return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · ${escapeHtml(a.code)} (${formatRp(aWlFlat)}/lisensi)</option>`;
+                        const wlCalc =
+                          typeof API.calculateAffiliateCommission === 'function'
+                            ? API.calculateAffiliateCommission('whitelabel', a, defaultGenPrice, affSettings)
+                            : { label: `${formatRp(defaultWlCommFlat)} / lisensi` };
+                        return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · ${escapeHtml(a.code)} (${escapeHtml(wlCalc.label)})</option>`;
                       })
                       .join('')}
                   </select>

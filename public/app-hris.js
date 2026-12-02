@@ -828,17 +828,6 @@
         });
       }
 
-      // Mount EnterpriseSuite owner widget if HRD role
-      const mount = document.getElementById('hris-owner-analytics-mount');
-      if (
-        mount &&
-        global.EnterpriseSuite &&
-        typeof global.EnterpriseSuite.renderOwnerAnalyticsWidget === 'function' &&
-        global.EnterpriseSuite.isTenantOwnerRole('hris', role)
-      ) {
-        global.EnterpriseSuite.renderOwnerAnalyticsWidget(mount, tenant);
-      }
-
       refreshIcons();
     },
 

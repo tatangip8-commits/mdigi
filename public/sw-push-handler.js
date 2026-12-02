@@ -54,7 +54,10 @@ self.addEventListener('push', function (event) {
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   const notifData = (event.notification && event.notification.data) || {};
-  const targetUrl = typeof notifData.url === 'string' && notifData.url.startsWith('/') ? notifData.url : '/';
+  const targetUrl =
+    typeof notifData.url === 'string' && notifData.url.startsWith('/') && !notifData.url.startsWith('//')
+      ? notifData.url
+      : '/';
   const targetTab = typeof notifData.tab === 'string' ? notifData.tab : '';
   const targetTenantId = typeof notifData.tenantId === 'string' ? notifData.tenantId : '';
 
