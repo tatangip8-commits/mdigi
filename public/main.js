@@ -4070,7 +4070,13 @@
         <footer class="bg-slate-950 text-slate-400">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-4">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>${UI.renderBrandLogo({ dark: true, size: 'md' })}</div>
+              <div class="space-y-2">
+                <div>${UI.renderBrandLogo({ dark: true, size: 'md' })}</div>
+                <p class="flex items-start gap-1.5 text-xs text-slate-400 leading-relaxed max-w-md">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
+                  <span><strong class="text-slate-300 font-semibold">Office:</strong> Jl. Sumberkepuh Ds.Butuh Kec.Kras Kab.Kediri Jawa Timur 64172</span>
+                </p>
+              </div>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                 <button type="button" id="footer-terms-btn" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</button>
                 <button type="button" id="footer-privacy-btn" class="hover:text-white transition-colors">Kebijakan Privasi (UU PDP)</button>
