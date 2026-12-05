@@ -1930,6 +1930,111 @@
     }
   }
 
+  const APP_SCRIPT_MAP = {
+    sekolah: 'app-sekolah.js',
+    bimbel: 'app-bimbel.js',
+    pesantren: 'app-pesantren.js',
+    paud: 'app-paud.js',
+    cucimobil: 'app-cucimobil.js',
+    barbershop: 'app-barbershop.js',
+    servishp: 'app-servishp.js',
+    rental: 'app-rental.js',
+    tokoonline: 'app-tokoonline.js',
+    undangan: 'app-undangan.js',
+    hris: 'app-hris.js',
+    eoffice: 'app-eoffice.js',
+    percetakan: 'app-percetakan.js',
+    laundry: 'app-laundry.js',
+    apotek: 'app-apotek.js',
+    klinik: 'app-klinik.js',
+    bengkel: 'app-bengkel.js',
+    toko: 'app-toko.js',
+  };
+
+  const MODULE_GLOBAL_CHECK = {
+    'app-enterprise.js': () => Boolean(global.EnterpriseSuite),
+    'app-whitelabel.js': () => Boolean(global.AppWhiteLabel),
+    'app-sekolah.js': () => Boolean(global.AppSekolah),
+    'app-bimbel.js': () => Boolean(global.AppBimbel),
+    'app-pesantren.js': () => Boolean(global.AppPesantren),
+    'app-paud.js': () => Boolean(global.AppPaud),
+    'app-cucimobil.js': () => Boolean(global.AppCuciMobil),
+    'app-barbershop.js': () => Boolean(global.AppBarbershop),
+    'app-servishp.js': () => Boolean(global.AppServisHp),
+    'app-rental.js': () => Boolean(global.AppRental),
+    'app-tokoonline.js': () => Boolean(global.AppTokoOnline),
+    'app-undangan.js': () => Boolean(global.AppUndangan),
+    'app-hris.js': () => Boolean(global.AppHris),
+    'app-eoffice.js': () => Boolean(global.AppEoffice),
+    'app-percetakan.js': () => Boolean(global.AppPercetakan),
+    'app-laundry.js': () => Boolean(global.AppLaundry),
+    'app-apotek.js': () => Boolean(global.AppApotek),
+    'app-klinik.js': () => Boolean(global.AppKlinik),
+    'app-bengkel.js': () => Boolean(global.AppBengkel),
+    'app-toko.js': () => Boolean(global.AppToko),
+  };
+
+  const INFLIGHT_MODULE_LOADS = {};
+
+  function ensureScriptLoaded(fileName) {
+    if (!fileName) return Promise.resolve(false);
+    const checkFn = MODULE_GLOBAL_CHECK[fileName];
+    if (checkFn && checkFn()) return Promise.resolve(true);
+    if (INFLIGHT_MODULE_LOADS[fileName]) return INFLIGHT_MODULE_LOADS[fileName];
+
+    const scriptBase = typeof global.__MDIGI_SCRIPT_BASE__ === 'string'
+      ? global.__MDIGI_SCRIPT_BASE__
+      : (typeof global.__MDIGI_APP_BASE__ === 'string' ? global.__MDIGI_APP_BASE__ : '');
+    const rawCandidates = [
+      `${scriptBase}/${fileName}`,
+      `/${fileName}`,
+      `/public/${fileName}`,
+    ];
+    const urls = [];
+    rawCandidates.forEach((u) => {
+      const normalized = u.replace(/\/{2,}/g, '/');
+      if (/^\/[^/]/.test(normalized) && urls.indexOf(normalized) === -1) {
+        urls.push(normalized);
+      }
+    });
+
+    const p = new Promise((resolve) => {
+      function tryIdx(idx) {
+        if (idx >= urls.length) {
+          delete INFLIGHT_MODULE_LOADS[fileName];
+          resolve(false);
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = urls[idx];
+        s.async = true;
+        s.onload = () => {
+          if (!checkFn || checkFn()) {
+            resolve(true);
+          } else {
+            tryIdx(idx + 1);
+          }
+        };
+        s.onerror = () => {
+          tryIdx(idx + 1);
+        };
+        document.body.appendChild(s);
+      }
+      tryIdx(0);
+    });
+
+    INFLIGHT_MODULE_LOADS[fileName] = p;
+    return p;
+  }
+
+  function ensureScriptsLoaded(fileNames) {
+    return Promise.all((fileNames || []).map((f) => ensureScriptLoaded(f)));
+  }
+
+  function getAppScriptFile(appType) {
+    return APP_SCRIPT_MAP[appType] || 'app-toko.js';
+  }
+
   function getAppModule(appType) {
     if (appType === 'sekolah') return global.AppSekolah;
     if (appType === 'bimbel') return global.AppBimbel;
@@ -3131,6 +3236,7 @@
               <img
                 src="${BUKAS_CONFIG.images[appKey] || BUKAS_CONFIG.images.hero}"
                 alt="${escapeHtml(meta.label)}"
+                decoding="async"
                 referrerpolicy="no-referrer"
                 onerror="this.style.display='none'"
                 class="w-full h-full object-cover"
@@ -3615,6 +3721,8 @@
                 <img
                   src="${BUKAS_CONFIG.images[card.key]}"
                   alt="${escapeHtml(card.title)}"
+                  loading="lazy"
+                  decoding="async"
                   referrerpolicy="no-referrer"
                   onerror="this.style.display='none'"
                   class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -3790,6 +3898,9 @@
                     <img
                       src="${slide.image}"
                       alt="${escapeHtml(slide.title)}"
+                      loading="${idx === 0 ? 'eager' : 'lazy'}"
+                      ${idx === 0 ? 'fetchpriority="high"' : ''}
+                      decoding="async"
                       referrerpolicy="no-referrer"
                       onerror="this.style.display='none'"
                       class="w-full h-full object-cover object-center"
@@ -7114,7 +7225,7 @@
     // Overview MRR Chart + Platform Owner Visual Analytics (Chart.js)
     if (tab === 'overview') {
       const mrrCanvas = document.getElementById('sa-app-mrr-chart');
-      if (mrrCanvas && typeof window.Chart === 'function') {
+      if (mrrCanvas) {
         ChartRegistry.register('sa-app-mrr-chart', {
           type: 'bar',
           data: {
@@ -7142,13 +7253,21 @@
         });
       }
       const saOwnerAnalyticsEl = document.getElementById('sa-owner-visual-analytics-root');
-      if (
-        saOwnerAnalyticsEl &&
-        isAuthenticatedPlatformOwner() &&
-        window.EnterpriseSuite &&
-        typeof window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard === 'function'
-      ) {
-        window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(saOwnerAnalyticsEl, tenants, commissions);
+      if (saOwnerAnalyticsEl && isAuthenticatedPlatformOwner()) {
+        if (window.EnterpriseSuite && typeof window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard === 'function') {
+          window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(saOwnerAnalyticsEl, tenants, commissions);
+        } else {
+          saOwnerAnalyticsEl.innerHTML = UI.renderBrandLoader('Memuat Analitik Platform...', 'Menyiapkan grafik MRR & performa tenant', { compact: true });
+          ensureScriptLoaded('app-enterprise.js').then((ok) => {
+            if (ok && STATE.mode === 'superadmin' && STATE.superAdminTab === 'overview') {
+              const mount = document.getElementById('sa-owner-visual-analytics-root');
+              if (mount && window.EnterpriseSuite && typeof window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard === 'function') {
+                window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(mount, API.getTenants(), API.getCommissions());
+                refreshIcons();
+              }
+            }
+          });
+        }
       }
     }
 
@@ -7230,29 +7349,41 @@
     const addBtn = document.getElementById('sa-add-tenant-btn');
     if (addBtn) addBtn.addEventListener('click', openCreateTenantModal);
 
-    if (tab === 'licenses' && global.AppWhiteLabel) {
+    if (tab === 'licenses') {
       const wlMount = document.getElementById('sa-whitelabel-licenses-root');
-      if (wlMount) {
-        global.AppWhiteLabel.renderSuperAdminLicensesTab(wlMount, {
-          onMutate: () => {
-            renderSuperAdmin(root);
-            refreshIcons();
-          },
-          onPreviewStandalone: (lic) => {
-            startStandalonePreview(lic);
-          },
-        });
-      }
-      const addLicBtn = document.getElementById('sa-add-license-btn');
-      if (addLicBtn) {
-        addLicBtn.addEventListener('click', () => {
-          if (!requirePlatformAccess('licenses')) return;
-          global.AppWhiteLabel.openLicenseEditorModal(null, {
-            onSaved: () => {
+      if (global.AppWhiteLabel) {
+        if (wlMount) {
+          global.AppWhiteLabel.renderSuperAdminLicensesTab(wlMount, {
+            onMutate: () => {
               renderSuperAdmin(root);
               refreshIcons();
             },
+            onPreviewStandalone: (lic) => {
+              startStandalonePreview(lic);
+            },
           });
+        }
+        const addLicBtn = document.getElementById('sa-add-license-btn');
+        if (addLicBtn) {
+          addLicBtn.addEventListener('click', () => {
+            if (!requirePlatformAccess('licenses')) return;
+            global.AppWhiteLabel.openLicenseEditorModal(null, {
+              onSaved: () => {
+                renderSuperAdmin(root);
+                refreshIcons();
+              },
+            });
+          });
+        }
+      } else {
+        if (wlMount) {
+          wlMount.innerHTML = UI.renderBrandLoader('Memuat Modul White-Label...', 'Menyiapkan generator lisensi kriptografi & ZIP', { compact: true });
+        }
+        ensureScriptLoaded('app-whitelabel.js').then((ok) => {
+          if (ok && STATE.mode === 'superadmin' && STATE.superAdminTab === 'licenses') {
+            renderSuperAdmin(root);
+            refreshIcons();
+          }
         });
       }
     }
@@ -8392,6 +8523,28 @@
 
     const mod = getAppModule(tenant.app_type);
     const meta = BUKAS_CONFIG.appMeta[tenant.app_type] || BUKAS_CONFIG.appMeta.sekolah;
+    if (!mod) {
+      root.innerHTML = UI.renderBrandLoader(
+        `Memuat ${meta.label}...`,
+        `Menyiapkan ruang kerja ${tenant.name}`
+      );
+      const targetTenantId = tenant.id;
+      const appFile = getAppScriptFile(tenant.app_type);
+      ensureScriptsLoaded([appFile, 'app-enterprise.js']).then(() => {
+        if (STATE.mode === 'tenant' && STATE.tenantId === targetTenantId && getAppModule(tenant.app_type)) {
+          renderTenantWorkspace(root);
+          refreshIcons();
+        } else if (STATE.mode === 'tenant' && STATE.tenantId === targetTenantId) {
+          root.innerHTML = `
+            <div class="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center gap-3">
+              <div class="text-sm font-bold text-slate-900">Modul ${escapeHtml(meta.label)} gagal dimuat.</div>
+              <button type="button" onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Muat Ulang</button>
+            </div>
+          `;
+        }
+      });
+      return;
+    }
     PWA.syncManifestForTenant(tenant);
     PWA.cacheFinancialReportSnapshot(tenant);
     const navItems = mod && typeof mod.getNavItems === 'function' ? mod.getNavItems(STATE.role, tenant) : [];
@@ -8817,17 +8970,35 @@
       });
 
       // Owner-Exclusive Visual Analytics Dashboard (Chart.js: Tren Penjualan Harian, Produk Terlaris, Proyeksi Bulanan)
-      if (
-        STATE.activeTab === 'dashboard' &&
-        window.EnterpriseSuite &&
-        typeof window.EnterpriseSuite.isTenantOwnerRole === 'function' &&
-        window.EnterpriseSuite.isTenantOwnerRole(tenant.app_type, STATE.role)
-      ) {
-        const ownerAnalyticsHost = document.createElement('div');
-        ownerAnalyticsHost.id = 'owner-visual-analytics-root';
-        ownerAnalyticsHost.className = 'mt-6';
-        contentEl.appendChild(ownerAnalyticsHost);
-        window.EnterpriseSuite.renderOwnerAnalyticsDashboard(ownerAnalyticsHost, tenant);
+      if (STATE.activeTab === 'dashboard') {
+        const mountOwnerAnalytics = () => {
+          if (
+            window.EnterpriseSuite &&
+            typeof window.EnterpriseSuite.isTenantOwnerRole === 'function' &&
+            window.EnterpriseSuite.isTenantOwnerRole(tenant.app_type, STATE.role)
+          ) {
+            let ownerAnalyticsHost = document.getElementById('owner-visual-analytics-root');
+            if (!ownerAnalyticsHost) {
+              ownerAnalyticsHost = document.createElement('div');
+              ownerAnalyticsHost.id = 'owner-visual-analytics-root';
+              ownerAnalyticsHost.className = 'mt-6';
+              contentEl.appendChild(ownerAnalyticsHost);
+            }
+            window.EnterpriseSuite.renderOwnerAnalyticsDashboard(ownerAnalyticsHost, tenant);
+          }
+        };
+        if (window.EnterpriseSuite) {
+          mountOwnerAnalytics();
+        } else {
+          const targetId = tenant.id;
+          const targetTab = STATE.activeTab;
+          ensureScriptLoaded('app-enterprise.js').then((ok) => {
+            if (ok && STATE.mode === 'tenant' && STATE.tenantId === targetId && STATE.activeTab === targetTab && document.contains(contentEl)) {
+              mountOwnerAnalytics();
+              refreshIcons();
+            }
+          });
+        }
       }
     }
 
@@ -9656,8 +9827,19 @@
           ${publicFooterHtml}
         </div>
       `;
-    } else if (tenant.app_type === 'tokoonline' && global.AppTokoOnline) {
+    } else if (tenant.app_type === 'tokoonline') {
       // Full interactive e-commerce storefront directly on subdomain!
+      if (!global.AppTokoOnline) {
+        root.innerHTML = UI.renderBrandLoader(`Memuat Etalase ${tenant.name}...`, 'Menyiapkan katalog produk & keranjang belanja');
+        const targetId = tenant.id;
+        ensureScriptLoaded('app-tokoonline.js').then((ok) => {
+          if (ok && STATE.mode === 'tenant-public' && STATE.tenantId === targetId) {
+            renderTenantPublic(root);
+            refreshIcons();
+          }
+        });
+        return;
+      }
       root.innerHTML = `
         <div class="min-h-screen flex flex-col bg-slate-50">
           ${publicHeaderHtml}
@@ -9674,8 +9856,19 @@
           onMutate: () => renderTenantPublic(root),
         });
       }
-    } else if (tenant.app_type === 'undangan' && global.AppUndangan) {
+    } else if (tenant.app_type === 'undangan') {
       // Full interactive Wedding / Institutional Digital Invitation directly on subdomain (?to=Nama+Tamu)!
+      if (!global.AppUndangan) {
+        root.innerHTML = UI.renderBrandLoader(`Memuat Undangan ${tenant.name}...`, 'Menyiapkan halaman undangan digital & RSVP');
+        const targetId = tenant.id;
+        ensureScriptLoaded('app-undangan.js').then((ok) => {
+          if (ok && STATE.mode === 'tenant-public' && STATE.tenantId === targetId) {
+            renderTenantPublic(root);
+            refreshIcons();
+          }
+        });
+        return;
+      }
       root.innerHTML = `
         <div class="min-h-screen flex flex-col bg-slate-50">
           ${publicHeaderHtml}
@@ -9772,7 +9965,7 @@
                 <div class="lg:col-span-5 bg-slate-100 relative min-h-[220px] lg:min-h-[320px]">
                   ${
                     heroImg
-                      ? `<img src="${escapeHtml(heroImg)}" alt="${escapeHtml(tenant.name)}" class="w-full h-full object-cover" />`
+                      ? `<img src="${escapeHtml(heroImg)}" alt="${escapeHtml(tenant.name)}" decoding="async" fetchpriority="high" class="w-full h-full object-cover" />`
                       : `<div class="w-full h-full flex items-center justify-center text-slate-400"><i data-lucide="${escapeHtml(meta.icon || 'store')}" class="w-16 h-16"></i></div>`
                   }
                 </div>
@@ -9988,14 +10181,15 @@
         STANDALONE_RUNTIME_CACHE.host === activeHost;
 
       if (!cacheValid) {
-        root.innerHTML = `
-          <div class="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-display font-bold flex items-center justify-center">WL</div>
-            <div class="text-sm font-bold text-slate-900">Memverifikasi Lisensi ${escapeHtml(standaloneCfg.brand_name || '')}...</div>
-            <div class="text-xs text-slate-500">Memeriksa tanda tangan kriptografi ECDSA P-256</div>
-          </div>
-        `;
-        verifyStandaloneKeyCompat(savedKey, standaloneCfg).then((res) => {
+        root.innerHTML = UI.renderBrandLoader(
+          `Memverifikasi Lisensi ${standaloneCfg.brand_name || ''}...`,
+          'Memeriksa tanda tangan kriptografi ECDSA P-256'
+        );
+        const ensureWl =
+          standaloneCfg.isPreview && !global.AppWhiteLabel
+            ? ensureScriptLoaded('app-whitelabel.js')
+            : Promise.resolve(true);
+        ensureWl.then(() => verifyStandaloneKeyCompat(savedKey, standaloneCfg)).then((res) => {
           if (res && res.valid) {
             STANDALONE_RUNTIME_CACHE.licenseId = standaloneCfg.license_id;
             STANDALONE_RUNTIME_CACHE.key = savedKey;
@@ -10129,6 +10323,17 @@
       } catch (e) {}
       resolveRouteFromLocation();
       renderAll();
+      // Gently pre-warm shared analytics suite during browser idle time without blocking first paint
+      if (STATE.mode === 'landing' && !window.EnterpriseSuite) {
+        const prewarm = () => {
+          ensureScriptLoaded('app-enterprise.js');
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(prewarm, { timeout: 3000 });
+        } else {
+          setTimeout(prewarm, 2500);
+        }
+      }
     } catch (err) {
       console.error('mdigi bootstrap error:', err);
       renderFatalFallback(err);

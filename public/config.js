@@ -177,57 +177,94 @@
       };
     },
 
+    _jsQrPromise: null,
+    _pendingRenders: [],
+
+    _ensureJsQR() {
+      if (typeof window.jsQR === 'function') return Promise.resolve(window.jsQR);
+      if (this._jsQrPromise) return this._jsQrPromise;
+      this._jsQrPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+        s.async = true;
+        s.onload = () => {
+          if (typeof window.jsQR === 'function') resolve(window.jsQR);
+          else reject(new Error('Library jsQR tidak tersedia setelah dimuat.'));
+        };
+        s.onerror = () => {
+          this._jsQrPromise = null;
+          reject(new Error('Gagal memuat pemindai QRIS (jsQR). Periksa koneksi internet Anda.'));
+        };
+        document.head.appendChild(s);
+      });
+      return this._jsQrPromise;
+    },
+
+    flushPending() {
+      if (typeof window.QRCode !== 'function' || !this._pendingRenders.length) return;
+      const queue = this._pendingRenders.splice(0, this._pendingRenders.length);
+      queue.forEach((item) => {
+        if (item.el && document.contains(item.el)) {
+          this.renderToElement(item.el, item.text, item.size);
+        }
+      });
+    },
+
     /**
-     * Reads QRIS text string from an uploaded image purely in browser via jsQR
+     * Reads QRIS text string from an uploaded image purely in browser via jsQR (lazy-loaded on demand)
      */
     decodeQRISFromFile(file) {
-      return new Promise((resolve, reject) => {
-        if (!file) return reject(new Error('File gambar tidak ditemukan.'));
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Format gambar tidak valid.'));
-          img.onload = () => {
-            const maxDim = 900;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              const scale = Math.min(maxDim / w, maxDim / h);
-              w = Math.round(w * scale);
-              h = Math.round(h * scale);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            const imageData = ctx.getImageData(0, 0, w, h);
-            if (typeof window.jsQR !== 'function') {
-              return reject(new Error('Library jsQR belum termuat.'));
-            }
-            const code = window.jsQR(imageData.data, imageData.width, imageData.height, {
-              inversionAttempts: 'attemptBoth',
-            });
-            if (code && code.data) {
-              resolve(code.data.trim());
-            } else {
-              reject(new Error('QR Code tidak terbaca pada gambar. Pastikan gambar QRIS jelas dan tidak buram.'));
-            }
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
+      return this._ensureJsQR().then(
+        () =>
+          new Promise((resolve, reject) => {
+            if (!file) return reject(new Error('File gambar tidak ditemukan.'));
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+            reader.onload = (ev) => {
+              const img = new Image();
+              img.onerror = () => reject(new Error('Format gambar tidak valid.'));
+              img.onload = () => {
+                const maxDim = 900;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                  const scale = Math.min(maxDim / w, maxDim / h);
+                  w = Math.round(w * scale);
+                  h = Math.round(h * scale);
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                const imageData = ctx.getImageData(0, 0, w, h);
+                if (typeof window.jsQR !== 'function') {
+                  return reject(new Error('Library jsQR belum termuat.'));
+                }
+                const code = window.jsQR(imageData.data, imageData.width, imageData.height, {
+                  inversionAttempts: 'attemptBoth',
+                });
+                if (code && code.data) {
+                  resolve(code.data.trim());
+                } else {
+                  reject(new Error('QR Code tidak terbaca pada gambar. Pastikan gambar QRIS jelas dan tidak buram.'));
+                }
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          })
+      );
     },
 
     renderToElement(el, text, size) {
       if (!el) return;
       el.innerHTML = '';
       if (typeof window.QRCode !== 'function') {
-        el.innerHTML = '<div class="p-4 text-xs text-rose-600">QRCode.js tidak tersedia.</div>';
+        this._pendingRenders.push({ el, text, size });
+        el.innerHTML = '<div class="p-4 text-xs text-slate-500">Menyiapkan kode QR...</div>';
         return;
       }
       new window.QRCode(el, {
@@ -6741,6 +6778,7 @@
 
   const ChartRegistry = {
     instances: {},
+    pending: {},
     _applyThemeToOptions(options, chartType, isDark) {
       const opts = options || {};
       const tickColor = isDark ? '#94a3b8' : '#64748b';
@@ -6800,7 +6838,12 @@
         return configOrInstance;
       }
       const el = document.getElementById(canvasId);
-      if (!el || typeof window.Chart !== 'function') return null;
+      if (!el) return null;
+      if (typeof window.Chart !== 'function') {
+        this.pending[canvasId] = configOrInstance;
+        return null;
+      }
+      delete this.pending[canvasId];
       if (typeof window.Chart.getChart === 'function') {
         const existing = window.Chart.getChart(el);
         if (existing) {
@@ -6849,6 +6892,17 @@
         } catch (e) {}
       });
     },
+    flushPending() {
+      if (typeof window.Chart !== 'function') return;
+      const keys = Object.keys(this.pending || {});
+      keys.forEach((canvasId) => {
+        const cfg = this.pending[canvasId];
+        delete this.pending[canvasId];
+        if (cfg && document.getElementById(canvasId)) {
+          this.register(canvasId, cfg);
+        }
+      });
+    },
     destroyAll() {
       Object.keys(this.instances).forEach((k) => {
         try {
@@ -6856,6 +6910,7 @@
         } catch (e) {}
       });
       this.instances = {};
+      this.pending = {};
     },
   };
 
@@ -6902,6 +6957,44 @@
             <span class="font-display font-extrabold ${mainTextCls} ${wordColor}">mdigi</span><span class="font-mono font-bold ${domainTextCls} ${domainColor} ml-0.5">.my.id</span>
           </span>
         </span>
+      `;
+    },
+
+    renderBrandLoader(title, subtitle, opts) {
+      const compact = Boolean(opts && opts.compact);
+      const inline = Boolean(opts && opts.inline);
+      const cls = compact
+        ? 'mdigi-boot-loader mdigi-loader-compact'
+        : inline
+        ? 'mdigi-boot-loader mdigi-loader-inline'
+        : 'mdigi-boot-loader';
+      const safeTitle = title ? escapeHtml(title) : '';
+      const safeSub = escapeHtml(subtitle || 'Menyiapkan ruang kerja aplikasi Anda...');
+      return `
+        <div class="${cls}" role="status" aria-live="polite" aria-label="${safeTitle || 'Memuat mdigi.my.id'}">
+          <div class="mdigi-loader-stage">
+            <div class="mdigi-loader-glow"></div>
+            <div class="mdigi-loader-orbit"></div>
+            <div class="mdigi-loader-orbit-inner"></div>
+            <svg class="mdigi-loader-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="1" y="1" width="38" height="38" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+              <path class="mdigi-arch-left" d="M9.5 29V18.5C9.5 16.0147 11.5147 14 14 14C16.4853 14 18.5 16.0147 18.5 18.5V29" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="mdigi-arch-right" d="M18.5 29V16C18.5 13.5147 20.5147 11.5 23 11.5C25.4853 11.5 27.5 13.5147 27.5 16V29" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8.5 32.5H31.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/>
+              <circle class="mdigi-dot-ripple" cx="30.5" cy="10" r="3.2" fill="none" stroke="#10b981" stroke-width="1.3"/>
+              <circle class="mdigi-dot-core" cx="30.5" cy="10" r="3.2" fill="#10b981"/>
+            </svg>
+          </div>
+          ${
+            safeTitle
+              ? `<div class="mdigi-loader-title">${safeTitle}</div>`
+              : `<div class="mdigi-loader-wordmark"><span class="mdigi-loader-brand">mdigi</span><span class="mdigi-loader-domain">.my.id</span></div>`
+          }
+          <div class="mdigi-loader-track" aria-hidden="true">
+            <div class="mdigi-loader-bar"></div>
+          </div>
+          <div class="mdigi-loader-subtitle">${safeSub}</div>
+        </div>
       `;
     },
 

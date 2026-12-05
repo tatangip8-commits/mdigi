@@ -1,9 +1,50 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import {transformSync} from 'esbuild';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+
+const CORE_SCRIPT_ORDER = ['config.js', 'app-notifications.js', 'main.js'];
+const FULL_SCRIPT_ORDER = [
+  'config.js',
+  'app-enterprise.js',
+  'app-notifications.js',
+  'app-sekolah.js',
+  'app-percetakan.js',
+  'app-toko.js',
+  'app-laundry.js',
+  'app-apotek.js',
+  'app-klinik.js',
+  'app-bengkel.js',
+  'app-bimbel.js',
+  'app-pesantren.js',
+  'app-paud.js',
+  'app-cucimobil.js',
+  'app-barbershop.js',
+  'app-servishp.js',
+  'app-rental.js',
+  'app-tokoonline.js',
+  'app-undangan.js',
+  'app-hris.js',
+  'app-eoffice.js',
+  'app-whitelabel.js',
+  'main.js',
+];
+
+function minifyJsSafe(code: string, sourcefile: string): string {
+  try {
+    return transformSync(code, {
+      loader: 'js',
+      minify: true,
+      target: 'es2020',
+      sourcefile,
+    }).code;
+  } catch {
+    return code;
+  }
+}
 
 export default defineConfig(() => {
   return {
@@ -55,7 +96,8 @@ export default defineConfig(() => {
         },
         workbox: {
           importScripts: ['/sw-push-handler.js'],
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
+          // Only precache lightweight core shell on first visit (avoid bandwidth storm of 30 images & 20 app modules)
+          globPatterns: ['index.html', 'mdigi-core.js', 'icon.svg', 'pwa-*.png', 'apple-touch-icon.png', 'sw-push-handler.js', 'assets/*.{js,css}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
           clientsClaim: true,
@@ -132,16 +174,45 @@ export default defineConfig(() => {
                 },
               },
             },
-            // 3. Snapshot JSON Laporan Keuangan & App Bundle (StaleWhileRevalidate):
-            //    Akses instan dari cache saat offline sambil memperbarui diam-diam saat online.
+            // 3. Snapshot JSON Laporan Keuangan & Core/Bundle Scripts (StaleWhileRevalidate)
             {
               urlPattern:
-                /\/(?:mdigi-bundle\.js|data\/.*(?:laporan|report|keuangan|bku|cashflow).*\.json)$/i,
+                /\/(?:mdigi-(?:core|bundle)\.js|data\/.*(?:laporan|report|keuangan|bku|cashflow).*\.json)$/i,
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'mdigi-financial-exports-cache',
                 expiration: {
                   maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            // 4. Lazy-loaded vertical app modules (StaleWhileRevalidate)
+            {
+              urlPattern: /\/app-[a-z0-9-]+\.js$/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'mdigi-app-modules-cache',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            // 5. Catalog & hero images (CacheFirst on demand)
+            {
+              urlPattern: /\/src\/assets\/images\/.*\.(?:jpg|jpeg|png|webp|svg)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'mdigi-images-cache',
+                expiration: {
+                  maxEntries: 60,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {
@@ -216,68 +287,91 @@ export default defineConfig(() => {
           }
         },
       },
-      // Serves & builds an atomic mdigi-bundle.js (all 9 scripts combined in order)
-      // so neither dev preview nor cPanel hosting ever fails halfway through a 9-file waterfall.
+      // Serves & builds minified mdigi-core.js (fast landing & shell boot),
+      // minified mdigi-bundle.js (full fallback), and minified individual app-*.js modules.
       {
         name: 'mdigi-single-bundle',
         configureServer(server) {
           const publicDir = path.resolve(__dirname, 'public');
-          const scriptOrder = [
-            'config.js',
-            'app-enterprise.js',
-            'app-notifications.js',
-            'app-sekolah.js',
-            'app-percetakan.js',
-            'app-toko.js',
-            'app-laundry.js',
-            'app-apotek.js',
-            'app-klinik.js',
-            'app-bengkel.js',
-            'app-bimbel.js',
-            'app-pesantren.js',
-            'app-paud.js',
-            'app-cucimobil.js',
-            'app-barbershop.js',
-            'app-servishp.js',
-            'app-rental.js',
-            'app-tokoonline.js',
-            'app-undangan.js',
-            'app-hris.js',
-            'app-eoffice.js',
-            'app-whitelabel.js',
-            'main.js',
-          ];
+          const cache = new Map<string, {sig: string; code: string}>();
+
+          const readMinifiedFile = (file: string): string => {
+            const fp = path.join(publicDir, file);
+            if (!fs.existsSync(fp)) return '';
+            const stat = fs.statSync(fp);
+            const sig = `${stat.mtimeMs}:${stat.size}`;
+            const hit = cache.get(file);
+            if (hit && hit.sig === sig) return hit.code;
+            const raw = fs.readFileSync(fp, 'utf8');
+            const min = minifyJsSafe(raw, file);
+            cache.set(file, {sig, code: min});
+            return min;
+          };
+
+          const buildMinifiedBundle = (key: string, files: string[]): string => {
+            const sigParts: string[] = [];
+            for (const f of files) {
+              const fp = path.join(publicDir, f);
+              if (fs.existsSync(fp)) {
+                const st = fs.statSync(fp);
+                sigParts.push(`${f}:${st.mtimeMs}:${st.size}`);
+              }
+            }
+            const sig = sigParts.join('|');
+            const hit = cache.get(key);
+            if (hit && hit.sig === sig) return hit.code;
+            const combined = files
+              .map((f) => readMinifiedFile(f))
+              .filter(Boolean)
+              .join('\n;\n');
+            cache.set(key, {sig, code: combined});
+            return combined;
+          };
+
           server.middlewares.use((req, res, next) => {
             const rawUrl = (req.url || '').split('?')[0];
-            if (rawUrl === '/mdigi-bundle.js' || rawUrl === '/public/mdigi-bundle.js') {
+            if (rawUrl === '/mdigi-core.js' || rawUrl === '/public/mdigi-core.js') {
               try {
-                const combined = scriptOrder
-                  .map((file) => {
-                    const fp = path.join(publicDir, file);
-                    return fs.existsSync(fp) ? fs.readFileSync(fp, 'utf8') : '';
-                  })
-                  .filter(Boolean)
-                  .join('\n;\n');
+                const code = buildMinifiedBundle('__core__', CORE_SCRIPT_ORDER);
                 res.statusCode = 200;
                 res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-                res.setHeader('Cache-Control', 'no-store');
-                res.end(combined);
+                res.setHeader('Cache-Control', 'no-cache');
+                res.end(code);
                 return;
               } catch (e) {
                 next(e);
                 return;
               }
             }
-            // Also serve any public/*.js directly from disk in case watch:null missed newly added files
-            const cleanName = rawUrl.replace(/^\/(?:public\/)?/, '');
-            if (scriptOrder.includes(cleanName)) {
-              const fp = path.resolve(publicDir, cleanName);
-              if (fp.startsWith(publicDir + path.sep) && fs.existsSync(fp)) {
+            if (rawUrl === '/mdigi-bundle.js' || rawUrl === '/public/mdigi-bundle.js') {
+              try {
+                const code = buildMinifiedBundle('__bundle__', FULL_SCRIPT_ORDER);
                 res.statusCode = 200;
                 res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-                res.setHeader('Cache-Control', 'no-store');
-                res.end(fs.readFileSync(fp, 'utf8'));
+                res.setHeader('Cache-Control', 'no-cache');
+                res.end(code);
                 return;
+              } catch (e) {
+                next(e);
+                return;
+              }
+            }
+            // Serve minified individual public/*.js modules for fast on-demand loading
+            const cleanName = rawUrl.replace(/^\/(?:public\/)?/, '');
+            if (FULL_SCRIPT_ORDER.includes(cleanName)) {
+              const fp = path.resolve(publicDir, cleanName);
+              if (fp.startsWith(publicDir + path.sep) && fs.existsSync(fp)) {
+                try {
+                  const code = readMinifiedFile(cleanName);
+                  res.statusCode = 200;
+                  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+                  res.setHeader('Cache-Control', 'no-cache');
+                  res.end(code);
+                  return;
+                } catch (e) {
+                  next(e);
+                  return;
+                }
               }
             }
             next();
@@ -289,41 +383,28 @@ export default defineConfig(() => {
           }
           const publicDir = path.resolve(__dirname, 'public');
           const distDir = path.resolve(__dirname, 'dist');
-          const scriptOrder = [
-            'config.js',
-            'app-enterprise.js',
-            'app-notifications.js',
-            'app-sekolah.js',
-            'app-percetakan.js',
-            'app-toko.js',
-            'app-laundry.js',
-            'app-apotek.js',
-            'app-klinik.js',
-            'app-bengkel.js',
-            'app-bimbel.js',
-            'app-pesantren.js',
-            'app-paud.js',
-            'app-cucimobil.js',
-            'app-barbershop.js',
-            'app-servishp.js',
-            'app-rental.js',
-            'app-tokoonline.js',
-            'app-undangan.js',
-            'app-hris.js',
-            'app-eoffice.js',
-            'app-whitelabel.js',
-            'main.js',
-          ];
-          if (fs.existsSync(distDir)) {
-            const combined = scriptOrder
-              .map((file) => {
-                const fp = path.join(publicDir, file);
-                return fs.existsSync(fp) ? fs.readFileSync(fp, 'utf8') : '';
-              })
-              .filter(Boolean)
-              .join('\n;\n');
-            fs.writeFileSync(path.join(distDir, 'mdigi-bundle.js'), combined, 'utf8');
+          if (!fs.existsSync(distDir)) return;
+
+          const minifiedMap = new Map<string, string>();
+          for (const file of FULL_SCRIPT_ORDER) {
+            const fp = path.join(publicDir, file);
+            if (!fs.existsSync(fp)) continue;
+            const raw = fs.readFileSync(fp, 'utf8');
+            const min = minifyJsSafe(raw, file);
+            minifiedMap.set(file, min);
+            // Overwrite individual dist/*.js with minified version for fast lazy loading & smaller cPanel uploads
+            fs.writeFileSync(path.join(distDir, file), min, 'utf8');
           }
+
+          const coreCombined = CORE_SCRIPT_ORDER.map((f) => minifiedMap.get(f) || '')
+            .filter(Boolean)
+            .join('\n;\n');
+          fs.writeFileSync(path.join(distDir, 'mdigi-core.js'), coreCombined, 'utf8');
+
+          const fullCombined = FULL_SCRIPT_ORDER.map((f) => minifiedMap.get(f) || '')
+            .filter(Boolean)
+            .join('\n;\n');
+          fs.writeFileSync(path.join(distDir, 'mdigi-bundle.js'), fullCombined, 'utf8');
         },
       },
     ],
