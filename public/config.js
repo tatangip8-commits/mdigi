@@ -1075,10 +1075,11 @@
         ],
         permissions: [
           { id: 'overview', label: 'Ringkasan Platform & MRR', group: 'Operasional' },
+          { id: 'visitors', label: 'Analitik Visitor Web & Trafik', group: 'Operasional' },
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang, Kunci)', group: 'Operasional' },
           { id: 'licenses', label: 'Paket Standalone White-Label & Lisensi', group: 'Operasional' },
           { id: 'affiliate', label: 'Program Affiliate & Cairkan Komisi', group: 'Operasional' },
-          { id: 'catalog', label: 'Harga & Katalog 17 Aplikasi', group: 'Pengaturan' },
+          { id: 'catalog', label: 'Harga & Katalog 18 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -1431,9 +1432,9 @@
 
     defaultRolePermissions: {
       platform: {
-        owner: { overview: true, tenants: true, licenses: true, affiliate: true, catalog: true, platform: true, roles: true, system: true },
-        admin_ops: { overview: true, tenants: true, licenses: false, affiliate: true, catalog: true, platform: false, roles: false, system: false },
-        finance: { overview: true, tenants: false, licenses: false, affiliate: true, catalog: false, platform: false, roles: false, system: false },
+        owner: { overview: true, visitors: true, tenants: true, licenses: true, affiliate: true, catalog: true, platform: true, roles: true, system: true },
+        admin_ops: { overview: true, visitors: true, tenants: true, licenses: false, affiliate: true, catalog: true, platform: false, roles: false, system: false },
+        finance: { overview: true, visitors: true, tenants: false, licenses: false, affiliate: true, catalog: false, platform: false, roles: false, system: false },
       },
       sekolah: {
         bendahara: { dashboard: true, spp: true, tabungan: true, gaji: true, wali: true, cashflow: true, settings: true, can_edit: true },
@@ -4424,6 +4425,103 @@
           key_id: '',
         },
       ],
+      web_analytics: createSeedWebAnalytics(),
+    };
+  }
+
+  function createSeedWebAnalytics() {
+    const daily = [];
+    // Deterministic 30-day growth curve with natural weekday/weekend cadence
+    for (let i = 29; i >= 0; i--) {
+      const iso = offsetDateISO(-i);
+      const dt = new Date(iso + 'T12:00:00');
+      const dow = dt.getDay(); // 0=Sun..6=Sat
+      const isWeekend = dow === 0 || dow === 6;
+      const growth = (29 - i) * 4.6;
+      const wave = Math.sin((29 - i) * 0.65) * 18 + Math.cos((29 - i) * 1.15) * 9;
+      const baseVisitors = Math.round((isWeekend ? 132 : 186) + growth + wave);
+      const visitors = Math.max(85, baseVisitors);
+      const sessions = Math.round(visitors * (1.18 + ((i % 4) * 0.03)));
+      const pageviews = Math.round(sessions * (3.1 + ((i % 5) * 0.14)));
+      const demoClicks = Math.max(12, Math.round(visitors * (0.21 + ((i % 3) * 0.02))));
+      const conversions = Math.max(2, Math.round(demoClicks * 0.14));
+      const bounces = Math.round(sessions * (0.31 + ((i % 4) * 0.018)));
+      const avgDurationSec = 148 + ((29 - i) % 7) * 9 + (isWeekend ? -12 : 14);
+
+      const organic = Math.round(visitors * 0.41);
+      const whatsapp = Math.round(visitors * 0.23);
+      const direct = Math.round(visitors * 0.17);
+      const social = Math.round(visitors * 0.12);
+      const referral = Math.max(0, visitors - organic - whatsapp - direct - social);
+
+      const mobile = Math.round(visitors * 0.69);
+      const desktop = Math.round(visitors * 0.27);
+      const tablet = Math.max(0, visitors - mobile - desktop);
+
+      daily.push({
+        date: iso,
+        visitors,
+        sessions,
+        pageviews,
+        demo_clicks: demoClicks,
+        conversions,
+        bounces,
+        avg_duration_sec: avgDurationSec,
+        sources: { organic, whatsapp, direct, social, referral },
+        devices: { mobile, desktop, tablet },
+      });
+    }
+
+    const pages = [
+      { path: '/', title: 'Landing Page Utama mdigi.my.id', views: 5420, uniques: 3890, avg_sec: 164, bounce_rate: 31.4, demo_starts: 742 },
+      { path: '/#pilihan-aplikasi', title: 'Katalog 18 Aplikasi Bisnis', views: 3680, uniques: 2740, avg_sec: 192, bounce_rate: 24.8, demo_starts: 618 },
+      { path: '/s/eoffice', title: 'Demo mdigi E-Office & Arsip', views: 1940, uniques: 1410, avg_sec: 238, bounce_rate: 21.2, demo_starts: 412 },
+      { path: '/s/hris', title: 'Demo mdigi HRIS & Payroll', views: 1715, uniques: 1255, avg_sec: 226, bounce_rate: 23.5, demo_starts: 368 },
+      { path: '/s/toko', title: 'Demo mdigi Toko Umum POS', views: 1580, uniques: 1120, avg_sec: 204, bounce_rate: 26.1, demo_starts: 335 },
+      { path: '/s/klinik', title: 'Demo mdigi Klinik & Bidan', views: 1320, uniques: 945, avg_sec: 215, bounce_rate: 24.9, demo_starts: 284 },
+      { path: '/s/undangan', title: 'Demo mdigi Undangan Digital', views: 1290, uniques: 980, avg_sec: 178, bounce_rate: 29.3, demo_starts: 276 },
+      { path: '/s/apotek', title: 'Demo mdigi Apotek & Batch ED', views: 1140, uniques: 830, avg_sec: 219, bounce_rate: 25.0, demo_starts: 241 },
+      { path: '/s/sekolah', title: 'Demo mdigi Sekolah & SPP', views: 1085, uniques: 790, avg_sec: 208, bounce_rate: 27.4, demo_starts: 229 },
+      { path: '/s/tokoonline', title: 'Demo mdigi Toko Online UMKM', views: 960, uniques: 715, avg_sec: 185, bounce_rate: 28.6, demo_starts: 198 },
+    ];
+
+    const regions = [
+      { city: 'Surabaya', province: 'Jawa Timur', visitors: 1284, conversions: 64 },
+      { city: 'Jakarta', province: 'DKI Jakarta', visitors: 1192, conversions: 58 },
+      { city: 'Bandung', province: 'Jawa Barat', visitors: 846, conversions: 41 },
+      { city: 'Kediri', province: 'Jawa Timur', visitors: 694, conversions: 39 },
+      { city: 'Yogyakarta', province: 'DI Yogyakarta', visitors: 548, conversions: 28 },
+      { city: 'Semarang', province: 'Jawa Tengah', visitors: 492, conversions: 23 },
+      { city: 'Medan', province: 'Sumatera Utara', visitors: 384, conversions: 17 },
+      { city: 'Makassar', province: 'Sulawesi Selatan', visitors: 318, conversions: 14 },
+    ];
+
+    const browsers = [
+      { name: 'Chrome Mobile', share: 54.2, sessions: 4120 },
+      { name: 'Chrome Desktop', share: 22.8, sessions: 1732 },
+      { name: 'Safari iOS', share: 15.1, sessions: 1148 },
+      { name: 'Edge / Firefox', share: 7.9, sessions: 601 },
+    ];
+
+    const nowTs = Date.now();
+    const recent_visits = [
+      { id: 'vis-seed-1', ts: new Date(nowTs - 1000 * 60 * 4).toISOString(), path: '/', title: 'Landing Page Utama mdigi.my.id', source: 'organic', device: 'mobile', browser: 'Chrome Mobile', city: 'Surabaya', is_new: true, is_demo: false },
+      { id: 'vis-seed-2', ts: new Date(nowTs - 1000 * 60 * 11).toISOString(), path: '/s/eoffice', title: 'Demo mdigi E-Office & Arsip', source: 'whatsapp', device: 'desktop', browser: 'Chrome Desktop', city: 'Jakarta', is_new: true, is_demo: true },
+      { id: 'vis-seed-3', ts: new Date(nowTs - 1000 * 60 * 19).toISOString(), path: '/s/toko', title: 'Demo mdigi Toko Umum POS', source: 'referral', device: 'mobile', browser: 'Safari iOS', city: 'Kediri', is_new: false, is_demo: true },
+      { id: 'vis-seed-4', ts: new Date(nowTs - 1000 * 60 * 28).toISOString(), path: '/#pilihan-aplikasi', title: 'Katalog 18 Aplikasi Bisnis', source: 'direct', device: 'mobile', browser: 'Chrome Mobile', city: 'Bandung', is_new: true, is_demo: false },
+      { id: 'vis-seed-5', ts: new Date(nowTs - 1000 * 60 * 42).toISOString(), path: '/s/hris', title: 'Demo mdigi HRIS & Payroll', source: 'organic', device: 'desktop', browser: 'Chrome Desktop', city: 'Yogyakarta', is_new: true, is_demo: true },
+      { id: 'vis-seed-6', ts: new Date(nowTs - 1000 * 60 * 57).toISOString(), path: '/s/klinik', title: 'Demo mdigi Klinik & Bidan', source: 'social', device: 'mobile', browser: 'Chrome Mobile', city: 'Semarang', is_new: false, is_demo: true },
+      { id: 'vis-seed-7', ts: new Date(nowTs - 1000 * 60 * 74).toISOString(), path: '/s/undangan', title: 'Demo mdigi Undangan Digital', source: 'whatsapp', device: 'mobile', browser: 'Safari iOS', city: 'Surabaya', is_new: true, is_demo: true },
+      { id: 'vis-seed-8', ts: new Date(nowTs - 1000 * 60 * 96).toISOString(), path: '/s/apotek', title: 'Demo mdigi Apotek & Batch ED', source: 'organic', device: 'tablet', browser: 'Safari iOS', city: 'Medan', is_new: true, is_demo: true },
+    ];
+
+    return {
+      daily,
+      pages,
+      regions,
+      browsers,
+      recent_visits,
+      updated_at: new Date().toISOString(),
     };
   }
 
@@ -4792,6 +4890,17 @@
             platPerms.finance.licenses = false;
             dirty = true;
           }
+          ['owner', 'admin_ops', 'finance'].forEach((rKey) => {
+            if (platPerms[rKey] && platPerms[rKey].visitors === undefined) {
+              platPerms[rKey].visitors = true;
+              dirty = true;
+            }
+          });
+        }
+        // Auto-migrate: backfill modern web_analytics visitor dataset & roll dates forward to today
+        if (parsed && (!parsed.web_analytics || !Array.isArray(parsed.web_analytics.daily) || parsed.web_analytics.daily.length === 0)) {
+          parsed.web_analytics = createSeedWebAnalytics();
+          dirty = true;
         }
         // Auto-migrate: fix legacy 5919BERSIH KILAT LAUNDRY length -> 5920, normalize expired_date/suspended, and finalize static QRIS
         if (parsed && Array.isArray(parsed.tenants)) {
@@ -6542,6 +6651,236 @@
         return true;
       }
       return false;
+    },
+
+    /* ---- Modern Web Visitor Analytics Store & Live Auto-Tracker ---- */
+    getWebAnalytics() {
+      const db = this._read();
+      if (!db.web_analytics || !Array.isArray(db.web_analytics.daily)) {
+        db.web_analytics = createSeedWebAnalytics();
+        this._write(db);
+      }
+      // Ensure today's bucket exists even if cached data is from an earlier day
+      const today = todayISO();
+      const wa = db.web_analytics;
+      if (!wa.daily.some((d) => d && d.date === today)) {
+        const last = wa.daily[wa.daily.length - 1] || {
+          visitors: 195,
+          sessions: 235,
+          pageviews: 740,
+          demo_clicks: 44,
+          conversions: 6,
+          bounces: 74,
+          avg_duration_sec: 168,
+        };
+        const v = Math.max(40, Math.round(last.visitors * 0.45));
+        const s = Math.max(45, Math.round(v * 1.18));
+        const p = Math.max(120, Math.round(s * 3.1));
+        wa.daily.push({
+          date: today,
+          visitors: v,
+          sessions: s,
+          pageviews: p,
+          demo_clicks: Math.max(5, Math.round(v * 0.22)),
+          conversions: Math.max(1, Math.round(v * 0.03)),
+          bounces: Math.round(s * 0.32),
+          avg_duration_sec: last.avg_duration_sec || 168,
+          sources: {
+            organic: Math.round(v * 0.41),
+            whatsapp: Math.round(v * 0.23),
+            direct: Math.round(v * 0.17),
+            social: Math.round(v * 0.12),
+            referral: Math.max(0, v - Math.round(v * 0.41) - Math.round(v * 0.23) - Math.round(v * 0.17) - Math.round(v * 0.12)),
+          },
+          devices: {
+            mobile: Math.round(v * 0.69),
+            desktop: Math.round(v * 0.27),
+            tablet: Math.max(0, v - Math.round(v * 0.69) - Math.round(v * 0.27)),
+          },
+        });
+        if (wa.daily.length > 60) {
+          wa.daily = wa.daily.slice(-60);
+        }
+        this._write(db);
+      }
+      return wa;
+    },
+
+    trackPageVisit(opts) {
+      try {
+        const info = opts || {};
+        const db = this._read();
+        if (!db.web_analytics || !Array.isArray(db.web_analytics.daily)) {
+          db.web_analytics = createSeedWebAnalytics();
+        }
+        const wa = db.web_analytics;
+        const today = todayISO();
+        let todayRec = wa.daily.find((d) => d && d.date === today);
+        if (!todayRec) {
+          todayRec = {
+            date: today,
+            visitors: 0,
+            sessions: 0,
+            pageviews: 0,
+            demo_clicks: 0,
+            conversions: 0,
+            bounces: 0,
+            avg_duration_sec: 165,
+            sources: { organic: 0, whatsapp: 0, direct: 0, social: 0, referral: 0 },
+            devices: { mobile: 0, desktop: 0, tablet: 0 },
+          };
+          wa.daily.push(todayRec);
+        }
+
+        // Detect real device & browser from browser navigator
+        const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+        const isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua);
+        const isMobile = !isTablet && /Mobi|Android|iPhone|iPod/i.test(ua);
+        const device = isTablet ? 'tablet' : isMobile ? 'mobile' : 'desktop';
+        const browser = /Edg\//i.test(ua)
+          ? 'Edge / Firefox'
+          : /Firefox\//i.test(ua)
+          ? 'Edge / Firefox'
+          : /Safari\//i.test(ua) && !/Chrome|CriOS/i.test(ua)
+          ? 'Safari iOS'
+          : isMobile
+          ? 'Chrome Mobile'
+          : 'Chrome Desktop';
+
+        // Detect real traffic source from URL params or document.referrer
+        let source = 'direct';
+        try {
+          const qs = new URLSearchParams((typeof window !== 'undefined' && window.location && window.location.search) || '');
+          const utm = String(qs.get('utm_source') || '').toLowerCase();
+          const refCode = qs.get('ref');
+          const docRef = String((typeof document !== 'undefined' && document.referrer) || '').toLowerCase();
+          if (refCode || utm.includes('aff') || utm.includes('ref')) source = 'referral';
+          else if (utm.includes('wa') || utm.includes('whatsapp') || docRef.includes('whatsapp') || docRef.includes('wa.me')) source = 'whatsapp';
+          else if (utm.includes('ig') || utm.includes('fb') || utm.includes('tiktok') || /facebook|instagram|tiktok|twitter|t\.co|linkedin/i.test(docRef)) source = 'social';
+          else if (utm.includes('google') || /google\.|bing\.|yahoo\.|duckduckgo\./i.test(docRef)) source = 'organic';
+        } catch (e) {}
+
+        // Persistent visitor & session detection
+        let isNewVisitor = false;
+        let isNewSession = false;
+        try {
+          if (!localStorage.getItem('mdigi_vid_v1')) {
+            localStorage.setItem('mdigi_vid_v1', 'v-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+            isNewVisitor = true;
+          }
+          const lastVisitDay = localStorage.getItem('mdigi_vday_v1');
+          if (lastVisitDay !== today) {
+            localStorage.setItem('mdigi_vday_v1', today);
+            isNewVisitor = true;
+          }
+          if (typeof sessionStorage !== 'undefined' && !sessionStorage.getItem('mdigi_sid_v1')) {
+            sessionStorage.setItem('mdigi_sid_v1', 's-' + Date.now());
+            isNewSession = true;
+          }
+        } catch (e) {}
+
+        todayRec.pageviews = (Number(todayRec.pageviews) || 0) + 1;
+        if (isNewSession) {
+          todayRec.sessions = (Number(todayRec.sessions) || 0) + 1;
+        }
+        if (isNewVisitor) {
+          todayRec.visitors = (Number(todayRec.visitors) || 0) + 1;
+          todayRec.sources = todayRec.sources || { organic: 0, whatsapp: 0, direct: 0, social: 0, referral: 0 };
+          todayRec.sources[source] = (Number(todayRec.sources[source]) || 0) + 1;
+          todayRec.devices = todayRec.devices || { mobile: 0, desktop: 0, tablet: 0 };
+          todayRec.devices[device] = (Number(todayRec.devices[device]) || 0) + 1;
+        }
+        if (info.isDemo) {
+          todayRec.demo_clicks = (Number(todayRec.demo_clicks) || 0) + 1;
+        }
+
+        const cleanPath = String(info.path || '/').slice(0, 80);
+        const cleanTitle = String(info.title || cleanPath).slice(0, 80);
+        if (!Array.isArray(wa.pages)) wa.pages = [];
+        let pageRec = wa.pages.find((p) => p && p.path === cleanPath);
+        if (!pageRec) {
+          pageRec = { path: cleanPath, title: cleanTitle, views: 0, uniques: 0, avg_sec: 150, bounce_rate: 28.0, demo_starts: 0 };
+          wa.pages.push(pageRec);
+        }
+        pageRec.views = (Number(pageRec.views) || 0) + 1;
+        if (isNewVisitor || isNewSession) {
+          pageRec.uniques = (Number(pageRec.uniques) || 0) + 1;
+        }
+        if (info.isDemo) {
+          pageRec.demo_starts = (Number(pageRec.demo_starts) || 0) + 1;
+        }
+
+        if (!Array.isArray(wa.recent_visits)) wa.recent_visits = [];
+        wa.recent_visits.unshift({
+          id: 'vis-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          ts: new Date().toISOString(),
+          path: cleanPath,
+          title: cleanTitle,
+          source,
+          device,
+          browser,
+          city: info.city || 'Sesi Browser Ini',
+          is_new: isNewVisitor,
+          is_demo: Boolean(info.isDemo),
+        });
+        if (wa.recent_visits.length > 60) {
+          wa.recent_visits = wa.recent_visits.slice(0, 60);
+        }
+        wa.updated_at = new Date().toISOString();
+        this._write(db);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    trackDemoConversion(appType) {
+      try {
+        const db = this._read();
+        const wa = this.getWebAnalytics();
+        const today = todayISO();
+        const todayRec = wa.daily.find((d) => d && d.date === today);
+        if (todayRec) {
+          todayRec.conversions = (Number(todayRec.conversions) || 0) + 1;
+          wa.updated_at = new Date().toISOString();
+          db.web_analytics = wa;
+          this._write(db);
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    exportWebAnalyticsCsv(days) {
+      const wa = this.getWebAnalytics();
+      const limit = Number(days) || 30;
+      const slice = (wa.daily || []).slice(-limit);
+      const header = 'Tanggal,Pengunjung Unik,Sesi,Pageviews,Klik Demo,Konversi,Bounce Rate (%),Durasi Rata-rata (dtk),Organic,WhatsApp,Direct,Sosial,Affiliate,Mobile,Desktop,Tablet';
+      const rows = slice.map((d) => {
+        const br = d.sessions > 0 ? ((d.bounces / d.sessions) * 100).toFixed(1) : '0.0';
+        const src = d.sources || {};
+        const dev = d.devices || {};
+        return [
+          d.date,
+          d.visitors || 0,
+          d.sessions || 0,
+          d.pageviews || 0,
+          d.demo_clicks || 0,
+          d.conversions || 0,
+          br,
+          d.avg_duration_sec || 0,
+          src.organic || 0,
+          src.whatsapp || 0,
+          src.direct || 0,
+          src.social || 0,
+          src.referral || 0,
+          dev.mobile || 0,
+          dev.desktop || 0,
+          dev.tablet || 0,
+        ].join(',');
+      });
+      return [header, ...rows].join('\n');
     },
   };
 

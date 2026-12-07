@@ -2872,6 +2872,718 @@
 
       draw();
     },
+
+    /* ========================================================================
+       8C. MODERN WEB VISITOR ANALYTICS (/admin Visitor Web)
+       ======================================================================== */
+    renderPlatformVisitorAnalytics(container, opts) {
+      if (!container) return;
+      const options = opts || {};
+      const state = {
+        days: Number(container.dataset.saVisDays) || 14, // 1 | 7 | 14 | 30
+        chartMode: container.dataset.saVisMode || 'traffic', // 'traffic' | 'demo'
+        pageQuery: container.dataset.saVisPageQuery || '',
+        pageSort: container.dataset.saVisPageSort || 'views', // 'views' | 'uniques' | 'demo_starts' | 'bounce_rate'
+        logFilter: container.dataset.saVisLogFilter || 'all', // 'all' | 'demo' | 'organic' | 'whatsapp' | 'referral'
+      };
+
+      const fmtInt = (n) => Math.round(Number(n) || 0).toLocaleString('id-ID');
+      const fmtDur = (sec) => {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}m ${String(r).padStart(2, '0')}d`;
+      };
+      const fmtRelTime = (iso) => {
+        if (!iso) return '-';
+        const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+        if (diffSec < 60) return 'Baru saja';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin} mnt lalu`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr} jam lalu`;
+        return formatDateID(String(iso).slice(0, 10));
+      };
+      const sourceLabelMap = {
+        organic: 'Google Search',
+        whatsapp: 'WhatsApp',
+        direct: 'Langsung (Direct)',
+        social: 'Media Sosial',
+        referral: 'Link Affiliate',
+      };
+      const sourceColorMap = {
+        organic: '#059669',
+        whatsapp: '#10b981',
+        direct: '#0f172a',
+        social: '#0891b2',
+        referral: '#d97706',
+      };
+      const deviceLabelMap = {
+        mobile: 'Mobile',
+        desktop: 'Desktop',
+        tablet: 'Tablet',
+      };
+
+      const draw = () => {
+        container.dataset.saVisDays = String(state.days);
+        container.dataset.saVisMode = state.chartMode;
+        container.dataset.saVisPageQuery = state.pageQuery;
+        container.dataset.saVisPageSort = state.pageSort;
+        container.dataset.saVisLogFilter = state.logFilter;
+
+        const wa = typeof API.getWebAnalytics === 'function' ? API.getWebAnalytics() : null;
+        if (!wa || !Array.isArray(wa.daily) || wa.daily.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-10 text-center space-y-2">
+              <div class="font-display font-bold text-base text-slate-900">Belum Ada Data Visitor Web</div>
+              <p class="text-xs text-slate-500">Kunjungan halaman utama dan demo aplikasi akan otomatis terekam di sini.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const allDaily = wa.daily.slice();
+        const curSlice = allDaily.slice(-state.days);
+        const prevSlice = allDaily.slice(-state.days * 2, -state.days);
+
+        const sumMetrics = (arr) => {
+          const out = {
+            visitors: 0,
+            sessions: 0,
+            pageviews: 0,
+            demo_clicks: 0,
+            conversions: 0,
+            bounces: 0,
+            durWeighted: 0,
+            sources: { organic: 0, whatsapp: 0, direct: 0, social: 0, referral: 0 },
+            devices: { mobile: 0, desktop: 0, tablet: 0 },
+          };
+          arr.forEach((d) => {
+            const v = Number(d.visitors) || 0;
+            const s = Number(d.sessions) || 0;
+            out.visitors += v;
+            out.sessions += s;
+            out.pageviews += Number(d.pageviews) || 0;
+            out.demo_clicks += Number(d.demo_clicks) || 0;
+            out.conversions += Number(d.conversions) || 0;
+            out.bounces += Number(d.bounces) || 0;
+            out.durWeighted += (Number(d.avg_duration_sec) || 0) * Math.max(1, s);
+            const src = d.sources || {};
+            Object.keys(out.sources).forEach((k) => {
+              out.sources[k] += Number(src[k]) || 0;
+            });
+            const dev = d.devices || {};
+            Object.keys(out.devices).forEach((k) => {
+              out.devices[k] += Number(dev[k]) || 0;
+            });
+          });
+          out.avgDuration = out.sessions > 0 ? Math.round(out.durWeighted / out.sessions) : 0;
+          out.bounceRate = out.sessions > 0 ? (out.bounces / out.sessions) * 100 : 0;
+          out.pagesPerSession = out.sessions > 0 ? out.pageviews / out.sessions : 0;
+          out.demoRate = out.visitors > 0 ? (out.demo_clicks / out.visitors) * 100 : 0;
+          return out;
+        };
+
+        const cur = sumMetrics(curSlice);
+        const prev = sumMetrics(prevSlice);
+
+        const calcDelta = (a, b) => {
+          if (!b || b <= 0) return null;
+          return ((a - b) / b) * 100;
+        };
+        const fmtDeltaHtml = (delta, invertGood) => {
+          if (delta === null || !Number.isFinite(delta)) {
+            return `<span class="text-slate-400">Periode aktif</span>`;
+          }
+          const isPositive = delta >= 0;
+          const isGood = invertGood ? !isPositive : isPositive;
+          const tone = isGood ? 'text-emerald-700' : 'text-rose-600';
+          const sign = delta > 0 ? '+' : '';
+          return `<span class="font-mono font-semibold tabular-nums ${tone}">${sign}${delta.toFixed(1)}%</span> <span class="text-slate-400">vs sebelumnya</span>`;
+        };
+
+        const visDelta = calcDelta(cur.visitors, prev.visitors);
+        const pvDelta = calcDelta(cur.pageviews, prev.pageviews);
+        const durDelta = calcDelta(cur.avgDuration, prev.avgDuration);
+        const brDelta = calcDelta(cur.bounceRate, prev.bounceRate);
+        const demoDelta = calcDelta(cur.demo_clicks, prev.demo_clicks);
+
+        // Build chart series (Hourly for 1 day, Daily for 7/14/30 days)
+        const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const fmtDay = (iso) => {
+          const p = String(iso).split('-');
+          return p.length === 3 ? `${Number(p[2])} ${monthsShort[Number(p[1]) - 1] || ''}` : iso;
+        };
+
+        let chartLabels = [];
+        let seriesVisitors = [];
+        let seriesPageviews = [];
+        let seriesDemos = [];
+
+        if (state.days === 1) {
+          const todayRec = curSlice[0] || { visitors: 0, pageviews: 0, demo_clicks: 0 };
+          const curHour = new Date().getHours();
+          const weights = [0.015, 0.01, 0.008, 0.007, 0.01, 0.018, 0.032, 0.048, 0.064, 0.078, 0.084, 0.075, 0.068, 0.072, 0.076, 0.074, 0.065, 0.056, 0.052, 0.048, 0.04, 0.028, 0.02, 0.016];
+          const maxH = Math.max(8, curHour);
+          const wSum = weights.slice(0, maxH + 1).reduce((a, b) => a + b, 0) || 1;
+          for (let h = 0; h <= maxH; h++) {
+            const share = weights[h] / wSum;
+            chartLabels.push(`${String(h).padStart(2, '0')}:00`);
+            seriesVisitors.push(Math.max(1, Math.round(todayRec.visitors * share)));
+            seriesPageviews.push(Math.max(2, Math.round(todayRec.pageviews * share)));
+            seriesDemos.push(Math.max(0, Math.round(todayRec.demo_clicks * share)));
+          }
+        } else {
+          chartLabels = curSlice.map((d) => fmtDay(d.date));
+          seriesVisitors = curSlice.map((d) => Number(d.visitors) || 0);
+          seriesPageviews = curSlice.map((d) => Number(d.pageviews) || 0);
+          seriesDemos = curSlice.map((d) => Number(d.demo_clicks) || 0);
+        }
+
+        // Acquisition channels sorted descending
+        const totalSrc = Object.values(cur.sources).reduce((a, b) => a + b, 0) || 1;
+        const sourceRows = Object.keys(cur.sources)
+          .map((key) => ({
+            key,
+            label: sourceLabelMap[key] || key,
+            color: sourceColorMap[key] || '#0f172a',
+            count: cur.sources[key],
+            pct: (cur.sources[key] / totalSrc) * 100,
+          }))
+          .sort((a, b) => b.count - a.count);
+
+        // Device breakdown
+        const totalDev = Object.values(cur.devices).reduce((a, b) => a + b, 0) || 1;
+        const deviceRows = ['mobile', 'desktop', 'tablet'].map((k) => ({
+          key: k,
+          label: deviceLabelMap[k],
+          count: cur.devices[k] || 0,
+          pct: ((cur.devices[k] || 0) / totalDev) * 100,
+        }));
+
+        // Scale regions & pages cleanly by timeframe ratio vs 30-day baseline
+        const full30 = sumMetrics(allDaily.slice(-30));
+        const scaleFactor = full30.visitors > 0 ? Math.max(0.05, Math.min(1.5, cur.visitors / full30.visitors)) : 1;
+
+        const regions = (wa.regions || [])
+          .map((r) => ({
+            city: r.city,
+            province: r.province,
+            visitors: Math.max(1, Math.round((Number(r.visitors) || 0) * scaleFactor)),
+            conversions: Math.max(0, Math.round((Number(r.conversions) || 0) * scaleFactor)),
+          }))
+          .sort((a, b) => b.visitors - a.visitors);
+        const maxRegionVis = Math.max(1, regions[0] ? regions[0].visitors : 1);
+
+        const q = state.pageQuery.trim().toLowerCase();
+        const pages = (wa.pages || [])
+          .map((p) => ({
+            path: p.path,
+            title: p.title,
+            views: Math.max(1, Math.round((Number(p.views) || 0) * scaleFactor)),
+            uniques: Math.max(1, Math.round((Number(p.uniques) || 0) * scaleFactor)),
+            avg_sec: Number(p.avg_sec) || 160,
+            bounce_rate: Number(p.bounce_rate) || 28.0,
+            demo_starts: Math.max(0, Math.round((Number(p.demo_starts) || 0) * scaleFactor)),
+          }))
+          .filter((p) => !q || p.path.toLowerCase().includes(q) || p.title.toLowerCase().includes(q))
+          .sort((a, b) => {
+            if (state.pageSort === 'bounce_rate') return a.bounce_rate - b.bounce_rate;
+            return (b[state.pageSort] || 0) - (a[state.pageSort] || 0);
+          });
+
+        const recentVisits = (wa.recent_visits || [])
+          .filter((v) => {
+            if (state.logFilter === 'demo') return Boolean(v.is_demo);
+            if (state.logFilter === 'organic' || state.logFilter === 'whatsapp' || state.logFilter === 'referral') {
+              return v.source === state.logFilter;
+            }
+            return true;
+          })
+          .slice(0, 10);
+
+        const segBtn = (active) =>
+          active
+            ? 'bg-white text-slate-900 shadow-sm font-semibold'
+            : 'text-slate-600 hover:text-slate-900 font-medium';
+
+        const periodLabel = state.days === 1 ? 'Hari Ini (Per Jam)' : `${state.days} Hari Terakhir`;
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <!-- Control Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span>Trafik Web &amp; Subdomain mdigi.my.id</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Periode: <strong class="text-slate-700 font-semibold">${escapeHtml(periodLabel)}</strong></span>
+                  <span aria-hidden="true">·</span>
+                  <span>Pelacakan sesi otomatis aktif</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs">
+                  ${[
+                    { d: 1, label: 'Hari Ini' },
+                    { d: 7, label: '7 Hari' },
+                    { d: 14, label: '14 Hari' },
+                    { d: 30, label: '30 Hari' },
+                  ]
+                    .map(
+                      (item) =>
+                        `<button type="button" data-sa-vis-days="${item.d}" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.days === item.d)}">${item.label}</button>`
+                    )
+                    .join('')}
+                </div>
+                <button type="button" id="sa-vis-export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
+                  <i data-lucide="download" class="w-3.5 h-3.5 text-slate-500"></i>
+                  Ekspor CSV
+                </button>
+              </div>
+            </div>
+
+            <!-- 5-Column Single-Elevation KPI Strip -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden" aria-label="Ringkasan Metrik Visitor">
+              <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+                <div class="p-5">
+                  <div class="text-xs font-medium text-slate-500">Pengunjung Unik</div>
+                  <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtInt(cur.visitors)}</div>
+                  <div class="text-[11px] mt-1.5">${fmtDeltaHtml(visDelta, false)}</div>
+                </div>
+                <div class="p-5">
+                  <div class="text-xs font-medium text-slate-500">Total Pageviews</div>
+                  <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtInt(cur.pageviews)}</div>
+                  <div class="text-[11px] mt-1.5 flex flex-wrap items-center gap-1.5">
+                    ${fmtDeltaHtml(pvDelta, false)}
+                    <span aria-hidden="true" class="text-slate-300">·</span>
+                    <span class="font-mono tabular-nums text-slate-500">${cur.pagesPerSession.toFixed(1)} hal/sesi</span>
+                  </div>
+                </div>
+                <div class="p-5">
+                  <div class="text-xs font-medium text-slate-500">Rata-rata Durasi</div>
+                  <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtDur(cur.avgDuration)}</div>
+                  <div class="text-[11px] mt-1.5">${fmtDeltaHtml(durDelta, false)}</div>
+                </div>
+                <div class="p-5">
+                  <div class="text-xs font-medium text-slate-500">Bounce Rate</div>
+                  <div class="font-mono text-2xl font-extrabold tabular-nums mt-1.5 ${cur.bounceRate <= 38 ? 'text-emerald-600' : 'text-amber-600'}">${cur.bounceRate.toFixed(1)}%</div>
+                  <div class="text-[11px] mt-1.5">${fmtDeltaHtml(brDelta, true)}</div>
+                </div>
+                <div class="p-5 col-span-2 md:col-span-1">
+                  <div class="text-xs font-medium text-slate-500">Klik Demo &amp; Konversi</div>
+                  <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-1.5">${fmtInt(cur.demo_clicks)}</div>
+                  <div class="text-[11px] mt-1.5 flex flex-wrap items-center gap-1.5">
+                    ${fmtDeltaHtml(demoDelta, false)}
+                    <span aria-hidden="true" class="text-slate-300">·</span>
+                    <span class="font-mono tabular-nums text-slate-500">${cur.demoRate.toFixed(1)}% rasio demo</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Primary Traffic Trend Chart (Dominant Visual Anchor) -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 p-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Tren Kunjungan Website (${escapeHtml(periodLabel)})</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    ${
+                      state.chartMode === 'traffic'
+                        ? `Perbandingan Pengunjung Unik (${fmtInt(cur.visitors)}) dan Total Pageviews (${fmtInt(cur.pageviews)})`
+                        : `Perbandingan Pengunjung Unik (${fmtInt(cur.visitors)}) dan Interaksi Coba Demo (${fmtInt(cur.demo_clicks)} klik · ${fmtInt(cur.conversions)} pendaftaran)`
+                    }
+                  </p>
+                </div>
+                <div class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs shrink-0">
+                  <button type="button" data-sa-vis-mode="traffic" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.chartMode === 'traffic')}">Visitor &amp; Pageviews</button>
+                  <button type="button" data-sa-vis-mode="demo" class="px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.chartMode === 'demo')}">Konversi Demo</button>
+                </div>
+              </div>
+              <div class="h-72 relative w-full">
+                <canvas id="sa-web-visitor-trend-chart"></canvas>
+              </div>
+            </section>
+
+            <!-- 3-Column Analytical Breakdown: Channels, Devices & Browsers, Top Regions -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Acquisition Channels -->
+              <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
+                <div class="mb-4">
+                  <h3 class="font-display font-bold text-sm text-slate-900">Sumber Trafik (Akuisisi)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Asal pengunjung dari pencarian, WhatsApp, media sosial &amp; affiliate</p>
+                </div>
+                <div class="space-y-3.5 flex-1">
+                  ${sourceRows
+                    .map(
+                      (s) => `
+                    <div>
+                      <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
+                        <span class="font-semibold text-slate-800 truncate">${escapeHtml(s.label)}</span>
+                        <span class="font-mono tabular-nums text-slate-700 shrink-0">
+                          <strong>${fmtInt(s.count)}</strong>
+                          <span class="text-slate-400 ml-1">(${s.pct.toFixed(1)}%)</span>
+                        </span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${Math.max(3, s.pct).toFixed(1)}%;background-color:${s.color};"></div>
+                      </div>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <!-- Devices & Browsers -->
+              <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
+                <div class="mb-3">
+                  <h3 class="font-display font-bold text-sm text-slate-900">Perangkat &amp; Browser</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Distribusi akses HP, komputer &amp; tablet</p>
+                </div>
+                <div class="h-40 relative w-full my-1">
+                  <canvas id="sa-web-visitor-device-chart"></canvas>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-slate-100 text-center">
+                  ${deviceRows
+                    .map(
+                      (d) => `
+                    <div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(d.label)}</div>
+                      <div class="font-mono text-sm font-bold text-slate-900 tabular-nums mt-0.5">${d.pct.toFixed(1)}%</div>
+                      <div class="font-mono text-[11px] text-slate-400 tabular-nums">${fmtInt(d.count)}</div>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                  ${(wa.browsers || [])
+                    .map(
+                      (b) => `
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-slate-600 truncate">${escapeHtml(b.name)}</span>
+                      <span class="font-mono font-semibold text-slate-800 tabular-nums shrink-0">${Number(b.share || 0).toFixed(1)}%</span>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <!-- Top Regions (Indonesia) -->
+              <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
+                <div class="mb-4">
+                  <h3 class="font-display font-bold text-sm text-slate-900">Kota Teratas</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Sebaran pengunjung Indonesia</p>
+                </div>
+                <div class="space-y-3 flex-1">
+                  ${regions
+                    .slice(0, 7)
+                    .map((r) => {
+                      const barPct = Math.max(8, Math.round((r.visitors / maxRegionVis) * 100));
+                      return `
+                        <div>
+                          <div class="flex items-baseline justify-between gap-2 text-xs">
+                            <span class="font-semibold text-slate-800 truncate">${escapeHtml(r.city)}</span>
+                            <span class="font-mono font-bold text-slate-900 tabular-nums shrink-0">${fmtInt(r.visitors)}</span>
+                          </div>
+                          <div class="flex items-center justify-between gap-2 mt-1">
+                            <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div class="h-full bg-cyan-600 rounded-full" style="width:${barPct}%"></div>
+                            </div>
+                            <span class="text-[10px] text-slate-400 truncate shrink-0">${escapeHtml(r.province)}</span>
+                          </div>
+                        </div>`;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </section>
+
+            <!-- Bottom 2-Column High-Density Tables: Top Pages & Live Recent Visits -->
+            <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+              <!-- Top Pages Table -->
+              <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900">Halaman Paling Banyak Dikunjungi</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Urutkan berdasarkan views, visitor unik, atau klik demo</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative">
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                      <input type="text" id="sa-vis-page-search" value="${escapeHtml(state.pageQuery)}" placeholder="Cari URL atau halaman..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 w-44 focus:outline-none focus:border-emerald-500" />
+                    </div>
+                    <select id="sa-vis-page-sort" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-emerald-500">
+                      <option value="views" ${state.pageSort === 'views' ? 'selected' : ''}>Terbanyak: Views</option>
+                      <option value="uniques" ${state.pageSort === 'uniques' ? 'selected' : ''}>Terbanyak: Unik</option>
+                      <option value="demo_starts" ${state.pageSort === 'demo_starts' ? 'selected' : ''}>Terbanyak: Demo</option>
+                      <option value="bounce_rate" ${state.pageSort === 'bounce_rate' ? 'selected' : ''}>Bounce Terendah</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="overflow-x-auto flex-1">
+                  <table class="w-full text-xs">
+                    <thead>
+                      <tr class="bg-slate-50/80 border-b border-slate-100 text-slate-500 font-semibold">
+                        <th class="text-left px-5 py-2.5">Halaman</th>
+                        <th class="text-right px-3 py-2.5">Views</th>
+                        <th class="text-right px-3 py-2.5">Unik</th>
+                        <th class="text-right px-3 py-2.5">Durasi</th>
+                        <th class="text-right px-3 py-2.5">Bounce</th>
+                        <th class="text-right px-5 py-2.5">Klik Demo</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${
+                        pages.length === 0
+                          ? `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">Tidak ada halaman yang cocok dengan pencarian "${escapeHtml(state.pageQuery)}".</td></tr>`
+                          : pages
+                              .slice(0, 10)
+                              .map(
+                                (p) => `
+                              <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="px-5 py-3">
+                                  <div class="font-semibold text-slate-900 truncate max-w-[230px]">${escapeHtml(p.title)}</div>
+                                  <div class="font-mono text-[11px] text-slate-400 truncate max-w-[230px]">${escapeHtml(p.path)}</div>
+                                </td>
+                                <td class="px-3 py-3 text-right font-mono font-bold text-slate-900 tabular-nums">${fmtInt(p.views)}</td>
+                                <td class="px-3 py-3 text-right font-mono text-slate-600 tabular-nums">${fmtInt(p.uniques)}</td>
+                                <td class="px-3 py-3 text-right font-mono text-slate-600 tabular-nums">${fmtDur(p.avg_sec)}</td>
+                                <td class="px-3 py-3 text-right font-mono tabular-nums ${p.bounce_rate <= 28 ? 'text-emerald-700 font-semibold' : 'text-slate-600'}">${p.bounce_rate.toFixed(1)}%</td>
+                                <td class="px-5 py-3 text-right font-mono font-bold text-emerald-700 tabular-nums">${fmtInt(p.demo_starts)}</td>
+                              </tr>`
+                              )
+                              .join('')
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Live Recorded Visitor Feed -->
+              <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900">Aktivitas Kunjungan Terbaru</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Merekam sesi kunjungan aktual di platform</p>
+                  </div>
+                  <div class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-[11px]">
+                    ${[
+                      { id: 'all', label: 'Semua' },
+                      { id: 'demo', label: 'Demo' },
+                      { id: 'organic', label: 'Google' },
+                      { id: 'whatsapp', label: 'WA' },
+                    ]
+                      .map(
+                        (f) =>
+                          `<button type="button" data-sa-vis-log="${f.id}" class="px-2 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.logFilter === f.id)}">${f.label}</button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+                <div class="divide-y divide-slate-100 flex-1 overflow-y-auto max-h-[420px]">
+                  ${
+                    recentVisits.length === 0
+                      ? `<div class="p-8 text-center text-xs text-slate-400">Belum ada kunjungan untuk filter ini.</div>`
+                      : recentVisits
+                          .map(
+                            (v) => `
+                          <div class="px-5 py-3 hover:bg-slate-50/70 transition-colors flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                              <div class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(v.title || v.path)}</div>
+                              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
+                                <span class="font-mono text-slate-600">${escapeHtml(v.path)}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>${escapeHtml(sourceLabelMap[v.source] || v.source || 'Direct')}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>${escapeHtml(v.browser || deviceLabelMap[v.device] || 'Browser')}</span>
+                              </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                              <div class="font-mono text-[11px] font-semibold text-slate-700 tabular-nums">${escapeHtml(fmtRelTime(v.ts))}</div>
+                              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(v.city || 'Indonesia')}${v.is_demo ? ' · <span class="text-emerald-700 font-semibold">Demo</span>' : ''}</div>
+                            </div>
+                          </div>`
+                          )
+                          .join('')
+                  }
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+
+        // Chart 1: Primary Spline Area Trend
+        const secondDataset =
+          state.chartMode === 'traffic'
+            ? {
+                label: 'Pageviews',
+                data: seriesPageviews,
+                borderColor: '#0891b2',
+                backgroundColor: 'rgba(8, 145, 178, 0.08)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.32,
+                pointRadius: state.days <= 14 ? 3 : 1.5,
+              }
+            : {
+                label: 'Klik Coba Demo',
+                data: seriesDemos,
+                borderColor: '#0f172a',
+                backgroundColor: 'rgba(15, 23, 42, 0.08)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.32,
+                pointRadius: state.days <= 14 ? 3 : 1.5,
+              };
+
+        ChartRegistry.register('sa-web-visitor-trend-chart', {
+          type: 'line',
+          data: {
+            labels: chartLabels,
+            datasets: [
+              {
+                label: 'Pengunjung Unik',
+                data: seriesVisitors,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.32,
+                pointRadius: state.days <= 14 ? 3.5 : 2,
+              },
+              secondDataset,
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                align: 'end',
+                labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } },
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.dataset.label}: ${fmtInt(ctx.parsed.y)}`,
+                },
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: { callback: (v) => fmtInt(v), font: { size: 11 } },
+              },
+              x: {
+                grid: { display: false },
+                ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10, font: { size: 11 } },
+              },
+            },
+          },
+        });
+
+        // Chart 2: Device Doughnut
+        ChartRegistry.register('sa-web-visitor-device-chart', {
+          type: 'doughnut',
+          data: {
+            labels: deviceRows.map((d) => d.label),
+            datasets: [
+              {
+                data: deviceRows.map((d) => d.count),
+                backgroundColor: ['#059669', '#0f172a', '#0891b2'],
+                borderWidth: 2,
+                hoverOffset: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const row = deviceRows[ctx.dataIndex];
+                    return ` ${row.label}: ${fmtInt(row.count)} (${row.pct.toFixed(1)}%)`;
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        // Bind interactive controls
+        container.querySelectorAll('[data-sa-vis-days]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.days = Number(btn.getAttribute('data-sa-vis-days')) || 14;
+            draw();
+          });
+        });
+        container.querySelectorAll('[data-sa-vis-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.chartMode = btn.getAttribute('data-sa-vis-mode') || 'traffic';
+            draw();
+          });
+        });
+        container.querySelectorAll('[data-sa-vis-log]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.logFilter = btn.getAttribute('data-sa-vis-log') || 'all';
+            draw();
+          });
+        });
+        const pageSearchEl = container.querySelector('#sa-vis-page-search');
+        if (pageSearchEl) {
+          pageSearchEl.addEventListener('input', () => {
+            const caret = pageSearchEl.selectionStart;
+            state.pageQuery = pageSearchEl.value;
+            draw();
+            const refreshed = container.querySelector('#sa-vis-page-search');
+            if (refreshed) {
+              refreshed.focus();
+              try {
+                refreshed.setSelectionRange(caret, caret);
+              } catch (e) {}
+            }
+          });
+        }
+        const pageSortEl = container.querySelector('#sa-vis-page-sort');
+        if (pageSortEl) {
+          pageSortEl.addEventListener('change', () => {
+            state.pageSort = pageSortEl.value;
+            draw();
+          });
+        }
+        const exportBtn = container.querySelector('#sa-vis-export-csv');
+        if (exportBtn) {
+          exportBtn.addEventListener('click', () => {
+            if (typeof API.exportWebAnalyticsCsv !== 'function') return;
+            const csv = API.exportWebAnalyticsCsv(state.days === 1 ? 7 : state.days);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mdigi-visitor-web-${state.days}hari-${todayISO()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            if (global.UI && typeof global.UI.toast === 'function') {
+              global.UI.toast('Laporan CSV visitor web berhasil diunduh.', 'success');
+            }
+          });
+        }
+
+        if (typeof global.refreshIcons === 'function') {
+          global.refreshIcons();
+        }
+      };
+
+      draw();
+    },
   };
 
   global.EnterpriseSuite = EnterpriseSuite;

@@ -5390,12 +5390,35 @@
     });
 
     const standaloneLicenses = typeof API.getStandaloneLicenses === 'function' ? API.getStandaloneLicenses() : [];
+    const webAnalytics = typeof API.getWebAnalytics === 'function' ? API.getWebAnalytics() : null;
+    const waDaily = (webAnalytics && Array.isArray(webAnalytics.daily) ? webAnalytics.daily : []);
+    const waToday = waDaily[waDaily.length - 1] || { visitors: 0, pageviews: 0, demo_clicks: 0, sessions: 0, bounces: 0, sources: {}, devices: {} };
+    const wa7 = waDaily.slice(-7);
+    const waPrev7 = waDaily.slice(-14, -7);
+    const wa7Visitors = wa7.reduce((s, d) => s + (Number(d.visitors) || 0), 0);
+    const waPrev7Visitors = waPrev7.reduce((s, d) => s + (Number(d.visitors) || 0), 0);
+    const wa7Pageviews = wa7.reduce((s, d) => s + (Number(d.pageviews) || 0), 0);
+    const wa7Demos = wa7.reduce((s, d) => s + (Number(d.demo_clicks) || 0), 0);
+    const wa7Sessions = wa7.reduce((s, d) => s + (Number(d.sessions) || 0), 0);
+    const wa7Bounces = wa7.reduce((s, d) => s + (Number(d.bounces) || 0), 0);
+    const wa7BounceRate = wa7Sessions > 0 ? (wa7Bounces / wa7Sessions) * 100 : 0;
+    const wa7GrowthPct = waPrev7Visitors > 0 ? ((wa7Visitors - waPrev7Visitors) / waPrev7Visitors) * 100 : 0;
+    const wa7Mobile = wa7.reduce((s, d) => s + (Number((d.devices || {}).mobile) || 0), 0);
+    const wa7MobilePct = wa7Visitors > 0 ? Math.round((wa7Mobile / wa7Visitors) * 100) : 0;
 
     const rawNavGroups = [
       {
         label: 'Operasional',
         items: [
           { id: 'overview', label: 'Beranda Owner', shortLabel: 'Beranda', icon: 'layout-dashboard', count: '', countTone: '' },
+          {
+            id: 'visitors',
+            label: 'Visitor Web',
+            shortLabel: 'Visitor',
+            icon: 'bar-chart-3',
+            count: String(Number(waToday.visitors) || 0),
+            countTone: 'text-cyan-700 font-bold',
+          },
           {
             id: 'tenants',
             label: 'Kelola Tenant',
@@ -5425,9 +5448,9 @@
       {
         label: 'Pengaturan Platform',
         items: [
-          { id: 'catalog', label: 'Harga & Katalog', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/16`, countTone: '' },
+          { id: 'catalog', label: 'Harga & Katalog', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/18`, countTone: '' },
           { id: 'platform', label: 'QRIS & Identitas', shortLabel: 'QRIS', icon: 'sliders-horizontal', count: '', countTone: '' },
-          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: '17', countTone: '' },
+          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: '19', countTone: '' },
           { id: 'system', label: 'Backup, FAQ & Reset', shortLabel: 'Sistem', icon: 'database', count: '', countTone: '' },
         ],
       },
@@ -5455,7 +5478,11 @@
     const pageHeaderMeta = {
       overview: {
         title: 'Beranda Owner',
-        desc: `Ringkasan performa ${tenants.length} tenant aktif & prioritas harian`,
+        desc: `Ringkasan performa ${tenants.length} tenant aktif, trafik web & prioritas harian`,
+      },
+      visitors: {
+        title: 'Analitik Visitor Web',
+        desc: 'Pantau pengunjung unik, pageviews, sumber trafik, perangkat & konversi demo secara real-time',
       },
       tenants: {
         title: 'Kelola Tenant',
@@ -5730,6 +5757,41 @@
           </div>
         </section>
 
+        <!-- 3B. RINGKASAN VISITOR WEB MODERN (Single-Elevation Executive Strip) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-sm text-slate-900">Ringkasan Visitor Web</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Trafik 7 hari terakhir · ${wa7MobilePct}% akses Mobile · Pelacakan sesi otomatis aktif</p>
+            </div>
+            <button type="button" data-sa-tab="visitors" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0">
+              Detail Analitik Visitor →
+            </button>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-100">
+            <div class="p-4 sm:px-5">
+              <div class="text-xs font-medium text-slate-500">Visitor Hari Ini</div>
+              <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1">${Number(waToday.visitors || 0).toLocaleString('id-ID')}</div>
+              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">${Number(waToday.pageviews || 0).toLocaleString('id-ID')} pageviews hari ini</div>
+            </div>
+            <div class="p-4 sm:px-5">
+              <div class="text-xs font-medium text-slate-500">Visitor Unik (7 Hari)</div>
+              <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-1">${wa7Visitors.toLocaleString('id-ID')}</div>
+              <div class="text-[11px] mt-1 font-mono tabular-nums ${wa7GrowthPct >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold'}">${wa7GrowthPct >= 0 ? '+' : ''}${wa7GrowthPct.toFixed(1)}% <span class="font-sans font-normal text-slate-400">vs 7 hr lalu</span></div>
+            </div>
+            <div class="p-4 sm:px-5">
+              <div class="text-xs font-medium text-slate-500">Total Pageviews (7 Hari)</div>
+              <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1">${wa7Pageviews.toLocaleString('id-ID')}</div>
+              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">Bounce rate ${wa7BounceRate.toFixed(1)}%</div>
+            </div>
+            <div class="p-4 sm:px-5">
+              <div class="text-xs font-medium text-slate-500">Klik Coba Demo (7 Hari)</div>
+              <div class="font-mono text-2xl font-extrabold text-cyan-700 tabular-nums mt-1">${wa7Demos.toLocaleString('id-ID')}</div>
+              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">${wa7Visitors > 0 ? ((wa7Demos / wa7Visitors) * 100).toFixed(1) : '0.0'}% rasio coba demo</div>
+            </div>
+          </div>
+        </section>
+
         <!-- 4. GRAFIK MRR PER APLIKASI + TINDAK LANJUT PERPANJANGAN -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
@@ -5908,6 +5970,8 @@
           </div>
         </section>
       `;
+    } else if (tab === 'visitors') {
+      mainContentHtml = `<div id="sa-web-visitors-root"></div>`;
     } else if (tab === 'tenants') {
       mainContentHtml = `
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
@@ -7263,6 +7327,26 @@
               const mount = document.getElementById('sa-owner-visual-analytics-root');
               if (mount && window.EnterpriseSuite && typeof window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard === 'function') {
                 window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(mount, API.getTenants(), API.getCommissions());
+                refreshIcons();
+              }
+            }
+          });
+        }
+      }
+    }
+
+    if (tab === 'visitors') {
+      const visMount = document.getElementById('sa-web-visitors-root');
+      if (visMount) {
+        if (window.EnterpriseSuite && typeof window.EnterpriseSuite.renderPlatformVisitorAnalytics === 'function') {
+          window.EnterpriseSuite.renderPlatformVisitorAnalytics(visMount);
+        } else {
+          visMount.innerHTML = UI.renderBrandLoader('Memuat Analitik Visitor Web...', 'Menyiapkan grafik trafik, perangkat & sumber pengunjung', { inline: true });
+          ensureScriptLoaded('app-enterprise.js').then((ok) => {
+            if (ok && STATE.mode === 'superadmin' && STATE.superAdminTab === 'visitors') {
+              const mount = document.getElementById('sa-web-visitors-root');
+              if (mount && window.EnterpriseSuite && typeof window.EnterpriseSuite.renderPlatformVisitorAnalytics === 'function') {
+                window.EnterpriseSuite.renderPlatformVisitorAnalytics(mount);
                 refreshIcons();
               }
             }
@@ -10218,6 +10302,7 @@
     }
 
     if (STATE.mode === 'landing') {
+      trackLiveVisitOnce('landing:/', { path: '/', title: 'Landing Page Utama mdigi.my.id', isDemo: false });
       renderLandingPage(root);
     } else if (STATE.mode === 'platform-login') {
       renderPlatformLogin(root);
@@ -10229,6 +10314,14 @@
         renderSuperAdmin(root);
       }
     } else if (STATE.mode === 'tenant-public') {
+      const pubT = API.getTenant(STATE.tenantId);
+      if (pubT) {
+        trackLiveVisitOnce('pub:' + pubT.id, {
+          path: '/s/' + (pubT.subdomain || pubT.app_type),
+          title: 'Halaman Publik ' + pubT.name,
+          isDemo: false,
+        });
+      }
       renderTenantPublic(root);
     } else if (STATE.mode === 'tenant-login') {
       renderTenantLogin(root);
@@ -10239,10 +10332,28 @@
         STATE.mode = 'tenant-login';
         renderTenantLogin(root);
       } else {
+        const demoT = API.getTenant(STATE.tenantId);
+        if (demoT) {
+          const demoMeta = (BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[demoT.app_type]) || {};
+          trackLiveVisitOnce('demo:' + demoT.id, {
+            path: '/s/' + (demoT.app_type || demoT.subdomain || 'demo'),
+            title: 'Demo ' + (demoMeta.label || demoT.name),
+            isDemo: true,
+          });
+        }
         renderTenantWorkspace(root);
       }
     }
     refreshIcons();
+  }
+
+  let LAST_TRACKED_VISIT_KEY = '';
+  function trackLiveVisitOnce(key, payload) {
+    if (!key || LAST_TRACKED_VISIT_KEY === key) return;
+    LAST_TRACKED_VISIT_KEY = key;
+    if (API && typeof API.trackPageVisit === 'function') {
+      API.trackPageVisit(payload);
+    }
   }
 
   global.BukasApp = {
