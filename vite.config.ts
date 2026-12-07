@@ -51,244 +51,9 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      VitePWA({
-        registerType: 'autoUpdate',
-        includeAssets: [
-          'icon.svg',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-          'sw-push-handler.js',
-        ],
-        manifest: {
-          id: '/',
-          name: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM',
-          short_name: 'mdigi.my.id',
-          description:
-            '18 aplikasi E-Office Persuratan & Arsip, HRIS Payroll, kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
-          theme_color: '#059669',
-          background_color: '#f8fafc',
-          display: 'standalone',
-          start_url: '/',
-          scope: '/',
-          lang: 'id',
-          icons: [
-            {
-              src: '/pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-maskable-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-        },
-        workbox: {
-          importScripts: ['/sw-push-handler.js'],
-          // Only precache lightweight core shell on first visit (avoid bandwidth storm of 30 images & 20 app modules)
-          globPatterns: ['index.html', 'mdigi-core.js', 'icon.svg', 'pwa-*.png', 'apple-touch-icon.png', 'sw-push-handler.js', 'assets/*.{js,css}'],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          cleanupOutdatedCaches: true,
-          clientsClaim: true,
-          skipWaiting: true,
-          navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
-          runtimeCaching: [
-            // 1. Data Laporan Keuangan (GET): NetworkFirst agar selalu segar saat online,
-            //    otomatis fallback ke cache lokal saat offline + broadcast update ke tab aktif.
-            {
-              urlPattern:
-                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
-              method: 'GET',
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: 'mdigi-financial-reports-cache',
-                networkTimeoutSeconds: 5,
-                expiration: {
-                  maxEntries: 80,
-                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 hari
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-                broadcastUpdate: {
-                  channelName: 'mdigi-financial-reports-updates',
-                  options: {
-                    headersToCheck: ['content-length', 'etag', 'last-modified', 'x-mdigi-cached-at'],
-                  },
-                },
-              },
-            },
-            // 2. Sinkronisasi Otomatis Laporan Keuangan (POST/PUT/PATCH):
-            //    Antre otomatis di IndexedDB saat offline dan kirim ulang saat koneksi pulih.
-            {
-              urlPattern:
-                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
-              method: 'POST',
-              handler: 'NetworkOnly',
-              options: {
-                backgroundSync: {
-                  name: 'mdigi-financial-reports-sync-queue',
-                  options: {
-                    maxRetentionTime: 24 * 60, // Simpan antrean hingga 24 jam
-                  },
-                },
-              },
-            },
-            {
-              urlPattern:
-                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
-              method: 'PUT',
-              handler: 'NetworkOnly',
-              options: {
-                backgroundSync: {
-                  name: 'mdigi-financial-reports-sync-queue',
-                  options: {
-                    maxRetentionTime: 24 * 60,
-                  },
-                },
-              },
-            },
-            {
-              urlPattern:
-                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
-              method: 'PATCH',
-              handler: 'NetworkOnly',
-              options: {
-                backgroundSync: {
-                  name: 'mdigi-financial-reports-sync-queue',
-                  options: {
-                    maxRetentionTime: 24 * 60,
-                  },
-                },
-              },
-            },
-            // 3. Snapshot JSON Laporan Keuangan & Core/Bundle Scripts (StaleWhileRevalidate)
-            {
-              urlPattern:
-                /\/(?:mdigi-(?:core|bundle)\.js|data\/.*(?:laporan|report|keuangan|bku|cashflow).*\.json)$/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'mdigi-financial-exports-cache',
-                expiration: {
-                  maxEntries: 40,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            // 4. Lazy-loaded vertical app modules (StaleWhileRevalidate)
-            {
-              urlPattern: /\/app-[a-z0-9-]+\.js$/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'mdigi-app-modules-cache',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            // 5. Catalog & hero images (CacheFirst on demand)
-            {
-              urlPattern: /\/src\/assets\/images\/.*\.(?:jpg|jpeg|png|webp|svg)$/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'mdigi-images-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'gstatic-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/cdn\.(tailwindcss\.com|jsdelivr\.net)\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'mdigi-cdn-assets',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-          ],
-        },
-        devOptions: {
-          enabled: true,
-          type: 'module',
-        },
-      }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-        },
-      },
       // Serves & builds minified mdigi-core.js (fast landing & shell boot),
       // minified mdigi-bundle.js (full fallback), and minified individual app-*.js modules.
+      // Placed before VitePWA so dist/mdigi-core.js is written in writeBundle before SW precaching.
       {
         name: 'mdigi-single-bundle',
         configureServer(server) {
@@ -374,13 +139,32 @@ export default defineConfig(() => {
                 }
               }
             }
+            // Prevent Vite SPA HTML fallback from returning 200 text/html for missing .js/.mjs files
+            if (
+              /\.(?:js|mjs)$/i.test(rawUrl) &&
+              !rawUrl.startsWith('/@') &&
+              !rawUrl.startsWith('/src/') &&
+              !rawUrl.startsWith('/node_modules/') &&
+              rawUrl !== '/dev-sw.js' &&
+              !rawUrl.startsWith('/workbox-')
+            ) {
+              const rel = rawUrl.replace(/^\/+/, '');
+              const inPublic = path.resolve(publicDir, rel);
+              const inRoot = path.resolve(__dirname, rel);
+              const existsInPublic = inPublic.startsWith(publicDir + path.sep) && fs.existsSync(inPublic);
+              const existsInRoot = inRoot.startsWith(__dirname + path.sep) && fs.existsSync(inRoot);
+              if (!existsInPublic && !existsInRoot) {
+                res.statusCode = 404;
+                res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+                res.setHeader('Cache-Control', 'no-store');
+                res.end('Not found');
+                return;
+              }
+            }
             next();
           });
         },
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
+        writeBundle(): void {
           const publicDir = path.resolve(__dirname, 'public');
           const distDir = path.resolve(__dirname, 'dist');
           if (!fs.existsSync(distDir)) return;
@@ -405,6 +189,245 @@ export default defineConfig(() => {
             .filter(Boolean)
             .join('\n;\n');
           fs.writeFileSync(path.join(distDir, 'mdigi-bundle.js'), fullCombined, 'utf8');
+        },
+      },
+      VitePWA({
+        registerType: 'autoUpdate',
+        includeAssets: [
+          'icon.svg',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+          'sw-push-handler.js',
+        ],
+        manifest: {
+          id: '/',
+          name: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM',
+          short_name: 'mdigi.my.id',
+          description:
+            '18 aplikasi E-Office Persuratan & Arsip, HRIS Payroll, kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
+          theme_color: '#059669',
+          background_color: '#f8fafc',
+          display: 'standalone',
+          start_url: '/',
+          scope: '/',
+          lang: 'id',
+          icons: [
+            {
+              src: '/pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
+        workbox: {
+          importScripts: ['/sw-push-handler.js'],
+          // Only precache lightweight core shell on first visit (avoid bandwidth storm of 30 images & 20 app modules)
+          globPatterns: ['index.html', 'mdigi-core.js', 'icon.svg', 'pwa-*.png', 'apple-touch-icon.png', 'sw-push-handler.js', 'assets/*.{js,css}'],
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
+          navigateFallback: '/index.html',
+          // Never serve index.html for API calls or requests targeting static files with extensions (.js, .css, .json, etc.)
+          navigateFallbackDenylist: [/^\/api\//, /\/[^/?]+\.[^/?]+$/],
+          runtimeCaching: [
+            // 1. Data Laporan Keuangan (GET): NetworkFirst agar selalu segar saat online,
+            //    otomatis fallback ke cache lokal saat offline + broadcast update ke tab aktif.
+            {
+              urlPattern:
+                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
+              method: 'GET',
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mdigi-financial-reports-cache',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 hari
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+                broadcastUpdate: {
+                  channelName: 'mdigi-financial-reports-updates',
+                  options: {
+                    headersToCheck: ['content-length', 'etag', 'last-modified', 'x-mdigi-cached-at'],
+                  },
+                },
+              },
+            },
+            // 2. Sinkronisasi Otomatis Laporan Keuangan (POST/PUT/PATCH):
+            //    Antre otomatis di IndexedDB saat offline dan kirim ulang saat koneksi pulih.
+            {
+              urlPattern:
+                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
+              method: 'POST',
+              handler: 'NetworkOnly',
+              options: {
+                backgroundSync: {
+                  name: 'mdigi-financial-reports-sync-queue',
+                  options: {
+                    maxRetentionTime: 24 * 60, // Simpan antrean hingga 24 jam
+                  },
+                },
+              },
+            },
+            {
+              urlPattern:
+                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
+              method: 'PUT',
+              handler: 'NetworkOnly',
+              options: {
+                backgroundSync: {
+                  name: 'mdigi-financial-reports-sync-queue',
+                  options: {
+                    maxRetentionTime: 24 * 60,
+                  },
+                },
+              },
+            },
+            {
+              urlPattern:
+                /\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i,
+              method: 'PATCH',
+              handler: 'NetworkOnly',
+              options: {
+                backgroundSync: {
+                  name: 'mdigi-financial-reports-sync-queue',
+                  options: {
+                    maxRetentionTime: 24 * 60,
+                  },
+                },
+              },
+            },
+            // 3. Snapshot JSON Laporan Keuangan & Core/Bundle Scripts (NetworkFirst + bumped cache name)
+            {
+              urlPattern:
+                /\/(?:mdigi-(?:core|bundle)\.js|data\/.*(?:laporan|report|keuangan|bku|cashflow).*\.json)$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mdigi-scripts-v2-cache',
+                networkTimeoutSeconds: 3,
+                expiration: {
+                  maxEntries: 40,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [200],
+                },
+              },
+            },
+            // 4. Lazy-loaded vertical app modules (NetworkFirst + bumped cache name)
+            {
+              urlPattern: /\/app-[a-z0-9-]+\.js$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mdigi-modules-v2-cache',
+                networkTimeoutSeconds: 3,
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [200],
+                },
+              },
+            },
+            // 5. Catalog & hero images (CacheFirst on demand)
+            {
+              urlPattern: /\/src\/assets\/images\/.*\.(?:jpg|jpeg|png|webp|svg)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'mdigi-images-cache',
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'gstatic-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/cdn\.(tailwindcss\.com|jsdelivr\.net)\/.*/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'mdigi-cdn-assets',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
+        },
+        devOptions: {
+          enabled: true,
+          type: 'classic',
+        },
+      }),
+      // Copies src/assets into dist/ so root-relative URLs like
+      // "/src/assets/images/..." (e.g. generate_image output) still resolve
+      // in production builds. Do not remove.
+      {
+        name: 'copy-unbundled-src-assets',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distAssets = path.resolve(distDir, 'src/assets');
+          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
         },
       },
     ],

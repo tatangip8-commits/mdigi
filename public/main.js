@@ -1596,12 +1596,25 @@
           (/^https:/i.test(window.location.protocol) || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname))
         ) {
           window.addEventListener('load', () => {
+            // In Vite dev mode, vite-plugin-pwa registers dev-sw.js automatically; avoid fetching missing /sw.js
+            if (document.getElementById('vite-plugin-pwa:register-dev-sw')) return;
             navigator.serviceWorker
               .getRegistration()
               .then((reg) => {
-                if (!reg) {
-                  const base = String(window.__MDIGI_ASSET_BASE__ || '').replace(/\/+$/, '');
-                  navigator.serviceWorker.register(base + '/sw.js').catch(() => {});
+                if (reg) return;
+                const base = String(window.__MDIGI_ASSET_BASE__ || '').replace(/\/+$/, '');
+                const swUrl = base + '/sw.js';
+                if (typeof fetch === 'function') {
+                  fetch(swUrl, { credentials: 'same-origin', cache: 'no-cache' })
+                    .then((res) => {
+                      const ct = (res && res.headers && res.headers.get('content-type')) || '';
+                      if (res && res.ok && /javascript|ecmascript/i.test(ct)) {
+                        navigator.serviceWorker.register(swUrl).catch(() => {});
+                      }
+                    })
+                    .catch(() => {});
+                } else {
+                  navigator.serviceWorker.register(swUrl).catch(() => {});
                 }
               })
               .catch(() => {});
@@ -1999,28 +2012,72 @@
     });
 
     const p = new Promise((resolve) => {
-      function tryIdx(idx) {
+      function purgeModuleCaches() {
+        try {
+          if (typeof caches !== 'undefined' && caches) {
+            ['mdigi-app-modules-cache', 'mdigi-modules-v2-cache', 'mdigi-financial-exports-cache', 'mdigi-scripts-v2-cache'].forEach((n) => {
+              caches.delete(n).catch(() => {});
+            });
+          }
+        } catch (e) {}
+      }
+
+      function tryIdx(idx, canRetryBust) {
         if (idx >= urls.length) {
           delete INFLIGHT_MODULE_LOADS[fileName];
           resolve(false);
           return;
         }
-        const s = document.createElement('script');
-        s.src = urls[idx];
-        s.async = true;
-        s.onload = () => {
-          if (!checkFn || checkFn()) {
-            resolve(true);
-          } else {
-            tryIdx(idx + 1);
-          }
-        };
-        s.onerror = () => {
-          tryIdx(idx + 1);
-        };
-        document.body.appendChild(s);
+        const baseUrl = urls[idx];
+        const targetUrl = canRetryBust === false ? `${baseUrl}?_cb=${Date.now()}` : baseUrl;
+
+        if (typeof fetch !== 'function') {
+          const s = document.createElement('script');
+          s.src = baseUrl;
+          s.async = true;
+          s.onload = () => {
+            if (!checkFn || checkFn()) resolve(true);
+            else tryIdx(idx + 1, true);
+          };
+          s.onerror = () => tryIdx(idx + 1, true);
+          document.body.appendChild(s);
+          return;
+        }
+
+        fetch(targetUrl, {
+          credentials: 'same-origin',
+          cache: canRetryBust === false ? 'reload' : 'default',
+        })
+          .then((res) => {
+            if (!res || !res.ok) throw new Error('HTTP_' + (res ? res.status : 0));
+            const ct = (res.headers && res.headers.get('content-type')) || '';
+            return res.text().then((code) => ({ ct, code }));
+          })
+          .then(({ ct, code }) => {
+            const trimmed = String(code || '').replace(/^\uFEFF/, '').trimStart();
+            if (/text\/html/i.test(ct) || !trimmed || trimmed.startsWith('<')) {
+              if (canRetryBust !== false) {
+                purgeModuleCaches();
+                tryIdx(idx, false);
+                return;
+              }
+              tryIdx(idx + 1, true);
+              return;
+            }
+            const s = document.createElement('script');
+            s.textContent = `${code}\n//# sourceURL=${baseUrl}`;
+            document.body.appendChild(s);
+            if (!checkFn || checkFn()) {
+              resolve(true);
+            } else {
+              tryIdx(idx + 1, true);
+            }
+          })
+          .catch(() => {
+            tryIdx(idx + 1, true);
+          });
       }
-      tryIdx(0);
+      tryIdx(0, true);
     });
 
     INFLIGHT_MODULE_LOADS[fileName] = p;

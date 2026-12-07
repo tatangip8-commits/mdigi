@@ -1174,7 +1174,7 @@
               return '';
             }
             var p = raw.replace(/\/index\.html$/i, '');
-            p = p.replace(/\/(?:admin|login)(?:\/.*)?$/i, '');
+            p = p.replace(/\/(?:admin|login|dashboard|demo|portal|undangan|toko)(?:\/.*)?$/i, '');
             p = p.replace(/\/(?:s|subdomain|tenant)\/[a-z0-9-]+(?:\/.*)?$/i, '');
             p = p.replace(/\/+$/, '');
             if (!p || p === '/') return '';
@@ -1200,6 +1200,31 @@
             '</div>';
         }
 
+        function purgeStaleScriptCaches() {
+          try {
+            if (typeof window !== 'undefined' && 'caches' in window && window.caches) {
+              var staleNames = [
+                'mdigi-financial-exports-cache',
+                'mdigi-app-modules-cache',
+                'mdigi-scripts-v2-cache',
+                'mdigi-modules-v2-cache'
+              ];
+              for (var i = 0; i < staleNames.length; i++) {
+                window.caches.delete(staleNames[i]).catch(function () {});
+              }
+            }
+          } catch (e) {}
+        }
+
+        function isHtmlPayload(res, text) {
+          try {
+            var ct = (res && res.headers && res.headers.get('content-type')) || '';
+            if (/text\/html/i.test(ct)) return true;
+          } catch (e) {}
+          var trimmed = String(text || '').replace(/^\uFEFF/, '').replace(/^\s+/, '');
+          return !trimmed || trimmed.charAt(0) === '<';
+        }
+
         function loadScript(src, onOk, onErr) {
           var safeSrc = String(src || '');
           // Enforce strictly same-origin root-relative script path (block //evil.com or http(s):)
@@ -1207,12 +1232,46 @@
             if (typeof onErr === 'function') onErr();
             return;
           }
-          var s = document.createElement('script');
-          s.src = safeSrc;
-          s.async = false;
-          s.onload = onOk;
-          s.onerror = onErr;
-          document.body.appendChild(s);
+
+          if (typeof window.fetch !== 'function') {
+            var legacy = document.createElement('script');
+            legacy.src = safeSrc;
+            legacy.async = false;
+            legacy.onload = onOk;
+            legacy.onerror = onErr;
+            document.body.appendChild(legacy);
+            return;
+          }
+
+          function fetchAndRun(targetUrl, canRetryCacheBust) {
+            window.fetch(targetUrl, {
+              credentials: 'same-origin',
+              cache: canRetryCacheBust ? 'default' : 'reload'
+            }).then(function (res) {
+              if (!res || !res.ok) {
+                throw new Error('HTTP ' + (res ? res.status : 0));
+              }
+              return res.text().then(function (code) {
+                if (isHtmlPayload(res, code)) {
+                  if (canRetryCacheBust) {
+                    purgeStaleScriptCaches();
+                    var sep = safeSrc.indexOf('?') === -1 ? '?' : '&';
+                    fetchAndRun(safeSrc + sep + '_cb=' + Date.now(), false);
+                    return;
+                  }
+                  throw new Error('HTML_RESPONSE');
+                }
+                var s = document.createElement('script');
+                s.textContent = code + '\n//# sourceURL=' + safeSrc;
+                document.body.appendChild(s);
+                if (typeof onOk === 'function') onOk();
+              });
+            }).catch(function () {
+              if (typeof onErr === 'function') onErr();
+            });
+          }
+
+          fetchAndRun(safeSrc, true);
         }
 
         var basePrefix = computeBasePrefix();
