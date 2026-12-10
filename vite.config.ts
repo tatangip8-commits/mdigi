@@ -6,11 +6,12 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-const CORE_SCRIPT_ORDER = ['config.js', 'app-notifications.js', 'main.js'];
+const CORE_SCRIPT_ORDER = ['config.js', 'app-notifications.js', 'app-powertools.js', 'main.js'];
 const FULL_SCRIPT_ORDER = [
   'config.js',
   'app-enterprise.js',
   'app-notifications.js',
+  'app-powertools.js',
   'app-sekolah.js',
   'app-percetakan.js',
   'app-toko.js',

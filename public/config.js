@@ -445,10 +445,67 @@
      ======================================================================== */
   const BUKAS_CONFIG = {
     brand: 'mdigi.my.id',
+    appVersion: 'v2.8.0',
     ownerWa: '6285946000019',
     ownerName: 'Admin mdigi.my.id',
     ownerBank: 'BCA 8820-4451-90 a.n. PT Mdigi Solusi Digital',
     ownerQrisStatic: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_OWNER),
+    defaultReleaseNotes: [
+      {
+        id: 'rel-2-8-0',
+        version: 'v2.8.0',
+        date: '2026-12-10',
+        title: 'Rilis Bulanan Desember 2026 — 7 Fitur Pro Lintas 28 Aplikasi & Modul Gereja',
+        scope: 'Semua 28 Aplikasi',
+        new_features: [
+          'Cetak Struk Bluetooth Thermal langsung (ESC/POS 58mm & 80mm) di semua jendela cetak nota/struk',
+          'Shift Kasir & Tutup Buku Harian dengan rekonsiliasi laci uang, berita acara cetak & laporan WA Owner',
+          'Export Laporan Excel (.xls) / CSV dan Import Data Massal (CSV / tempel langsung dari Excel)',
+          'Scanner Barcode & QR Universal via kamera HP & barcode scanner USB di bar atas semua aplikasi',
+          'Buku Hutang, Piutang & Pengingat Jatuh Tempo WhatsApp terpusat dengan sinkronisasi otomatis ke Arus Kas',
+          'Audit Trail otomatis yang merekam aktivitas tambah, ubah, dan hapus data oleh staf',
+          'Poin Member Loyalitas, Tier otomatis & Kode Voucher Diskon dengan kalkulator kasir',
+          'Aplikasi baru ke-28: Manajemen Gereja & Jemaat (ChMS) lengkap dengan data jemaat, persembahan QRIS & keuangan',
+        ],
+        bug_fixes: [
+          'Perbaikan konsistensi simpan data (mutateTenant) dan modal cetak struk di seluruh 28 modul',
+          'Perbaikan kontras teks pada banner utama agar selalu tajam dan mudah dibaca di layar HP maupun desktop',
+          'Sinkronisasi nomor WhatsApp Admin resmi dan peningkatan struktur SEO seluruh halaman',
+        ],
+      },
+      {
+        id: 'rel-2-7-0',
+        version: 'v2.7.0',
+        date: '2026-11-15',
+        title: 'Rilis Bulanan November 2026 — Ekspansi Ekosistem 27 Aplikasi & Performa PWA',
+        scope: 'Semua Aplikasi',
+        new_features: [
+          'Penambahan modul Travel Umroh & Tour Organizer, Pet Shop & Pet Hotel, Kas RT/RW & DKM Masjid',
+          'Penambahan modul Gym & Pilates, Koperasi Simpan Pinjam (KSP), Booking Lapangan Padel/Badminton/Futsal, WiFi RT/RW Net, Kost & Cafe Resto',
+          'Tampilan etalase katalog 2 kolom responsif di perangkat seluler',
+        ],
+        bug_fixes: [
+          'Optimalisasi kecepatan muat awal dengan sistem pemuatan modul per aplikasi (lazy-load)',
+          'Perbaikan cache offline PWA agar laporan keuangan tetap terbuka stabil saat koneksi internet terputus',
+        ],
+      },
+      {
+        id: 'rel-2-6-0',
+        version: 'v2.6.0',
+        date: '2026-10-12',
+        title: 'Rilis Bulanan Oktober 2026 — QRIS Dinamis 0%, Multi-Role RBAC & Halaman Publik',
+        scope: 'Semua Aplikasi',
+        new_features: [
+          'Generator QRIS Dinamis 0% potongan otomatis dengan nominal terkunci langsung ke rekening pemilik usaha',
+          'Pengaturan Hak Akses Multi-Role (RBAC) per staf serta Pusat Notifikasi & pengingat jatuh tempo',
+          'Halaman Publik resmi per subdomain tenant untuk katalog online dan profil usaha',
+        ],
+        bug_fixes: [
+          'Perbaikan tata letak cetak struk thermal 58mm pada browser Chrome Android',
+          'Penyempurnaan fitur cadangan data (Backup JSON & SQL) agar lebih cepat dan aman',
+        ],
+      },
+    ],
 
     images: (function () {
       const base =
@@ -2851,6 +2908,8 @@
           gereja: BUKAS_CONFIG.appMeta.gereja.tagline,
         },
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
+        app_version: BUKAS_CONFIG.appVersion,
+        release_notes: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultReleaseNotes)),
         role_permissions: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultRolePermissions)),
         auth: {
           initialized: false,
@@ -6996,6 +7055,8 @@
               'enabled_apps',
               'app_taglines',
               'faqs',
+              'app_version',
+              'release_notes',
               'role_permissions',
               'auth',
             ];
@@ -7005,6 +7066,11 @@
                 dirty = true;
               }
             });
+            if (!Array.isArray(pc.release_notes) || pc.release_notes.length === 0) {
+              pc.release_notes = defaults.release_notes;
+              pc.app_version = defaults.app_version;
+              dirty = true;
+            }
             // Ensure all 28 app_prices and app_buyout_prices keys exist
             const all18AppKeys = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'];
             all18AppKeys.forEach((appKey) => {
@@ -7358,6 +7424,21 @@
 
     getPlatformConfig() {
       return this._read().platform_config;
+    },
+
+    getReleaseNotes() {
+      const pc = this.getPlatformConfig();
+      const list = Array.isArray(pc && pc.release_notes) && pc.release_notes.length > 0
+        ? pc.release_notes
+        : BUKAS_CONFIG.defaultReleaseNotes || [];
+      return list;
+    },
+
+    getLatestVersion() {
+      const notes = this.getReleaseNotes();
+      if (notes.length > 0 && notes[0] && notes[0].version) return String(notes[0].version);
+      const pc = this.getPlatformConfig();
+      return (pc && pc.app_version) || BUKAS_CONFIG.appVersion || 'v2.8.0';
     },
 
     updatePlatformConfig(partial) {
@@ -8046,6 +8127,11 @@
         beforeTenant = JSON.parse(JSON.stringify(db.tenants[idx]));
       } catch (e) {}
       updaterFn(db.tenants[idx]);
+      try {
+        if (global.AppPowerTools && typeof global.AppPowerTools.recordAutoAudit === 'function') {
+          global.AppPowerTools.recordAutoAudit(beforeTenant, db.tenants[idx]);
+        }
+      } catch (e) {}
       this._write(db);
       try {
         if (global.AppNotifications && typeof global.AppNotifications.handleTenantUpdate === 'function') {
@@ -10195,6 +10281,10 @@
                         </button>`
                       : ''
                   }
+                  <button type="button" id="print-ble-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-cyan-200 bg-cyan-50 text-cyan-800 text-xs font-semibold hover:bg-cyan-100 transition-colors whitespace-nowrap shrink-0" title="Cetak langsung ke Printer Thermal Bluetooth 58mm/80mm (ESC/POS)">
+                    <i data-lucide="bluetooth" class="w-3.5 h-3.5"></i>
+                    Bluetooth Thermal
+                  </button>
                   <button type="button" id="print-exec-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                     Cetak / Simpan PDF
@@ -10225,6 +10315,37 @@
         if (printBtn) {
           printBtn.addEventListener('click', () => {
             window.print();
+          });
+        }
+
+        const bleBtn = document.getElementById('print-ble-btn');
+        if (bleBtn) {
+          bleBtn.addEventListener('click', async () => {
+            if (!global.AppPowerTools || !global.AppPowerTools.BluetoothPrinter) {
+              UI.toast('Modul Printer Bluetooth belum siap.', 'warning');
+              return;
+            }
+            const targetEl = document.getElementById('print-target');
+            const htmlStr = targetEl ? targetEl.innerHTML : content;
+            const printerCfg =
+              o.tenant && o.tenant.data && o.tenant.data.powertools && o.tenant.data.powertools.printer
+                ? o.tenant.data.powertools.printer
+                : { paperWidth: 58, autoCut: true };
+            bleBtn.disabled = true;
+            try {
+              const res = await global.AppPowerTools.BluetoothPrinter.printHtml(htmlStr, {
+                paperWidth: printerCfg.paperWidth || 58,
+                autoCut: printerCfg.autoCut !== false,
+                headerNote: printerCfg.headerNote || '',
+                footerNote: printerCfg.footerNote || '',
+                tenantId: o.tenant ? o.tenant.id : '',
+              });
+              UI.toast(`Struk dikirim ke ${res.device} (${res.bytes} byte).`, 'success');
+            } catch (err) {
+              UI.toast(err && err.message ? err.message : 'Gagal mencetak lewat Bluetooth.', 'warning');
+            } finally {
+              bleBtn.disabled = false;
+            }
           });
         }
 

@@ -2178,7 +2178,11 @@
     const mod = getAppModule(tenant.app_type);
     if (mod && typeof mod.getNavItems === 'function') {
       const navItems = mod.getNavItems(STATE.role, tenant);
-      const validTabs = navItems.map((n) => n.id);
+      const proIds =
+        window.AppPowerTools && typeof window.AppPowerTools.getProNavItems === 'function'
+          ? window.AppPowerTools.getProNavItems().map((n) => n.id)
+          : [];
+      const validTabs = [...navItems.map((n) => n.id), ...proIds];
       if (!validTabs.includes(STATE.activeTab)) {
         STATE.activeTab = validTabs[0] || 'dashboard';
       }
@@ -4351,6 +4355,7 @@
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                <button type="button" id="footer-changelog-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Update ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.8.0')}</button>
                 <button type="button" id="footer-terms-btn" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</button>
                 <button type="button" id="footer-privacy-btn" class="hover:text-white transition-colors">Kebijakan Privasi (UU PDP)</button>
                 <button type="button" id="footer-abuse-btn" class="hover:text-rose-300 transition-colors">Laporkan Penyalahgunaan</button>
@@ -4619,6 +4624,12 @@
     if (floatWa) floatWa.addEventListener('click', openConsultWa);
     const footerWa = document.getElementById('footer-wa-btn');
     if (footerWa) footerWa.addEventListener('click', openConsultWa);
+    const footerChangelog = document.getElementById('footer-changelog-btn');
+    if (footerChangelog && window.AppPowerTools && typeof window.AppPowerTools.openChangelogModal === 'function') {
+      footerChangelog.addEventListener('click', () => {
+        window.AppPowerTools.openChangelogModal({ isStandalone: false });
+      });
+    }
 
     const clearRefBtn = document.getElementById('clear-ref-banner-btn');
     if (clearRefBtn) {
@@ -7274,6 +7285,81 @@
             </button>
           </div>
         </div>
+
+        <!-- Form 4: Kelola Rilis & Update Bulanan (Semua 28 Aplikasi) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900">Catatan Rilis &amp; Update Bulanan (Versi, Fitur Baru &amp; Bug)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Tampil otomatis di semua 28 aplikasi untuk member langganan. Pemilik lisensi Standalone tetap di versi pembelian tanpa update bulanan.
+              </p>
+            </div>
+            <span class="font-mono text-xs font-bold text-emerald-700">Versi Aktif: ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.8.0')}</span>
+          </div>
+
+          <form id="sa-release-note-form" class="space-y-3.5 pt-4 border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Versi</label>
+                <input type="text" name="version" required placeholder="v2.9.0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Rilis</label>
+                <input type="date" name="date" required value="${todayISO()}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="sm:col-span-6">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Rilis Bulanan</label>
+                <input type="text" name="title" required placeholder="Contoh: Rilis Bulanan Januari 2027 — Pembaruan Laporan &amp; Kasir" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Cakupan Aplikasi</label>
+              <input type="text" name="scope" value="Semua 28 Aplikasi" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Fitur Baru (1 fitur per baris)</label>
+                <textarea name="new_features" rows="4" placeholder="Laporan laba bersih per cabang&#10;Integrasi cetak label harga barcode" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Perbaikan Bug &amp; Stabilitas (1 poin per baris)</label>
+                <textarea name="bug_fixes" rows="4" placeholder="Perbaikan cetak struk 80mm di Safari&#10;Peningkatan kecepatan muat tabel transaksi" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors">
+                <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+                Publikasikan Update Baru
+              </button>
+            </div>
+          </form>
+
+          <div class="pt-4 border-t border-slate-100 space-y-2.5">
+            <div class="text-xs font-bold text-slate-800">Riwayat Rilis Terpublikasi (${(API.getReleaseNotes ? API.getReleaseNotes() : []).length})</div>
+            ${(API.getReleaseNotes ? API.getReleaseNotes() : [])
+              .map(
+                (rel) => `
+              <div class="rounded-xl border border-slate-200 p-3.5 flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-mono font-extrabold text-slate-900">${escapeHtml(rel.version)}</span>
+                    <span class="text-slate-300">·</span>
+                    <span class="text-slate-500">${escapeHtml(formatDateID(rel.date))}</span>
+                    <span class="text-slate-300">·</span>
+                    <span class="text-emerald-700 font-semibold">${(rel.new_features || []).length} fitur baru</span>
+                    <span class="text-slate-300">·</span>
+                    <span class="text-amber-700 font-semibold">${(rel.bug_fixes || []).length} perbaikan bug</span>
+                  </div>
+                  <div class="text-xs font-semibold text-slate-800">${escapeHtml(rel.title)}</div>
+                </div>
+                <button type="button" data-sa-del-release="${escapeHtml(rel.id)}" class="px-2.5 py-1 rounded-md border border-slate-200 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 shrink-0">Hapus</button>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
       `;
     } else if (tab === 'roles') {
       const roleScopes = [
@@ -8553,6 +8639,63 @@
       });
     }
 
+    const releaseForm = root.querySelector('#sa-release-note-form');
+    if (releaseForm) {
+      releaseForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!requirePlatformAccess('platform')) return;
+        const fd = new FormData(releaseForm);
+        const version = String(fd.get('version') || '').trim();
+        const date = String(fd.get('date') || todayISO()).trim();
+        const title = String(fd.get('title') || '').trim();
+        const scope = String(fd.get('scope') || 'Semua 28 Aplikasi').trim();
+        const newFeatures = String(fd.get('new_features') || '')
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const bugFixes = String(fd.get('bug_fixes') || '')
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!version || !title || (newFeatures.length === 0 && bugFixes.length === 0)) {
+          UI.toast('Isi nomor versi, judul rilis, dan minimal 1 poin fitur baru atau perbaikan bug.', 'warning');
+          return;
+        }
+        const curNotes = API.getReleaseNotes ? API.getReleaseNotes().slice() : [];
+        curNotes.unshift({
+          id: 'rel-' + Date.now().toString(36),
+          version,
+          date,
+          title,
+          scope,
+          new_features: newFeatures,
+          bug_fixes: bugFixes,
+        });
+        API.updatePlatformConfig({
+          app_version: version,
+          release_notes: curNotes,
+        });
+        UI.toast(`Rilis ${version} berhasil dipublikasikan ke seluruh 28 aplikasi!`, 'success');
+        renderSuperAdmin(root);
+        refreshIcons();
+      });
+    }
+
+    root.querySelectorAll('[data-sa-del-release]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('platform')) return;
+        const relId = btn.getAttribute('data-sa-del-release');
+        const curNotes = API.getReleaseNotes ? API.getReleaseNotes().filter((r) => r.id !== relId) : [];
+        API.updatePlatformConfig({
+          app_version: curNotes[0] ? curNotes[0].version : BUKAS_CONFIG.appVersion,
+          release_notes: curNotes,
+        });
+        UI.toast('Catatan rilis dihapus.', 'info');
+        renderSuperAdmin(root);
+        refreshIcons();
+      });
+    });
+
     // Bindings: User Role & Hak Akses Tab (Platform + 7 Aplikasi)
     root.querySelectorAll('[data-sa-role-scope]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -9156,8 +9299,10 @@
     PWA.syncManifestForTenant(tenant);
     PWA.cacheFinancialReportSnapshot(tenant);
     const navItems = mod && typeof mod.getNavItems === 'function' ? mod.getNavItems(STATE.role, tenant) : [];
+    const proNavItems = window.AppPowerTools && typeof window.AppPowerTools.getProNavItems === 'function' ? window.AppPowerTools.getProNavItems() : [];
+    const allNavItems = [...navItems, ...proNavItems];
     const activeRoleObj = meta.roles.find((r) => r.id === STATE.role) || meta.roles[0];
-    const activeNavItem = navItems.find((n) => n.id === STATE.activeTab) || navItems[0] || { id: 'dashboard', label: 'Beranda' };
+    const activeNavItem = allNavItems.find((n) => n.id === STATE.activeTab) || navItems[0] || { id: 'dashboard', label: 'Beranda' };
     if (isWhiteLabelStandalone) {
       document.title = `${activeNavItem.label} — ${standaloneCfg.brand_name || tenant.name}`;
     } else {
@@ -9233,6 +9378,26 @@
           </div>
         `;
 
+    const latestVerStr = API.getLatestVersion ? API.getLatestVersion() : (BUKAS_CONFIG.appVersion || 'v2.8.0');
+    const hasUnreadUpdate = Boolean(
+      !isWhiteLabelStandalone &&
+      window.AppPowerTools &&
+      typeof window.AppPowerTools.hasUnreadRelease === 'function' &&
+      window.AppPowerTools.hasUnreadRelease()
+    );
+    const versionCardHtml = `
+      <button type="button" data-open-changelog class="w-full mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-left transition-colors">
+        <span class="min-w-0">
+          <span class="flex items-center gap-1.5 text-xs">
+            <span class="font-mono font-bold text-slate-900">${escapeHtml(latestVerStr)}</span>
+            ${hasUnreadUpdate ? '<span class="text-[11px] font-bold text-emerald-700">· Update Baru</span>' : ''}
+          </span>
+          <span class="block text-[11px] text-slate-500 truncate">${isWhiteLabelStandalone ? 'Versi tetap · Info fitur &amp; bug' : 'Update bulanan · Info fitur &amp; bug'}</span>
+        </span>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </button>
+    `;
+
     const pwaInstallCardHtml = PWA.isInstalled()
       ? ''
       : `
@@ -9250,12 +9415,10 @@
         </button>
       `;
 
-    const renderNavList = () =>
-      navItems
-        .map((item) => {
-          const isActive = item.id === STATE.activeTab;
-          const cnt = navMeta.counts[item.id] || 0;
-          return `
+    const renderNavButton = (item) => {
+      const isActive = item.id === STATE.activeTab;
+      const cnt = navMeta.counts[item.id] || 0;
+      return `
             <button type="button" data-tenant-tab="${item.id}" class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors text-left ${
               isActive
                 ? 'bg-emerald-50 text-emerald-800 font-semibold'
@@ -9272,12 +9435,20 @@
               }
             </button>
           `;
-        })
-        .join('');
+    };
 
-    // Mobile bottom bar items (up to 4 primary tabs + "Menu" drawer button if >4)
-    const mobileBarItems = navItems.slice(0, navItems.length > 5 ? 4 : 5);
-    const hasMoreMobileItems = navItems.length > 5;
+    const renderNavList = () =>
+      navItems.map(renderNavButton).join('') +
+      (proNavItems.length > 0
+        ? `<div class="pt-3 mt-3 border-t border-slate-100">
+            <div class="px-3 pb-1.5 text-[11px] font-semibold text-slate-400">Fitur Pro &amp; Kasir</div>
+            <div class="space-y-1">${proNavItems.map(renderNavButton).join('')}</div>
+          </div>`
+        : '');
+
+    // Mobile bottom bar items (up to 4 primary tabs + "Lainnya" drawer button for remaining & Pro tabs)
+    const hasMoreMobileItems = allNavItems.length > 5;
+    const mobileBarItems = navItems.slice(0, hasMoreMobileItems ? 4 : 5);
     const shortNavLabel = (label) => {
       const cleaned = String(label || '').split(/[\s&/]+/)[0];
       return cleaned.length > 10 ? cleaned.slice(0, 9) + '.' : cleaned;
@@ -9315,6 +9486,7 @@
           <div class="p-3 border-t border-slate-100">
             ${pwaInstallCardHtml}
             ${subCardHtml}
+            ${versionCardHtml}
           </div>
         </aside>
 
@@ -9343,6 +9515,7 @@
               <div class="p-3 border-t border-slate-100">
                 ${pwaInstallCardHtml}
                 ${subCardHtml}
+                ${versionCardHtml}
               </div>
             </div>
           </div>
@@ -9396,6 +9569,14 @@
                   ? `<button type="button" id="tenant-open-public-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-colors whitespace-nowrap shrink-0" title="Pratinjau halaman publik ${escapeHtml(displayHostLabel)}">
                       <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i>
                       <span class="hidden md:inline">Halaman Publik</span>
+                    </button>`
+                  : ''
+              }
+              ${
+                window.AppPowerTools
+                  ? `<button type="button" id="tenant-quick-scan-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0" title="Scan Barcode &amp; QR via Kamera HP atau Scanner USB">
+                      <i data-lucide="scan-line" class="w-3.5 h-3.5 text-emerald-600"></i>
+                      <span class="hidden sm:inline">Scan</span>
                     </button>`
                   : ''
               }
@@ -9492,6 +9673,22 @@
       });
     });
 
+    root.querySelectorAll('[data-open-changelog]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        STATE.mobileNavOpen = false;
+        if (window.AppPowerTools && typeof window.AppPowerTools.openChangelogModal === 'function') {
+          window.AppPowerTools.openChangelogModal({
+            isStandalone: isWhiteLabelStandalone,
+            tenant,
+            onAfterOpen: () => {
+              // Refresh sidebar unread label quietly once read
+              root.querySelectorAll('[data-open-changelog] .text-emerald-700').forEach((el) => el.remove());
+            },
+          });
+        }
+      });
+    });
+
     root.querySelectorAll('[data-pwa-install]').forEach((btn) => {
       btn.addEventListener('click', () => {
         STATE.mobileNavOpen = false;
@@ -9503,6 +9700,21 @@
     if (tenantOpenPublicBtn) {
       tenantOpenPublicBtn.addEventListener('click', () => {
         openTenantPublic(tenant.subdomain);
+      });
+    }
+
+    const tenantQuickScanBtn = document.getElementById('tenant-quick-scan-btn');
+    if (tenantQuickScanBtn && window.AppPowerTools) {
+      tenantQuickScanBtn.addEventListener('click', () => {
+        window.AppPowerTools.openScannerModal(tenant, {
+          onNavigate: (nextTab) => {
+            if (nextTab) {
+              STATE.activeTab = nextTab;
+              STATE.mobileNavOpen = false;
+              renderTenantWorkspace(root);
+            }
+          },
+        });
       });
     }
 
@@ -9569,13 +9781,24 @@
         renderTenantWorkspace(root);
       };
 
-      mod.render(contentEl, tenant, {
-        activeTab: STATE.activeTab,
-        role: STATE.role,
-        onMutate: refreshFn,
-        onRefresh: refreshFn,
-        onNavigate: navigateFn,
-      });
+      if (window.AppPowerTools && typeof window.AppPowerTools.isProTab === 'function' && window.AppPowerTools.isProTab(STATE.activeTab)) {
+        window.AppPowerTools.renderProView(contentEl, tenant, {
+          activeTab: STATE.activeTab,
+          role: STATE.role,
+          readOnly: isReadOnlyRole,
+          onMutate: refreshFn,
+          onRefresh: refreshFn,
+          onNavigate: navigateFn,
+        });
+      } else {
+        mod.render(contentEl, tenant, {
+          activeTab: STATE.activeTab,
+          role: STATE.role,
+          onMutate: refreshFn,
+          onRefresh: refreshFn,
+          onNavigate: navigateFn,
+        });
+      }
 
       // Owner-Exclusive Visual Analytics Dashboard (Chart.js: Tren Penjualan Harian, Produk Terlaris, Proyeksi Bulanan)
       if (STATE.activeTab === 'dashboard') {
@@ -11089,6 +11312,13 @@
     openTenantLogin,
     openPlatformAdmin,
     setActiveTab,
+    getActiveActor() {
+      const tu = STATE.tenantId && SESSION.tenantUsers ? SESSION.tenantUsers[STATE.tenantId] : null;
+      return {
+        name: (tu && tu.name) || (SESSION.platformAdmin ? 'Super Admin' : 'Admin'),
+        role: (tu && tu.role) || STATE.role || 'admin',
+      };
+    },
     updateSeoMeta: updateViewSeoMeta,
     syncSeoMeta,
     startStandalonePreview,
