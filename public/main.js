@@ -4000,6 +4000,7 @@
 
               <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
                 <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Katalog</a>
+                <a href="#request-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Request App</a>
                 <a href="#white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Paket &amp; Beli Putus</a>
                 <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">FAQ</a>
               </nav>
@@ -4029,6 +4030,7 @@
             <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
               <div class="flex flex-col gap-1 text-sm font-medium text-slate-700">
                 <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Katalog Aplikasi</a>
+                <a href="#request-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Request Aplikasi Custom</a>
                 <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-emerald-700 hover:text-emerald-800">Paket &amp; Beli Putus</a>
                 <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
               </div>
@@ -4213,6 +4215,73 @@
             <!-- Product Cards Grid (Shopee-style 2-column mobile feed) -->
             <div id="catalog-product-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5">
               ${renderProductGridHtml()}
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2B: REQUEST APLIKASI CUSTOM SESUAI KEBUTUHAN -->
+        <section id="request-aplikasi" class="py-10 sm:py-14 bg-slate-50 border-t border-slate-200 scroll-mt-16">
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+              <div class="lg:col-span-5 space-y-4">
+                <div class="text-xs font-semibold text-emerald-700">Request Aplikasi Custom</div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight leading-tight text-balance">
+                  Belum Menemukan Aplikasi yang Sesuai Usaha Anda?
+                </h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Kirim kebutuhan aplikasi impian Anda langsung ke Admin. Kami siap buatkan aplikasi khusus sesuai alur bisnis, instansi, atau komunitas Anda.
+                </p>
+                <ol class="space-y-2.5 pt-1 text-xs sm:text-sm text-slate-700">
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono font-bold text-emerald-700 shrink-0">01.</span>
+                    <span>Konsultasi fitur &amp; estimasi pengerjaan gratis via WhatsApp</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono font-bold text-emerald-700 shrink-0">02.</span>
+                    <span>Bisa pilih skema langganan bulanan atau beli putus domain sendiri</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono font-bold text-emerald-700 shrink-0">03.</span>
+                    <span>Sudah mendukung QRIS 0%, cetak struk Bluetooth &amp; laporan Excel</span>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+                <form id="landing-custom-request-form" class="space-y-3.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Anda / Usaha</label>
+                      <input type="text" name="requester_name" required placeholder="Contoh: Bpk. Andi · CV Berkah" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Skema</label>
+                      <select name="plan_pref" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Langganan Bulanan">Langganan Bulanan</option>
+                        <option value="Beli Putus (White-Label)">Beli Putus (White-Label)</option>
+                        <option value="Konsultasi Dulu">Konsultasi Dulu</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Aplikasi / Jenis Usaha yang Diinginkan</label>
+                    <input type="text" name="app_idea" required placeholder="Contoh: Aplikasi Ekspedisi, Klinik Gigi, Catering, Yayasan, dll." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fitur Utama yang Dibutuhkan</label>
+                    <textarea name="features" rows="2" required placeholder="Misal: Pencatatan order, tagihan WA otomatis, laporan bulanan &amp; cetak nota" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                    <span class="text-xs text-slate-500">
+                      Respon cepat Admin WA <strong class="font-mono text-slate-800">${escapeHtml((() => { const raw = String(platform.owner_wa || BUKAS_CONFIG.ownerWa || '').replace(/[^0-9]/g, ''); const local = raw.startsWith('62') ? '0' + raw.slice(2) : raw; return local.length >= 11 ? local.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3') : local; })())}</strong>
+                    </span>
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+                      <i data-lucide="message-circle" class="w-4 h-4"></i>
+                      Kirim Request ke Admin
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
           </div>
         </section>
@@ -4427,6 +4496,37 @@
           recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
           title: 'Konsultasi Paket White-Label & Multi-Lisensi',
           message: `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya tertarik dengan Paket Standalone White-Label (Beli Putus / Tanpa Langganan). Mohon info penawaran untuk pembelian lisensi.`,
+        });
+      });
+    }
+
+    const customReqForm = document.getElementById('landing-custom-request-form');
+    if (customReqForm) {
+      customReqForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(customReqForm);
+        const requesterName = String(fd.get('requester_name') || '').trim();
+        const appIdea = String(fd.get('app_idea') || '').trim();
+        const planPref = String(fd.get('plan_pref') || 'Konsultasi Dulu').trim();
+        const features = String(fd.get('features') || '').trim();
+        if (!requesterName || !appIdea || !features) {
+          UI.toast('Harap lengkapi nama, jenis aplikasi, dan kebutuhan fitur terlebih dahulu.', 'warning');
+          return;
+        }
+        UI.openWaModal({
+          phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
+          recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
+          title: 'Request Aplikasi Custom — ' + (platform.brand_name || 'mdigi.my.id'),
+          message: [
+            `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya ingin request pembuatan aplikasi custom:`,
+            '',
+            `• Nama / Usaha: *${requesterName}*`,
+            `• Jenis Aplikasi: *${appIdea}*`,
+            `• Pilihan Skema: ${planPref}`,
+            `• Fitur Utama: ${features}`,
+            '',
+            'Mohon info estimasi pengerjaan dan penawarannya. Terima kasih!',
+          ].join('\n'),
         });
       });
     }
