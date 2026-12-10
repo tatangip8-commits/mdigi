@@ -1,0 +1,1119 @@
+<?php
+/**
+ * ============================================================================
+ * mdigi.my.id — Production Backend API PHP untuk Hosting cPanel (MySQL 8 / MariaDB)
+ * ============================================================================
+ * Menghubungkan aplikasi frontend (28 modul aplikasi, SuperAdmin /admin,
+ * pesanan pengunjung, dan request aplikasi custom) langsung ke database MySQL.
+ *
+ * Keamanan:
+ * - Kredensial database dibaca hanya dari `config-db.php` (tidak ditanam di kode).
+ * - Seluruh query memakai PDO Prepared Statements (`ATTR_EMULATE_PREPARES = false`).
+ * - Autentikasi berbasis Bearer token acak 256-bit (disimpan sebagai hash SHA-256 di DB).
+ * - Kata sandi di-hash di server (`password_hash` / PBKDF2-SHA256) dengan rate-limiting login.
+ * - Tanpa wildcard CORS; validasi Origin/Host ketat pada seluruh mutasi data.
+ * ============================================================================
+ */
+declare(strict_types=1);
+
+// Header keamanan standar API JSON
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+
+const API_VERSION = 'v2.8.0';
+const MAX_BODY_BYTES = 4194304; // 4 MB max JSON payload
+const SESSION_TTL_HOURS = 24;
+const ALLOWED_APPS = [
+    'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
+    'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
+    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost',
+    'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja',
+];
+
+function sendJson(int $status, array $payload): void
+{
+    http_response_code($status);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function getClientIp(): string
+{
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    return substr((string) $ip, 0, 45);
+}
+
+function getRequestHost(): string
+{
+    $host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? '');
+    return strtolower(preg_replace('/:\d+$/', '', trim((string) $host)));
+}
+
+function verifySameOriginForMutation(): void
+{
+    $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    if (!in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+        return;
+    }
+    $expectedHost = getRequestHost();
+    $origin = trim((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
+    if ($origin !== '') {
+        $parsed = parse_url($origin);
+        $originHost = strtolower((string) ($parsed['host'] ?? ''));
+        if ($originHost === '' || ($expectedHost !== '' && $originHost !== $expectedHost)) {
+            sendJson(403, ['ok' => false, 'error' => 'Asal permintaan tidak diizinkan.']);
+        }
+    }
+}
+
+function getBearerToken(): string
+{
+    $header = '';
+    if (!empty($_SERVER['HTTP_AUTHORIZATION'])) {
+        $header = (string) $_SERVER['HTTP_AUTHORIZATION'];
+    } elseif (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        $header = (string) $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+    } elseif (function_exists('apache_request_headers')) {
+        $headers = apache_request_headers();
+        if (is_array($headers)) {
+            foreach ($headers as $k => $v) {
+                if (strtolower((string) $k) === 'authorization') {
+                    $header = (string) $v;
+                    break;
+                }
+            }
+        }
+    }
+    if (preg_match('/^\s*Bearer\s+([A-Za-z0-9\-_\.]{32,256})\s*$/i', $header, $m)) {
+        return $m[1];
+    }
+    return '';
+}
+
+function readJsonBody(): array
+{
+    $contentLength = isset($_SERVER['CONTENT_LENGTH']) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
+    if ($contentLength > MAX_BODY_BYTES) {
+        sendJson(413, ['ok' => false, 'error' => 'Ukuran data terlalu besar (maksimal 4 MB).']);
+    }
+    $raw = file_get_contents('php://input', false, null, 0, MAX_BODY_BYTES + 1);
+    if ($raw === false || strlen($raw) > MAX_BODY_BYTES) {
+        sendJson(413, ['ok' => false, 'error' => 'Ukuran data melebihi batas maksimal.']);
+    }
+    if (trim($raw) === '') {
+        return [];
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        sendJson(400, ['ok' => false, 'error' => 'Format JSON tidak valid.']);
+    }
+    return $decoded;
+}
+
+function loadDbConfig(): ?array
+{
+    // Prioritaskan config-db.php di luar public_html, lalu fallback ke direktori yang sama
+    $candidates = [
+        dirname(__DIR__) . '/config-db.php',
+        __DIR__ . '/config-db.php',
+    ];
+    foreach ($candidates as $path) {
+        if (is_file($path) && is_readable($path)) {
+            $cfg = require $path;
+            if (is_array($cfg) && !empty($cfg['name']) && !empty($cfg['user'])) {
+                return $cfg;
+            }
+        }
+    }
+    return null;
+}
+
+function getPdo(): PDO
+{
+    static $pdo = null;
+    if ($pdo instanceof PDO) {
+        return $pdo;
+    }
+    $cfg = loadDbConfig();
+    if ($cfg === null) {
+        sendJson(503, [
+            'ok' => false,
+            'configured' => false,
+            'error' => 'Konfigurasi database (config-db.php) belum dipasang di hosting.',
+        ]);
+    }
+    $host = (string) ($cfg['host'] ?? 'localhost');
+    $port = (int) ($cfg['port'] ?? 3306);
+    $name = (string) $cfg['name'];
+    $user = (string) $cfg['user'];
+    $pass = (string) ($cfg['pass'] ?? '');
+    $charset = (string) ($cfg['charset'] ?? 'utf8mb4');
+
+    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $name, $charset);
+    try {
+        $pdo = new PDO($dsn, $user, $pass, [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+        ensureAuxiliaryTables($pdo);
+        return $pdo;
+    } catch (Throwable $e) {
+        sendJson(503, [
+            'ok' => false,
+            'configured' => true,
+            'error' => 'Koneksi ke database MySQL gagal. Periksa config-db.php di cPanel.',
+        ]);
+    }
+}
+
+function ensureAuxiliaryTables(PDO $pdo): void
+{
+    // Tabel bantu untuk sinkronisasi 28 modul + pesanan pengunjung + rate limit
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `platform_orders` (
+          `id` VARCHAR(64) NOT NULL,
+          `order_code` VARCHAR(40) NOT NULL,
+          `order_type` ENUM('subscription', 'buyout') NOT NULL DEFAULT 'subscription',
+          `app_type` VARCHAR(40) NOT NULL,
+          `plan_period` VARCHAR(40) NOT NULL DEFAULT 'monthly',
+          `license_qty` INT UNSIGNED NOT NULL DEFAULT 1,
+          `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+          `business_name` VARCHAR(180) NOT NULL,
+          `target_domain` VARCHAR(180) NULL,
+          `customer_name` VARCHAR(160) NULL,
+          `customer_wa` VARCHAR(30) NOT NULL,
+          `ref_code` VARCHAR(40) NULL,
+          `note` TEXT NULL,
+          `payment_method` VARCHAR(40) NOT NULL DEFAULT 'wa_manual',
+          `status` ENUM('baru', 'menunggu_bayar', 'lunas', 'aktif', 'batal') NOT NULL DEFAULT 'baru',
+          `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`),
+          UNIQUE KEY `uq_platform_order_code` (`order_code`),
+          KEY `idx_platform_orders_status` (`status`, `created_at`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `platform_state_blobs` (
+          `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+          `payload_json` LONGTEXT NOT NULL,
+          `version` BIGINT UNSIGNED NOT NULL DEFAULT 1,
+          `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `tenant_state_blobs` (
+          `tenant_id` VARCHAR(64) NOT NULL,
+          `payload_json` LONGTEXT NOT NULL,
+          `version` BIGINT UNSIGNED NOT NULL DEFAULT 1,
+          `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`tenant_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `api_rate_limits` (
+          `rate_key` VARCHAR(128) NOT NULL,
+          `attempts` INT UNSIGNED NOT NULL DEFAULT 0,
+          `window_start` DATETIME NOT NULL,
+          PRIMARY KEY (`rate_key`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+}
+
+function checkRateLimit(PDO $pdo, string $key, int $maxAttempts, int $windowSeconds): bool
+{
+    $stmt = $pdo->prepare('SELECT `attempts`, `window_start` FROM `api_rate_limits` WHERE `rate_key` = ?');
+    $stmt->execute([$key]);
+    $row = $stmt->fetch();
+    $now = time();
+
+    if (!$row) {
+        $ins = $pdo->prepare('INSERT INTO `api_rate_limits` (`rate_key`, `attempts`, `window_start`) VALUES (?, 1, FROM_UNIXTIME(?))');
+        $ins->execute([$key, $now]);
+        return true;
+    }
+
+    $windowStart = strtotime((string) $row['window_start']) ?: 0;
+    if (($now - $windowStart) > $windowSeconds) {
+        $upd = $pdo->prepare('UPDATE `api_rate_limits` SET `attempts` = 1, `window_start` = FROM_UNIXTIME(?) WHERE `rate_key` = ?');
+        $upd->execute([$now, $key]);
+        return true;
+    }
+
+    if ((int) $row['attempts'] >= $maxAttempts) {
+        return false;
+    }
+
+    $inc = $pdo->prepare('UPDATE `api_rate_limits` SET `attempts` = `attempts` + 1 WHERE `rate_key` = ?');
+    $inc->execute([$key]);
+    return true;
+}
+
+function clearRateLimit(PDO $pdo, string $key): void
+{
+    $stmt = $pdo->prepare('DELETE FROM `api_rate_limits` WHERE `rate_key` = ?');
+    $stmt->execute([$key]);
+}
+
+function normalizeUsername(string $raw): string
+{
+    return strtolower(trim($raw));
+}
+
+function startsWith(string $haystack, string $needle): bool
+{
+    return $needle === '' || strncmp($haystack, $needle, strlen($needle)) === 0;
+}
+
+function normalizePhone(string $raw): string
+{
+    $digits = preg_replace('/[^0-9]/', '', $raw);
+    if ($digits === null || $digits === '') {
+        return '';
+    }
+    if (startsWith($digits, '0')) {
+        $digits = '62' . substr($digits, 1);
+    } elseif (startsWith($digits, '8')) {
+        $digits = '62' . $digits;
+    }
+    return substr($digits, 0, 20);
+}
+
+function verifyStoredPassword(string $plain, string $storedHash, string $storedSalt): bool
+{
+    if ($storedHash === '') {
+        return false;
+    }
+    // Format bcrypt / argon2id standar PHP
+    if (startsWith($storedHash, '$2y$') || startsWith($storedHash, '$2a$') || startsWith($storedHash, '$argon2')) {
+        return password_verify($plain, $storedHash);
+    }
+    // Format PBKDF2-SHA256 (kompatibel dengan install.php & WebCrypto)
+    if ($storedSalt !== '') {
+        $calcHex = hash_pbkdf2('sha256', $plain, $storedSalt, 100000, 32, false);
+        if (hash_equals(strtolower($storedHash), strtolower($calcHex))) {
+            return true;
+        }
+        $calcRaw = hash_pbkdf2('sha256', $plain, $storedSalt, 100000, 32, true);
+        if (hash_equals($storedHash, base64_encode($calcRaw))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function hashNewPassword(string $plain): array
+{
+    $salt = bin2hex(random_bytes(16));
+    $hash = password_hash($plain, PASSWORD_DEFAULT);
+    return ['salt' => $salt, 'hash' => $hash];
+}
+
+function requirePlatformSession(PDO $pdo): array
+{
+    $token = getBearerToken();
+    if ($token === '') {
+        sendJson(401, ['ok' => false, 'error' => 'Sesi admin diperlukan. Silakan login ulang.']);
+    }
+    $tokenHash = hash('sha256', $token);
+    $stmt = $pdo->prepare("
+        SELECT s.`id` AS session_id, u.`id`, u.`name`, u.`username`, u.`role`, u.`is_active`
+        FROM `platform_sessions` s
+        INNER JOIN `platform_users` u ON u.`id` = s.`user_id`
+        WHERE s.`token_hash` = ? AND s.`expires_at` > NOW() AND u.`is_active` = 1
+        LIMIT 1
+    ");
+    $stmt->execute([$tokenHash]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        sendJson(401, ['ok' => false, 'error' => 'Sesi admin tidak valid atau sudah berakhir.']);
+    }
+    return $user;
+}
+
+function getOptionalPlatformSession(PDO $pdo): ?array
+{
+    $token = getBearerToken();
+    if ($token === '') {
+        return null;
+    }
+    $tokenHash = hash('sha256', $token);
+    $stmt = $pdo->prepare("
+        SELECT s.`id` AS session_id, u.`id`, u.`name`, u.`username`, u.`role`, u.`is_active`
+        FROM `platform_sessions` s
+        INNER JOIN `platform_users` u ON u.`id` = s.`user_id`
+        WHERE s.`token_hash` = ? AND s.`expires_at` > NOW() AND u.`is_active` = 1
+        LIMIT 1
+    ");
+    $stmt->execute([$tokenHash]);
+    $row = $stmt->fetch();
+    return $row ?: null;
+}
+
+function requireTenantOrPlatformSession(PDO $pdo, string $tenantId): array
+{
+    $platformUser = getOptionalPlatformSession($pdo);
+    if ($platformUser !== null) {
+        return ['scope' => 'platform', 'user' => $platformUser];
+    }
+    $token = getBearerToken();
+    if ($token === '') {
+        sendJson(401, ['ok' => false, 'error' => 'Sesi login diperlukan untuk mengakses data usaha ini.']);
+    }
+    $tokenHash = hash('sha256', $token);
+    $stmt = $pdo->prepare("
+        SELECT s.`id` AS session_id, s.`tenant_id`, u.`id`, u.`name`, u.`username`, u.`role`, u.`is_active`
+        FROM `tenant_sessions` s
+        INNER JOIN `tenant_users` u ON u.`id` = s.`user_id`
+        WHERE s.`token_hash` = ? AND s.`tenant_id` = ? AND s.`expires_at` > NOW() AND u.`is_active` = 1
+        LIMIT 1
+    ");
+    $stmt->execute([$tokenHash, $tenantId]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        sendJson(403, ['ok' => false, 'error' => 'Akses ditolak. Sesi tidak cocok dengan tenant ini.']);
+    }
+    return ['scope' => 'tenant', 'user' => $user];
+}
+
+function stripSensitiveAuthFromState(array $state): array
+{
+    if (isset($state['platform_config']['auth']) && is_array($state['platform_config']['auth'])) {
+        $users = $state['platform_config']['auth']['users'] ?? [];
+        $state['platform_config']['auth'] = [
+            'initialized' => !empty($state['platform_config']['auth']['initialized']) && count($users) > 0,
+            'users' => array_map(static function ($u) {
+                return [
+                    'id' => $u['id'] ?? '',
+                    'username' => $u['username'] ?? '',
+                    'name' => $u['name'] ?? '',
+                    'role' => $u['role'] ?? 'admin_ops',
+                    'created_at' => $u['created_at'] ?? '',
+                ];
+            }, is_array($users) ? $users : []),
+        ];
+    }
+    if (isset($state['tenants']) && is_array($state['tenants'])) {
+        foreach ($state['tenants'] as $idx => $t) {
+            if (isset($t['auth']['users']) && is_array($t['auth']['users'])) {
+                $state['tenants'][$idx]['auth'] = [
+                    'initialized' => !empty($t['auth']['initialized']) && count($t['auth']['users']) > 0,
+                    'users' => array_map(static function ($u) {
+                        return [
+                            'id' => $u['id'] ?? '',
+                            'username' => $u['username'] ?? '',
+                            'name' => $u['name'] ?? '',
+                            'role' => $u['role'] ?? 'admin',
+                            'created_at' => $u['created_at'] ?? '',
+                        ];
+                    }, $t['auth']['users']),
+                ];
+            }
+        }
+    }
+    return $state;
+}
+
+function stripPublicBootstrapState(array $state, PDO $pdo): array
+{
+    $clean = stripSensitiveAuthFromState($state);
+    // Cek status inisialisasi Owner dari tabel platform_users nyata
+    $ownerCount = (int) $pdo->query('SELECT COUNT(*) FROM `platform_users` WHERE `is_active` = 1')->fetchColumn();
+    if (!isset($clean['platform_config'])) {
+        $clean['platform_config'] = [];
+    }
+    $clean['platform_config']['auth'] = [
+        'initialized' => $ownerCount > 0,
+        'users' => [],
+    ];
+
+    // Untuk publik (belum login), jangan kirim daftar email/username admin ataupun data sensitif lisensi
+    unset($clean['standalone_licenses']);
+    if (isset($clean['tenants']) && is_array($clean['tenants'])) {
+        $stmtTenantUsers = $pdo->query('SELECT `tenant_id`, COUNT(*) AS cnt FROM `tenant_users` WHERE `is_active` = 1 GROUP BY `tenant_id`');
+        $initMap = [];
+        foreach ($stmtTenantUsers->fetchAll() as $r) {
+            $initMap[(string) $r['tenant_id']] = ((int) $r['cnt']) > 0;
+        }
+        foreach ($clean['tenants'] as $idx => $t) {
+            $tid = (string) ($t['id'] ?? '');
+            $isInit = $initMap[$tid] ?? !empty($t['auth']['initialized']);
+            $clean['tenants'][$idx]['auth'] = [
+                'initialized' => $isInit,
+                'users' => [],
+            ];
+        }
+    }
+    return $clean;
+}
+
+// ============================================================================
+// ROUTER UTAMA
+// ============================================================================
+verifySameOriginForMutation();
+
+$action = trim((string) ($_GET['action'] ?? ''));
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+if ($action === 'health') {
+    $cfg = loadDbConfig();
+    if ($cfg === null) {
+        sendJson(200, [
+            'ok' => true,
+            'mode' => 'unconfigured',
+            'configured' => false,
+            'version' => API_VERSION,
+        ]);
+    }
+    $pdo = getPdo();
+    $pdo->query('SELECT 1');
+    sendJson(200, [
+        'ok' => true,
+        'mode' => 'mysql',
+        'configured' => true,
+        'version' => API_VERSION,
+    ]);
+}
+
+$pdo = getPdo();
+
+switch ($action) {
+    // ------------------------------------------------------------------------
+    // 1. BOOTSTRAP PUBLIK (Konfigurasi platform, rilis & direktori publik)
+    // ------------------------------------------------------------------------
+    case 'bootstrap':
+        if ($method !== 'GET') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $blobRow = $pdo->query('SELECT `payload_json`, `version`, `updated_at` FROM `platform_state_blobs` WHERE `id` = 1 LIMIT 1')->fetch();
+        $state = null;
+        if ($blobRow && !empty($blobRow['payload_json'])) {
+            $decoded = json_decode((string) $blobRow['payload_json'], true);
+            if (is_array($decoded)) {
+                $state = stripPublicBootstrapState($decoded, $pdo);
+            }
+        }
+        $ownerCount = (int) $pdo->query('SELECT COUNT(*) FROM `platform_users` WHERE `is_active` = 1')->fetchColumn();
+        $releases = $pdo->query('SELECT `id`, `version`, `release_date`, `title`, `summary`, `new_features_json`, `bug_fixes_json` FROM `platform_releases` WHERE `is_published` = 1 ORDER BY `release_date` DESC LIMIT 12')->fetchAll();
+        $settingsRow = $pdo->query('SELECT `brand_name`, `owner_name`, `owner_email`, `owner_wa`, `office_address`, `owner_bank`, `owner_qris_static`, `theme_color`, `app_version`, `price_monthly`, `price_buyout`, `yearly_months`, `warning_days`, `demo_public_enabled` FROM `platform_settings` WHERE `id` = 1 LIMIT 1')->fetch();
+
+        sendJson(200, [
+            'ok' => true,
+            'mode' => 'mysql',
+            'version' => API_VERSION,
+            'owner_initialized' => $ownerCount > 0,
+            'platform_settings' => $settingsRow ?: null,
+            'releases' => $releases,
+            'state' => $state,
+            'state_version' => $blobRow ? (int) $blobRow['version'] : 0,
+        ]);
+
+    // ------------------------------------------------------------------------
+    // 2. PESANAN PENGUNJUNG (LANGGANAN / BELI PUTUS WHITE-LABEL)
+    // ------------------------------------------------------------------------
+    case 'submit_order':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        if (!checkRateLimit($pdo, 'order:' . getClientIp(), 20, 600)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak permintaan. Coba lagi beberapa menit lagi.']);
+        }
+        $body = readJsonBody();
+        $orderType = ($body['order_type'] ?? 'subscription') === 'buyout' ? 'buyout' : 'subscription';
+        $appType = strtolower(trim((string) ($body['app_type'] ?? '')));
+        if (!in_array($appType, ALLOWED_APPS, true)) {
+            sendJson(400, ['ok' => false, 'error' => 'Jenis aplikasi tidak valid.']);
+        }
+        $businessName = mb_substr(trim((string) ($body['business_name'] ?? '')), 0, 180);
+        $customerWa = normalizePhone((string) ($body['customer_wa'] ?? ''));
+        if ($businessName === '' || $customerWa === '') {
+            sendJson(400, ['ok' => false, 'error' => 'Nama usaha dan nomor WhatsApp wajib diisi.']);
+        }
+        $customerName = mb_substr(trim((string) ($body['customer_name'] ?? $businessName)), 0, 160);
+        $targetDomain = mb_substr(strtolower(trim((string) ($body['target_domain'] ?? ''))), 0, 180);
+        $planPeriod = mb_substr(trim((string) ($body['plan_period'] ?? ($orderType === 'buyout' ? 'lifetime' : 'monthly'))), 0, 40);
+        $qty = max(1, min(50, (int) ($body['license_qty'] ?? 1)));
+        $amount = max(0, (int) ($body['amount'] ?? 0));
+        $refCode = mb_substr(strtoupper(trim((string) ($body['ref_code'] ?? ''))), 0, 40);
+        $note = mb_substr(trim((string) ($body['note'] ?? '')), 0, 1000);
+        $payMethod = in_array((string) ($body['payment_method'] ?? ''), ['qris', 'wa_manual', 'transfer'], true)
+            ? (string) $body['payment_method']
+            : 'wa_manual';
+
+        $id = 'ord-' . bin2hex(random_bytes(8));
+        $orderCode = 'ORD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
+
+        $stmt = $pdo->prepare("
+            INSERT INTO `platform_orders` (
+              `id`, `order_code`, `order_type`, `app_type`, `plan_period`, `license_qty`,
+              `amount`, `business_name`, `target_domain`, `customer_name`, `customer_wa`,
+              `ref_code`, `note`, `payment_method`, `status`
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'baru')
+        ");
+        $stmt->execute([
+            $id, $orderCode, $orderType, $appType, $planPeriod, $qty,
+            $amount, $businessName, $targetDomain ?: null, $customerName, $customerWa,
+            $refCode ?: null, $note ?: null, $payMethod,
+        ]);
+
+        sendJson(201, [
+            'ok' => true,
+            'id' => $id,
+            'order_code' => $orderCode,
+        ]);
+
+    // ------------------------------------------------------------------------
+    // 3. REQUEST APLIKASI CUSTOM DARI LANDING PAGE (#request-aplikasi)
+    // ------------------------------------------------------------------------
+    case 'submit_custom_request':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        if (!checkRateLimit($pdo, 'custom_req:' . getClientIp(), 15, 600)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak permintaan. Coba lagi beberapa menit lagi.']);
+        }
+        $body = readJsonBody();
+        $requesterName = mb_substr(trim((string) ($body['requester_name'] ?? '')), 0, 160);
+        $appIdea = mb_substr(trim((string) ($body['app_idea'] ?? '')), 0, 200);
+        $planPref = mb_substr(trim((string) ($body['plan_pref'] ?? 'Konsultasi Dulu')), 0, 80);
+        $features = mb_substr(trim((string) ($body['features'] ?? '')), 0, 2000);
+        $requesterWa = normalizePhone((string) ($body['requester_wa'] ?? ''));
+
+        if ($requesterName === '' || $appIdea === '' || $features === '') {
+            sendJson(400, ['ok' => false, 'error' => 'Nama, jenis aplikasi, dan fitur utama wajib diisi.']);
+        }
+
+        $id = 'creq-' . bin2hex(random_bytes(8));
+        $stmt = $pdo->prepare("
+            INSERT INTO `platform_custom_app_requests` (
+              `id`, `requester_name`, `app_idea`, `plan_pref`, `features`, `requester_wa`, `status`
+            ) VALUES (?, ?, ?, ?, ?, ?, 'baru')
+        ");
+        $stmt->execute([$id, $requesterName, $appIdea, $planPref, $features, $requesterWa ?: null]);
+
+        sendJson(201, ['ok' => true, 'id' => $id]);
+
+    // ------------------------------------------------------------------------
+    // 4. AKTIVASI OWNER PERTAMA KALI (/admin) — ATOMIK 1 KALI
+    // ------------------------------------------------------------------------
+    case 'platform_claim':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        if (!checkRateLimit($pdo, 'pclaim:' . getClientIp(), 10, 900)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak percobaan. Coba lagi nanti.']);
+        }
+        $body = readJsonBody();
+        $username = normalizeUsername((string) ($body['username'] ?? ''));
+        $name = mb_substr(trim((string) ($body['name'] ?? 'Owner Platform')), 0, 120);
+        $password = (string) ($body['password'] ?? '');
+
+        if (strlen($username) < 3 || strlen($username) > 120) {
+            sendJson(400, ['ok' => false, 'error' => 'Username atau email minimal 3 karakter.']);
+        }
+        if (strlen(trim($password)) < 6 || strlen($password) > 128) {
+            sendJson(400, ['ok' => false, 'error' => 'Kata sandi harus 6–128 karakter.']);
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $existing = (int) $pdo->query('SELECT COUNT(*) FROM `platform_users` FOR UPDATE')->fetchColumn();
+            if ($existing > 0) {
+                $pdo->rollBack();
+                sendJson(409, ['ok' => false, 'error' => 'Akun Owner Platform sudah diaktifkan sebelumnya. Silakan login.']);
+            }
+            $userId = 'pu-' . bin2hex(random_bytes(8));
+            $pw = hashNewPassword($password);
+            $ins = $pdo->prepare("
+                INSERT INTO `platform_users` (`id`, `name`, `username`, `password_hash`, `password_salt`, `role`, `is_active`, `last_login_at`)
+                VALUES (?, ?, ?, ?, ?, 'owner', 1, NOW())
+            ");
+            $ins->execute([$userId, $name, $username, $pw['hash'], $pw['salt']]);
+            $pdo->exec('UPDATE `platform_settings` SET `owner_initialized` = 1 WHERE `id` = 1');
+
+            $token = bin2hex(random_bytes(32));
+            $sessId = 'ps-' . bin2hex(random_bytes(12));
+            $insSess = $pdo->prepare("
+                INSERT INTO `platform_sessions` (`id`, `user_id`, `token_hash`, `ip_address`, `user_agent`, `expires_at`)
+                VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))
+            ");
+            $insSess->execute([
+                $sessId, $userId, hash('sha256', $token),
+                getClientIp(), substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
+                SESSION_TTL_HOURS,
+            ]);
+            $pdo->commit();
+
+            sendJson(201, [
+                'ok' => true,
+                'token' => $token,
+                'user' => [
+                    'id' => $userId,
+                    'username' => $username,
+                    'name' => $name,
+                    'role' => 'owner',
+                ],
+            ]);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            sendJson(500, ['ok' => false, 'error' => 'Gagal mengaktifkan akun Owner.']);
+        }
+
+    // ------------------------------------------------------------------------
+    // 5. LOGIN & LOGOUT SUPERADMIN (/admin)
+    // ------------------------------------------------------------------------
+    case 'platform_login':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $body = readJsonBody();
+        $username = normalizeUsername((string) ($body['username'] ?? ''));
+        $password = (string) ($body['password'] ?? '');
+        $rateKey = 'plogin:' . getClientIp() . ':' . substr(hash('sha256', $username), 0, 16);
+
+        if (!checkRateLimit($pdo, $rateKey, 8, 600)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak percobaan login gagal. Coba lagi 10 menit lagi.']);
+        }
+        if ($username === '' || $password === '' || strlen($password) > 128) {
+            sendJson(401, ['ok' => false, 'error' => 'Username atau kata sandi tidak sesuai.']);
+        }
+
+        $stmt = $pdo->prepare('SELECT `id`, `name`, `username`, `password_hash`, `password_salt`, `role`, `is_active` FROM `platform_users` WHERE `username` = ? LIMIT 1');
+        $stmt->execute([$username]);
+        $user = $stmt->fetch();
+        if (!$user || (int) $user['is_active'] !== 1 || !verifyStoredPassword($password, (string) $user['password_hash'], (string) $user['password_salt'])) {
+            sendJson(401, ['ok' => false, 'error' => 'Username atau kata sandi tidak sesuai.']);
+        }
+
+        clearRateLimit($pdo, $rateKey);
+        $pdo->prepare('UPDATE `platform_users` SET `last_login_at` = NOW() WHERE `id` = ?')->execute([$user['id']]);
+        $pdo->exec('DELETE FROM `platform_sessions` WHERE `expires_at` < NOW()');
+
+        $token = bin2hex(random_bytes(32));
+        $sessId = 'ps-' . bin2hex(random_bytes(12));
+        $insSess = $pdo->prepare("
+            INSERT INTO `platform_sessions` (`id`, `user_id`, `token_hash`, `ip_address`, `user_agent`, `expires_at`)
+            VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))
+        ");
+        $insSess->execute([
+            $sessId, $user['id'], hash('sha256', $token),
+            getClientIp(), substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
+            SESSION_TTL_HOURS,
+        ]);
+
+        sendJson(200, [
+            'ok' => true,
+            'token' => $token,
+            'user' => [
+                'id' => $user['id'],
+                'username' => $user['username'],
+                'name' => $user['name'],
+                'role' => $user['role'],
+            ],
+        ]);
+
+    case 'platform_logout':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $token = getBearerToken();
+        if ($token !== '') {
+            $pdo->prepare('DELETE FROM `platform_sessions` WHERE `token_hash` = ?')->execute([hash('sha256', $token)]);
+        }
+        sendJson(200, ['ok' => true]);
+
+    // ------------------------------------------------------------------------
+    // 6. BACA & SIMPAN STATE SUPERADMIN + INBOX PESANAN & REQUEST CUSTOM
+    // ------------------------------------------------------------------------
+    case 'platform_state':
+        if ($method !== 'GET') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $admin = requirePlatformSession($pdo);
+        $blobRow = $pdo->query('SELECT `payload_json`, `version`, `updated_at` FROM `platform_state_blobs` WHERE `id` = 1 LIMIT 1')->fetch();
+        $state = null;
+        if ($blobRow && !empty($blobRow['payload_json'])) {
+            $decoded = json_decode((string) $blobRow['payload_json'], true);
+            if (is_array($decoded)) {
+                // Gabungkan blob terbaru masing-masing tenant jika ada update dari perangkat kasir/staf
+                if (isset($decoded['tenants']) && is_array($decoded['tenants'])) {
+                    $tStmt = $pdo->query('SELECT `tenant_id`, `payload_json` FROM `tenant_state_blobs`');
+                    $tMap = [];
+                    foreach ($tStmt->fetchAll() as $tr) {
+                        $tDecoded = json_decode((string) $tr['payload_json'], true);
+                        if (is_array($tDecoded)) {
+                            $tMap[(string) $tr['tenant_id']] = $tDecoded;
+                        }
+                    }
+                    foreach ($decoded['tenants'] as $idx => $t) {
+                        $tid = (string) ($t['id'] ?? '');
+                        if ($tid !== '' && isset($tMap[$tid])) {
+                            $decoded['tenants'][$idx]['data'] = $tMap[$tid];
+                        }
+                    }
+                }
+                $state = stripSensitiveAuthFromState($decoded);
+            }
+        }
+        $orders = $pdo->query('SELECT * FROM `platform_orders` ORDER BY `created_at` DESC LIMIT 200')->fetchAll();
+        $customRequests = $pdo->query('SELECT * FROM `platform_custom_app_requests` ORDER BY `created_at` DESC LIMIT 200')->fetchAll();
+
+        sendJson(200, [
+            'ok' => true,
+            'admin' => [
+                'id' => $admin['id'],
+                'name' => $admin['name'],
+                'username' => $admin['username'],
+                'role' => $admin['role'],
+            ],
+            'state' => $state,
+            'state_version' => $blobRow ? (int) $blobRow['version'] : 0,
+            'orders' => $orders,
+            'custom_requests' => $customRequests,
+        ]);
+
+    case 'platform_sync':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        requirePlatformSession($pdo);
+        $body = readJsonBody();
+        $state = $body['state'] ?? null;
+        if (!is_array($state)) {
+            sendJson(400, ['ok' => false, 'error' => 'Payload state tidak valid.']);
+        }
+
+        // Jangan simpan hash password mentah di blob; kredensial user disimpan di platform_users / tenant_users
+        $sanitized = stripSensitiveAuthFromState($state);
+        $json = json_encode($sanitized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false) {
+            sendJson(400, ['ok' => false, 'error' => 'Gagal menyandikan data state.']);
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare("
+                INSERT INTO `platform_state_blobs` (`id`, `payload_json`, `version`)
+                VALUES (1, ?, 1)
+                ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
+            ");
+            $stmt->execute([$json]);
+
+            // Sinkronisasi mirror ke tabel relasional platform_settings
+            if (isset($sanitized['platform_config']) && is_array($sanitized['platform_config'])) {
+                $pc = $sanitized['platform_config'];
+                $upd = $pdo->prepare("
+                    UPDATE `platform_settings`
+                    SET `brand_name` = ?, `owner_name` = ?, `owner_email` = ?, `owner_wa` = ?,
+                        `owner_bank` = ?, `owner_qris_static` = ?, `price_monthly` = ?,
+                        `price_buyout` = ?, `yearly_months` = ?, `warning_days` = ?,
+                        `demo_public_enabled` = ?
+                    WHERE `id` = 1
+                ");
+                $upd->execute([
+                    mb_substr((string) ($pc['brand_name'] ?? 'mdigi.my.id'), 0, 100),
+                    mb_substr((string) ($pc['owner_name'] ?? 'Admin mdigi.my.id'), 0, 150),
+                    mb_substr((string) ($pc['owner_email'] ?? 'halo@mdigi.my.id'), 0, 150),
+                    normalizePhone((string) ($pc['owner_wa'] ?? '6285946000019')),
+                    mb_substr((string) ($pc['owner_bank'] ?? ''), 0, 255),
+                    (string) ($pc['owner_qris_static'] ?? ''),
+                    max(0, (int) ($pc['price_monthly'] ?? 29000)),
+                    max(0, (int) ($pc['price_buyout'] ?? 199000)),
+                    max(1, min(12, (int) ($pc['yearly_months'] ?? 10))),
+                    max(1, min(30, (int) ($pc['warning_days'] ?? 5))),
+                    !empty($pc['demo_public_enabled']) ? 1 : 0,
+                ]);
+            }
+
+            // Sinkronisasi mirror tabel tenants & tenant_state_blobs
+            if (isset($sanitized['tenants']) && is_array($sanitized['tenants'])) {
+                $upsertTenant = $pdo->prepare("
+                    INSERT INTO `tenants` (`id`, `name`, `subdomain`, `app_type`, `plan`, `price_monthly`, `expired_date`, `suspended`, `admin_wa`)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                      `name` = VALUES(`name`),
+                      `subdomain` = VALUES(`subdomain`),
+                      `plan` = VALUES(`plan`),
+                      `price_monthly` = VALUES(`price_monthly`),
+                      `expired_date` = VALUES(`expired_date`),
+                      `suspended` = VALUES(`suspended`),
+                      `admin_wa` = VALUES(`admin_wa`)
+                ");
+                $upsertBlob = $pdo->prepare("
+                    INSERT INTO `tenant_state_blobs` (`tenant_id`, `payload_json`, `version`)
+                    VALUES (?, ?, 1)
+                    ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
+                ");
+                foreach ($sanitized['tenants'] as $t) {
+                    if (!is_array($t) || empty($t['id']) || empty($t['subdomain'])) {
+                        continue;
+                    }
+                    $appType = in_array((string) ($t['app_type'] ?? ''), ALLOWED_APPS, true) ? (string) $t['app_type'] : 'toko';
+                    $expDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($t['expired_date'] ?? '')) ? (string) $t['expired_date'] : date('Y-m-d', strtotime('+30 days'));
+                    $upsertTenant->execute([
+                        mb_substr((string) $t['id'], 0, 64),
+                        mb_substr((string) ($t['name'] ?? 'Tenant'), 0, 180),
+                        mb_substr(strtolower((string) $t['subdomain']), 0, 60),
+                        $appType,
+                        mb_substr((string) ($t['plan'] ?? 'Langganan Penuh'), 0, 80),
+                        max(0, (int) ($t['price_monthly'] ?? 29000)),
+                        $expDate,
+                        !empty($t['suspended']) ? 1 : 0,
+                        normalizePhone((string) ($t['admin_wa'] ?? '')),
+                    ]);
+                    if (isset($t['data']) && is_array($t['data'])) {
+                        $tJson = json_encode($t['data'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        if ($tJson !== false) {
+                            $upsertBlob->execute([mb_substr((string) $t['id'], 0, 64), $tJson]);
+                        }
+                    }
+                }
+            }
+
+            $pdo->commit();
+            sendJson(200, ['ok' => true]);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            sendJson(500, ['ok' => false, 'error' => 'Gagal menyimpan sinkronisasi platform ke MySQL.']);
+        }
+
+    // ------------------------------------------------------------------------
+    // 7. KELOLA STATUS PESANAN & REQUEST CUSTOM (/admin)
+    // ------------------------------------------------------------------------
+    case 'admin_order_status':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        requirePlatformSession($pdo);
+        $body = readJsonBody();
+        $kind = ($body['kind'] ?? 'order') === 'custom_request' ? 'custom_request' : 'order';
+        $id = trim((string) ($body['id'] ?? ''));
+        $status = trim((string) ($body['status'] ?? ''));
+        if ($id === '') {
+            sendJson(400, ['ok' => false, 'error' => 'ID tidak valid.']);
+        }
+
+        if ($kind === 'custom_request') {
+            if (!in_array($status, ['baru', 'dihubungi', 'diproses', 'selesai'], true)) {
+                sendJson(400, ['ok' => false, 'error' => 'Status request tidak valid.']);
+            }
+            $pdo->prepare('UPDATE `platform_custom_app_requests` SET `status` = ? WHERE `id` = ?')->execute([$status, $id]);
+        } else {
+            if (!in_array($status, ['baru', 'menunggu_bayar', 'lunas', 'aktif', 'batal'], true)) {
+                sendJson(400, ['ok' => false, 'error' => 'Status pesanan tidak valid.']);
+            }
+            $pdo->prepare('UPDATE `platform_orders` SET `status` = ? WHERE `id` = ?')->execute([$status, $id]);
+        }
+        sendJson(200, ['ok' => true]);
+
+    // ------------------------------------------------------------------------
+    // 8. AKTIVASI & LOGIN TENANT (LINTAS PERANGKAT KASIR / STAF / OWNER)
+    // ------------------------------------------------------------------------
+    case 'tenant_claim':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        if (!checkRateLimit($pdo, 'tclaim:' . getClientIp(), 10, 900)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak percobaan. Coba lagi nanti.']);
+        }
+        $body = readJsonBody();
+        $tenantId = mb_substr(trim((string) ($body['tenant_id'] ?? '')), 0, 64);
+        $username = normalizeUsername((string) ($body['username'] ?? ''));
+        $name = mb_substr(trim((string) ($body['name'] ?? 'Admin Usaha')), 0, 120);
+        $role = mb_substr(trim((string) ($body['role'] ?? 'admin')), 0, 40);
+        $password = (string) ($body['password'] ?? '');
+        $subdomain = mb_substr(strtolower(trim((string) ($body['subdomain'] ?? $tenantId))), 0, 60);
+        $tenantName = mb_substr(trim((string) ($body['tenant_name'] ?? $name)), 0, 180);
+        $appType = in_array((string) ($body['app_type'] ?? ''), ALLOWED_APPS, true) ? (string) $body['app_type'] : 'toko';
+
+        if ($tenantId === '' || strlen($username) < 3 || strlen(trim($password)) < 6 || strlen($password) > 128) {
+            sendJson(400, ['ok' => false, 'error' => 'Data aktivasi akun usaha tidak valid.']);
+        }
+
+        $pdo->beginTransaction();
+        try {
+            // Pastikan tenant_id benar-benar terdaftar di tabel tenants (mencegah pembuatan tenant liar)
+            $stmtTenant = $pdo->prepare('SELECT `id` FROM `tenants` WHERE `id` = ? LIMIT 1 FOR UPDATE');
+            $stmtTenant->execute([$tenantId]);
+            if (!$stmtTenant->fetch()) {
+                $pdo->rollBack();
+                sendJson(404, ['ok' => false, 'error' => 'Akun usaha tidak ditemukan. Hubungi Admin platform untuk aktivasi.']);
+            }
+
+            $stmtCnt = $pdo->prepare('SELECT COUNT(*) FROM `tenant_users` WHERE `tenant_id` = ? FOR UPDATE');
+            $stmtCnt->execute([$tenantId]);
+            if ((int) $stmtCnt->fetchColumn() > 0) {
+                $pdo->rollBack();
+                sendJson(409, ['ok' => false, 'error' => 'Akun admin usaha ini sudah aktif. Silakan login.']);
+            }
+
+            $userId = 'tu-' . bin2hex(random_bytes(8));
+            $pw = hashNewPassword($password);
+            $pdo->prepare("
+                INSERT INTO `tenant_users` (`id`, `tenant_id`, `name`, `username`, `password_hash`, `password_salt`, `role`, `is_active`, `last_login_at`)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW())
+            ")->execute([$userId, $tenantId, $name, $username, $pw['hash'], $pw['salt'], $role]);
+
+            $pdo->prepare('UPDATE `tenants` SET `auth_initialized` = 1 WHERE `id` = ?')->execute([$tenantId]);
+
+            $token = bin2hex(random_bytes(32));
+            $sessId = 'ts-' . bin2hex(random_bytes(12));
+            $pdo->prepare("
+                INSERT INTO `tenant_sessions` (`id`, `tenant_id`, `user_id`, `token_hash`, `ip_address`, `user_agent`, `expires_at`)
+                VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))
+            ")->execute([
+                $sessId, $tenantId, $userId, hash('sha256', $token),
+                getClientIp(), substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
+                SESSION_TTL_HOURS,
+            ]);
+            $pdo->commit();
+
+            sendJson(201, [
+                'ok' => true,
+                'token' => $token,
+                'user' => [
+                    'id' => $userId,
+                    'username' => $username,
+                    'name' => $name,
+                    'role' => $role,
+                ],
+            ]);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            sendJson(500, ['ok' => false, 'error' => 'Gagal mengaktifkan akun usaha.']);
+        }
+
+    case 'tenant_login':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $body = readJsonBody();
+        $tenantId = mb_substr(trim((string) ($body['tenant_id'] ?? '')), 0, 64);
+        $username = normalizeUsername((string) ($body['username'] ?? ''));
+        $password = (string) ($body['password'] ?? '');
+        $rateKey = 'tlogin:' . getClientIp() . ':' . substr(hash('sha256', $tenantId . ':' . $username), 0, 16);
+
+        if (!checkRateLimit($pdo, $rateKey, 8, 600)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak percobaan login gagal. Coba lagi 10 menit lagi.']);
+        }
+        if ($tenantId === '' || $username === '' || $password === '' || strlen($password) > 128) {
+            sendJson(401, ['ok' => false, 'error' => 'Username atau kata sandi tidak sesuai.']);
+        }
+
+        $stmt = $pdo->prepare('SELECT `id`, `name`, `username`, `password_hash`, `password_salt`, `role`, `is_active` FROM `tenant_users` WHERE `tenant_id` = ? AND `username` = ? LIMIT 1');
+        $stmt->execute([$tenantId, $username]);
+        $user = $stmt->fetch();
+        if (!$user || (int) $user['is_active'] !== 1 || !verifyStoredPassword($password, (string) $user['password_hash'], (string) $user['password_salt'])) {
+            sendJson(401, ['ok' => false, 'error' => 'Username atau kata sandi tidak sesuai.']);
+        }
+
+        clearRateLimit($pdo, $rateKey);
+        $pdo->prepare('UPDATE `tenant_users` SET `last_login_at` = NOW() WHERE `id` = ?')->execute([$user['id']]);
+        $pdo->exec('DELETE FROM `tenant_sessions` WHERE `expires_at` < NOW()');
+
+        $token = bin2hex(random_bytes(32));
+        $sessId = 'ts-' . bin2hex(random_bytes(12));
+        $pdo->prepare("
+            INSERT INTO `tenant_sessions` (`id`, `tenant_id`, `user_id`, `token_hash`, `ip_address`, `user_agent`, `expires_at`)
+            VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))
+        ")->execute([
+            $sessId, $tenantId, $user['id'], hash('sha256', $token),
+            getClientIp(), substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
+            SESSION_TTL_HOURS,
+        ]);
+
+        $blobStmt = $pdo->prepare('SELECT `payload_json`, `version` FROM `tenant_state_blobs` WHERE `tenant_id` = ? LIMIT 1');
+        $blobStmt->execute([$tenantId]);
+        $blobRow = $blobStmt->fetch();
+        $tenantData = null;
+        if ($blobRow && !empty($blobRow['payload_json'])) {
+            $decoded = json_decode((string) $blobRow['payload_json'], true);
+            if (is_array($decoded)) {
+                $tenantData = $decoded;
+            }
+        }
+
+        sendJson(200, [
+            'ok' => true,
+            'token' => $token,
+            'user' => [
+                'id' => $user['id'],
+                'username' => $user['username'],
+                'name' => $user['name'],
+                'role' => $user['role'],
+            ],
+            'tenant_data' => $tenantData,
+            'version' => $blobRow ? (int) $blobRow['version'] : 0,
+        ]);
+
+    case 'tenant_logout':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $token = getBearerToken();
+        if ($token !== '') {
+            $pdo->prepare('DELETE FROM `tenant_sessions` WHERE `token_hash` = ?')->execute([hash('sha256', $token)]);
+        }
+        sendJson(200, ['ok' => true]);
+
+    // ------------------------------------------------------------------------
+    // 9. SINKRONISASI TRANSAKSI & DATA OPERASIONAL TENANT (28 APLIKASI)
+    // ------------------------------------------------------------------------
+    case 'tenant_data':
+        if ($method !== 'GET') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $tenantId = mb_substr(trim((string) ($_GET['tenant_id'] ?? '')), 0, 64);
+        if ($tenantId === '') {
+            sendJson(400, ['ok' => false, 'error' => 'tenant_id wajib diisi.']);
+        }
+        requireTenantOrPlatformSession($pdo, $tenantId);
+        $stmt = $pdo->prepare('SELECT `payload_json`, `version`, `updated_at` FROM `tenant_state_blobs` WHERE `tenant_id` = ? LIMIT 1');
+        $stmt->execute([$tenantId]);
+        $row = $stmt->fetch();
+        $data = ($row && !empty($row['payload_json'])) ? json_decode((string) $row['payload_json'], true) : null;
+        sendJson(200, [
+            'ok' => true,
+            'tenant_data' => is_array($data) ? $data : null,
+            'version' => $row ? (int) $row['version'] : 0,
+        ]);
+
+    case 'tenant_sync':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $body = readJsonBody();
+        $tenantId = mb_substr(trim((string) ($body['tenant_id'] ?? '')), 0, 64);
+        $tenantData = $body['tenant_data'] ?? null;
+        if ($tenantId === '' || !is_array($tenantData)) {
+            sendJson(400, ['ok' => false, 'error' => 'Data tenant tidak valid.']);
+        }
+        requireTenantOrPlatformSession($pdo, $tenantId);
+        $json = json_encode($tenantData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false) {
+            sendJson(400, ['ok' => false, 'error' => 'Gagal menyandikan data tenant.']);
+        }
+        $stmt = $pdo->prepare("
+            INSERT INTO `tenant_state_blobs` (`tenant_id`, `payload_json`, `version`)
+            VALUES (?, ?, 1)
+            ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
+        ");
+        $stmt->execute([$tenantId, $json]);
+        sendJson(200, ['ok' => true]);
+
+    default:
+        sendJson(404, ['ok' => false, 'error' => 'Endpoint tidak ditemukan.']);
+}

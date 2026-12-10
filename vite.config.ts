@@ -6,9 +6,10 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-const CORE_SCRIPT_ORDER = ['config.js', 'app-notifications.js', 'app-powertools.js', 'main.js'];
+const CORE_SCRIPT_ORDER = ['config.js', 'cloud-sync.js', 'app-notifications.js', 'app-powertools.js', 'main.js'];
 const FULL_SCRIPT_ORDER = [
   'config.js',
+  'cloud-sync.js',
   'app-enterprise.js',
   'app-notifications.js',
   'app-powertools.js',
@@ -255,7 +256,7 @@ export default defineConfig(() => {
           skipWaiting: true,
           navigateFallback: '/index.html',
           // Never serve index.html for API calls or requests targeting static files with extensions (.js, .css, .json, etc.)
-          navigateFallbackDenylist: [/^\/api\//, /\/[^/?]+\.[^/?]+$/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/api\.php/i, /\/[^/?]+\.[^/?]+$/],
           runtimeCaching: [
             // 1. Data Laporan Keuangan (GET): NetworkFirst agar selalu segar saat online,
             //    otomatis fallback ke cache lokal saat offline + broadcast update ke tab aktif.

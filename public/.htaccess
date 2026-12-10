@@ -12,8 +12,12 @@ DirectoryIndex index.html
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Teruskan header Authorization ke api.php (wajib di Apache/LiteSpeed cPanel)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
   # Lindungi file konfigurasi database, lock & skema SQL dari akses publik
-  RewriteRule ^(\.env|config-db\.php|\.installed\.lock|.*\.sql)$ - [F,L,NC]
+  RewriteRule ^(\.env|config-db(\.example)?\.php|\.installed\.lock|.*\.sql)$ - [F,L,NC]
 
   # Layani file & direktori nyata secara langsung
   RewriteCond %{REQUEST_FILENAME} -f [OR]

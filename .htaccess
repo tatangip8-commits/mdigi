@@ -16,8 +16,12 @@ DirectoryIndex index.html
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Teruskan header Authorization ke api.php (wajib di Apache/LiteSpeed cPanel)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
   # Lindungi file konfigurasi, database SQL & source dev jika folder root ikut ter-upload
-  RewriteRule ^(\.env|config-db\.php|\.installed\.lock|package\.json|package-lock\.json|tsconfig\.json|vite\.config\.ts|metadata\.json|README\.md|.*\.sql)$ - [F,L,NC]
+  RewriteRule ^(\.env|config-db(\.example)?\.php|\.installed\.lock|package\.json|package-lock\.json|tsconfig\.json|vite\.config\.ts|metadata\.json|README\.md|.*\.sql)$ - [F,L,NC]
   RewriteRule ^(node_modules|\.git|\.aistudio|database)(/|$) - [F,L,NC]
   RewriteRule ^src/.*\.(ts|tsx|css)$ - [F,L,NC]
 
@@ -25,7 +29,7 @@ DirectoryIndex index.html
   # layani file script utama dari folder /public/ secara transparan
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
-  RewriteRule ^(config\.js|app-[a-z0-9-]+\.js|main\.js|google[a-z0-9]+\.html|sitemap\.xml|robots\.txt)$ public/$1 [L]
+  RewriteRule ^(config\.js|cloud-sync\.js|app-[a-z0-9-]+\.js|main\.js|api\.php|google[a-z0-9]+\.html|sitemap\.xml|robots\.txt)$ public/$1 [L]
 
   # Layani file & direktori nyata secara langsung
   RewriteCond %{REQUEST_FILENAME} -f [OR]

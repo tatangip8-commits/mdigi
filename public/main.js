@@ -2893,7 +2893,7 @@
 
     const qrisBtn = document.getElementById('order-pay-qris-btn');
     if (qrisBtn && form) {
-      qrisBtn.addEventListener('click', () => {
+      qrisBtn.addEventListener('click', async () => {
         const agreeBox = document.getElementById('order-agree-terms');
         if (agreeBox && !agreeBox.checked) {
           UI.toast('Harap centang persetujuan Syarat & Ketentuan terlebih dahulu.', 'warning');
@@ -2905,23 +2905,42 @@
         const wa = String(fd.get('customer_wa') || '').trim();
         const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const note = String(fd.get('note') || '').trim();
+        let orderCode = '';
+        if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function' && biz && wa) {
+          const saved = await window.CloudSync.submitOrder({
+            order_type: 'subscription',
+            app_type: appType,
+            plan_period: isAnnual ? 'annual' : 'monthly',
+            license_qty: 1,
+            amount: totalAmount,
+            business_name: biz,
+            customer_name: biz,
+            customer_wa: wa,
+            ref_code: refCode,
+            note,
+            payment_method: 'qris',
+          });
+          if (saved && saved.order_code) orderCode = saved.order_code;
+        }
+        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, refCode, note);
         UI.closeModal();
+        if (orderCode) UI.toast(`Pesanan ${orderCode} tercatat. Silakan selesaikan pembayaran QRIS.`, 'success');
         UI.openQrisModal({
           title: `QRIS Langganan — ${appLabel}`,
-          subtitle: `${periodLabel}${biz ? ' · ' + biz : ''}`,
+          subtitle: `${orderCode ? orderCode + ' · ' : ''}${periodLabel}${biz ? ' · ' + biz : ''}`,
           merchantName: platform.owner_name || BUKAS_CONFIG.ownerName,
           staticQris: platform.owner_qris_static,
           amount: totalAmount,
           taxBreakdown: null,
           waPhone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           waName: platform.owner_name || BUKAS_CONFIG.ownerName,
-          waMessage: buildOrderWaMessage(biz, wa, refCode, note),
+          waMessage: waMsg,
         });
       });
     }
 
     if (form) {
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const agreeBox = document.getElementById('order-agree-terms');
         if (agreeBox && !agreeBox.checked) {
@@ -2933,13 +2952,31 @@
         const wa = String(fd.get('customer_wa') || '').trim();
         const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const note = String(fd.get('note') || '').trim();
-
+        let orderCode = '';
+        if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function' && biz && wa) {
+          const saved = await window.CloudSync.submitOrder({
+            order_type: 'subscription',
+            app_type: appType,
+            plan_period: isAnnual ? 'annual' : 'monthly',
+            license_qty: 1,
+            amount: totalAmount,
+            business_name: biz,
+            customer_name: biz,
+            customer_wa: wa,
+            ref_code: refCode,
+            note,
+            payment_method: 'wa_manual',
+          });
+          if (saved && saved.order_code) orderCode = saved.order_code;
+        }
+        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, refCode, note);
         UI.closeModal();
+        if (orderCode) UI.toast(`Pesanan ${orderCode} berhasil dicatat.`, 'success');
         UI.openWaModal({
           phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
           title: 'Konfirmasi Langganan ' + (platform.brand_name || 'mdigi.my.id'),
-          message: buildOrderWaMessage(biz, wa, refCode, note),
+          message: waMsg,
         });
       });
     }
@@ -3072,7 +3109,7 @@
         });
       });
 
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const agreeBox = document.getElementById('buyout-agree-terms');
         if (agreeBox && !agreeBox.checked) {
@@ -3088,8 +3125,27 @@
         const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const total = unitPrice * qty;
 
+        let orderCode = '';
+        if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function' && brandName && buyerWa) {
+          const saved = await window.CloudSync.submitOrder({
+            order_type: 'buyout',
+            app_type: appType,
+            plan_period: 'lifetime',
+            license_qty: qty,
+            amount: total,
+            business_name: brandName,
+            target_domain: targetDomain,
+            customer_name: buyerName || brandName,
+            customer_wa: buyerWa,
+            ref_code: refCode,
+            payment_method: 'wa_manual',
+          });
+          if (saved && saved.order_code) orderCode = saved.order_code;
+        }
+
         const msg = [
           'Halo Admin *mdigi.my.id*, saya ingin memesan *Paket Beli Aplikasi / White-Label (Tanpa Langganan)*:',
+          orderCode ? `• Kode Pesanan: *${orderCode}*` : '',
           '',
           `• Aplikasi: *${meta.label}*`,
           `• Tipe Paket: *Standalone White-Label (Beli Aplikasi / Lifetime)*`,
@@ -3107,6 +3163,7 @@
           .join('\n');
 
         UI.closeModal();
+        if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} berhasil dicatat.`, 'success');
         UI.openWaModal({
           phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
@@ -4496,7 +4553,7 @@
 
     const customReqForm = document.getElementById('landing-custom-request-form');
     if (customReqForm) {
-      customReqForm.addEventListener('submit', (e) => {
+      customReqForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(customReqForm);
         const requesterName = String(fd.get('requester_name') || '').trim();
@@ -4506,6 +4563,17 @@
         if (!requesterName || !appIdea || !features) {
           UI.toast('Harap lengkapi nama, jenis aplikasi, dan kebutuhan fitur terlebih dahulu.', 'warning');
           return;
+        }
+        if (window.CloudSync && typeof window.CloudSync.submitCustomRequest === 'function') {
+          const saved = await window.CloudSync.submitCustomRequest({
+            requester_name: requesterName,
+            app_idea: appIdea,
+            plan_pref: planPref,
+            features,
+          });
+          if (saved && saved.ok) {
+            UI.toast('Request aplikasi custom Anda sudah tersimpan ke Admin.', 'success');
+          }
         }
         UI.openWaModal({
           phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
@@ -6152,6 +6220,90 @@
             </button>
           </div>
         </section>
+
+        <!-- 1B. PESANAN PENGUNJUNG & REQUEST APLIKASI CUSTOM (TERHUBUNG MYSQL) -->
+        ${(() => {
+          const inbox = window.CloudSync && typeof window.CloudSync.getInboxCache === 'function'
+            ? window.CloudSync.getInboxCache()
+            : { orders: [], custom_requests: [] };
+          const incomingOrders = Array.isArray(inbox.orders) ? inbox.orders : [];
+          const incomingCustom = Array.isArray(inbox.custom_requests) ? inbox.custom_requests : [];
+          const newOrderCount = incomingOrders.filter((o) => o.status === 'baru' || o.status === 'menunggu_bayar').length;
+          return `
+            <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-display font-bold text-sm text-slate-900">Pesanan Pengunjung &amp; Request Aplikasi Custom</h2>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${incomingOrders.length} pesanan masuk (${newOrderCount} perlu diproses) · ${incomingCustom.length} request custom</p>
+                </div>
+                <button type="button" id="sa-refresh-inbox-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  Muat Ulang
+                </button>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
+                <div class="p-4 sm:p-5 space-y-2.5">
+                  <div class="text-xs font-bold text-slate-700">Pesanan Langganan &amp; Beli Putus</div>
+                  ${
+                    incomingOrders.length === 0
+                      ? '<div class="text-xs text-slate-400 py-4">Belum ada pesanan pengunjung yang tercatat.</div>'
+                      : incomingOrders
+                          .slice(0, 8)
+                          .map((ord) => {
+                            const appName = (BUKAS_CONFIG.appMeta[ord.app_type] && BUKAS_CONFIG.appMeta[ord.app_type].short) || ord.app_type || '-';
+                            const typeLabel = ord.order_type === 'buyout' ? 'Beli Putus' : ord.plan_period === 'annual' ? 'Tahunan' : 'Bulanan';
+                            return `
+                              <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                  <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-mono text-[11px] font-bold text-orange-600">${escapeHtml(ord.order_code || ord.id)}</span>
+                                    <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(ord.business_name || '-')}</span>
+                                  </div>
+                                  <div class="text-[11px] text-slate-500 mt-0.5">
+                                    ${escapeHtml(appName)} · ${escapeHtml(typeLabel)} · <span class="font-mono font-semibold text-slate-800">${formatRp(Number(ord.amount) || 0)}</span> · WA ${escapeHtml(ord.customer_wa || '-')}
+                                  </div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                  <select data-sa-order-status="${escapeHtml(ord.id)}" data-sa-order-kind="order" class="text-[11px] font-semibold rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-700">
+                                    ${['baru', 'menunggu_bayar', 'lunas', 'aktif', 'batal']
+                                      .map((st) => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st.replace('_', ' ')}</option>`)
+                                      .join('')}
+                                  </select>
+                                </div>
+                              </div>
+                            `;
+                          })
+                          .join('')
+                  }
+                </div>
+                <div class="p-4 sm:p-5 space-y-2.5">
+                  <div class="text-xs font-bold text-slate-700">Request Aplikasi Custom</div>
+                  ${
+                    incomingCustom.length === 0
+                      ? '<div class="text-xs text-slate-400 py-4">Belum ada request aplikasi custom dari landing page.</div>'
+                      : incomingCustom
+                          .slice(0, 8)
+                          .map((req) => `
+                            <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50/50 flex flex-wrap items-start justify-between gap-2">
+                              <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900">${escapeHtml(req.app_idea || '-')}</div>
+                                <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(req.requester_name || '-')} · ${escapeHtml(req.plan_pref || '')}</div>
+                                <div class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(req.features || '')}</div>
+                              </div>
+                              <select data-sa-order-status="${escapeHtml(req.id)}" data-sa-order-kind="custom_request" class="text-[11px] font-semibold rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-700 shrink-0">
+                                ${['baru', 'dihubungi', 'diproses', 'selesai']
+                                  .map((st) => `<option value="${st}" ${req.status === st ? 'selected' : ''}>${st}</option>`)
+                                  .join('')}
+                              </select>
+                            </div>
+                          `)
+                          .join('')
+                  }
+                </div>
+              </div>
+            </section>
+          `;
+        })()}
 
         <!-- 2. MENU CEPAT OWNER -->
         <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -7927,6 +8079,32 @@
           });
         }
       }
+      const refreshInboxBtn = document.getElementById('sa-refresh-inbox-btn');
+      if (refreshInboxBtn) {
+        refreshInboxBtn.addEventListener('click', async () => {
+          if (window.CloudSync && typeof window.CloudSync.fetchAdminInbox === 'function') {
+            await window.CloudSync.fetchAdminInbox();
+          }
+          UI.toast('Daftar pesanan & request diperbarui.', 'info');
+          renderSuperAdmin(root);
+        });
+      }
+      root.querySelectorAll('[data-sa-order-status]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const id = sel.getAttribute('data-sa-order-status');
+          const kind = sel.getAttribute('data-sa-order-kind') || 'order';
+          const status = sel.value;
+          if (window.CloudSync && typeof window.CloudSync.updateOrderStatus === 'function') {
+            const r = await window.CloudSync.updateOrderStatus(kind, id, status);
+            if (r && r.ok) {
+              UI.toast('Status berhasil diperbarui.', 'success');
+              renderSuperAdmin(root);
+            } else {
+              UI.toast((r && r.error) || 'Gagal memperbarui status.', 'error');
+            }
+          }
+        });
+      });
     }
 
     if (tab === 'visitors') {
@@ -7980,6 +8158,9 @@
     root.querySelectorAll('[data-sa-logout]').forEach((btn) => {
       btn.addEventListener('click', () => {
         SESSION.platformUser = null;
+        if (window.CloudSync && typeof window.CloudSync.logoutPlatform === 'function') {
+          window.CloudSync.logoutPlatform();
+        }
         STATE.mode = 'platform-login';
         STATE.superAdminMobileNavOpen = false;
         syncUrlForState(false);
@@ -9832,6 +10013,9 @@
     if (tenantLogoutBtn) {
       tenantLogoutBtn.addEventListener('click', () => {
         delete SESSION.tenantUsers[tenant.id];
+        if (window.CloudSync && typeof window.CloudSync.logoutTenant === 'function') {
+          window.CloudSync.logoutTenant(tenant.id);
+        }
         UI.toast(`Anda keluar dari ${tenant.subdomain}.mdigi.my.id.`, 'info');
         openTenantLogin(tenant.subdomain);
       });
@@ -10424,6 +10608,9 @@
         }
 
         SESSION.tenantUsers[tenant.id] = res.user;
+        if (window.CloudSync && typeof window.CloudSync.setActiveTenant === 'function') {
+          window.CloudSync.setActiveTenant(tenant.id);
+        }
         STATE.tenantId = tenant.id;
         STATE.role = res.user.role || getDefaultRoleForApp(tenant.app_type);
         STATE.activeTab = 'dashboard';
@@ -11491,6 +11678,15 @@
       } catch (e) {}
       resolveRouteFromLocation();
       renderAll();
+      // Hydrate dari MySQL cPanel secara non-blocking agar halaman pertama tetap instan
+      if (window.CloudSync && typeof window.CloudSync.bootstrap === 'function') {
+        window.CloudSync.bootstrap().then((info) => {
+          if (info && info.mode === 'mysql') {
+            resolveRouteFromLocation();
+            renderAll();
+          }
+        });
+      }
       // Gently pre-warm shared analytics suite during browser idle time without blocking first paint
       if (STATE.mode === 'landing' && !window.EnterpriseSuite) {
         const prewarm = () => {

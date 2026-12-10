@@ -231,6 +231,52 @@ CREATE TABLE IF NOT EXISTS `platform_custom_app_requests` (
   KEY `idx_custom_req_status` (`status`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `platform_orders` (
+  `id` VARCHAR(64) NOT NULL,
+  `order_code` VARCHAR(40) NOT NULL,
+  `order_type` ENUM('subscription', 'buyout') NOT NULL DEFAULT 'subscription',
+  `app_type` VARCHAR(40) NOT NULL,
+  `plan_period` VARCHAR(40) NOT NULL DEFAULT 'monthly',
+  `license_qty` INT UNSIGNED NOT NULL DEFAULT 1,
+  `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `business_name` VARCHAR(180) NOT NULL,
+  `target_domain` VARCHAR(180) NULL,
+  `customer_name` VARCHAR(160) NULL,
+  `customer_wa` VARCHAR(30) NOT NULL,
+  `ref_code` VARCHAR(40) NULL,
+  `note` TEXT NULL,
+  `payment_method` VARCHAR(40) NOT NULL DEFAULT 'wa_manual',
+  `status` ENUM('baru', 'menunggu_bayar', 'lunas', 'aktif', 'batal') NOT NULL DEFAULT 'baru',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_platform_order_code` (`order_code`),
+  KEY `idx_platform_orders_status` (`status`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `platform_state_blobs` (
+  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `payload_json` LONGTEXT NOT NULL,
+  `version` BIGINT UNSIGNED NOT NULL DEFAULT 1,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tenant_state_blobs` (
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `payload_json` LONGTEXT NOT NULL,
+  `version` BIGINT UNSIGNED NOT NULL DEFAULT 1,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`tenant_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `api_rate_limits` (
+  `rate_key` VARCHAR(128) NOT NULL,
+  `attempts` INT UNSIGNED NOT NULL DEFAULT 0,
+  `window_start` DATETIME NOT NULL,
+  PRIMARY KEY (`rate_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 5. Sinkronisasi Versi, Warna Tema, Nomor WA Admin & Data Rilis v2.8.0
 SET @sql := IF(
   (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings') = 1,
