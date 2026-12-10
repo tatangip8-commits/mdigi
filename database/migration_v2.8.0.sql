@@ -7,51 +7,54 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 1. Tambah kolom baru pada platform_settings secara idempoten (aman dijalankan berulang)
+-- 1. Tambah kolom baru pada platform_settings secara idempoten (hanya jika tabel sudah ada)
 SET @db := DATABASE();
 
 SET @sql := IF(
-  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings' AND COLUMN_NAME = 'theme_color') = 0,
+  (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings') = 1
+  AND (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings' AND COLUMN_NAME = 'theme_color') = 0,
   'ALTER TABLE `platform_settings` ADD COLUMN `theme_color` VARCHAR(20) NOT NULL DEFAULT ''#ea580c'' AFTER `owner_qris_static`',
   'SELECT 1'
 );
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @sql := IF(
-  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings' AND COLUMN_NAME = 'app_version') = 0,
+  (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings') = 1
+  AND (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings' AND COLUMN_NAME = 'app_version') = 0,
   'ALTER TABLE `platform_settings` ADD COLUMN `app_version` VARCHAR(32) NOT NULL DEFAULT ''v2.8.0'' AFTER `theme_color`',
   'SELECT 1'
 );
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @sql := IF(
-  (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings' AND COLUMN_NAME = 'release_notes_json') = 0,
+  (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings') = 1
+  AND (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings' AND COLUMN_NAME = 'release_notes_json') = 0,
   'ALTER TABLE `platform_settings` ADD COLUMN `release_notes_json` JSON NULL AFTER `faqs_json`',
   'SELECT 1'
 );
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- 2. Pastikan seluruh 28 modul tersedia pada ENUM app_type
-ALTER TABLE `tenants` MODIFY COLUMN `app_type` ENUM(
-  'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
-  'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-  'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost',
-  'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'
-) NOT NULL;
+-- 2. Pastikan seluruh 28 modul tersedia pada ENUM app_type (hanya jika tabel sudah ada)
+SET @sql := IF(
+  (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'tenants') = 1,
+  'ALTER TABLE `tenants` MODIFY COLUMN `app_type` ENUM(''sekolah'',''percetakan'',''toko'',''laundry'',''apotek'',''klinik'',''bengkel'',''bimbel'',''pesantren'',''paud'',''cucimobil'',''barbershop'',''servishp'',''rental'',''tokoonline'',''undangan'',''hris'',''eoffice'',''caferesto'',''kost'',''rtrwnet'',''olahraga'',''koperasi'',''gym'',''warga'',''petshop'',''umroh'',''gereja'') NOT NULL',
+  'SELECT 1'
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-ALTER TABLE `affiliate_commissions` MODIFY COLUMN `app_type` ENUM(
-  'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
-  'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-  'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost',
-  'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'
-) NOT NULL;
+SET @sql := IF(
+  (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'affiliate_commissions') = 1,
+  'ALTER TABLE `affiliate_commissions` MODIFY COLUMN `app_type` ENUM(''sekolah'',''percetakan'',''toko'',''laundry'',''apotek'',''klinik'',''bengkel'',''bimbel'',''pesantren'',''paud'',''cucimobil'',''barbershop'',''servishp'',''rental'',''tokoonline'',''undangan'',''hris'',''eoffice'',''caferesto'',''kost'',''rtrwnet'',''olahraga'',''koperasi'',''gym'',''warga'',''petshop'',''umroh'',''gereja'') NOT NULL',
+  'SELECT 1'
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-ALTER TABLE `standalone_licenses` MODIFY COLUMN `app_type` ENUM(
-  'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
-  'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-  'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost',
-  'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'
-) NOT NULL;
+SET @sql := IF(
+  (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'standalone_licenses') = 1,
+  'ALTER TABLE `standalone_licenses` MODIFY COLUMN `app_type` ENUM(''sekolah'',''percetakan'',''toko'',''laundry'',''apotek'',''klinik'',''bengkel'',''bimbel'',''pesantren'',''paud'',''cucimobil'',''barbershop'',''servishp'',''rental'',''tokoonline'',''undangan'',''hris'',''eoffice'',''caferesto'',''kost'',''rtrwnet'',''olahraga'',''koperasi'',''gym'',''warga'',''petshop'',''umroh'',''gereja'') NOT NULL',
+  'SELECT 1'
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- 3. Tabel 7 Fitur Pro Lintas 28 Aplikasi
 CREATE TABLE IF NOT EXISTS `tenant_cashier_shifts` (
@@ -229,12 +232,12 @@ CREATE TABLE IF NOT EXISTS `platform_custom_app_requests` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Sinkronisasi Versi, Warna Tema, Nomor WA Admin & Data Rilis v2.8.0
-UPDATE `platform_settings`
-SET
-  `owner_wa` = '6285946000019',
-  `theme_color` = '#ea580c',
-  `app_version` = 'v2.8.0'
-WHERE `id` = 1;
+SET @sql := IF(
+  (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'platform_settings') = 1,
+  'UPDATE `platform_settings` SET `owner_wa` = ''6285946000019'', `theme_color` = ''#ea580c'', `app_version` = ''v2.8.0'' WHERE `id` = 1',
+  'SELECT 1'
+);
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 INSERT INTO `platform_releases` (
   `id`, `version`, `release_date`, `title`, `summary`, `new_features_json`, `bug_fixes_json`, `is_published`
