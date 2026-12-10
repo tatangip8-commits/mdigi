@@ -130,11 +130,58 @@ function loadDbConfig(): ?array
     return null;
 }
 
+function mapSafeDbError(Throwable $e): array
+{
+    $msg = $e->getMessage();
+    if (strpos($msg, '[1045]') !== false || strpos($msg, 'Access denied for user') !== false) {
+        return [
+            'code' => 'access_denied',
+            'error' => 'Username atau password MySQL di config-db.php ditolak (Error 1045). Cek kembali user, password (gunakan tanda petik tunggal), dan pastikan user sudah ditambahkan ke database.',
+        ];
+    }
+    if (strpos($msg, '[1044]') !== false) {
+        return [
+            'code' => 'db_access_denied',
+            'error' => 'User MySQL belum memiliki izin ke database ini (Error 1044). Buka cPanel -> MySQL Databases -> Add User To Database -> centang ALL PRIVILEGES.',
+        ];
+    }
+    if (strpos($msg, '[1049]') !== false || strpos($msg, 'Unknown database') !== false) {
+        return [
+            'code' => 'unknown_database',
+            'error' => 'Nama database di config-db.php tidak ditemukan (Error 1049). Pastikan nama database persis seperti di cPanel (contoh: mdigimyi_mdigi).',
+        ];
+    }
+    if (strpos($msg, '[2002]') !== false || strpos($msg, 'No such file or directory') !== false || strpos($msg, 'Connection refused') !== false) {
+        return [
+            'code' => 'connection_refused',
+            'error' => 'Server MySQL tidak merespons pada host/port yang diatur (Error 2002). Coba gunakan host 127.0.0.1 atau localhost di config-db.php.',
+        ];
+    }
+    if (strpos($msg, '[1142]') !== false) {
+        return [
+            'code' => 'permission_denied',
+            'error' => 'User MySQL tidak memiliki izin CREATE TABLE (Error 1142). Centang ALL PRIVILEGES untuk user tersebut di cPanel -> MySQL Databases.',
+        ];
+    }
+    return [
+        'code' => 'db_connection_failed',
+        'error' => 'Koneksi ke database MySQL gagal. Periksa nama DB, user, password, dan hak akses ALL PRIVILEGES di cPanel.',
+    ];
+}
+
 function getPdo(): PDO
 {
     static $pdo = null;
     if ($pdo instanceof PDO) {
         return $pdo;
+    }
+    if (!extension_loaded('pdo_mysql')) {
+        sendJson(503, [
+            'ok' => false,
+            'configured' => true,
+            'code' => 'pdo_mysql_missing',
+            'error' => 'Ekstensi PHP pdo_mysql belum aktif. Buka cPanel -> Select PHP Version lalu centang pdo_mysql.',
+        ]);
     }
     $cfg = loadDbConfig();
     if ($cfg === null) {
@@ -144,27 +191,64 @@ function getPdo(): PDO
             'error' => 'Konfigurasi database (config-db.php) belum dipasang di hosting.',
         ]);
     }
-    $host = (string) ($cfg['host'] ?? 'localhost');
+    $host = trim((string) ($cfg['host'] ?? 'localhost'));
     $port = (int) ($cfg['port'] ?? 3306);
-    $name = (string) $cfg['name'];
-    $user = (string) $cfg['user'];
+    $name = trim((string) $cfg['name']);
+    $user = trim((string) $cfg['user']);
     $pass = (string) ($cfg['pass'] ?? '');
-    $charset = (string) ($cfg['charset'] ?? 'utf8mb4');
+    $charset = trim((string) ($cfg['charset'] ?? 'utf8mb4'));
 
-    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $name, $charset);
-    try {
-        $pdo = new PDO($dsn, $user, $pass, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ]);
-        ensureAuxiliaryTables($pdo);
-        return $pdo;
-    } catch (Throwable $e) {
+    $options = [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ];
+
+    // Di cPanel, host=localhost memakai UNIX socket (tanpa port), fallback otomatis ke 127.0.0.1 TCP jika socket gagal
+    $dsnCandidates = [];
+    if ($host === '' || strtolower($host) === 'localhost') {
+        $dsnCandidates[] = sprintf('mysql:host=localhost;dbname=%s;charset=%s', $name, $charset);
+        $dsnCandidates[] = sprintf('mysql:host=127.0.0.1;port=%d;dbname=%s;charset=%s', $port > 0 ? $port : 3306, $name, $charset);
+    } else {
+        $dsnCandidates[] = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port > 0 ? $port : 3306, $name, $charset);
+    }
+
+    $lastError = null;
+    foreach ($dsnCandidates as $dsn) {
+        try {
+            $pdo = new PDO($dsn, $user, $pass, $options);
+            $lastError = null;
+            break;
+        } catch (Throwable $e) {
+            $lastError = $e;
+            // Jika gagal karena auth/DB bukan masalah socket/host, hentikan percobaan ulang
+            $m = $e->getMessage();
+            if (strpos($m, '[1045]') !== false || strpos($m, '[1044]') !== false || strpos($m, '[1049]') !== false) {
+                break;
+            }
+        }
+    }
+
+    if (!$pdo instanceof PDO) {
+        $mapped = $lastError instanceof Throwable ? mapSafeDbError($lastError) : ['code' => 'db_connection_failed', 'error' => 'Koneksi ke database MySQL gagal.'];
         sendJson(503, [
             'ok' => false,
             'configured' => true,
-            'error' => 'Koneksi ke database MySQL gagal. Periksa config-db.php di cPanel.',
+            'code' => $mapped['code'],
+            'error' => $mapped['error'],
+        ]);
+    }
+
+    try {
+        ensureAuxiliaryTables($pdo);
+        return $pdo;
+    } catch (Throwable $e) {
+        $mapped = mapSafeDbError($e);
+        sendJson(503, [
+            'ok' => false,
+            'configured' => true,
+            'code' => $mapped['code'],
+            'error' => $mapped['error'],
         ]);
     }
 }
