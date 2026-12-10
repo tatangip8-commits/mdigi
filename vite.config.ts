@@ -218,7 +218,7 @@ export default defineConfig(() => {
           short_name: 'mdigi.my.id',
           description:
             '27 aplikasi Travel Umroh & Tour Organizer, Pet Shop, Grooming & Pet Hotel, Kas RT/RW & DKM Masjid, Gym & Pilates Studio, Koperasi Simpan Pinjam (KSP), Booking Lapangan Olahraga (Padel/Badminton/Futsal), Billing WiFi RT-RW Net, Kost & Kontrakan, Cafe & Resto POS, E-Office Persuratan & Arsip, HRIS Payroll, kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
-          theme_color: '#059669',
+          theme_color: '#ea580c',
           background_color: '#f8fafc',
           display: 'standalone',
           start_url: '/',

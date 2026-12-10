@@ -2790,47 +2790,47 @@
             <div class="flex justify-between"><span class="text-slate-500">Periode</span><span class="font-semibold text-slate-900">${escapeHtml(periodLabel)}</span></div>
             <div class="border-t border-slate-200 pt-2 mt-1.5 flex justify-between items-baseline">
               <span class="text-slate-800 font-bold">Total Pembayaran</span>
-              <span class="font-mono text-base font-extrabold text-emerald-700 tabular-nums">${escapeHtml(totalPriceText)}</span>
+              <span class="font-mono text-base font-extrabold text-orange-600 tabular-nums">${escapeHtml(totalPriceText)}</span>
             </div>
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Usaha / Sekolah / Klinik</label>
-            <input type="text" name="business_name" required placeholder="Contoh: SDIT Harapan Bangsa / Toko Maju Jaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            <input type="text" name="business_name" required placeholder="Contoh: SDIT Harapan Bangsa / Toko Maju Jaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Aktif Anda</label>
-            <input type="tel" name="customer_wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            <input type="tel" name="customer_wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral / Affiliate (Opsional)</label>
-            <input type="text" id="order-ref-input" name="ref_code" value="${escapeHtml(initialRef)}" placeholder="Contoh: RIZKYPRO" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            <input type="text" id="order-ref-input" name="ref_code" value="${escapeHtml(initialRef)}" placeholder="Contoh: RIZKYPRO" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-orange-500" />
             <div id="order-ref-hint" class="text-[11px] mt-1 ${initialAff ? 'text-emerald-700 font-medium' : 'text-slate-500'}">
               ${initialAff ? `Mitra terverifikasi: ${escapeHtml(initialAff.name)} (${escapeHtml(initialAff.code)})` : 'Kosongkan jika mendaftar langsung tanpa kode mitra.'}
             </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Singkat (Opsional)</label>
-            <input type="text" name="note" placeholder="Misal: ingin aktif hari ini / tanya migrasi data" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            <input type="text" name="note" placeholder="Misal: ingin aktif hari ini / tanya migrasi data" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
           </div>
 
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-            <input type="checkbox" id="order-agree-terms" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+            <input type="checkbox" id="order-agree-terms" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500 shrink-0" />
             <span class="text-[11px] text-slate-600 leading-relaxed">
               Saya menyatakan data di atas benar dan menyetujui
-              <button type="button" data-open-legal="terms" class="font-semibold text-emerald-700 hover:underline">Syarat &amp; Ketentuan</button>
+              <button type="button" data-open-legal="terms" class="font-semibold text-orange-700 hover:underline">Syarat &amp; Ketentuan</button>
               serta
-              <button type="button" data-open-legal="privacy" class="font-semibold text-emerald-700 hover:underline">Kebijakan Privasi (UU PDP)</button>,
+              <button type="button" data-open-legal="privacy" class="font-semibold text-orange-700 hover:underline">Kebijakan Privasi (UU PDP)</button>,
               termasuk bertanggung jawab penuh atas penggunaan akun sesuai hukum RI.
             </span>
           </label>
 
           <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-            <button type="button" id="order-pay-qris-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
-              <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i>
+            <button type="button" id="order-pay-qris-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 transition-colors">
+              <i data-lucide="qr-code" class="w-4 h-4 text-orange-600"></i>
               Bayar QRIS
             </button>
-            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors">
+            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors">
               <i data-lucide="message-circle" class="w-4 h-4"></i>
               Order via WhatsApp
             </button>
@@ -2957,9 +2957,9 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Beli Aplikasi · Tanpa Langganan</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Beli Aplikasi · Tanpa Langganan</div>
             <h3 class="font-display font-bold text-base text-slate-900 mt-0.5">Lisensi White-Label ${escapeHtml(meta.label)}</h3>
-            <p class="text-xs text-slate-600 mt-0.5"><strong class="font-mono text-base font-extrabold text-emerald-700 tabular-nums">${formatRp(unitPrice)}</strong> / lisensi domain · Aktif selamanya</p>
+            <p class="text-xs text-slate-600 mt-0.5"><strong class="font-mono text-base font-extrabold text-orange-600 tabular-nums">${formatRp(unitPrice)}</strong> / lisensi domain · Aktif selamanya</p>
           </div>
           <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -2967,12 +2967,12 @@
         </div>
 
         <form id="buyout-order-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 text-xs text-emerald-950 space-y-1.5">
+          <div class="rounded-xl bg-orange-50/70 border border-orange-200 p-3.5 text-xs text-orange-950 space-y-1.5">
             <div class="font-bold flex items-center gap-1.5">
-              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+              <i data-lucide="shield-check" class="w-4 h-4 text-orange-600 shrink-0"></i>
               <span>Yang Anda Dapatkan (1x Bayar, Tanpa Biaya Bulanan):</span>
             </div>
-            <ul class="space-y-1 text-emerald-900/90 pl-5 list-disc">
+            <ul class="space-y-1 text-orange-900/90 pl-5 list-disc">
               <li>Paket Standalone ZIP khusus <strong>${escapeHtml(meta.short)}</strong> siap unggah ke cPanel / Cloudflare Pages.</li>
               <li>100% <strong>White-Label</strong> memakai logo, nama usaha &amp; domain Anda sendiri tanpa branding mdigi.my.id.</li>
               <li>Kunci aktivasi lisensi resmi (tanda tangan digital) berlaku permanen untuk domain pilihan Anda.</li>
@@ -2982,33 +2982,33 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Merek / Usaha White-Label</label>
-              <input type="text" name="brand_name" required placeholder="Contoh: Kasir Apotek Sehat" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" name="brand_name" required placeholder="Contoh: Kasir Apotek Sehat" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Domain Tujuan Lisensi</label>
-              <input type="text" name="target_domain" required placeholder="kasir.usahasaya.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" name="target_domain" required placeholder="kasir.usahasaya.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pemesan / PIC</label>
-              <input type="text" name="buyer_name" required placeholder="Nama lengkap Anda" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" name="buyer_name" required placeholder="Nama lengkap Anda" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Aktif</label>
-              <input type="tel" name="buyer_wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="tel" name="buyer_wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Lisensi (Domain)</label>
-              <input type="number" id="buyout-qty-input" name="license_qty" min="1" max="50" value="1" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="number" id="buyout-qty-input" name="license_qty" min="1" max="50" value="1" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral (Opsional)</label>
-              <input type="text" name="ref_code" value="${escapeHtml(initialRef)}" placeholder="Misal: RIZKYPRO" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" name="ref_code" value="${escapeHtml(initialRef)}" placeholder="Misal: RIZKYPRO" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-orange-500" />
               ${initialAff ? `<div class="text-[11px] text-emerald-700 mt-0.5">Mitra: ${escapeHtml(initialAff.name)}</div>` : ''}
             </div>
           </div>
@@ -3024,15 +3024,15 @@
             </div>
             <div class="pt-2.5 border-t border-slate-200 flex items-baseline justify-between">
               <span class="font-bold text-slate-900 text-sm">Total Sekali Bayar</span>
-              <span id="buyout-total-val" class="font-mono text-2xl font-extrabold text-emerald-700 tabular-nums">${formatRp(unitPrice)}</span>
+              <span id="buyout-total-val" class="font-mono text-2xl font-extrabold text-orange-600 tabular-nums">${formatRp(unitPrice)}</span>
             </div>
           </div>
 
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-            <input type="checkbox" id="buyout-agree-terms" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+            <input type="checkbox" id="buyout-agree-terms" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500 shrink-0" />
             <span class="text-[11px] text-slate-600 leading-relaxed">
               Saya menyetujui
-              <button type="button" data-open-legal="terms" class="font-semibold text-emerald-700 hover:underline">Syarat &amp; Ketentuan Lisensi White-Label</button>
+              <button type="button" data-open-legal="terms" class="font-semibold text-orange-700 hover:underline">Syarat &amp; Ketentuan Lisensi White-Label</button>
               (1 lisensi = 1 domain, dilarang membajak/menjual ulang kode, serta bertanggung jawab penuh secara hukum atas operasional domain mandiri saya).
             </span>
           </label>
@@ -3387,7 +3387,7 @@
             <div>
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <div class="text-xs font-semibold text-emerald-700">${escapeHtml(meta.short)} · ${escapeHtml(plan.limit)}</div>
+                  <div class="text-xs font-semibold text-orange-600">${escapeHtml(meta.short)} · ${escapeHtml(plan.limit)}</div>
                   <h3 class="font-display font-extrabold text-xl text-slate-900 mt-0.5">${escapeHtml(meta.label)}</h3>
                   <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(plan.audience || '')}</p>
                 </div>
@@ -3399,7 +3399,7 @@
               <div class="mt-3 pb-3 border-b border-slate-100 space-y-2.5">
                 <div>
                   <div class="flex items-baseline gap-2 flex-wrap">
-                    <span class="font-mono ${isBuyoutMode ? 'text-3xl text-emerald-700' : 'text-2xl text-slate-900'} font-extrabold tabular-nums">${isBuyoutMode ? formatRp(buyoutPrice) : isAnnual ? formatRp(annualTotal) : formatRp(monthlyPrice)}</span>
+                    <span class="font-mono ${isBuyoutMode ? 'text-3xl text-orange-600' : 'text-2xl text-orange-600'} font-extrabold tabular-nums">${isBuyoutMode ? formatRp(buyoutPrice) : isAnnual ? formatRp(annualTotal) : formatRp(monthlyPrice)}</span>
                     <span class="text-xs font-semibold text-slate-500">${isBuyoutMode ? '/lisensi (sekali bayar)' : isAnnual ? '/tahun' : '/bulan'}</span>
                     ${
                       !isBuyoutMode && isAnnual && savedMonths > 0
@@ -3412,14 +3412,14 @@
                 ${
                   !isBuyoutMode
                     ? `
-                  <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                  <div class="rounded-xl bg-orange-50/70 border border-orange-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
                     <div>
-                      <div class="text-xs font-bold text-emerald-900">Beli Aplikasi (Tanpa Langganan)</div>
-                      <div class="text-[11px] text-emerald-800/80">1x bayar · White-Label domain sendiri · Aktif selamanya</div>
+                      <div class="text-xs font-bold text-orange-900">Beli Aplikasi (Tanpa Langganan)</div>
+                      <div class="text-[11px] text-orange-800/80">1x bayar · White-Label domain sendiri · Aktif selamanya</div>
                     </div>
                     <div class="text-right shrink-0">
-                      <div class="font-mono text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums leading-none">${formatRp(buyoutPrice)}</div>
-                      <div class="text-[11px] font-semibold text-emerald-800/80 mt-0.5">/lisensi</div>
+                      <div class="font-mono text-xl sm:text-2xl font-extrabold text-orange-600 tabular-nums leading-none">${formatRp(buyoutPrice)}</div>
+                      <div class="text-[11px] font-semibold text-orange-800/80 mt-0.5">/lisensi</div>
                     </div>
                   </div>
                 `
@@ -3457,11 +3457,11 @@
                     </button>`
                   : ''
               }
-              <button type="button" id="qv-buyout-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-600 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap">
+              <button type="button" id="qv-buyout-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-orange-600 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 transition-colors whitespace-nowrap">
                 <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
                 Beli Putus
               </button>
-              <button type="button" id="qv-buy-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+              <button type="button" id="qv-buy-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 transition-colors whitespace-nowrap">
                 Berlangganan
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
@@ -3907,7 +3907,7 @@
           const displayUnit = isBuyout ? '/lisensi' : isAnnual ? '/thn' : '/bln';
 
           return `
-            <article class="group rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg hover:shadow-slate-900/5">
+            <article class="group rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lg hover:shadow-slate-900/5">
               <button type="button" data-quickview-app="${card.key}" class="relative block w-full aspect-square sm:aspect-[4/3] bg-slate-100 overflow-hidden text-left focus:outline-none">
                 <img
                   src="${BUKAS_CONFIG.images[card.key]}"
@@ -3922,7 +3922,7 @@
                 <span class="absolute bottom-2 left-2.5 right-2.5 text-[10px] sm:text-[11px] font-medium text-white/95 truncate drop-shadow-sm">${escapeHtml(card.categoryLabel)}</span>
                 ${
                   card.isNew
-                    ? '<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold tracking-wide leading-none shadow-sm">BARU</span>'
+                    ? '<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px] font-bold tracking-wide leading-none shadow-sm">BARU</span>'
                     : ''
                 }
               </button>
@@ -3931,16 +3931,16 @@
                 <div class="min-w-0">
                   <div class="flex items-start justify-between gap-2">
                     <button type="button" data-quickview-app="${card.key}" class="block flex-1 text-left min-w-0">
-                      <h3 class="font-display font-bold text-[13px] sm:text-[15px] text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug line-clamp-2 min-h-[2.2rem] sm:min-h-[2.5rem]">${escapeHtml(card.title)}</h3>
+                      <h3 class="font-display font-bold text-[13px] sm:text-[15px] text-slate-900 group-hover:text-orange-700 transition-colors leading-snug line-clamp-2 min-h-[2.2rem] sm:min-h-[2.5rem]">${escapeHtml(card.title)}</h3>
                     </button>
-                    <button type="button" data-quickview-app="${card.key}" class="hidden sm:inline-block text-[11px] text-slate-500 hover:text-emerald-700 font-semibold underline underline-offset-2 shrink-0 pt-0.5">Detail</button>
+                    <button type="button" data-quickview-app="${card.key}" class="hidden sm:inline-block text-[11px] text-slate-500 hover:text-orange-700 font-semibold underline underline-offset-2 shrink-0 pt-0.5">Detail</button>
                   </div>
 
                   ${
                     isBuyout
                       ? `
                     <div class="mt-2 rounded-lg sm:rounded-xl bg-slate-950 px-2.5 py-2 sm:px-3 sm:py-2.5 text-white">
-                      <div class="text-[9px] sm:text-[10px] font-semibold text-emerald-300 truncate">Beli Putus · Sekali Bayar</div>
+                      <div class="text-[9px] sm:text-[10px] font-semibold text-orange-400 truncate">Beli Putus · Sekali Bayar</div>
                       <div class="mt-0.5 flex items-baseline gap-1 flex-wrap">
                         <span class="font-mono text-[15px] sm:text-xl font-extrabold text-white tabular-nums leading-tight">${displayCardPrice}</span>
                         <span class="text-[10px] sm:text-[11px] text-slate-300">${displayUnit}</span>
@@ -3949,7 +3949,7 @@
                   `
                       : `
                     <div class="mt-2 flex items-baseline gap-1 flex-wrap">
-                      <span class="font-mono text-[15px] sm:text-lg font-extrabold text-slate-900 tabular-nums leading-none">${displayCardPrice}</span>
+                      <span class="font-mono text-[15px] sm:text-lg font-extrabold text-orange-600 tabular-nums leading-none">${displayCardPrice}</span>
                       <span class="text-[10px] sm:text-xs text-slate-500 font-medium">${displayUnit}</span>
                       ${
                         isAnnual && savedMonths > 0
@@ -3957,9 +3957,9 @@
                           : ''
                       }
                     </div>
-                    <button type="button" data-buyout-app="${card.key}" class="mt-1.5 w-full rounded-lg bg-emerald-50/80 border border-emerald-200/80 hover:border-emerald-400 hover:bg-emerald-50 px-2 py-1 sm:px-2.5 sm:py-1.5 flex items-center justify-between gap-1 text-left transition-colors">
-                      <span class="text-[9px] sm:text-[11px] font-semibold text-emerald-800 truncate">Beli Putus</span>
-                      <span class="font-mono text-[11px] sm:text-xs font-extrabold text-emerald-700 tabular-nums whitespace-nowrap shrink-0">${formatRp(cardBuyout)}</span>
+                    <button type="button" data-buyout-app="${card.key}" class="mt-1.5 w-full rounded-lg bg-orange-50/80 border border-orange-200/80 hover:border-orange-400 hover:bg-orange-50 px-2 py-1 sm:px-2.5 sm:py-1.5 flex items-center justify-between gap-1 text-left transition-colors">
+                      <span class="text-[9px] sm:text-[11px] font-semibold text-orange-900 truncate">Beli Putus</span>
+                      <span class="font-mono text-[11px] sm:text-xs font-extrabold text-orange-700 tabular-nums whitespace-nowrap shrink-0">${formatRp(cardBuyout)}</span>
                     </button>
                   `
                   }
@@ -3972,11 +3972,11 @@
                     <button type="button" data-demo-tenant="${card.demoId}" class="min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] sm:text-xs font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors whitespace-nowrap">
                       Demo
                     </button>
-                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-600 text-white text-[11px] sm:text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-orange-600 text-white text-[11px] sm:text-xs font-bold hover:bg-orange-700 shadow-sm shadow-orange-600/20 transition-colors whitespace-nowrap">
                       ${isBuyout ? 'Beli' : 'Langganan'}
                     </button>`
                       : `
-                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="w-full min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-600 text-white text-[11px] sm:text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="w-full min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-orange-600 text-white text-[11px] sm:text-xs font-bold hover:bg-orange-700 shadow-sm shadow-orange-600/20 transition-colors whitespace-nowrap">
                       ${isBuyout ? 'Beli Lisensi' : 'Langganan'}
                     </button>`
                   }
@@ -4031,7 +4031,7 @@
               <div class="flex flex-col gap-1 text-sm font-medium text-slate-700">
                 <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Katalog Aplikasi</a>
                 <a href="#request-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Request Aplikasi Custom</a>
-                <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-emerald-700 hover:text-emerald-800">Paket &amp; Beli Putus</a>
+                <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-orange-700 hover:text-orange-800">Paket &amp; Beli Putus</a>
                 <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
               </div>
               <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
@@ -4090,7 +4090,7 @@
                     <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-slate-950/20"></div>
                     <div class="absolute inset-0 flex items-center">
                       <div class="px-5 sm:px-10 lg:px-14 max-w-xl">
-                        <div class="text-[11px] sm:text-xs font-bold text-emerald-300 tracking-wide drop-shadow-sm">${escapeHtml(slide.kicker)}</div>
+                        <div class="text-[11px] sm:text-xs font-bold text-orange-300 tracking-wide drop-shadow-sm">${escapeHtml(slide.kicker)}</div>
                         <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] text-white leading-[1.12] tracking-tight mt-1.5 text-balance drop-shadow-sm">
                           ${escapeHtml(slide.title)}
                         </h1>
@@ -4098,7 +4098,7 @@
                           ${escapeHtml(slide.subtitle)}
                         </p>
                         <div class="mt-4 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
-                          <button type="button" data-slide-cta="${escapeHtml(slide.ctaAction)}" class="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-emerald-500 text-slate-950 text-xs sm:text-sm font-extrabold hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-950/30 whitespace-nowrap">
+                          <button type="button" data-slide-cta="${escapeHtml(slide.ctaAction)}" class="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-extrabold hover:bg-orange-500 transition-colors shadow-lg shadow-orange-950/40 whitespace-nowrap">
                             ${escapeHtml(slide.ctaLabel)}
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                           </button>
@@ -4143,7 +4143,7 @@
             <!-- 4-METRIC PROOF STRIP (RINGKAS, TANPA PARAGRAF) -->
             <div class="mt-2.5 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
               <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-                <span class="font-mono text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums shrink-0">${allProducts.length}</span>
+                <span class="font-mono text-lg sm:text-2xl font-extrabold text-orange-600 tabular-nums shrink-0">${allProducts.length}</span>
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Aplikasi Bisnis Siap Pakai</span>
               </div>
               <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
@@ -4155,7 +4155,7 @@
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Aktif di HP &amp; Laptop</span>
               </div>
               <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-                <span class="font-mono text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums shrink-0">1x</span>
+                <span class="font-mono text-lg sm:text-2xl font-extrabold text-orange-600 tabular-nums shrink-0">1x</span>
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Opsi Beli Putus White-Label</span>
               </div>
             </div>
@@ -4193,7 +4193,7 @@
                     id="catalog-search-input"
                     value="${escapeHtml(STATE.landingSearch)}"
                     placeholder="Cari aplikasi..."
-                    class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                    class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500"
                   />
                 </div>
 
@@ -4203,10 +4203,10 @@
                     pricingMode === 'monthly' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
                   }">Bulanan</button>
                   <button type="button" data-billing-cycle="annual" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
-                    pricingMode === 'annual' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:text-slate-900'
+                    pricingMode === 'annual' ? 'bg-orange-600 text-white' : 'text-slate-600 hover:text-slate-900'
                   }">Tahunan${savedMonths > 0 ? '<span class="hidden sm:inline"> · -' + savedMonths + ' Bln</span>' : ''}</button>
                   <button type="button" data-billing-cycle="buyout" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
-                    pricingMode === 'buyout' ? 'bg-slate-950 text-emerald-300' : 'text-emerald-700 hover:bg-emerald-50'
+                    pricingMode === 'buyout' ? 'bg-slate-950 text-orange-400' : 'text-orange-700 hover:bg-orange-50'
                   }">Beli Putus</button>
                 </div>
               </div>
@@ -4224,7 +4224,7 @@
           <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
               <div class="lg:col-span-5 space-y-4">
-                <div class="text-xs font-semibold text-emerald-700">Request Aplikasi Custom</div>
+                <div class="text-xs font-semibold text-orange-600">Request Aplikasi Custom</div>
                 <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight leading-tight text-balance">
                   Belum Menemukan Aplikasi yang Sesuai Usaha Anda?
                 </h2>
@@ -4233,15 +4233,15 @@
                 </p>
                 <ol class="space-y-2.5 pt-1 text-xs sm:text-sm text-slate-700">
                   <li class="flex items-start gap-2.5">
-                    <span class="font-mono font-bold text-emerald-700 shrink-0">01.</span>
+                    <span class="font-mono font-bold text-orange-600 shrink-0">01.</span>
                     <span>Konsultasi fitur &amp; estimasi pengerjaan gratis via WhatsApp</span>
                   </li>
                   <li class="flex items-start gap-2.5">
-                    <span class="font-mono font-bold text-emerald-700 shrink-0">02.</span>
+                    <span class="font-mono font-bold text-orange-600 shrink-0">02.</span>
                     <span>Bisa pilih skema langganan bulanan atau beli putus domain sendiri</span>
                   </li>
                   <li class="flex items-start gap-2.5">
-                    <span class="font-mono font-bold text-emerald-700 shrink-0">03.</span>
+                    <span class="font-mono font-bold text-orange-600 shrink-0">03.</span>
                     <span>Sudah mendukung QRIS 0%, cetak struk Bluetooth &amp; laporan Excel</span>
                   </li>
                 </ol>
@@ -4252,11 +4252,11 @@
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Anda / Usaha</label>
-                      <input type="text" name="requester_name" required placeholder="Contoh: Bpk. Andi · CV Berkah" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      <input type="text" name="requester_name" required placeholder="Contoh: Bpk. Andi · CV Berkah" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Skema</label>
-                      <select name="plan_pref" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <select name="plan_pref" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
                         <option value="Langganan Bulanan">Langganan Bulanan</option>
                         <option value="Beli Putus (White-Label)">Beli Putus (White-Label)</option>
                         <option value="Konsultasi Dulu">Konsultasi Dulu</option>
@@ -4265,11 +4265,11 @@
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Aplikasi / Jenis Usaha yang Diinginkan</label>
-                    <input type="text" name="app_idea" required placeholder="Contoh: Aplikasi Ekspedisi, Klinik Gigi, Catering, Yayasan, dll." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                    <input type="text" name="app_idea" required placeholder="Contoh: Aplikasi Ekspedisi, Klinik Gigi, Catering, Yayasan, dll." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Fitur Utama yang Dibutuhkan</label>
-                    <textarea name="features" rows="2" required placeholder="Misal: Pencatatan order, tagihan WA otomatis, laporan bulanan &amp; cetak nota" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    <textarea name="features" rows="2" required placeholder="Misal: Pencatatan order, tagihan WA otomatis, laporan bulanan &amp; cetak nota" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                     <span class="text-xs text-slate-500">
@@ -4290,7 +4290,7 @@
         <section id="white-label" class="py-10 sm:py-14 bg-white border-t border-slate-200 scroll-mt-16">
           <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="text-center max-w-xl mx-auto">
-              <div class="text-xs font-semibold text-emerald-700">Fleksibel Sesuai Skala Usaha</div>
+              <div class="text-xs font-semibold text-orange-600">Fleksibel Sesuai Skala Usaha</div>
               <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight mt-1 text-balance">
                 Langganan Ringan atau Beli Putus Selamanya
               </h2>
@@ -4302,7 +4302,7 @@
                 <div class="space-y-4">
                   <div class="text-sm font-bold text-slate-600">Langganan Cloud</div>
                   <div class="flex items-baseline gap-1.5">
-                    <span class="font-mono text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums leading-none">${formatRp(minMonthlyPrice)}</span>
+                    <span class="font-mono text-3xl sm:text-4xl font-extrabold text-orange-600 tabular-nums leading-none">${formatRp(minMonthlyPrice)}</span>
                     <span class="text-xs sm:text-sm text-slate-500 font-medium">/bulan</span>
                   </div>
                   <ul class="space-y-2.5 text-sm text-slate-700 pt-2 border-t border-slate-200/80">
@@ -4320,21 +4320,21 @@
               <div class="rounded-2xl bg-slate-950 text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xl shadow-slate-950/15">
                 <div class="space-y-4">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-bold text-emerald-400">Beli Putus White-Label</span>
-                    <span class="text-xs font-semibold text-slate-300">Paling Hemat</span>
+                    <span class="text-sm font-bold text-orange-400">Beli Putus White-Label</span>
+                    <span class="text-xs font-semibold text-orange-300">Paling Hemat</span>
                   </div>
                   <div class="flex items-baseline gap-1.5 flex-wrap">
                     <span class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
                     <span class="text-xs sm:text-sm text-slate-300 font-medium">/lisensi · 1x bayar</span>
                   </div>
                   <ul class="space-y-2.5 text-sm text-slate-200 pt-2 border-t border-slate-800">
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Sekali bayar, Rp 0 biaya bulanan</li>
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> 100% domain, logo &amp; merek sendiri</li>
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> File standalone + installer 1 klik</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> Sekali bayar, Rp 0 biaya bulanan</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> 100% domain, logo &amp; merek sendiri</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> File standalone + installer 1 klik</li>
                   </ul>
                 </div>
                 <div class="space-y-2">
-                  <button type="button" data-slide-cta="buyoutMode" class="w-full py-3 px-4 rounded-xl bg-emerald-500 text-slate-950 text-sm font-extrabold hover:bg-emerald-400 transition-colors whitespace-nowrap">
+                  <button type="button" data-slide-cta="buyoutMode" class="w-full py-3 px-4 rounded-xl bg-orange-600 text-white text-sm font-extrabold hover:bg-orange-500 transition-colors shadow-lg shadow-orange-950/40 whitespace-nowrap">
                     Beli Lisensi Sekarang
                   </button>
                   <button type="button" id="wl-consult-wa-btn" class="w-full py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors">
@@ -4365,7 +4365,7 @@
                     Bingung memilih aplikasi yang pas? Tim kami bantu pilihkan gratis.
                   </p>
                 </div>
-                <button type="button" id="closing-wa-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 text-sm font-extrabold hover:bg-emerald-400 transition-colors shadow-lg whitespace-nowrap shrink-0">
+                <button type="button" id="closing-wa-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-extrabold hover:bg-emerald-500 transition-colors shadow-lg whitespace-nowrap shrink-0">
                   <i data-lucide="message-circle" class="w-4 h-4"></i>
                   Chat WhatsApp Sekarang
                 </button>
@@ -4412,7 +4412,7 @@
               <div class="space-y-2">
                 <div>${UI.renderBrandLogo({ dark: true, size: 'md' })}</div>
                 <p class="flex items-start gap-1.5 text-xs text-slate-400 leading-relaxed max-w-md">
-                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5"></i>
                   <span><strong class="text-slate-300 font-semibold">Office:</strong> Jl. Sumberkepuh Ds.Butuh Kec.Kras Kab.Kediri Jawa Timur 64172</span>
                 </p>
                 <p class="flex items-center gap-1.5 text-xs text-slate-400">
@@ -4424,12 +4424,12 @@
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-                <button type="button" id="footer-changelog-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Update ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.8.0')}</button>
+                <button type="button" id="footer-changelog-btn" class="text-orange-400 hover:text-orange-300 font-semibold transition-colors">Update ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.8.0')}</button>
                 <button type="button" id="footer-terms-btn" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</button>
                 <button type="button" id="footer-privacy-btn" class="hover:text-white transition-colors">Kebijakan Privasi (UU PDP)</button>
                 <button type="button" id="footer-abuse-btn" class="hover:text-rose-300 transition-colors">Laporkan Penyalahgunaan</button>
                 <button type="button" id="footer-share-btn" class="hover:text-white transition-colors">Bagikan Web</button>
-                <button type="button" id="footer-affiliate-btn" class="${affiliateRegOpen ? 'text-emerald-400 hover:text-emerald-300 font-semibold' : 'text-slate-500 hover:text-slate-300 font-medium'} transition-colors">${affiliateRegOpen ? 'Program Affiliate' : 'Program Affiliate (Ditutup)'}</button>
+                <button type="button" id="footer-affiliate-btn" class="${affiliateRegOpen ? 'text-orange-400 hover:text-orange-300 font-semibold' : 'text-slate-500 hover:text-slate-300 font-medium'} transition-colors">${affiliateRegOpen ? 'Program Affiliate' : 'Program Affiliate (Ditutup)'}</button>
               </div>
             </div>
             <div class="pt-4 border-t border-slate-800/80 text-[11px] text-slate-500 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -9429,7 +9429,7 @@
         : '';
     const logoBlock = safeWorkspaceLogo
       ? `<img src="${escapeHtml(safeWorkspaceLogo)}" alt="${escapeHtml(tenant.name)}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />`
-      : `<div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0"${
+      : `<div class="w-10 h-10 rounded-xl bg-orange-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0"${
           wlAccent ? ` style="background:${wlAccent};"` : ''
         }>${escapeHtml(tenant.name.slice(0, 2).toUpperCase())}</div>`;
 
@@ -9471,7 +9471,7 @@
               <span class="font-mono font-bold text-emerald-700 tabular-nums">Sisa ${status.days} hr</span>
             </div>
             <div class="text-[11px] text-slate-500">s.d. ${formatDateID(tenant.expired_date)}</div>
-            <button type="button" data-open-renew class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 pt-0.5">
+            <button type="button" data-open-renew class="text-[11px] font-semibold text-orange-700 hover:text-orange-800 inline-flex items-center gap-1 pt-0.5">
               Perpanjang
               <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
             </button>
@@ -9490,7 +9490,7 @@
         <span class="min-w-0">
           <span class="flex items-center gap-1.5 text-xs">
             <span class="font-mono font-bold text-slate-900">${escapeHtml(latestVerStr)}</span>
-            ${hasUnreadUpdate ? '<span class="text-[11px] font-bold text-emerald-700">· Update Baru</span>' : ''}
+            ${hasUnreadUpdate ? '<span class="text-[11px] font-bold text-orange-600">· Update Baru</span>' : ''}
           </span>
           <span class="block text-[11px] text-slate-500 truncate">${isWhiteLabelStandalone ? 'Versi tetap · Info fitur &amp; bug' : 'Update bulanan · Info fitur &amp; bug'}</span>
         </span>
@@ -9501,17 +9501,17 @@
     const pwaInstallCardHtml = PWA.isInstalled()
       ? ''
       : `
-        <button type="button" data-pwa-install class="w-full mb-2.5 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 text-left transition-colors group">
+        <button type="button" data-pwa-install class="w-full mb-2.5 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/70 text-left transition-colors group">
           <span class="flex items-center gap-2.5 min-w-0">
-            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <span class="w-7 h-7 rounded-lg bg-orange-600 text-white flex items-center justify-center shrink-0">
               <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold text-emerald-900 truncate">Pasang Aplikasi (PWA)</span>
-              <span class="block text-[10px] text-emerald-700 truncate">Buka 1-klik dari layar HP</span>
+              <span class="block text-xs font-bold text-orange-900 truncate">Pasang Aplikasi (PWA)</span>
+              <span class="block text-[10px] text-orange-700 truncate">Buka 1-klik dari layar HP</span>
             </span>
           </span>
-          <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-700 shrink-0 group-hover:translate-y-0.5 transition-transform"></i>
+          <i data-lucide="download" class="w-3.5 h-3.5 text-orange-700 shrink-0 group-hover:translate-y-0.5 transition-transform"></i>
         </button>
       `;
 
@@ -9521,16 +9521,16 @@
       return `
             <button type="button" data-tenant-tab="${item.id}" class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors text-left ${
               isActive
-                ? 'bg-emerald-50 text-emerald-800 font-semibold'
+                ? 'bg-orange-50 text-orange-800 font-semibold'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
             }">
               <span class="flex items-center gap-2.5 min-w-0">
-                <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-emerald-600' : 'text-slate-400'}"></i>
+                <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-orange-600' : 'text-slate-400'}"></i>
                 <span class="truncate">${escapeHtml(item.label)}</span>
               </span>
               ${
                 cnt > 0
-                  ? `<span class="font-mono text-xs font-bold tabular-nums shrink-0 ${isActive ? 'text-emerald-700' : 'text-amber-600'}">${cnt}</span>`
+                  ? `<span class="font-mono text-xs font-bold tabular-nums shrink-0 ${isActive ? 'text-orange-700' : 'text-amber-600'}">${cnt}</span>`
                   : ''
               }
             </button>
@@ -9570,7 +9570,7 @@
             canQuickPrimary
               ? `
             <div class="px-3 pt-3.5 pb-1">
-              <button type="button" data-tenant-tab="${navMeta.primaryTab}" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap">
+              <button type="button" data-tenant-tab="${navMeta.primaryTab}" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors shadow-sm whitespace-nowrap">
                 <i data-lucide="${navMeta.primaryIcon}" class="w-4 h-4"></i>
                 ${escapeHtml(navMeta.primaryLabel)}
               </button>
@@ -9635,7 +9635,7 @@
                 <div class="flex items-center gap-1.5 text-sm min-w-0">
                   <span class="font-display font-bold text-slate-900 truncate">${escapeHtml(tenant.name)}</span>
                   <span class="text-slate-300 shrink-0">/</span>
-                  <span class="font-semibold text-emerald-700 truncate">${escapeHtml(activeNavItem.label)}</span>
+                  <span class="font-semibold text-orange-700 truncate">${escapeHtml(activeNavItem.label)}</span>
                 </div>
                 <div class="text-[11px] text-slate-500 truncate">
                   ${
@@ -9650,7 +9650,7 @@
             <div class="flex items-center gap-2 shrink-0">
               ${
                 !PWA.isInstalled()
-                  ? `<button type="button" data-pwa-install class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0" title="Pasang aplikasi ke layar utama HP/laptop">
+                  ? `<button type="button" data-pwa-install class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-orange-200 bg-orange-50 text-orange-800 text-xs font-bold hover:bg-orange-100 transition-colors whitespace-nowrap shrink-0" title="Pasang aplikasi ke layar utama HP/laptop">
                       <i data-lucide="download" class="w-3.5 h-3.5"></i>
                       <span class="hidden sm:inline">Pasang App</span>
                     </button>`
@@ -9658,7 +9658,7 @@
               }
               ${
                 canQuickPrimary && STATE.activeTab !== navMeta.primaryTab
-                  ? `<button type="button" data-tenant-tab="${navMeta.primaryTab}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+                  ? `<button type="button" data-tenant-tab="${navMeta.primaryTab}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors whitespace-nowrap shrink-0">
                       <i data-lucide="${navMeta.primaryIcon}" class="w-3.5 h-3.5"></i>
                       ${escapeHtml(navMeta.primaryLabel)}
                     </button>`
@@ -9666,8 +9666,8 @@
               }
               ${
                 isTenantPublicPageEnabled(tenant)
-                  ? `<button type="button" id="tenant-open-public-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-colors whitespace-nowrap shrink-0" title="Pratinjau halaman publik ${escapeHtml(displayHostLabel)}">
-                      <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  ? `<button type="button" id="tenant-open-public-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-colors whitespace-nowrap shrink-0" title="Pratinjau halaman publik ${escapeHtml(displayHostLabel)}">
+                      <i data-lucide="globe" class="w-3.5 h-3.5 text-orange-600"></i>
                       <span class="hidden md:inline">Halaman Publik</span>
                     </button>`
                   : ''
@@ -9675,7 +9675,7 @@
               ${
                 window.AppPowerTools
                   ? `<button type="button" id="tenant-quick-scan-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0" title="Scan Barcode &amp; QR via Kamera HP atau Scanner USB">
-                      <i data-lucide="scan-line" class="w-3.5 h-3.5 text-emerald-600"></i>
+                      <i data-lucide="scan-line" class="w-3.5 h-3.5 text-orange-600"></i>
                       <span class="hidden sm:inline">Scan</span>
                     </button>`
                   : ''
@@ -9733,7 +9733,7 @@
               const isActive = item.id === STATE.activeTab;
               return `
                 <button type="button" data-tenant-tab="${item.id}" class="flex-1 flex flex-col items-center justify-center gap-1 py-1.5 rounded-lg transition-colors min-w-0 ${
-                  isActive ? 'text-emerald-600' : 'text-slate-500'
+                  isActive ? 'text-orange-600' : 'text-slate-500'
                 }">
                   <i data-lucide="${item.icon}" class="w-5 h-5 shrink-0"></i>
                   <span class="text-[10px] font-semibold truncate max-w-[64px]">${escapeHtml(shortNavLabel(item.label))}</span>

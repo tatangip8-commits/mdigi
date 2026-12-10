@@ -886,7 +886,7 @@
                     : 'Gunakan Chrome Android/Edge untuk scan kamera otomatis, atau gunakan Barcode Scanner USB/Bluetooth & input manual di bawah.'
                 }
               </p>
-              <button type="button" id="pt-scan-start-cam" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors">
+              <button type="button" id="pt-scan-start-cam" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors">
                 <i data-lucide="camera" class="w-4 h-4"></i>
                 Aktifkan Kamera Belakang
               </button>
@@ -970,7 +970,7 @@
                   <button type="button" data-copy-scanned="${esc(m.codeHint || clean)}" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">Salin</button>
                   ${
                     typeof o.onNavigate === 'function'
-                      ? `<button type="button" data-goto-tab="${esc(m.tabId)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">Buka Menu</button>`
+                      ? `<button type="button" data-goto-tab="${esc(m.tabId)}" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 whitespace-nowrap">Buka Menu</button>`
                       : ''
                   }
                 </div>
@@ -1348,7 +1348,7 @@
                   </div>
                   ${
                     !readOnly
-                      ? `<button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors">
+                      ? `<button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors">
                           <i data-lucide="play" class="w-3.5 h-3.5"></i>
                           Buka Shift Kasir Sekarang
                         </button>`
@@ -1426,7 +1426,7 @@
                 </div>
                 ${
                   !readOnly
-                    ? `<button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors">Simpan Setelan Printer</button>`
+                    ? `<button type="submit" class="px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors">Simpan Setelan Printer</button>`
                     : ''
                 }
               </form>
@@ -1749,7 +1749,7 @@
             </button>
             ${
               !readOnly
-                ? `<button type="button" id="pt-add-debt-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                ? `<button type="button" id="pt-add-debt-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors whitespace-nowrap">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     Catat Hutang / Piutang
                   </button>`
@@ -1982,7 +1982,7 @@
               </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Batal</button>
-                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Simpan Catatan</button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700">Simpan Catatan</button>
               </div>
             </form>
           </div>
@@ -2048,7 +2048,7 @@
               </label>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Batal</button>
-                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Konfirmasi Bayar</button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700">Konfirmasi Bayar</button>
               </div>
             </form>
           </div>
@@ -2222,7 +2222,7 @@
               <h2 class="font-display font-bold text-sm text-slate-900">Daftar Member Loyalitas</h2>
               ${
                 !readOnly
-                  ? `<button type="button" id="pt-add-member-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+                  ? `<button type="button" id="pt-add-member-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700">
                       <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                       Daftar Member Baru
                     </button>`
@@ -2285,7 +2285,7 @@
                 <h2 class="font-display font-bold text-sm text-slate-900">Daftar Kode Voucher Diskon</h2>
                 ${
                   !readOnly
-                    ? `<button type="button" id="pt-add-voucher-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
+                    ? `<button type="button" id="pt-add-voucher-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                         Buat Voucher
                       </button>`
@@ -2363,7 +2363,7 @@
               </div>
               ${
                 !readOnly
-                  ? '<button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Simpan Aturan Poin</button>'
+                  ? '<button type="submit" class="px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700">Simpan Aturan Poin</button>'
                   : ''
               }
             </form>
@@ -2406,7 +2406,7 @@
               </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Batal</button>
-                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Simpan Member</button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700">Simpan Member</button>
               </div>
             </form>
           </div>

@@ -9740,7 +9740,7 @@
         document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-          metaTheme.setAttribute('content', isDark ? '#0b1120' : '#059669');
+          metaTheme.setAttribute('content', isDark ? '#0b1120' : '#ea580c');
         }
       }
       if (options.persist !== false) {
@@ -9998,7 +9998,7 @@
           : 'text-xl tracking-[-0.04em]';
       const domainTextCls = size === 'lg' ? 'text-lg' : size === 'sm' ? 'text-xs' : 'text-sm';
       const wordColor = dark ? 'text-white' : 'text-slate-900 dark:text-white';
-      const domainColor = dark ? 'text-cyan-400' : 'text-cyan-600 dark:text-cyan-400';
+      const domainColor = dark ? 'text-orange-400' : 'text-orange-600 dark:text-orange-400';
       const pillBg = dark ? '#1e293b' : '#0f172a';
       const pillStroke = dark ? '#334155' : '#1e293b';
 
@@ -10008,11 +10008,11 @@
             <rect x="1" y="1" width="38" height="38" rx="10" fill="${pillBg}" stroke="${pillStroke}" stroke-width="1.5"/>
             <!-- 3 Pilar Bertumbuh membentuk huruf 'm' (Multi-Usaha & Arus Kas Naik) -->
             <path d="M9.5 29V18.5C9.5 16.0147 11.5147 14 14 14C16.4853 14 18.5 16.0147 18.5 18.5V29" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M18.5 29V16C18.5 13.5147 20.5147 11.5 23 11.5C25.4853 11.5 27.5 13.5147 27.5 16V29" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.5 29V16C18.5 13.5147 20.5147 11.5 23 11.5C25.4853 11.5 27.5 13.5147 27.5 16V29" stroke="#fb923c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- Baseline Pembukuan Presisi -->
             <path d="M8.5 32.5H31.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/>
-            <!-- Titik Pertumbuhan Emerald (100% Dana Masuk Rekening, 0% Potongan) -->
-            <circle cx="30.5" cy="10" r="3.2" fill="#10b981"/>
+            <!-- Titik Pertumbuhan Oranye (Aksi Cepat & Penjualan Meningkat) -->
+            <circle cx="30.5" cy="10" r="3.2" fill="#f97316"/>
           </svg>
           <span class="inline-flex items-baseline leading-none">
             <span class="font-display font-extrabold ${mainTextCls} ${wordColor}">mdigi</span><span class="font-mono font-bold ${domainTextCls} ${domainColor} ml-0.5">.my.id</span>
@@ -10040,10 +10040,10 @@
             <svg class="mdigi-loader-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <rect x="1" y="1" width="38" height="38" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
               <path class="mdigi-arch-left" d="M9.5 29V18.5C9.5 16.0147 11.5147 14 14 14C16.4853 14 18.5 16.0147 18.5 18.5V29" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path class="mdigi-arch-right" d="M18.5 29V16C18.5 13.5147 20.5147 11.5 23 11.5C25.4853 11.5 27.5 13.5147 27.5 16V29" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="mdigi-arch-right" d="M18.5 29V16C18.5 13.5147 20.5147 11.5 23 11.5C25.4853 11.5 27.5 13.5147 27.5 16V29" stroke="#fb923c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M8.5 32.5H31.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/>
-              <circle class="mdigi-dot-ripple" cx="30.5" cy="10" r="3.2" fill="none" stroke="#10b981" stroke-width="1.3"/>
-              <circle class="mdigi-dot-core" cx="30.5" cy="10" r="3.2" fill="#10b981"/>
+              <circle class="mdigi-dot-ripple" cx="30.5" cy="10" r="3.2" fill="none" stroke="#f97316" stroke-width="1.3"/>
+              <circle class="mdigi-dot-core" cx="30.5" cy="10" r="3.2" fill="#f97316"/>
             </svg>
           </div>
           ${
@@ -11612,7 +11612,7 @@
                 primaryAction
                   ? `<button type="button" id="${escapeHtml(primaryAction.id || 'seller-dash-pri-btn')}" ${
                       primaryAction.tab ? `data-seller-nav="${escapeHtml(primaryAction.tab)}"` : ''
-                    } class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
+                    } class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
                       ${primaryAction.icon ? `<i data-lucide="${escapeHtml(primaryAction.icon)}" class="w-4 h-4"></i>` : ''}
                       ${escapeHtml(primaryAction.label)}
                     </button>`
@@ -11640,7 +11640,7 @@
                     <div class="font-mono text-2xl font-extrabold tabular-nums ${toneValClass(t.tone)} group-hover:translate-x-0.5 transition-transform">${escapeHtml(String(t.value))}</div>
                     <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
                       <span class="truncate">${escapeHtml(t.label)}</span>
-                      ${t.tab ? `<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0 transition-colors"></i>` : ''}
+                      ${t.tab ? `<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-orange-600 shrink-0 transition-colors"></i>` : ''}
                     </div>
                     ${t.hint ? `<div class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(t.hint)}</div>` : ''}
                   </button>`
