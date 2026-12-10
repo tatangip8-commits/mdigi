@@ -1,6 +1,7 @@
 -- ============================================================================
--- mdigi.my.id — Platform Multi-Tenant Database Schema (MySQL 8.0+ / MariaDB 10.4+)
--- Mencakup: SuperAdmin, Analitik Visitor Web, Multi-Tenant (18 Modul Aplikasi), Affiliate & Lisensi White-Label
+-- mdigi.my.id — Platform Multi-Tenant Database Schema v2.8.0 (MySQL 8.0+ / MariaDB 10.4+)
+-- Mencakup: SuperAdmin, Analitik Visitor Web, Multi-Tenant (28 Modul Aplikasi), 7 Fitur Pro Lintas Aplikasi,
+--           Catatan Rilis Bulanan, Request Aplikasi Custom, Affiliate & Lisensi White-Label
 -- Siap di-import langsung melalui phpMyAdmin di Hosting cPanel atau MySQL CLI
 -- Charset: utf8mb4_unicode_ci | Engine: InnoDB
 -- ============================================================================
@@ -21,6 +22,8 @@ CREATE TABLE IF NOT EXISTS `platform_settings` (
   `office_address` VARCHAR(255) NOT NULL DEFAULT 'Jl. Sumberkepuh Ds.Butuh Kec.Kras Kab.Kediri Jawa Timur 64172',
   `owner_bank` VARCHAR(255) NOT NULL DEFAULT '',
   `owner_qris_static` TEXT NULL,
+  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#ea580c',
+  `app_version` VARCHAR(32) NOT NULL DEFAULT 'v2.8.0',
   `price_monthly` INT UNSIGNED NOT NULL DEFAULT 29000,
   `price_buyout` INT UNSIGNED NOT NULL DEFAULT 199000,
   `yearly_months` TINYINT UNSIGNED NOT NULL DEFAULT 10,
@@ -34,6 +37,7 @@ CREATE TABLE IF NOT EXISTS `platform_settings` (
   `app_buyout_prices_json` JSON NULL,
   `app_taglines_json` JSON NULL,
   `faqs_json` JSON NULL,
+  `release_notes_json` JSON NULL,
   `role_permissions_json` JSON NULL,
   `owner_initialized` TINYINT(1) NOT NULL DEFAULT 0,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -309,7 +313,7 @@ CREATE TABLE IF NOT EXISTS `standalone_licenses` (
   `license_tier` ENUM('lifetime', 'timed', 'annual') NOT NULL DEFAULT 'lifetime',
   `duration_days` INT UNSIGNED NULL COMMENT 'NULL jika lifetime; jumlah hari aktif jika berjangka',
   `expires_at` DATE NULL,
-  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#059669',
+  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#ea580c',
   `logo_url` TEXT NULL,
   `white_label` TINYINT(1) NOT NULL DEFAULT 1,
   `allow_localhost` TINYINT(1) NOT NULL DEFAULT 1,
@@ -3429,16 +3433,200 @@ CREATE TABLE IF NOT EXISTS `platform_web_visitor_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- 24. DATA AWAL PLATFORM (27 APLIKASI AKTIF, TANPA KATA SANDI HARDCODED)
+-- 23B. 7 FITUR PRO LINTAS 28 APLIKASI (SHIFT KASIR, PRINTER BLUETOOTH,
+--      HUTANG/PIUTANG, AUDIT LOG STAF, LOYALITAS MEMBER & VOUCHER)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `tenant_cashier_shifts` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `cashier_name` VARCHAR(150) NOT NULL,
+  `actor_role` VARCHAR(40) NOT NULL DEFAULT 'kasir',
+  `opened_at` DATETIME NOT NULL,
+  `closed_at` DATETIME NULL,
+  `opening_cash` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `cash_in` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `cash_out` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `non_cash_in` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `expected_cash` BIGINT NOT NULL DEFAULT 0,
+  `actual_cash` BIGINT NULL,
+  `variance` BIGINT NOT NULL DEFAULT 0,
+  `status` ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+  `notes` TEXT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_shifts_tenant_status` (`tenant_id`, `status`, `opened_at`),
+  CONSTRAINT `fk_shifts_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tenant_printer_settings` (
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `paper_width` ENUM('58mm', '80mm') NOT NULL DEFAULT '58mm',
+  `device_name` VARCHAR(120) NULL,
+  `auto_cut` TINYINT(1) NOT NULL DEFAULT 1,
+  `open_drawer` TINYINT(1) NOT NULL DEFAULT 0,
+  `header_note` VARCHAR(255) NULL,
+  `footer_note` VARCHAR(255) NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`tenant_id`),
+  CONSTRAINT `fk_printer_settings_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tenant_debts` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `kind` ENUM('piutang', 'hutang') NOT NULL DEFAULT 'piutang',
+  `party_name` VARCHAR(160) NOT NULL,
+  `party_wa` VARCHAR(30) NULL,
+  `description` VARCHAR(255) NOT NULL,
+  `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `paid_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `due_date` DATE NULL,
+  `status` ENUM('belum', 'sebagian', 'lunas') NOT NULL DEFAULT 'belum',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_debts_tenant_kind` (`tenant_id`, `kind`, `status`),
+  KEY `idx_debts_due` (`tenant_id`, `due_date`),
+  CONSTRAINT `fk_debts_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tenant_debt_payments` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `debt_id` VARCHAR(64) NOT NULL,
+  `pay_date` DATE NOT NULL,
+  `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `method` VARCHAR(40) NOT NULL DEFAULT 'Tunai',
+  `note` VARCHAR(255) NULL,
+  `sync_cashflow` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_debt_pay_debt` (`tenant_id`, `debt_id`, `pay_date`),
+  CONSTRAINT `fk_debt_pay_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_debt_pay_debt`
+    FOREIGN KEY (`debt_id`) REFERENCES `tenant_debts` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tenant_audit_logs` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `actor_name` VARCHAR(150) NOT NULL,
+  `actor_role` VARCHAR(40) NOT NULL DEFAULT 'admin',
+  `action` VARCHAR(80) NOT NULL,
+  `summary` VARCHAR(255) NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_audit_tenant_time` (`tenant_id`, `created_at`),
+  CONSTRAINT `fk_audit_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tenant_loyalty_settings` (
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `enabled` TINYINT(1) NOT NULL DEFAULT 1,
+  `spend_per_point_rp` INT UNSIGNED NOT NULL DEFAULT 10000,
+  `point_value_rp` INT UNSIGNED NOT NULL DEFAULT 500,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`tenant_id`),
+  CONSTRAINT `fk_loyalty_cfg_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tenant_loyalty_members` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `member_code` VARCHAR(40) NOT NULL,
+  `name` VARCHAR(160) NOT NULL,
+  `phone_wa` VARCHAR(30) NULL,
+  `points` INT UNSIGNED NOT NULL DEFAULT 0,
+  `total_spent` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `last_tx_at` DATE NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_loyalty_member_code` (`tenant_id`, `member_code`),
+  KEY `idx_loyalty_member_wa` (`tenant_id`, `phone_wa`),
+  CONSTRAINT `fk_loyalty_members_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `tenant_loyalty_vouchers` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `code` VARCHAR(40) NOT NULL,
+  `title` VARCHAR(160) NOT NULL,
+  `discount_type` ENUM('percent', 'flat') NOT NULL DEFAULT 'percent',
+  `discount_value` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `min_spend` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `max_uses` INT UNSIGNED NOT NULL DEFAULT 100,
+  `used_count` INT UNSIGNED NOT NULL DEFAULT 0,
+  `valid_until` DATE NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_loyalty_voucher_code` (`tenant_id`, `code`),
+  CONSTRAINT `fk_loyalty_vouchers_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 23C. CATATAN RILIS BULANAN (KHUSUS MEMBER LANGGANAN) & REQUEST APLIKASI CUSTOM
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `platform_releases` (
+  `id` VARCHAR(64) NOT NULL,
+  `version` VARCHAR(32) NOT NULL,
+  `release_date` DATE NOT NULL,
+  `title` VARCHAR(180) NOT NULL,
+  `summary` TEXT NULL,
+  `new_features_json` JSON NULL,
+  `bug_fixes_json` JSON NULL,
+  `is_published` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_platform_release_ver` (`version`),
+  KEY `idx_platform_release_date` (`release_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `platform_custom_app_requests` (
+  `id` VARCHAR(64) NOT NULL,
+  `requester_name` VARCHAR(160) NOT NULL,
+  `app_idea` VARCHAR(200) NOT NULL,
+  `plan_pref` VARCHAR(80) NOT NULL DEFAULT 'Konsultasi Dulu',
+  `features` TEXT NOT NULL,
+  `requester_wa` VARCHAR(30) NULL,
+  `status` ENUM('baru', 'dihubungi', 'diproses', 'selesai') NOT NULL DEFAULT 'baru',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_custom_req_status` (`status`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 24. DATA AWAL PLATFORM (28 APLIKASI AKTIF v2.8.0, TANPA KATA SANDI HARDCODED)
 -- ============================================================================
 
 INSERT INTO `platform_settings` (
   `id`, `brand_name`, `owner_name`, `owner_email`, `owner_wa`, `office_address`,
+  `theme_color`, `app_version`,
   `price_monthly`, `price_buyout`, `yearly_months`, `warning_days`, `demo_public_enabled`,
   `enabled_apps_json`, `app_buyout_prices_json`, `owner_initialized`
 ) VALUES (
   1, 'mdigi.my.id', 'Admin mdigi.my.id', 'halo@mdigi.my.id', '6285946000019',
   'Jl. Sumberkepuh Ds.Butuh Kec.Kras Kab.Kediri Jawa Timur 64172',
+  '#ea580c', 'v2.8.0',
   29000, 199000, 10, 5, 1,
   JSON_OBJECT(
     'sekolah', TRUE, 'percetakan', TRUE, 'toko', TRUE, 'laundry', TRUE,
@@ -3456,10 +3644,42 @@ INSERT INTO `platform_settings` (
   ),
   0
 ) ON DUPLICATE KEY UPDATE
+  `owner_wa` = VALUES(`owner_wa`),
   `office_address` = VALUES(`office_address`),
+  `theme_color` = VALUES(`theme_color`),
+  `app_version` = VALUES(`app_version`),
   `enabled_apps_json` = VALUES(`enabled_apps_json`),
   `price_buyout` = VALUES(`price_buyout`),
   `app_buyout_prices_json` = VALUES(`app_buyout_prices_json`);
+
+INSERT INTO `platform_releases` (
+  `id`, `version`, `release_date`, `title`, `summary`, `new_features_json`, `bug_fixes_json`, `is_published`
+) VALUES (
+  'rel-v2-8-0',
+  'v2.8.0',
+  '2026-12-01',
+  '7 Fitur Pro Lintas 28 Aplikasi & Tampilan Konversi Baru',
+  'Pembaruan bulanan gratis khusus member langganan aktif untuk seluruh 28 aplikasi mdigi.my.id.',
+  JSON_ARRAY(
+    'Cetak langsung ke Printer Thermal Bluetooth ESC/POS 58mm & 80mm tanpa aplikasi tambahan',
+    'Shift Kasir & Rekonsiliasi Laci Harian otomatis dengan deteksi selisih kas',
+    'Ekspor Excel (.xls)/CSV universal & Impor massal data dari Excel/CSV',
+    'Scanner Barcode & QR via kamera HP dan scanner USB/Bluetooth',
+    'Buku Hutang & Piutang terpusat lengkap pengingat WA & sinkron BKU',
+    'Audit Trail aktivitas staf otomatis & Poin Loyalitas Member + Kode Voucher',
+    'Bagian Request Aplikasi Custom di landing page & palet warna konversi tinggi'
+  ),
+  JSON_ARRAY(
+    'Perbaikan verifikasi domain & meta SEO untuk 28 aplikasi',
+    'Optimalisasi kontras mode gelap (WCAG AA) pada seluruh tabel & tombol aksi',
+    'Pembersihan tombol melayang agar isi halaman web terbaca utuh di layar HP'
+  ),
+  1
+) ON DUPLICATE KEY UPDATE
+  `title` = VALUES(`title`),
+  `summary` = VALUES(`summary`),
+  `new_features_json` = VALUES(`new_features_json`),
+  `bug_fixes_json` = VALUES(`bug_fixes_json`);
 
 INSERT INTO `affiliate_settings` (
   `id`,

@@ -288,9 +288,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
                         $roleId = ALLOWED_APP_TYPES[$form['app_type']]['role'];
                         $updSet = $pdo->prepare(
-                            'INSERT INTO `app_settings` (`id`, `app_type`, `brand_name`, `domain`, `white_label`, `auth_initialized`) ' .
-                            'VALUES (1, ?, ?, ?, 1, 1) ' .
-                            'ON DUPLICATE KEY UPDATE `app_type` = VALUES(`app_type`), `brand_name` = VALUES(`brand_name`), `domain` = VALUES(`domain`), `auth_initialized` = 1'
+                            'INSERT INTO `app_settings` (`id`, `app_type`, `brand_name`, `domain`, `theme_color`, `app_version`, `white_label`, `auth_initialized`) ' .
+                            'VALUES (1, ?, ?, ?, \'#ea580c\', \'v2.8.0\', 1, 1) ' .
+                            'ON DUPLICATE KEY UPDATE `app_type` = VALUES(`app_type`), `brand_name` = VALUES(`brand_name`), `domain` = VALUES(`domain`), `theme_color` = VALUES(`theme_color`), `app_version` = VALUES(`app_version`), `auth_initialized` = 1'
                         );
                         $updSet->execute([$form['app_type'], $form['brand_name'], $form['domain']]);
 
@@ -358,7 +358,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Web Installer 1 Klik — Aplikasi Standalone White-Label</title>
   <style>
-    :root { --accent: #059669; }
+    :root { --accent: #ea580c; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.5; padding: 28px 16px; }
     .wrap { max-width: 680px; margin: 0 auto; }
@@ -381,7 +381,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     .sec-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #475569; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9; }
     label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px; }
     input[type=text], input[type=password], select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; font-family: inherit; outline: none; background: #fff; }
-    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5,150,105,.15); }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(234,88,12,.16); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .field { margin-bottom: 12px; }
     .checkrow { display: flex; align-items: flex-start; gap: 9px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 12px; margin: 16px 0; font-size: 12.5px; }

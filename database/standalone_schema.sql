@@ -5,8 +5,8 @@
 -- Charset: utf8mb4_unicode_ci | Engine: InnoDB
 -- ============================================================================
 -- CATATAN PENTING:
--- 1. File ini memuat tabel INTI Standalone + seluruh tabel 27 modul vertikal
---    sebagai template referensi master.
+-- 1. File ini memuat tabel INTI Standalone + 7 Fitur Pro + seluruh tabel 28 modul vertikal
+--    sebagai template referensi master (v2.8.0).
 -- 2. Saat SuperAdmin mengekspor paket ZIP untuk pembeli, ZIP tersebut sudah
 --    otomatis menyertakan file `database-standalone-<aplikasi>.sql` yang
 --    HANYA berisi tabel inti + tabel 1 modul aplikasi yang dibeli beserta
@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS `app_settings` (
   ) NOT NULL DEFAULT 'toko',
   `brand_name` VARCHAR(180) NOT NULL DEFAULT 'Aplikasi Bisnis Mandiri',
   `domain` VARCHAR(180) NOT NULL DEFAULT 'app.domainanda.com',
-  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#059669',
+  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#ea580c',
+  `app_version` VARCHAR(32) NOT NULL DEFAULT 'v2.8.0',
   `white_label` TINYINT(1) NOT NULL DEFAULT 1,
   `address` TEXT NULL,
   `admin_wa` VARCHAR(30) NULL,
@@ -2468,13 +2469,134 @@ CREATE TABLE IF NOT EXISTS `gereja_pastoral` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- 20. DATA AWAL STANDALONE (AUTH SIAP DIAKTIFKAN PADA LOGIN PERTAMA)
+-- 19L. 7 FITUR PRO STANDALONE (SHIFT KASIR, PRINTER BLUETOOTH, HUTANG/PIUTANG,
+--      AUDIT LOG STAF, LOYALITAS MEMBER & VOUCHER)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `app_cashier_shifts` (
+  `id` VARCHAR(64) NOT NULL,
+  `cashier_name` VARCHAR(150) NOT NULL,
+  `actor_role` VARCHAR(40) NOT NULL DEFAULT 'kasir',
+  `opened_at` DATETIME NOT NULL,
+  `closed_at` DATETIME NULL,
+  `opening_cash` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `cash_in` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `cash_out` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `non_cash_in` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `expected_cash` BIGINT NOT NULL DEFAULT 0,
+  `actual_cash` BIGINT NULL,
+  `variance` BIGINT NOT NULL DEFAULT 0,
+  `status` ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+  `notes` TEXT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_st_shifts_status` (`status`, `opened_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_printer_settings` (
+  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `paper_width` ENUM('58mm', '80mm') NOT NULL DEFAULT '58mm',
+  `device_name` VARCHAR(120) NULL,
+  `auto_cut` TINYINT(1) NOT NULL DEFAULT 1,
+  `open_drawer` TINYINT(1) NOT NULL DEFAULT 0,
+  `header_note` VARCHAR(255) NULL,
+  `footer_note` VARCHAR(255) NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_debts` (
+  `id` VARCHAR(64) NOT NULL,
+  `kind` ENUM('piutang', 'hutang') NOT NULL DEFAULT 'piutang',
+  `party_name` VARCHAR(160) NOT NULL,
+  `party_wa` VARCHAR(30) NULL,
+  `description` VARCHAR(255) NOT NULL,
+  `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `paid_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `due_date` DATE NULL,
+  `status` ENUM('belum', 'sebagian', 'lunas') NOT NULL DEFAULT 'belum',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_st_debts_kind` (`kind`, `status`),
+  KEY `idx_st_debts_due` (`due_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_debt_payments` (
+  `id` VARCHAR(64) NOT NULL,
+  `debt_id` VARCHAR(64) NOT NULL,
+  `pay_date` DATE NOT NULL,
+  `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `method` VARCHAR(40) NOT NULL DEFAULT 'Tunai',
+  `note` VARCHAR(255) NULL,
+  `sync_cashflow` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_st_debt_pay` (`debt_id`, `pay_date`),
+  CONSTRAINT `fk_st_debt_pay_debt`
+    FOREIGN KEY (`debt_id`) REFERENCES `app_debts` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_audit_logs` (
+  `id` VARCHAR(64) NOT NULL,
+  `actor_name` VARCHAR(150) NOT NULL,
+  `actor_role` VARCHAR(40) NOT NULL DEFAULT 'admin',
+  `action` VARCHAR(80) NOT NULL,
+  `summary` VARCHAR(255) NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_st_audit_time` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_loyalty_settings` (
+  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `enabled` TINYINT(1) NOT NULL DEFAULT 1,
+  `spend_per_point_rp` INT UNSIGNED NOT NULL DEFAULT 10000,
+  `point_value_rp` INT UNSIGNED NOT NULL DEFAULT 500,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_loyalty_members` (
+  `id` VARCHAR(64) NOT NULL,
+  `member_code` VARCHAR(40) NOT NULL,
+  `name` VARCHAR(160) NOT NULL,
+  `phone_wa` VARCHAR(30) NULL,
+  `points` INT UNSIGNED NOT NULL DEFAULT 0,
+  `total_spent` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `last_tx_at` DATE NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_loyalty_member_code` (`member_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_loyalty_vouchers` (
+  `id` VARCHAR(64) NOT NULL,
+  `code` VARCHAR(40) NOT NULL,
+  `title` VARCHAR(160) NOT NULL,
+  `discount_type` ENUM('percent', 'flat') NOT NULL DEFAULT 'percent',
+  `discount_value` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `min_spend` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `max_uses` INT UNSIGNED NOT NULL DEFAULT 100,
+  `used_count` INT UNSIGNED NOT NULL DEFAULT 0,
+  `valid_until` DATE NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_loyalty_voucher_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 20. DATA AWAL STANDALONE v2.8.0 (AUTH SIAP DIAKTIFKAN PADA LOGIN PERTAMA)
 -- ============================================================================
 
 INSERT INTO `app_settings` (
-  `id`, `app_type`, `brand_name`, `domain`, `theme_color`, `white_label`, `auth_initialized`
+  `id`, `app_type`, `brand_name`, `domain`, `theme_color`, `app_version`, `white_label`, `auth_initialized`
 ) VALUES (
-  1, 'toko', 'Aplikasi Bisnis Mandiri', 'app.domainanda.com', '#059669', 1, 0
-) ON DUPLICATE KEY UPDATE `brand_name` = VALUES(`brand_name`);
+  1, 'toko', 'Aplikasi Bisnis Mandiri', 'app.domainanda.com', '#ea580c', 'v2.8.0', 1, 0
+) ON DUPLICATE KEY UPDATE
+  `theme_color` = VALUES(`theme_color`),
+  `app_version` = VALUES(`app_version`);
 
 SET FOREIGN_KEY_CHECKS = 1;

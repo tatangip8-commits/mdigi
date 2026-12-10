@@ -16,8 +16,8 @@ DirectoryIndex index.html
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # Lindungi file konfigurasi & source dev jika folder root ikut ter-upload
-  RewriteRule ^(\.env|package\.json|package-lock\.json|tsconfig\.json|vite\.config\.ts|metadata\.json|README\.md) - [F,L,NC]
+  # Lindungi file konfigurasi, database SQL & source dev jika folder root ikut ter-upload
+  RewriteRule ^(\.env|config-db\.php|\.installed\.lock|package\.json|package-lock\.json|tsconfig\.json|vite\.config\.ts|metadata\.json|README\.md|.*\.sql)$ - [F,L,NC]
   RewriteRule ^(node_modules|\.git|\.aistudio|database)(/|$) - [F,L,NC]
   RewriteRule ^src/.*\.(ts|tsx|css)$ - [F,L,NC]
 
@@ -50,6 +50,6 @@ DirectoryIndex index.html
   # Header keamanan dasar
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=(self)"
   Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
 </IfModule>

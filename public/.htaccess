@@ -12,6 +12,9 @@ DirectoryIndex index.html
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Lindungi file konfigurasi database, lock & skema SQL dari akses publik
+  RewriteRule ^(\.env|config-db\.php|\.installed\.lock|.*\.sql)$ - [F,L,NC]
+
   # Layani file & direktori nyata secara langsung
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
@@ -33,7 +36,7 @@ DirectoryIndex index.html
 
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=(self)"
   Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
   Header always set Content-Security-Policy "object-src 'none'; base-uri 'self'; form-action 'self'"
 </IfModule>
