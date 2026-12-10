@@ -4437,12 +4437,6 @@
             </div>
           </div>
         </footer>
-
-        <!-- FLOATING WA BUTTON -->
-        <button type="button" id="floating-wa-btn" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-600 text-white text-sm font-bold shadow-lg shadow-emerald-900/25 hover:bg-emerald-700 transition-all no-print">
-          <i data-lucide="message-circle" class="w-5 h-5"></i>
-          <span class="hidden sm:inline">Chat Admin</span>
-        </button>
       </div>
     `;
 
@@ -4720,8 +4714,6 @@
     if (faqWa) faqWa.addEventListener('click', openConsultWa);
     const closingWa = document.getElementById('closing-wa-btn');
     if (closingWa) closingWa.addEventListener('click', openConsultWa);
-    const floatWa = document.getElementById('floating-wa-btn');
-    if (floatWa) floatWa.addEventListener('click', openConsultWa);
     const footerWa = document.getElementById('footer-wa-btn');
     if (footerWa) footerWa.addEventListener('click', openConsultWa);
     const footerChangelog = document.getElementById('footer-changelog-btn');
