@@ -574,7 +574,7 @@
             r.ref || '',
             r.type === 'in' ? 'Pemasukan' : 'Pengeluaran',
             r.category || '',
-            r.description || '',
+            r.description || r.desc || r.note || '',
             r.type === 'in' ? Number(r.amount || 0) : 0,
             r.type === 'out' ? Number(r.amount || 0) : 0,
             Number(r.running_balance || 0),
@@ -1731,6 +1731,16 @@
         undangan: ['owner'],
         hris: ['hrd', 'owner'],
         eoffice: ['admin', 'pimpinan', 'owner'],
+        caferesto: ['owner'],
+        kost: ['owner'],
+        rtrwnet: ['owner'],
+        olahraga: ['owner'],
+        koperasi: ['pengurus', 'owner'],
+        gym: ['owner'],
+        warga: ['pengurus', 'owner'],
+        petshop: ['owner'],
+        umroh: ['owner'],
+        gereja: ['majelis', 'owner'],
       };
       const allowed = map[appType] || ['owner', 'admin'];
       return allowed.includes(r);
@@ -1897,6 +1907,131 @@
             sales.push({ date: String(c.date || todayISO()).slice(0, 10), revenue: safeNonNeg(c.amount), profit: safeNonNeg(c.amount) });
             addItem(c.category || 'Anggaran Sekretariat & Operasional', 1, c.amount);
           });
+      } else if (appType === 'caferesto') {
+        (data.cafe_orders || [])
+          .filter((o) => o.payment_status === 'Lunas' && !o.voided)
+          .forEach((o) => {
+            sales.push({ date: String(o.date || todayISO()).slice(0, 10), revenue: safeNonNeg(o.total), profit: Number(o.profit || 0) });
+            (o.items || []).forEach((it) => {
+              const sub = it.subtotal !== undefined ? Number(it.subtotal) : Number(it.unit_price || 0) * Number(it.qty || 1);
+              addItem(it.name || 'Menu Cafe & Resto', it.qty || 1, sub);
+            });
+          });
+      } else if (appType === 'kost') {
+        (data.kost_invoices || [])
+          .filter((i) => i.status === 'Lunas')
+          .forEach((i) => {
+            const rev = safeNonNeg(i.total);
+            sales.push({ date: String(i.paid_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(`Kamar ${i.room_code || '-'} (${i.period || ''})`, 1, rev);
+          });
+      } else if (appType === 'rtrwnet') {
+        (data.wifi_invoices || [])
+          .filter((i) => i.status === 'Lunas')
+          .forEach((i) => {
+            const rev = safeNonNeg(i.total);
+            sales.push({ date: String(i.paid_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(i.package_name || 'Langganan WiFi', 1, rev);
+          });
+        (data.wifi_vouchers || [])
+          .filter((v) => v.status === 'Terjual')
+          .forEach((v) => {
+            const rev = safeNonNeg(v.price);
+            sales.push({ date: String(v.sold_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(`Voucher ${v.profile_name || 'Hotspot'}`, 1, rev);
+          });
+      } else if (appType === 'olahraga') {
+        (data.sport_bookings || [])
+          .filter((b) => b.status !== 'Batal' && Number(b.paid_amount || 0) > 0)
+          .forEach((b) => {
+            const rev = safeNonNeg(b.paid_amount);
+            sales.push({ date: String(b.booking_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(`${b.court_name || 'Lapangan'} (${b.sport_type || 'Olahraga'})`, Number(b.duration_hours) || 1, rev);
+          });
+        (data.sport_addon_sales || []).forEach((s) => {
+          const rev = safeNonNeg(s.total);
+          sales.push({ date: String(s.sale_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+          (s.items || []).forEach((it) => {
+            addItem(it.name || 'Sewa Alat / Kantin', Number(it.qty) || 1, Number(it.price || 0) * (Number(it.qty) || 1));
+          });
+        });
+      } else if (appType === 'koperasi') {
+        (data.ksp_installments || [])
+          .filter((i) => i.status === 'Lunas')
+          .forEach((i) => {
+            const rev = safeNonNeg(i.total_due) + safeNonNeg(i.late_fee);
+            const profit = safeNonNeg(i.interest_part) + safeNonNeg(i.late_fee);
+            sales.push({ date: String(i.paid_date || todayISO()).slice(0, 10), revenue: rev, profit });
+            addItem(`Angsuran ${i.loan_no || 'KSP'}`, 1, rev);
+          });
+        (data.ksp_savings_tx || [])
+          .filter((tx) => tx.direction === 'Setor')
+          .forEach((tx) => {
+            const amt = safeNonNeg(tx.amount);
+            sales.push({ date: String(tx.tx_date || todayISO()).slice(0, 10), revenue: amt, profit: 0 });
+            addItem(`Simpanan ${tx.saving_type || 'Anggota'}`, 1, amt);
+          });
+      } else if (appType === 'gym') {
+        (data.gym_payments || []).forEach((p) => {
+          const rev = safeNonNeg(p.amount);
+          sales.push({ date: String(p.tx_date || p.paid_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+          addItem(p.plan_name || p.category || 'Membership Gym', 1, rev);
+        });
+      } else if (appType === 'warga') {
+        (data.warga_dues || [])
+          .filter((b) => b.status === 'Lunas')
+          .forEach((b) => {
+            const rev = safeNonNeg(b.total_amount);
+            sales.push({ date: String(b.paid_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(`Iuran Warga ${b.period_month || ''}`.trim(), 1, rev);
+          });
+        (data.warga_dkm_tx || [])
+          .filter((tx) => tx.direction === 'Masuk')
+          .forEach((tx) => {
+            const rev = safeNonNeg(tx.amount);
+            sales.push({ date: String(tx.tx_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(tx.fund_type || 'Infaq DKM Masjid', 1, rev);
+          });
+      } else if (appType === 'petshop') {
+        (data.pet_sales || []).forEach((s) => {
+          const rev = safeNonNeg(s.total);
+          const prof = safeNonNeg(s.profit);
+          sales.push({ date: String(s.tx_date || todayISO()).slice(0, 10), revenue: rev, profit: prof });
+          if (Array.isArray(s.items_json) && s.items_json.length > 0) {
+            s.items_json.forEach((it) => {
+              addItem(it.name || 'Produk Pet Shop', Number(it.qty) || 1, safeNonNeg(it.price) * (Number(it.qty) || 1));
+            });
+          } else {
+            addItem(s.items_summary || 'Penjualan Pet Shop', 1, rev);
+          }
+        });
+        (data.pet_groomings || [])
+          .filter((g) => g.payment_status === 'Lunas')
+          .forEach((g) => {
+            const rev = safeNonNeg(g.price);
+            const prof = Math.max(0, rev - safeNonNeg(g.commission_amount));
+            sales.push({ date: String(g.paid_date || g.groom_date || todayISO()).slice(0, 10), revenue: rev, profit: prof });
+            addItem(g.service_name || 'Jasa Grooming', 1, rev);
+          });
+        (data.pet_hotel_stays || [])
+          .filter((st) => safeNonNeg(st.paid_amount) > 0)
+          .forEach((st) => {
+            const rev = safeNonNeg(st.paid_amount);
+            sales.push({ date: String(st.paid_date || st.check_in || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(`Pet Hotel ${st.kennel_code || 'Suite'}`, Number(st.nights) || 1, rev);
+          });
+      } else if (appType === 'umroh') {
+        (data.umroh_payments || []).forEach((pay) => {
+          const rev = safeNonNeg(pay.amount);
+          sales.push({ date: String(pay.pay_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+          addItem(pay.package_name || 'Paket Umroh & Tour', 1, rev);
+        });
+      } else if (appType === 'gereja') {
+        (data.gereja_offerings || []).forEach((off) => {
+          const rev = safeNonNeg(off.amount);
+          sales.push({ date: String(off.offering_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+          addItem(off.category || 'Persembahan Gereja', 1, rev);
+        });
       } else {
         // Sekolah & generic fallback from cashflow pemasukan
         (tenant.cashflow || [])

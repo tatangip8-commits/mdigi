@@ -31,6 +31,16 @@
     undangan: 'app-undangan.js',
     hris: 'app-hris.js',
     eoffice: 'app-eoffice.js',
+    caferesto: 'app-caferesto.js',
+    kost: 'app-kost.js',
+    rtrwnet: 'app-rtrwnet.js',
+    olahraga: 'app-olahraga.js',
+    koperasi: 'app-koperasi.js',
+    gym: 'app-gym.js',
+    warga: 'app-warga.js',
+    petshop: 'app-petshop.js',
+    umroh: 'app-umroh.js',
+    gereja: 'app-gereja.js',
   };
 
   const APP_KEY_PREFIX = {
@@ -45,6 +55,16 @@
     undangan: 'EVNT',
     hris: 'HRIS',
     eoffice: 'EOFF',
+    caferesto: 'CAFE',
+    kost: 'KOST',
+    rtrwnet: 'WIFI',
+    olahraga: 'SPRT',
+    koperasi: 'KSP',
+    gym: 'GYM',
+    warga: 'RTRW',
+    petshop: 'PETS',
+    umroh: 'UMRH',
+    gereja: 'GRJA',
     bimbel: 'BMBL',
     pesantren: 'PSNT',
     paud: 'PAUD',
@@ -2004,6 +2024,1031 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
   PRIMARY KEY (\`id\`),
   UNIQUE KEY \`uq_st_eo_memo_no\` (\`memo_no\`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    caferesto: `CREATE TABLE IF NOT EXISTS \`cafe_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`pb1_pct\` DECIMAL(5,2) NOT NULL DEFAULT 10.00,
+  \`service_pct\` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  \`wifi_name\` VARCHAR(120) NULL,
+  \`wifi_pass\` VARCHAR(120) NULL,
+  \`auto_print_kitchen\` TINYINT(1) NOT NULL DEFAULT 1,
+  \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cafe_tables\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(30) NOT NULL,
+  \`name\` VARCHAR(80) NOT NULL,
+  \`zone\` VARCHAR(60) NOT NULL DEFAULT 'Indoor',
+  \`capacity\` SMALLINT UNSIGNED NOT NULL DEFAULT 4,
+  \`status\` ENUM('Kosong', 'Terisi', 'Reservasi') NOT NULL DEFAULT 'Kosong',
+  \`active_order_id\` VARCHAR(64) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_cafe_table_code\` (\`code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cafe_ingredients\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`unit\` VARCHAR(30) NOT NULL DEFAULT 'gr',
+  \`stock\` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  \`min_stock\` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  \`cost_per_unit\` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cafe_menus\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(160) NOT NULL,
+  \`category\` VARCHAR(80) NOT NULL DEFAULT 'Makanan Utama',
+  \`station\` ENUM('Bar Kopi', 'Dapur') NOT NULL DEFAULT 'Dapur',
+  \`price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`cost\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`available\` TINYINT(1) NOT NULL DEFAULT 1,
+  \`variants_json\` JSON NULL,
+  \`recipe_json\` JSON NULL,
+  PRIMARY KEY (\`id\`),
+  KEY \`idx_st_cafe_menu_cat\` (\`category\`, \`available\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cafe_orders\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`order_no\` VARCHAR(40) NOT NULL,
+  \`order_date\` DATE NOT NULL,
+  \`order_time\` VARCHAR(10) NULL,
+  \`order_type\` ENUM('Dine-In', 'Takeaway', 'Delivery') NOT NULL DEFAULT 'Dine-In',
+  \`table_id\` VARCHAR(64) NULL,
+  \`table_name\` VARCHAR(80) NULL,
+  \`customer_name\` VARCHAR(150) NULL,
+  \`customer_wa\` VARCHAR(30) NULL,
+  \`source\` ENUM('POS', 'QR Self-Order') NOT NULL DEFAULT 'POS',
+  \`items_json\` JSON NOT NULL,
+  \`subtotal\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`discount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`service_charge\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`pb1_tax\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`profit\` BIGINT NOT NULL DEFAULT 0,
+  \`payment_method\` VARCHAR(40) NOT NULL DEFAULT 'Tunai',
+  \`payment_status\` ENUM('Belum Bayar', 'Lunas', 'Batal') NOT NULL DEFAULT 'Belum Bayar',
+  \`kitchen_status\` ENUM('Menunggu', 'Dimasak', 'Siap Saji', 'Disajikan') NOT NULL DEFAULT 'Menunggu',
+  \`split_count\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_cafe_order_no\` (\`order_no\`),
+  KEY \`idx_st_cafe_order_date\` (\`order_date\`, \`payment_status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    kost: `CREATE TABLE IF NOT EXISTS \`kost_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`kwh_rate\` INT UNSIGNED NOT NULL DEFAULT 1700,
+  \`water_flat\` INT UNSIGNED NOT NULL DEFAULT 50000,
+  \`trash_wifi_fee\` INT UNSIGNED NOT NULL DEFAULT 50000,
+  \`late_fee_per_day\` INT UNSIGNED NOT NULL DEFAULT 25000,
+  \`grace_days\` TINYINT UNSIGNED NOT NULL DEFAULT 3,
+  \`house_rules\` TEXT NULL,
+  \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`kost_rooms\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(30) NOT NULL,
+  \`floor\` VARCHAR(60) NOT NULL DEFAULT 'Lantai 1',
+  \`type\` VARCHAR(120) NOT NULL DEFAULT 'Deluxe AC + KM Dalam',
+  \`monthly_rate\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`facilities\` TEXT NULL,
+  \`status\` ENUM('Kosong', 'Terisi', 'Booking', 'Perbaikan') NOT NULL DEFAULT 'Kosong',
+  \`resident_id\` VARCHAR(64) NULL,
+  \`resident_name\` VARCHAR(150) NULL,
+  \`last_kwh\` INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_kost_room_code\` (\`code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`kost_residents\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`ktp_no\` VARCHAR(40) NULL,
+  \`emergency_contact\` VARCHAR(180) NULL,
+  \`room_id\` VARCHAR(64) NULL,
+  \`room_code\` VARCHAR(30) NULL,
+  \`monthly_rate\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`check_in\` DATE NOT NULL,
+  \`check_out\` DATE NULL,
+  \`billing_day\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`deposit_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`deposit_status\` VARCHAR(120) NOT NULL DEFAULT 'Ditahan',
+  \`status\` ENUM('Aktif', 'Keluar') NOT NULL DEFAULT 'Aktif',
+  PRIMARY KEY (\`id\`),
+  KEY \`idx_st_kost_res_status\` (\`status\`, \`room_code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`kost_invoices\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`invoice_no\` VARCHAR(50) NOT NULL,
+  \`room_id\` VARCHAR(64) NULL,
+  \`room_code\` VARCHAR(30) NOT NULL,
+  \`resident_id\` VARCHAR(64) NULL,
+  \`resident_name\` VARCHAR(150) NOT NULL,
+  \`resident_wa\` VARCHAR(30) NULL,
+  \`period\` CHAR(7) NOT NULL,
+  \`due_date\` DATE NOT NULL,
+  \`rent_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`kwh_prev\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`kwh_curr\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`kwh_used\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`electric_cost\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`water_cost\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`other_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`late_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`discount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Belum Bayar', 'Lunas') NOT NULL DEFAULT 'Belum Bayar',
+  \`paid_date\` DATE NULL,
+  \`payment_method\` VARCHAR(40) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_kost_inv_no\` (\`invoice_no\`),
+  KEY \`idx_st_kost_inv_period\` (\`period\`, \`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`kost_complaints\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`room_code\` VARCHAR(30) NOT NULL,
+  \`reporter_name\` VARCHAR(150) NULL,
+  \`category\` VARCHAR(80) NOT NULL,
+  \`priority\` ENUM('Normal', 'Mendesak') NOT NULL DEFAULT 'Normal',
+  \`description\` TEXT NOT NULL,
+  \`report_date\` DATE NOT NULL,
+  \`status\` ENUM('Baru', 'Diproses', 'Selesai') NOT NULL DEFAULT 'Baru',
+  \`repair_cost\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`),
+  KEY \`idx_st_kost_cmp_status\` (\`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    rtrwnet: `CREATE TABLE IF NOT EXISTS \`wifi_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`due_day\` TINYINT UNSIGNED NOT NULL DEFAULT 10,
+  \`grace_days\` TINYINT UNSIGNED NOT NULL DEFAULT 3,
+  \`psb_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 150000,
+  \`isolir_profile\` VARCHAR(80) NOT NULL DEFAULT 'isolir-tagihan',
+  \`mikrotik_host\` VARCHAR(80) NULL,
+  \`cs_hours\` VARCHAR(80) NULL,
+  \`wa_footer\` TEXT NULL,
+  \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`wifi_packages\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(120) NOT NULL,
+  \`speed_label\` VARCHAR(60) NOT NULL,
+  \`monthly_price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`mikrotik_profile\` VARCHAR(80) NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`wifi_odps\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(40) NOT NULL,
+  \`area\` VARCHAR(150) NOT NULL,
+  \`location_note\` VARCHAR(255) NULL,
+  \`total_ports\` SMALLINT UNSIGNED NOT NULL DEFAULT 8,
+  \`status\` ENUM('Normal', 'Penuh', 'Gangguan') NOT NULL DEFAULT 'Normal',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_wifi_odp_code\` (\`code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`wifi_customers\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`customer_code\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`pppoe_user\` VARCHAR(100) NULL,
+  \`address\` TEXT NULL,
+  \`package_id\` VARCHAR(64) NULL,
+  \`package_name\` VARCHAR(120) NULL,
+  \`mikrotik_profile\` VARCHAR(80) NULL,
+  \`monthly_price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`odp_code\` VARCHAR(40) NULL,
+  \`ont_sn\` VARCHAR(80) NULL,
+  \`join_date\` DATE NOT NULL,
+  \`due_day\` TINYINT UNSIGNED NOT NULL DEFAULT 10,
+  \`status\` ENUM('Aktif', 'Isolir', 'Putus') NOT NULL DEFAULT 'Aktif',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_wifi_cust_code\` (\`customer_code\`),
+  KEY \`idx_st_wifi_cust_status\` (\`status\`, \`odp_code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`wifi_invoices\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`invoice_no\` VARCHAR(50) NOT NULL,
+  \`customer_id\` VARCHAR(64) NULL,
+  \`customer_code\` VARCHAR(40) NOT NULL,
+  \`customer_name\` VARCHAR(150) NOT NULL,
+  \`customer_wa\` VARCHAR(30) NULL,
+  \`pppoe_user\` VARCHAR(100) NULL,
+  \`package_name\` VARCHAR(120) NULL,
+  \`period\` CHAR(7) NOT NULL,
+  \`due_date\` DATE NOT NULL,
+  \`amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`other_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`discount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Belum Bayar', 'Lunas') NOT NULL DEFAULT 'Belum Bayar',
+  \`paid_date\` DATE NULL,
+  \`payment_method\` VARCHAR(40) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_wifi_inv_no\` (\`invoice_no\`),
+  KEY \`idx_st_wifi_inv_period\` (\`period\`, \`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`wifi_vouchers\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(40) NOT NULL,
+  \`profile_name\` VARCHAR(80) NOT NULL,
+  \`duration_label\` VARCHAR(40) NOT NULL,
+  \`price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Tersedia', 'Terjual') NOT NULL DEFAULT 'Tersedia',
+  \`sold_date\` DATE NULL,
+  \`created_date\` DATE NOT NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_wifi_vch_code\` (\`code\`),
+  KEY \`idx_st_wifi_vch_status\` (\`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`wifi_tickets\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`customer_code\` VARCHAR(40) NULL,
+  \`customer_name\` VARCHAR(150) NOT NULL,
+  \`category\` VARCHAR(80) NOT NULL,
+  \`priority\` ENUM('Normal', 'Mendesak') NOT NULL DEFAULT 'Normal',
+  \`description\` TEXT NOT NULL,
+  \`report_date\` DATE NOT NULL,
+  \`technician\` VARCHAR(100) NULL,
+  \`status\` ENUM('Baru', 'Diproses', 'Selesai') NOT NULL DEFAULT 'Baru',
+  \`material_cost\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`),
+  KEY \`idx_st_wifi_tk_status\` (\`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    olahraga: `CREATE TABLE IF NOT EXISTS \`sport_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`open_hour\` TINYINT UNSIGNED NOT NULL DEFAULT 7,
+  \`close_hour\` TINYINT UNSIGNED NOT NULL DEFAULT 23,
+  \`prime_start_hour\` TINYINT UNSIGNED NOT NULL DEFAULT 17,
+  \`dp_min_pct\` TINYINT UNSIGNED NOT NULL DEFAULT 50,
+  \`cancel_cutoff_hours\` TINYINT UNSIGNED NOT NULL DEFAULT 6,
+  \`wa_footer\` TEXT NULL,
+  \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`sport_courts\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(30) NOT NULL,
+  \`name\` VARCHAR(140) NOT NULL,
+  \`sport_type\` ENUM('Padel', 'Badminton', 'Futsal', 'Mini Soccer', 'Tenis') NOT NULL DEFAULT 'Padel',
+  \`surface\` VARCHAR(150) NULL,
+  \`rate_regular\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`rate_prime\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Aktif', 'Perawatan') NOT NULL DEFAULT 'Aktif',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_sport_court_code\` (\`code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`sport_addons\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(140) NOT NULL,
+  \`category\` ENUM('Sewa Alat', 'Minuman & Kantin', 'Perlengkapan') NOT NULL DEFAULT 'Sewa Alat',
+  \`price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`stock\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`unit\` VARCHAR(30) NOT NULL DEFAULT 'pcs',
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`sport_members\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`member_code\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`club_name\` VARCHAR(150) NULL,
+  \`sport_type\` VARCHAR(40) NOT NULL DEFAULT 'Badminton',
+  \`routine_schedule\` VARCHAR(180) NULL,
+  \`quota_hours\` INT UNSIGNED NOT NULL DEFAULT 10,
+  \`used_hours\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`expires_at\` DATE NULL,
+  \`status\` ENUM('Aktif', 'Habis') NOT NULL DEFAULT 'Aktif',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_sport_mbr_code\` (\`member_code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`sport_bookings\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`booking_no\` VARCHAR(50) NOT NULL,
+  \`booking_date\` DATE NOT NULL,
+  \`start_hour\` TINYINT UNSIGNED NOT NULL,
+  \`duration_hours\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`end_hour\` TINYINT UNSIGNED NOT NULL,
+  \`court_id\` VARCHAR(64) NOT NULL,
+  \`court_code\` VARCHAR(30) NOT NULL,
+  \`court_name\` VARCHAR(140) NOT NULL,
+  \`sport_type\` VARCHAR(40) NOT NULL,
+  \`customer_name\` VARCHAR(150) NOT NULL,
+  \`customer_wa\` VARCHAR(30) NULL,
+  \`member_id\` VARCHAR(64) NULL,
+  \`court_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`addon_total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`addons_json\` JSON NULL,
+  \`discount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`dp_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`paid_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`payment_method\` VARCHAR(40) NULL,
+  \`status\` ENUM('Menunggu DP', 'DP Masuk', 'Lunas', 'Selesai', 'Batal') NOT NULL DEFAULT 'Menunggu DP',
+  \`notes\` VARCHAR(255) NULL,
+  \`created_at\` DATE NOT NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_sport_bk_no\` (\`booking_no\`),
+  KEY \`idx_st_sport_bk_slot\` (\`booking_date\`, \`court_id\`, \`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`sport_addon_sales\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`sale_no\` VARCHAR(50) NOT NULL,
+  \`sale_date\` DATE NOT NULL,
+  \`customer_name\` VARCHAR(150) NULL,
+  \`items_json\` JSON NULL,
+  \`total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`payment_method\` VARCHAR(40) NULL,
+  \`booking_no\` VARCHAR(50) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_sport_sale_no\` (\`sale_no\`),
+  KEY \`idx_st_sport_sale_date\` (\`sale_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    koperasi: `CREATE TABLE IF NOT EXISTS \`ksp_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`simpanan_pokok\` BIGINT UNSIGNED NOT NULL DEFAULT 100000,
+  \`simpanan_wajib\` BIGINT UNSIGNED NOT NULL DEFAULT 50000,
+  \`interest_rate_pct\` DECIMAL(5,2) NOT NULL DEFAULT 1.50,
+  \`interest_type\` ENUM('Flat','Menurun') NOT NULL DEFAULT 'Flat',
+  \`admin_fee_pct\` DECIMAL(5,2) NOT NULL DEFAULT 1.00,
+  \`late_fee_pct_day\` DECIMAL(5,2) NOT NULL DEFAULT 0.20,
+  \`shu_modal_pct\` TINYINT UNSIGNED NOT NULL DEFAULT 40,
+  \`shu_usaha_pct\` TINYINT UNSIGNED NOT NULL DEFAULT 40,
+  \`wa_footer\` TEXT NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ksp_members\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`member_no\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`nik\` VARCHAR(32) NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`address\` TEXT NULL,
+  \`occupation\` VARCHAR(120) NULL,
+  \`join_date\` DATE NOT NULL,
+  \`simpanan_pokok\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`simpanan_wajib\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`simpanan_sukarela\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Aktif','Keluar') NOT NULL DEFAULT 'Aktif',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ksp_member_no\` (\`member_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ksp_savings_tx\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`tx_no\` VARCHAR(50) NOT NULL,
+  \`tx_date\` DATE NOT NULL,
+  \`member_id\` VARCHAR(64) NOT NULL,
+  \`member_no\` VARCHAR(40) NOT NULL,
+  \`member_name\` VARCHAR(150) NOT NULL,
+  \`saving_type\` ENUM('Pokok','Wajib','Sukarela') NOT NULL DEFAULT 'Wajib',
+  \`direction\` ENUM('Setor','Tarik') NOT NULL DEFAULT 'Setor',
+  \`amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`payment_method\` VARCHAR(40) NULL,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ksp_sav_no\` (\`tx_no\`),
+  KEY \`idx_st_ksp_sav_date\` (\`tx_date\`, \`member_id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ksp_loans\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`loan_no\` VARCHAR(50) NOT NULL,
+  \`member_id\` VARCHAR(64) NOT NULL,
+  \`member_no\` VARCHAR(40) NOT NULL,
+  \`member_name\` VARCHAR(150) NOT NULL,
+  \`member_wa\` VARCHAR(30) NULL,
+  \`apply_date\` DATE NOT NULL,
+  \`disburse_date\` DATE NULL,
+  \`principal\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`interest_rate_pct\` DECIMAL(5,2) NOT NULL DEFAULT 1.50,
+  \`interest_type\` ENUM('Flat','Menurun') NOT NULL DEFAULT 'Flat',
+  \`tenor_months\` TINYINT UNSIGNED NOT NULL DEFAULT 12,
+  \`admin_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`monthly_installment\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`total_payable\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`remaining_principal\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`paid_installments\` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  \`collateral\` VARCHAR(180) NULL,
+  \`purpose\` VARCHAR(200) NULL,
+  \`status\` ENUM('Menunggu','Berjalan','Lunas','Ditolak') NOT NULL DEFAULT 'Menunggu',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ksp_loan_no\` (\`loan_no\`),
+  KEY \`idx_st_ksp_loan_status\` (\`status\`, \`member_id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ksp_installments\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`installment_no\` VARCHAR(50) NOT NULL,
+  \`loan_id\` VARCHAR(64) NOT NULL,
+  \`loan_no\` VARCHAR(50) NOT NULL,
+  \`member_id\` VARCHAR(64) NOT NULL,
+  \`member_no\` VARCHAR(40) NOT NULL,
+  \`member_name\` VARCHAR(150) NOT NULL,
+  \`member_wa\` VARCHAR(30) NULL,
+  \`period_no\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`due_date\` DATE NOT NULL,
+  \`principal_part\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`interest_part\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`late_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`total_due\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Belum Bayar','Lunas') NOT NULL DEFAULT 'Belum Bayar',
+  \`paid_date\` DATE NULL,
+  \`payment_method\` VARCHAR(40) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ksp_inst_no\` (\`installment_no\`),
+  KEY \`idx_st_ksp_inst_due\` (\`due_date\`, \`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ksp_shu_periods\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`fiscal_year\` SMALLINT UNSIGNED NOT NULL,
+  \`total_shu\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`shu_modal_pct\` TINYINT UNSIGNED NOT NULL DEFAULT 40,
+  \`shu_usaha_pct\` TINYINT UNSIGNED NOT NULL DEFAULT 40,
+  \`status\` ENUM('Draft','Dibagikan') NOT NULL DEFAULT 'Draft',
+  \`distributed_date\` DATE NULL,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ksp_shu_year\` (\`fiscal_year\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    gym: `CREATE TABLE IF NOT EXISTS \`gym_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`open_hours\` VARCHAR(80) NOT NULL DEFAULT '06:00 - 22:00 WIB',
+  \`daily_pass_price\` BIGINT UNSIGNED NOT NULL DEFAULT 75000,
+  \`max_freeze_days\` SMALLINT UNSIGNED NOT NULL DEFAULT 14,
+  \`remind_before_days\` TINYINT UNSIGNED NOT NULL DEFAULT 7,
+  \`studio_rooms\` VARCHAR(255) NULL,
+  \`wa_footer\` TEXT NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gym_plans\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`category\` VARCHAR(60) NOT NULL DEFAULT 'Gym Membership',
+  \`duration_days\` SMALLINT UNSIGNED NOT NULL DEFAULT 30,
+  \`visit_quota\` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  \`price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`description\` VARCHAR(255) NULL,
+  \`is_active\` TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_gym_plan_code\` (\`code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gym_trainers\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`specialty\` VARCHAR(150) NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`pt_rate_per_session\` BIGINT UNSIGNED NOT NULL DEFAULT 150000,
+  \`class_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 120000,
+  \`sessions_done\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`classes_taught\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`commission_unpaid\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Aktif','Cuti','Nonaktif') NOT NULL DEFAULT 'Aktif',
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gym_members\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`member_no\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`gender\` VARCHAR(20) NOT NULL DEFAULT 'Wanita',
+  \`plan_id\` VARCHAR(64) NULL,
+  \`plan_name\` VARCHAR(150) NULL,
+  \`join_date\` DATE NOT NULL,
+  \`expires_at\` DATE NULL,
+  \`remaining_visits\` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  \`pt_trainer_id\` VARCHAR(64) NULL,
+  \`pt_trainer_name\` VARCHAR(150) NULL,
+  \`pt_sessions_left\` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  \`freeze_days_used\` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Aktif','Freeze','Expired') NOT NULL DEFAULT 'Aktif',
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_gym_member_no\` (\`member_no\`),
+  KEY \`idx_st_gym_member_exp\` (\`status\`, \`expires_at\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gym_classes\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`class_code\` VARCHAR(40) NOT NULL,
+  \`title\` VARCHAR(150) NOT NULL,
+  \`category\` VARCHAR(60) NOT NULL DEFAULT 'Pilates',
+  \`trainer_id\` VARCHAR(64) NULL,
+  \`trainer_name\` VARCHAR(150) NULL,
+  \`room\` VARCHAR(100) NULL,
+  \`schedule_date\` DATE NOT NULL,
+  \`start_time\` VARCHAR(10) NOT NULL,
+  \`duration_min\` SMALLINT UNSIGNED NOT NULL DEFAULT 60,
+  \`capacity\` SMALLINT UNSIGNED NOT NULL DEFAULT 10,
+  \`booked_members_json\` JSON NULL,
+  \`status\` ENUM('Terjadwal','Selesai','Batal') NOT NULL DEFAULT 'Terjadwal',
+  PRIMARY KEY (\`id\`),
+  KEY \`idx_st_gym_class_date\` (\`schedule_date\`, \`start_time\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gym_checkins\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`checkin_no\` VARCHAR(40) NOT NULL,
+  \`checkin_date\` DATE NOT NULL,
+  \`checkin_time\` VARCHAR(10) NOT NULL,
+  \`member_id\` VARCHAR(64) NULL,
+  \`member_no\` VARCHAR(40) NULL,
+  \`member_name\` VARCHAR(150) NOT NULL,
+  \`entry_type\` VARCHAR(60) NOT NULL DEFAULT 'Gym Check-In',
+  \`note\` VARCHAR(255) NULL,
+  \`trainer_id\` VARCHAR(64) NULL,
+  \`fee_paid\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`payment_method\` VARCHAR(40) NULL,
+  PRIMARY KEY (\`id\`),
+  KEY \`idx_st_gym_checkin_date\` (\`checkin_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gym_payments\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`invoice_no\` VARCHAR(50) NOT NULL,
+  \`tx_date\` DATE NOT NULL,
+  \`member_id\` VARCHAR(64) NULL,
+  \`member_no\` VARCHAR(40) NULL,
+  \`member_name\` VARCHAR(150) NOT NULL,
+  \`plan_name\` VARCHAR(150) NULL,
+  \`category\` VARCHAR(60) NOT NULL DEFAULT 'Membership',
+  \`amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`payment_method\` VARCHAR(40) NULL,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_gym_pay_inv\` (\`invoice_no\`),
+  KEY \`idx_st_gym_pay_date\` (\`tx_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    warga: `CREATE TABLE IF NOT EXISTS \`warga_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`rt_rw_label\` VARCHAR(80) NOT NULL DEFAULT 'RT 05 / RW 02',
+  \`kelurahan\` VARCHAR(150) NULL,
+  \`ketua_rt\` VARCHAR(120) NULL,
+  \`bendahara_rt\` VARCHAR(120) NULL,
+  \`ketua_dkm\` VARCHAR(120) NULL,
+  \`mosque_name\` VARCHAR(150) NULL,
+  \`security_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 75000,
+  \`trash_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 35000,
+  \`kas_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 40000,
+  \`due_day\` TINYINT UNSIGNED NOT NULL DEFAULT 10,
+  \`wa_footer\` TEXT NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`warga_households\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`house_no\` VARCHAR(30) NOT NULL,
+  \`block_name\` VARCHAR(30) NULL,
+  \`kk_no\` VARCHAR(40) NULL,
+  \`head_name\` VARCHAR(150) NOT NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`members_count\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`occupancy_status\` ENUM('Pemilik','Kontrak','Kosong') NOT NULL DEFAULT 'Pemilik',
+  \`notes\` VARCHAR(255) NULL,
+  \`is_active\` TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_warga_house_no\` (\`house_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`warga_dues\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`bill_no\` VARCHAR(50) NOT NULL,
+  \`period_month\` CHAR(7) NOT NULL,
+  \`household_id\` VARCHAR(64) NOT NULL,
+  \`house_no\` VARCHAR(30) NOT NULL,
+  \`head_name\` VARCHAR(150) NOT NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`security_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`trash_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`kas_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`other_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`total_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`due_date\` DATE NOT NULL,
+  \`status\` ENUM('Belum Bayar','Lunas') NOT NULL DEFAULT 'Belum Bayar',
+  \`paid_date\` DATE NULL,
+  \`payment_method\` VARCHAR(40) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_warga_bill_no\` (\`bill_no\`),
+  KEY \`idx_st_warga_dues_period\` (\`period_month\`, \`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`warga_letters\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`letter_no\` VARCHAR(80) NOT NULL,
+  \`issue_date\` DATE NOT NULL,
+  \`household_id\` VARCHAR(64) NULL,
+  \`house_no\` VARCHAR(30) NULL,
+  \`resident_name\` VARCHAR(150) NOT NULL,
+  \`nik\` VARCHAR(32) NULL,
+  \`letter_type\` VARCHAR(120) NOT NULL,
+  \`purpose\` VARCHAR(255) NOT NULL,
+  \`status\` ENUM('Menunggu','Disetujui') NOT NULL DEFAULT 'Menunggu',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_warga_letter_no\` (\`letter_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`warga_dkm_tx\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`tx_no\` VARCHAR(50) NOT NULL,
+  \`tx_date\` DATE NOT NULL,
+  \`fund_type\` VARCHAR(80) NOT NULL DEFAULT 'Kas Operasional Masjid',
+  \`direction\` ENUM('Masuk','Keluar') NOT NULL DEFAULT 'Masuk',
+  \`donor_or_payee\` VARCHAR(150) NOT NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`category\` VARCHAR(100) NOT NULL,
+  \`amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`payment_method\` VARCHAR(40) NULL,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_warga_dkm_no\` (\`tx_no\`),
+  KEY \`idx_st_warga_dkm_date\` (\`tx_date\`, \`fund_type\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`warga_announcements\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`publish_date\` DATE NOT NULL,
+  \`event_date\` DATE NULL,
+  \`category\` VARCHAR(60) NOT NULL DEFAULT 'Rapat Warga',
+  \`title\` VARCHAR(180) NOT NULL,
+  \`location\` VARCHAR(150) NULL,
+  \`content\` TEXT NOT NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`warga_reports\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`report_date\` DATE NOT NULL,
+  \`house_no\` VARCHAR(30) NULL,
+  \`reporter_name\` VARCHAR(150) NOT NULL,
+  \`category\` VARCHAR(80) NOT NULL DEFAULT 'Lingkungan',
+  \`description\` TEXT NOT NULL,
+  \`status\` ENUM('Baru','Diproses','Selesai') NOT NULL DEFAULT 'Baru',
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    petshop: `CREATE TABLE IF NOT EXISTS \`pet_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`open_hours\` VARCHAR(80) NOT NULL DEFAULT '08:00 - 20:00 WIB',
+  \`groomer_commission_pct\` TINYINT UNSIGNED NOT NULL DEFAULT 20,
+  \`late_pickup_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 25000,
+  \`vaccine_remind_days\` TINYINT UNSIGNED NOT NULL DEFAULT 14,
+  \`wa_footer\` TEXT NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`pet_products\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`sku\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(160) NOT NULL,
+  \`category\` VARCHAR(80) NOT NULL DEFAULT 'Pakan Kucing',
+  \`cost_price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`sell_price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`stock\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`min_stock\` INT UNSIGNED NOT NULL DEFAULT 3,
+  \`unit\` VARCHAR(30) NOT NULL DEFAULT 'pack',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_pet_prod_sku\` (\`sku\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`pet_profiles\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`pet_code\` VARCHAR(40) NOT NULL,
+  \`pet_name\` VARCHAR(120) NOT NULL,
+  \`species\` VARCHAR(40) NOT NULL DEFAULT 'Kucing',
+  \`breed\` VARCHAR(100) NULL,
+  \`gender\` VARCHAR(20) NOT NULL DEFAULT 'Betina',
+  \`weight_kg\` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  \`owner_name\` VARCHAR(150) NOT NULL,
+  \`owner_wa\` VARCHAR(30) NULL,
+  \`last_vaccine_date\` DATE NULL,
+  \`next_vaccine_date\` DATE NULL,
+  \`allergies\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_pet_code\` (\`pet_code\`),
+  KEY \`idx_st_pet_vaccine\` (\`next_vaccine_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`pet_groomings\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`order_no\` VARCHAR(50) NOT NULL,
+  \`groom_date\` DATE NOT NULL,
+  \`pet_id\` VARCHAR(64) NULL,
+  \`pet_name\` VARCHAR(120) NOT NULL,
+  \`species\` VARCHAR(40) NOT NULL DEFAULT 'Kucing',
+  \`owner_name\` VARCHAR(150) NOT NULL,
+  \`owner_wa\` VARCHAR(30) NULL,
+  \`service_name\` VARCHAR(160) NOT NULL,
+  \`groomer_name\` VARCHAR(100) NULL,
+  \`price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`commission_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`stage\` ENUM('Antre','Mandi & Treatment','Siap Jemput','Selesai') NOT NULL DEFAULT 'Antre',
+  \`payment_status\` ENUM('Belum Bayar','Lunas') NOT NULL DEFAULT 'Belum Bayar',
+  \`payment_method\` VARCHAR(40) NULL,
+  \`paid_date\` DATE NULL,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_pet_grm_no\` (\`order_no\`),
+  KEY \`idx_st_pet_grm_stage\` (\`stage\`, \`groom_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`pet_kennels\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(30) NOT NULL,
+  \`name\` VARCHAR(120) NOT NULL,
+  \`pet_type\` VARCHAR(60) NOT NULL DEFAULT 'Kucing',
+  \`nightly_rate\` BIGINT UNSIGNED NOT NULL DEFAULT 75000,
+  \`status\` ENUM('Tersedia','Terisi','Sterilisasi') NOT NULL DEFAULT 'Tersedia',
+  \`current_pet_name\` VARCHAR(120) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_pet_kennel_code\` (\`code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`pet_hotel_stays\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`stay_no\` VARCHAR(50) NOT NULL,
+  \`kennel_id\` VARCHAR(64) NULL,
+  \`kennel_code\` VARCHAR(30) NOT NULL,
+  \`pet_id\` VARCHAR(64) NULL,
+  \`pet_name\` VARCHAR(120) NOT NULL,
+  \`owner_name\` VARCHAR(150) NOT NULL,
+  \`owner_wa\` VARCHAR(30) NULL,
+  \`check_in\` DATE NOT NULL,
+  \`check_out\` DATE NOT NULL,
+  \`nights\` SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  \`nightly_rate\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`addon_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`dp_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`paid_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Menginap','Selesai','Batal') NOT NULL DEFAULT 'Menginap',
+  \`payment_method\` VARCHAR(40) NULL,
+  \`paid_date\` DATE NULL,
+  \`notes\` VARCHAR(255) NULL,
+  \`daily_logs_json\` JSON NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_pet_stay_no\` (\`stay_no\`),
+  KEY \`idx_st_pet_stay_status\` (\`status\`, \`check_out\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`pet_sales\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`invoice_no\` VARCHAR(50) NOT NULL,
+  \`tx_date\` DATE NOT NULL,
+  \`customer_name\` VARCHAR(150) NULL,
+  \`items_summary\` VARCHAR(255) NULL,
+  \`items_json\` JSON NULL,
+  \`total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`profit\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`payment_method\` VARCHAR(40) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_pet_sale_inv\` (\`invoice_no\`),
+  KEY \`idx_st_pet_sale_date\` (\`tx_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    umroh: `CREATE TABLE IF NOT EXISTS \`umroh_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`ppiu_license\` VARCHAR(160) NULL,
+  \`office_hours\` VARCHAR(80) NOT NULL DEFAULT '08:30 - 17:00 WIB',
+  \`default_agent_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 1500000,
+  \`passport_min_months\` TINYINT UNSIGNED NOT NULL DEFAULT 7,
+  \`pelunasan_days_before\` TINYINT UNSIGNED NOT NULL DEFAULT 30,
+  \`wa_footer\` TEXT NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`umroh_packages\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(180) NOT NULL,
+  \`category\` VARCHAR(60) NOT NULL DEFAULT 'Umroh Reguler',
+  \`departure_date\` DATE NOT NULL,
+  \`duration_days\` TINYINT UNSIGNED NOT NULL DEFAULT 9,
+  \`airline\` VARCHAR(100) NULL,
+  \`departure_airport\` VARCHAR(60) NULL,
+  \`hotel_makkah\` VARCHAR(140) NULL,
+  \`hotel_madinah\` VARCHAR(140) NULL,
+  \`price_quad\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`price_triple\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`price_double\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`quota\` SMALLINT UNSIGNED NOT NULL DEFAULT 45,
+  \`booked_count\` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  \`muthawwif_name\` VARCHAR(120) NULL,
+  \`status\` ENUM('Buka','Penuh','Berangkat','Selesai') NOT NULL DEFAULT 'Buka',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_umroh_pkg_code\` (\`code\`),
+  KEY \`idx_st_umroh_pkg_dep\` (\`departure_date\`, \`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`umroh_pilgrims\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`reg_no\` VARCHAR(40) NOT NULL,
+  \`package_id\` VARCHAR(64) NULL,
+  \`package_code\` VARCHAR(40) NULL,
+  \`package_name\` VARCHAR(180) NULL,
+  \`departure_date\` DATE NULL,
+  \`full_name\` VARCHAR(160) NOT NULL,
+  \`gender\` VARCHAR(20) NOT NULL DEFAULT 'Laki-laki',
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`room_type\` ENUM('Quad','Triple','Double') NOT NULL DEFAULT 'Quad',
+  \`room_group\` VARCHAR(40) NULL,
+  \`package_price\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`paid_amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`passport_no\` VARCHAR(40) NULL,
+  \`passport_expiry\` DATE NULL,
+  \`doc_ktp\` TINYINT(1) NOT NULL DEFAULT 0,
+  \`doc_kk\` TINYINT(1) NOT NULL DEFAULT 0,
+  \`doc_passport\` TINYINT(1) NOT NULL DEFAULT 0,
+  \`doc_vaccine\` TINYINT(1) NOT NULL DEFAULT 0,
+  \`doc_visa\` ENUM('Belum','Proses','Terbit') NOT NULL DEFAULT 'Belum',
+  \`kit_status\` ENUM('Belum Ambil','Sudah Ambil') NOT NULL DEFAULT 'Belum Ambil',
+  \`agent_id\` VARCHAR(64) NULL,
+  \`agent_name\` VARCHAR(120) NULL,
+  \`agent_fee\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_umroh_reg_no\` (\`reg_no\`),
+  KEY \`idx_st_umroh_plg_pkg\` (\`package_id\`, \`doc_visa\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`umroh_payments\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`receipt_no\` VARCHAR(50) NOT NULL,
+  \`pay_date\` DATE NOT NULL,
+  \`pilgrim_id\` VARCHAR(64) NULL,
+  \`reg_no\` VARCHAR(40) NULL,
+  \`pilgrim_name\` VARCHAR(160) NOT NULL,
+  \`package_name\` VARCHAR(180) NULL,
+  \`payment_type\` VARCHAR(60) NOT NULL DEFAULT 'Cicilan Tabungan',
+  \`amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`method\` VARCHAR(40) NULL,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_umroh_pay_no\` (\`receipt_no\`),
+  KEY \`idx_st_umroh_pay_date\` (\`pay_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`umroh_agents\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`agent_code\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`city\` VARCHAR(80) NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`bank_info\` VARCHAR(180) NULL,
+  \`fee_per_pax\` BIGINT UNSIGNED NOT NULL DEFAULT 1500000,
+  \`total_pax\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`total_commission\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`paid_commission\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_umroh_agent_code\` (\`agent_code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`umroh_agent_payouts\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`payout_no\` VARCHAR(50) NOT NULL,
+  \`payout_date\` DATE NOT NULL,
+  \`agent_id\` VARCHAR(64) NULL,
+  \`agent_name\` VARCHAR(150) NOT NULL,
+  \`amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`method\` VARCHAR(40) NULL,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_umroh_po_no\` (\`payout_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`umroh_manasik\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`package_id\` VARCHAR(64) NULL,
+  \`package_code\` VARCHAR(40) NULL,
+  \`event_date\` DATE NOT NULL,
+  \`event_time\` VARCHAR(60) NULL,
+  \`title\` VARCHAR(180) NOT NULL,
+  \`location\` VARCHAR(180) NULL,
+  \`speaker\` VARCHAR(120) NULL,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  KEY \`idx_st_umroh_mnk_date\` (\`event_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    gereja: `CREATE TABLE IF NOT EXISTS \`gereja_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`denomination\` VARCHAR(160) NULL,
+  \`pastor_name\` VARCHAR(120) NULL,
+  \`church_motto\` VARCHAR(255) NULL,
+  \`sunday_schedule\` VARCHAR(255) NULL,
+  \`wa_footer\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gereja_members\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`member_no\` VARCHAR(40) NOT NULL,
+  \`family_code\` VARCHAR(40) NULL,
+  \`full_name\` VARCHAR(160) NOT NULL,
+  \`gender\` VARCHAR(10) NULL,
+  \`birth_date\` DATE NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`address\` VARCHAR(255) NULL,
+  \`sector\` VARCHAR(100) NULL,
+  \`family_role\` VARCHAR(60) NULL,
+  \`status_baptis\` VARCHAR(40) NOT NULL DEFAULT 'Sudah Baptis',
+  \`status_sidi\` VARCHAR(40) NOT NULL DEFAULT 'Belum',
+  \`ministry_role\` VARCHAR(80) NOT NULL DEFAULT 'Jemaat',
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Aktif',
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_gereja_member_no\` (\`member_no\`),
+  KEY \`idx_st_gereja_sector\` (\`sector\`, \`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gereja_services\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`service_code\` VARCHAR(40) NOT NULL,
+  \`title\` VARCHAR(180) NOT NULL,
+  \`service_date\` DATE NOT NULL,
+  \`service_time\` VARCHAR(60) NULL,
+  \`location\` VARCHAR(140) NULL,
+  \`theme\` VARCHAR(255) NULL,
+  \`preacher\` VARCHAR(120) NULL,
+  \`liturgist\` VARCHAR(120) NULL,
+  \`musicians\` VARCHAR(255) NULL,
+  \`ushers\` VARCHAR(255) NULL,
+  \`attendance_adult\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`attendance_youth\` INT UNSIGNED NOT NULL DEFAULT 0,
+  \`offering_total\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Terjadwal',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_gereja_srv_code\` (\`service_code\`),
+  KEY \`idx_st_gereja_srv_date\` (\`service_date\`, \`status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gereja_offerings\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`receipt_no\` VARCHAR(40) NOT NULL,
+  \`offering_date\` DATE NOT NULL,
+  \`category\` VARCHAR(80) NOT NULL,
+  \`donor_name\` VARCHAR(140) NULL,
+  \`member_id\` VARCHAR(64) NULL,
+  \`service_id\` VARCHAR(64) NULL,
+  \`amount\` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  \`method\` VARCHAR(60) NOT NULL DEFAULT 'QRIS Dinamis 0%',
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_gereja_off_no\` (\`receipt_no\`),
+  KEY \`idx_st_gereja_off_date\` (\`offering_date\`, \`category\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gereja_bulletins\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`edition_no\` VARCHAR(40) NOT NULL,
+  \`publish_date\` DATE NOT NULL,
+  \`category\` VARCHAR(60) NOT NULL DEFAULT 'Warta Mingguan',
+  \`title\` VARCHAR(180) NOT NULL,
+  \`bible_verse\` VARCHAR(255) NULL,
+  \`content\` TEXT NOT NULL,
+  \`is_pinned\` TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`),
+  KEY \`idx_st_gereja_bul_date\` (\`publish_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`ticket_no\` VARCHAR(40) NOT NULL,
+  \`request_date\` DATE NOT NULL,
+  \`requester_name\` VARCHAR(140) NOT NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`request_type\` VARCHAR(80) NOT NULL,
+  \`details\` TEXT NOT NULL,
+  \`assigned_to\` VARCHAR(120) NULL,
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Menunggu',
+  \`is_confidential\` TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_gereja_pst_no\` (\`ticket_no\`),
+  KEY \`idx_st_gereja_pst_status\` (\`status\`, \`request_date\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
   };
 
   function buildStandaloneSqlScript(license, ctx) {
@@ -2053,7 +3098,7 @@ CREATE TABLE IF NOT EXISTS \`eoffice_memos\` (
       '',
       'CREATE TABLE IF NOT EXISTS `app_settings` (',
       '  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,',
-      "  `app_type` ENUM('sekolah','percetakan','toko','laundry','apotek','klinik','bengkel','bimbel','pesantren','paud','cucimobil','barbershop','servishp','rental','tokoonline','undangan','hris','eoffice') NOT NULL DEFAULT 'toko',",
+      "  `app_type` ENUM('sekolah','percetakan','toko','laundry','apotek','klinik','bengkel','bimbel','pesantren','paud','cucimobil','barbershop','servishp','rental','tokoonline','undangan','hris','eoffice','caferesto','kost','rtrwnet','olahraga','koperasi','gym','warga','petshop','umroh','gereja') NOT NULL DEFAULT 'toko',",
       "  `brand_name` VARCHAR(180) NOT NULL DEFAULT 'Aplikasi Bisnis Mandiri',",
       "  `domain` VARCHAR(180) NOT NULL DEFAULT 'app.domainanda.com',",
       "  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#059669',",

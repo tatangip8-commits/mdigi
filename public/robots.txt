@@ -3,4 +3,14 @@ Allow: /
 Disallow: /admin
 Disallow: /login
 
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /login
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /login
+
 Sitemap: https://mdigi.my.id/sitemap.xml

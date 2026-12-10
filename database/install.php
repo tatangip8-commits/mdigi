@@ -49,6 +49,16 @@ const ALLOWED_APP_TYPES = [
     'rental'     => ['label' => 'Rental Mobil, Kamera & Alat', 'role' => 'owner'],
     'hris'       => ['label' => 'HRIS, Absensi GPS & Payroll UMKM', 'role' => 'hrd'],
     'eoffice'    => ['label' => 'E-Office, Persuratan & Arsip Digital', 'role' => 'admin'],
+    'caferesto'  => ['label' => 'Cafe, Resto & Kedai Kopi (F&B POS)', 'role' => 'owner'],
+    'kost'       => ['label' => 'Kost, Kontrakan & Coliving', 'role' => 'owner'],
+    'rtrwnet'    => ['label' => 'Billing WiFi & RT-RW Net (ISP Lokal)', 'role' => 'owner'],
+    'olahraga'   => ['label' => 'Booking Lapangan (Padel, Badminton, Futsal & Mini Soccer)', 'role' => 'owner'],
+    'koperasi'   => ['label' => 'Koperasi Simpan Pinjam (KSP) & Pembagian SHU', 'role' => 'pengurus'],
+    'gym'        => ['label' => 'Gym, Fitness & Studio (Pilates / Yoga)', 'role' => 'owner'],
+    'warga'      => ['label' => 'Kas RT/RW, Iuran Warga & DKM Masjid', 'role' => 'pengurus'],
+    'petshop'    => ['label' => 'Pet Shop, Grooming & Pet Hotel', 'role' => 'owner'],
+    'umroh'      => ['label' => 'Travel Umroh & Tour Organizer', 'role' => 'owner'],
+    'gereja'     => ['label' => 'Manajemen Gereja & Jemaat (ChMS)', 'role' => 'majelis'],
 ];
 
 $LOCK_FILE   = __DIR__ . '/.installed.lock';

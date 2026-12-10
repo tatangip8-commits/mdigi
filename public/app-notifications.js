@@ -293,6 +293,472 @@
       });
     }
 
+    // 1B. CAFE, RESTO & KEDAI KOPI (F&B POS, KDS & STOK BAHAN)
+    else if (appType === 'caferesto') {
+      (d.cafe_orders || [])
+        .filter((o) => o.kitchen_status === 'Menunggu' || o.kitchen_status === 'Dimasak')
+        .forEach((o) => {
+          pushAlert({
+            id: `cf-kds-${o.id}-${o.kitchen_status}`,
+            severity: o.kitchen_status === 'Menunggu' ? 'critical' : 'warning',
+            category: o.source === 'QR Self-Order' ? 'QR Self-Order' : 'Antrean KDS',
+            title: `Pesanan ${o.kitchen_status}: #${o.order_no} (${o.table_name || o.order_type})`,
+            body: `${o.customer_name || 'Tamu'} · ${(o.items || []).length} menu · Total ${formatRp(o.total)}`,
+            tab: 'kds',
+          });
+        });
+
+      (d.cafe_orders || [])
+        .filter((o) => o.payment_status === 'Belum Bayar')
+        .forEach((o) => {
+          pushAlert({
+            id: `cf-bill-${o.id}`,
+            severity: 'info',
+            category: 'Open Bill Meja',
+            title: `Tagihan Terbuka: ${o.table_name || o.order_type} (#${o.order_no})`,
+            body: `${o.customer_name || 'Tamu'} · Belum lunas ${formatRp(o.total)}`,
+            tab: 'meja',
+            waPhone: o.customer_wa || '',
+            waName: o.customer_name || 'Pelanggan',
+            waMessage: `Halo Kak *${o.customer_name || 'Pelanggan'}*, berikut rincian tagihan Open Bill *${tenant.name}* (${o.table_name || o.order_type}) sebesar *${formatRp(o.total)}*. Terima kasih!`,
+          });
+        });
+
+      (d.cafe_ingredients || [])
+        .filter((ing) => Number(ing.stock || 0) <= Number(ing.min_stock || 0))
+        .forEach((ing) => {
+          pushAlert({
+            id: `cf-ing-${ing.id}`,
+            severity: Number(ing.stock || 0) <= 0 ? 'critical' : 'warning',
+            category: 'Stok Bahan Baku',
+            title: `Bahan Kritis: ${ing.name}`,
+            body: `Sisa ${ing.stock} ${ing.unit || 'unit'} (batas minimum ${ing.min_stock} ${ing.unit || 'unit'}) — segera restok`,
+            tab: 'menu',
+          });
+        });
+    }
+
+    // 1C. KOST & KONTRAKAN (TAGIHAN JATUH TEMPO & KOMPLAIN)
+    else if (appType === 'kost') {
+      (d.kost_invoices || [])
+        .filter((inv) => inv.status !== 'Lunas')
+        .forEach((inv) => {
+          const rem = daysBetween(today, inv.due_date);
+          if (rem !== null && rem <= 3) {
+            pushAlert({
+              id: `kst-inv-${inv.id}`,
+              severity: rem < 0 ? 'critical' : 'warning',
+              category: 'Tagihan Sewa',
+              title: rem < 0
+                ? `Sewa Telat ${Math.abs(rem)} hr: Kamar ${inv.room_code}`
+                : rem === 0
+                ? `Jatuh Tempo Hari Ini: Kamar ${inv.room_code}`
+                : `Jatuh Tempo H-${rem}: Kamar ${inv.room_code}`,
+              body: `${inv.resident_name} · Periode ${inv.period} · Total ${formatRp(inv.total)}`,
+              tab: 'tagihan',
+              waPhone: inv.resident_wa || '',
+              waName: `${inv.resident_name} (${inv.room_code})`,
+              waMessage: `Halo Kak *${inv.resident_name}*, pengingat tagihan sewa kamar *${inv.room_code}* di *${tenant.name}* periode *${inv.period}* sebesar *${formatRp(inv.total)}* (jatuh tempo ${inv.due_date}). Terima kasih!`,
+            });
+          }
+        });
+
+      (d.kost_complaints || [])
+        .filter((c) => c.status !== 'Selesai')
+        .forEach((c) => {
+          pushAlert({
+            id: `kst-cmp-${c.id}-${c.status}`,
+            severity: c.priority === 'Mendesak' ? 'critical' : 'info',
+            category: 'Komplain Kamar',
+            title: `Perbaikan ${c.status}: Kamar ${c.room_code} (${c.category})`,
+            body: `${c.description} · Pelapor: ${c.reporter_name || 'Penghuni'}`,
+            tab: 'komplain',
+          });
+        });
+    }
+
+    // 1D. BILLING WIFI / RT-RW NET (TAGIHAN JATUH TEMPO, ISOLIR & TIKET GANGGUAN)
+    else if (appType === 'rtrwnet') {
+      (d.wifi_invoices || [])
+        .filter((inv) => inv.status !== 'Lunas')
+        .forEach((inv) => {
+          const rem = daysBetween(today, inv.due_date);
+          if (rem !== null && rem <= 3) {
+            pushAlert({
+              id: `wifi-inv-${inv.id}`,
+              severity: rem < 0 ? 'critical' : 'warning',
+              category: 'Tagihan WiFi',
+              title: rem < 0
+                ? `Telat ${Math.abs(rem)} hr (Siap Isolir): ${inv.customer_name}`
+                : rem === 0
+                ? `Jatuh Tempo Hari Ini: ${inv.customer_name}`
+                : `Jatuh Tempo H-${rem}: ${inv.customer_name}`,
+              body: `${inv.customer_code} · ${inv.package_name} · Periode ${inv.period} · ${formatRp(inv.total)}`,
+              tab: 'tagihan',
+              waPhone: inv.customer_wa || '',
+              waName: `${inv.customer_name} (${inv.customer_code})`,
+              waMessage: `Halo *${inv.customer_name}*, pengingat tagihan internet *${tenant.name}* (${inv.package_name}) periode *${inv.period}* sebesar *${formatRp(inv.total)}* (jatuh tempo ${inv.due_date}). Mohon segera dilunasi agar koneksi tetap lancar. Terima kasih!`,
+            });
+          }
+        });
+
+      (d.wifi_tickets || [])
+        .filter((tk) => tk.status !== 'Selesai')
+        .forEach((tk) => {
+          pushAlert({
+            id: `wifi-tk-${tk.id}-${tk.status}`,
+            severity: tk.priority === 'Mendesak' ? 'critical' : 'info',
+            category: 'Gangguan Jaringan',
+            title: `Tiket ${tk.status}: ${tk.customer_name} (${tk.category})`,
+            body: `${tk.description}${tk.technician ? ` · Teknisi: ${tk.technician}` : ''}`,
+            tab: 'gangguan',
+          });
+        });
+    }
+
+    // 1E. BOOKING LAPANGAN OLAHRAGA (BOOKING BELUM LUNAS / MENUNGGU DP & KUOTA MEMBER MENIPIS)
+    else if (appType === 'olahraga') {
+      (d.sport_bookings || [])
+        .filter((b) => b.status === 'Menunggu DP' || b.status === 'DP Masuk')
+        .forEach((b) => {
+          const sisa = Math.max(0, Number(b.total || 0) - Number(b.paid_amount || 0));
+          const stStr = `${String(b.start_hour || 0).padStart(2, '0')}:00-${String(b.end_hour || 0).padStart(2, '0')}:00`;
+          pushAlert({
+            id: `sprt-bk-${b.id}-${b.status}`,
+            severity: b.status === 'Menunggu DP' ? 'warning' : 'info',
+            category: 'Booking Lapangan',
+            title: b.status === 'Menunggu DP'
+              ? `Menunggu DP: ${b.customer_name} (${b.court_code})`
+              : `Sisa Pelunasan: ${b.customer_name} (${b.court_code})`,
+            body: `${b.booking_date} · ${stStr} (${b.sport_type}) · Sisa ${formatRp(sisa)}`,
+            tab: 'booking',
+            waPhone: b.customer_wa || '',
+            waName: `${b.customer_name} (${b.booking_no})`,
+            waMessage: `Halo *${b.customer_name}*, pengingat booking *${b.court_name}* di *${tenant.name}* pada *${b.booking_date}* jam *${stStr}* (${b.booking_no}). Sisa pembayaran *${formatRp(sisa)}* dapat diselesaikan via QRIS 0% atau tunai di kasir. Sampai jumpa di lapangan!`,
+          });
+        });
+
+      (d.sport_members || [])
+        .filter((m) => m.status === 'Aktif' && Math.max(0, Number(m.quota_hours || 0) - Number(m.used_hours || 0)) <= 2)
+        .forEach((m) => {
+          const rem = Math.max(0, Number(m.quota_hours || 0) - Number(m.used_hours || 0));
+          pushAlert({
+            id: `sprt-mbr-${m.id}-${rem}`,
+            severity: 'info',
+            category: 'Kuota Member',
+            title: `Kuota Member Hampir Habis (${rem} Jam): ${m.club_name || m.name}`,
+            body: `${m.member_code} · ${m.sport_type} · Jadwal ${m.routine_schedule || 'Fleksibel'}`,
+            tab: 'member',
+            waPhone: m.phone || '',
+            waName: m.club_name || m.name,
+            waMessage: `Halo *${m.club_name || m.name}*, sisa kuota member Anda (${m.member_code}) di *${tenant.name}* tinggal *${rem} jam*. Yuk perpanjang paket kuota agar jadwal main rutin tetap aman!`,
+          });
+        });
+    }
+
+    // 1F. KOPERASI SIMPAN PINJAM (ANGSURAN JATUH TEMPO / MENUNGGAK & PENGAJUAN PINJAMAN)
+    else if (appType === 'koperasi') {
+      (d.ksp_installments || [])
+        .filter((inst) => inst.status !== 'Lunas')
+        .forEach((inst) => {
+          const rem = daysBetween(today, inst.due_date);
+          if (rem !== null && rem <= 3) {
+            pushAlert({
+              id: `ksp-inst-${inst.id}`,
+              severity: rem < 0 ? 'critical' : 'warning',
+              category: 'Angsuran KSP',
+              title: rem < 0
+                ? `Angsuran Telat ${Math.abs(rem)} hr: ${inst.member_name}`
+                : rem === 0
+                ? `Angsuran Jatuh Tempo Hari Ini: ${inst.member_name}`
+                : `Angsuran H-${rem}: ${inst.member_name}`,
+              body: `${inst.loan_no} Ke-${inst.period_no} · Tempo ${inst.due_date} · ${formatRp(inst.total_due)}`,
+              tab: 'angsuran',
+              waPhone: inst.member_wa || '',
+              waName: `${inst.member_name} (${inst.member_no})`,
+              waMessage: `Halo *${inst.member_name}*, pengingat angsuran ke-${inst.period_no} pinjaman *${inst.loan_no}* di *${tenant.name}* sebesar *${formatRp(inst.total_due)}* (jatuh tempo ${inst.due_date}). Pembayaran bisa via QRIS 0% atau langsung ke teller koperasi. Terima kasih!`,
+            });
+          }
+        });
+
+      (d.ksp_loans || [])
+        .filter((ln) => ln.status === 'Menunggu')
+        .forEach((ln) => {
+          pushAlert({
+            id: `ksp-ln-${ln.id}`,
+            severity: 'info',
+            category: 'Approval Pinjaman',
+            title: `Pengajuan Pinjaman Baru: ${ln.member_name} (${formatRp(ln.principal)})`,
+            body: `${ln.loan_no} · Tenor ${ln.tenor_months} bln (${ln.interest_type}) · ${ln.purpose || 'Modal Usaha'}`,
+            tab: 'pinjaman',
+          });
+        });
+    }
+
+    // 1G. GYM, FITNESS & STUDIO (MEMBERSHIP SEGERA HABIS / EXPIRED & SISA SESI PT)
+    else if (appType === 'gym') {
+      const remindDays = Number((d.gym_config && d.gym_config.remind_before_days) || 7);
+      (d.gym_members || []).forEach((m) => {
+        if (m.status !== 'Freeze' && m.expires_at) {
+          const rem = daysBetween(today, m.expires_at);
+          if (rem !== null && rem <= remindDays) {
+            pushAlert({
+              id: `gym-exp-${m.id}`,
+              severity: rem < 0 ? 'critical' : 'warning',
+              category: 'Membership Gym',
+              title: rem < 0
+                ? `Membership Expired ${Math.abs(rem)} hr: ${m.name}`
+                : rem === 0
+                ? `Membership Habis Hari Ini: ${m.name}`
+                : `Membership H-${rem}: ${m.name}`,
+              body: `${m.member_no} · ${m.plan_name || 'Paket Member'} · Habis ${m.expires_at}`,
+              tab: 'member',
+              waPhone: m.phone || '',
+              waName: `${m.name} (${m.member_no})`,
+              waMessage: `Halo *${m.name}*, masa aktif paket *${m.plan_name || 'Membership'}* (${m.member_no}) di *${tenant.name}* ${rem < 0 ? 'sudah berakhir' : 'akan berakhir'} pada *${m.expires_at}*. Yuk perpanjang sekarang lewat QRIS 0% di resepsionis atau Portal Member agar latihan tetap rutin!`,
+            });
+          }
+        }
+        const ptLeft = Number(m.pt_sessions_left || 0);
+        if (m.status === 'Aktif' && ptLeft > 0 && ptLeft <= 2) {
+          pushAlert({
+            id: `gym-pt-${m.id}`,
+            severity: 'info',
+            category: 'Sesi Personal Trainer',
+            title: `Sisa PT ${m.name} tinggal ${ptLeft} sesi`,
+            body: `${m.member_no} · ${m.pt_trainer_name || 'Personal Trainer'} · Tawarkan top-up paket PT`,
+            tab: 'pt',
+            waPhone: m.phone || '',
+            waName: `${m.name} (${m.member_no})`,
+            waMessage: `Halo *${m.name}*, sesi Personal Trainer kamu bersama *${m.pt_trainer_name || 'Coach'}* di *${tenant.name}* tinggal *${ptLeft} sesi*. Yuk booking jadwal latihan berikutnya atau top-up paket PT biar progres tetap terjaga!`,
+          });
+        }
+      });
+    }
+
+    // 1H. KAS RT/RW, IURAN WARGA & DKM MASJID (IURAN JATUH TEMPO & SURAT PENGANTAR MENUNGGU)
+    else if (appType === 'warga') {
+      const cfg = d.warga_config || {};
+      (d.warga_dues || [])
+        .filter((b) => b.status !== 'Lunas' && b.due_date)
+        .forEach((b) => {
+          const rem = daysBetween(today, b.due_date);
+          if (rem !== null && rem <= 3) {
+            pushAlert({
+              id: `warga-dues-${b.id}`,
+              severity: rem < 0 ? 'critical' : 'warning',
+              category: 'Iuran Warga',
+              title: rem < 0
+                ? `Iuran Telat ${Math.abs(rem)} hr: ${b.house_no} (${b.head_name})`
+                : rem === 0
+                ? `Iuran Jatuh Tempo Hari Ini: ${b.house_no}`
+                : `Iuran H-${rem}: ${b.house_no} (${b.head_name})`,
+              body: `${b.bill_no} · Periode ${b.period_month} · ${formatRp(b.total_amount)}`,
+              tab: 'iuran',
+              waPhone: b.phone || '',
+              waName: `${b.head_name} (${b.house_no})`,
+              waMessage: `Assalamu'alaikum Bapak/Ibu *${b.head_name}* (${b.house_no}), pengingat iuran bulanan *${cfg.rt_rw_label || tenant.name}* periode *${b.period_month}* sebesar *${formatRp(b.total_amount)}* (jatuh tempo ${b.due_date}). Pembayaran dapat via QRIS 0% tanpa potongan. Terima kasih!`,
+            });
+          }
+        });
+
+      (d.warga_letters || [])
+        .filter((lt) => lt.status === 'Menunggu')
+        .forEach((lt) => {
+          pushAlert({
+            id: `warga-lt-${lt.id}`,
+            severity: 'info',
+            category: 'Surat Pengantar RT',
+            title: `Surat Pengantar Menunggu TTD: ${lt.resident_name} (${lt.house_no})`,
+            body: `${lt.letter_no} · ${lt.letter_type} · ${lt.purpose || ''}`,
+            tab: 'surat',
+          });
+        });
+    }
+
+    // 1I. PET SHOP, GROOMING & PET HOTEL (VAKSIN, CHECK-OUT HOTEL, STOK PAKAN & SIAP JEMPUT)
+    else if (appType === 'petshop') {
+      const cfg = d.pet_config || {};
+      const remindDays = Number(cfg.vaccine_remind_days || 14);
+      (d.pet_profiles || [])
+        .filter((p) => p.next_vaccine_date)
+        .forEach((p) => {
+          const rem = daysBetween(today, p.next_vaccine_date);
+          if (rem !== null && rem <= remindDays) {
+            pushAlert({
+              id: `pet-vax-${p.id}`,
+              severity: rem < 0 ? 'critical' : 'warning',
+              category: 'Jadwal Vaksin Anabul',
+              title:
+                rem < 0
+                  ? `Vaksin Telat ${Math.abs(rem)} hr: ${p.pet_name} (${p.owner_name})`
+                  : rem === 0
+                  ? `Jadwal Vaksin Hari Ini: ${p.pet_name}`
+                  : `Vaksin H-${rem}: ${p.pet_name} (${p.owner_name})`,
+              body: `${p.pet_code} · ${p.species} ${p.breed || ''} · Jadwal ${p.next_vaccine_date}`,
+              tab: 'hewan',
+              waPhone: p.owner_wa || '',
+              waName: p.owner_name,
+              waMessage: `Halo *${p.owner_name}*, pengingat jadwal vaksin untuk *${p.pet_name}* (${p.pet_code}) pada *${p.next_vaccine_date}* di *${tenant.name}*.`,
+            });
+          }
+        });
+
+      (d.pet_hotel_stays || [])
+        .filter((st) => st.status === 'Menginap' && st.check_out)
+        .forEach((st) => {
+          const rem = daysBetween(today, st.check_out);
+          if (rem !== null && rem <= 0) {
+            const sisa = Math.max(0, Number(st.total || 0) - Number(st.paid_amount || 0));
+            pushAlert({
+              id: `pet-htl-${st.id}`,
+              severity: rem < 0 ? 'critical' : 'warning',
+              category: 'Check-Out Pet Hotel',
+              title: rem < 0 ? `Overstay Hotel ${Math.abs(rem)} hr: ${st.pet_name} (${st.kennel_code})` : `Check-Out Hotel Hari Ini: ${st.pet_name} (${st.kennel_code})`,
+              body: `${st.stay_no} · Pemilik: ${st.owner_name} · Sisa bayar ${formatRp(sisa)}`,
+              tab: 'hotel',
+              waPhone: st.owner_wa || '',
+              waName: st.owner_name,
+              waMessage: `Halo *${st.owner_name}*, jadwal check-out Pet Hotel untuk *${st.pet_name}* (${st.kennel_code}) adalah *${st.check_out}*. Sisa pelunasan ${formatRp(sisa)} (bisa via QRIS 0%).`,
+            });
+          }
+        });
+
+      (d.pet_products || [])
+        .filter((p) => Number(p.stock || 0) <= Number(p.min_stock || 3))
+        .forEach((p) => {
+          pushAlert({
+            id: `pet-stk-${p.id}-${p.stock}`,
+            severity: Number(p.stock || 0) <= 0 ? 'critical' : 'warning',
+            category: 'Stok Pakan & Produk',
+            title: `Stok Menipis (${p.stock} ${p.unit || 'pcs'}): ${p.name}`,
+            body: `${p.category || 'Pet Shop'} · Batas min. ${p.min_stock || 3} · Harga ${formatRp(p.sell_price)}`,
+            tab: 'kasir',
+          });
+        });
+
+      (d.pet_groomings || [])
+        .filter((g) => g.stage === 'Siap Jemput')
+        .forEach((g) => {
+          pushAlert({
+            id: `pet-grm-${g.id}`,
+            severity: 'info',
+            category: 'Grooming Siap Jemput',
+            title: `Siap Jemput: ${g.pet_name} (${g.owner_name})`,
+            body: `${g.order_no} · ${g.service_name} · ${formatRp(g.price)}`,
+            tab: 'grooming',
+            waPhone: g.owner_wa || '',
+            waName: g.owner_name,
+            waMessage: `Halo *${g.owner_name}*, *${g.pet_name}* sudah selesai grooming & wangi di *${tenant.name}* (${g.order_no}, ${formatRp(g.price)}). Sudah siap dijemput ya!`,
+          });
+        });
+    }
+
+    // 1J. TRAVEL UMROH & TOUR ORGANIZER (PASPOR < 7 BLN, PELUNASAN H-30, VISA PENDING & MANASIK)
+    else if (appType === 'umroh') {
+      const cfg = d.umroh_config || {};
+      const minMonths = Number(cfg.passport_min_months || 7);
+      const minPassDays = minMonths * 30;
+      const pelunasanLimit = Number(cfg.pelunasan_days_before || 30);
+
+      (d.umroh_pilgrims || []).forEach((p) => {
+        const refDep = p.departure_date || today;
+        const dToDep = daysBetween(today, refDep);
+
+        if (p.passport_no && p.passport_expiry) {
+          const passRem = daysBetween(refDep, p.passport_expiry);
+          if (passRem !== null && passRem < minPassDays) {
+            pushAlert({
+              id: `umr-pass-${p.id}`,
+              severity: 'critical',
+              category: 'Masa Berlaku Paspor',
+              title: `Paspor < ${minMonths} Bln: ${p.full_name} (${p.package_code})`,
+              body: `${p.reg_no} · No. ${p.passport_no} · Exp ${p.passport_expiry} (Berangkat ${refDep})`,
+              tab: 'jamaah',
+              waPhone: p.phone_wa || '',
+              waName: p.full_name,
+              waMessage: `Assalamu'alaikum Bapak/Ibu *${p.full_name}* (${p.reg_no}), masa berlaku paspor (${p.passport_expiry}) kurang dari ${minMonths} bulan dari jadwal keberangkatan ${refDep}. Mohon segera lakukan perpanjangan paspor di imigrasi.`,
+            });
+          }
+        }
+
+        const sisa = Math.max(0, Number(p.package_price || 0) - Number(p.paid_amount || 0));
+        if (sisa > 0 && dToDep !== null && dToDep <= pelunasanLimit) {
+          pushAlert({
+            id: `umr-pay-${p.id}`,
+            severity: dToDep <= 14 ? 'critical' : 'warning',
+            category: 'Batas Pelunasan Umroh',
+            title: `Belum Lunas (H-${Math.max(0, dToDep)}): ${p.full_name}`,
+            body: `${p.reg_no} · ${p.package_code} · Sisa pelunasan ${formatRp(sisa)}`,
+            tab: 'pembayaran',
+            waPhone: p.phone_wa || '',
+            waName: p.full_name,
+            waMessage: `Assalamu'alaikum Bapak/Ibu *${p.full_name}* (${p.reg_no}), pengingat batas pelunasan paket *${p.package_name}* (berangkat ${refDep}). Sisa tagihan: *${formatRp(sisa)}* (bisa Transfer / QRIS 0%).`,
+          });
+        }
+
+        if (p.doc_visa !== 'Terbit' && dToDep !== null && dToDep <= pelunasanLimit) {
+          pushAlert({
+            id: `umr-visa-${p.id}`,
+            severity: 'warning',
+            category: 'Proses Visa Umroh',
+            title: `Visa ${p.doc_visa || 'Belum'} (H-${Math.max(0, dToDep)}): ${p.full_name}`,
+            body: `${p.reg_no} · ${p.package_code} · Pastikan paspor & vaksin sudah lengkap`,
+            tab: 'jamaah',
+          });
+        }
+      });
+
+      (d.umroh_manasik || []).forEach((m) => {
+        const rem = daysBetween(today, m.event_date);
+        if (rem !== null && rem >= 0 && rem <= 7) {
+          pushAlert({
+            id: `umr-mnk-${m.id}`,
+            severity: 'info',
+            category: 'Jadwal Manasik',
+            title: `Manasik H-${rem}: ${m.title}`,
+            body: `${m.package_code} · ${m.event_date} ${m.event_time || ''} · ${m.location || ''}`,
+            tab: 'paket',
+          });
+        }
+      });
+    }
+
+    // 1K. MANAJEMEN GEREJA & JEMAAT (DOA/PASTORAL MENUNGGU & JADWAL IBADAH TERDEKAT)
+    else if (appType === 'gereja') {
+      (d.gereja_pastoral || [])
+        .filter((p) => p.status !== 'Selesai')
+        .forEach((p) => {
+          pushAlert({
+            id: `grj-pst-${p.id}`,
+            severity: p.request_type === 'Kunjungan Sakit / Duka' ? 'critical' : 'warning',
+            category: 'Layanan Pastoral',
+            title: `${p.request_type}: ${p.requester_name}`,
+            body: `${p.ticket_no} · ${p.details || ''}`,
+            tab: 'pastoral',
+            waPhone: p.phone_wa || '',
+            waName: p.requester_name,
+            waMessage: `Shalom Bapak/Ibu/Sdr. *${p.requester_name}*, kami dari Tim Pastoral *${tenant.name}* telah menerima permohonan *${p.request_type}* Anda (${p.ticket_no}). Kami turut mendoakan dan siap mendampingi Anda.`,
+          });
+        });
+
+      (d.gereja_services || [])
+        .filter((s) => s.status !== 'Selesai')
+        .forEach((s) => {
+          const rem = daysBetween(today, s.service_date);
+          if (rem !== null && rem >= 0 && rem <= 3) {
+            pushAlert({
+              id: `grj-srv-${s.id}`,
+              severity: 'info',
+              category: 'Jadwal Ibadah & Roster',
+              title: `Ibadah H-${rem}: ${s.title}`,
+              body: `${s.service_date} ${s.service_time || ''} · Firman: ${s.preacher || '-'} · WL: ${s.liturgist || '-'}`,
+              tab: 'ibadah',
+            });
+          }
+        });
+    }
+
     // 2. HRIS, ABSENSI GPS & PAYROLL
     else if (appType === 'hris') {
       (d.hris_leaves || [])

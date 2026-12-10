@@ -25,7 +25,7 @@ DirectoryIndex index.html
   # layani file script utama dari folder /public/ secara transparan
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
-  RewriteRule ^(config\.js|app-sekolah\.js|app-percetakan\.js|app-toko\.js|app-laundry\.js|main\.js)$ public/$1 [L]
+  RewriteRule ^(config\.js|app-[a-z0-9-]+\.js|main\.js|google[a-z0-9]+\.html|sitemap\.xml|robots\.txt)$ public/$1 [L]
 
   # Layani file & direktori nyata secara langsung
   RewriteCond %{REQUEST_FILENAME} -f [OR]

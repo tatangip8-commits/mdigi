@@ -445,7 +445,7 @@
      ======================================================================== */
   const BUKAS_CONFIG = {
     brand: 'mdigi.my.id',
-    ownerWa: '6281234567890',
+    ownerWa: '6285946000019',
     ownerName: 'Admin mdigi.my.id',
     ownerBank: 'BCA 8820-4451-90 a.n. PT Mdigi Solusi Digital',
     ownerQrisStatic: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_OWNER),
@@ -456,7 +456,10 @@
           ? global.__MDIGI_ASSET_BASE__.replace(/\/+$/, '')
           : '';
       return {
-        hero: base + '/src/assets/images/hero_mdigi_office_1795852905991.jpg',
+        hero: base + '/src/assets/images/hero_mdigi_showcase_1796887418688.jpg',
+        heroShowcase: base + '/src/assets/images/hero_mdigi_showcase_1796887418688.jpg',
+        heroWhiteLabel: base + '/src/assets/images/hero_mdigi_whitelabel_1796887419526.jpg',
+        heroQrisCheckout: base + '/src/assets/images/hero_mdigi_qris_checkout_1796887419540.jpg',
         bannerApotekKlinik: base + '/src/assets/images/banner_mdigi_kesehatan_1795852908122.jpg',
         bannerBengkelUmkm: base + '/src/assets/images/banner_mdigi_ekosistem_1795852908965.jpg',
         sekolah: base + '/src/assets/images/app_bukas_sekolah_1795599391355.jpg',
@@ -483,6 +486,16 @@
         undanganInstansi: base + '/src/assets/images/undangan_instansi_hall_1795870570592.jpg',
         hris: base + '/src/assets/images/app_mdigi_hris_1795980071829.jpg',
         eoffice: base + '/src/assets/images/app_mdigi_eoffice_1795981627708.jpg',
+        caferesto: base + '/src/assets/images/app_caferesto_pos_1796743987278.jpg',
+        kost: base + '/src/assets/images/app_kost_kontrakan_1796744756940.jpg',
+        rtrwnet: base + '/src/assets/images/app_rtrwnet_wifi_1796745434830.jpg',
+        olahraga: base + '/src/assets/images/app_olahraga_arena_1796746383929.jpg',
+        koperasi: base + '/src/assets/images/app_koperasi_ksp_1796747060340.jpg',
+        gym: base + '/src/assets/images/app_gym_studio_1796747996779.jpg',
+        warga: base + '/src/assets/images/app_warga_rtrw_1796749017539.jpg',
+        petshop: base + '/src/assets/images/app_petshop_grooming_1796750026147.jpg',
+        umroh: base + '/src/assets/images/app_umroh_travel_1796751028854.jpg',
+        gereja: base + '/src/assets/images/gereja_catalog_thumb_1796781014243.jpg',
       };
     })(),
 
@@ -711,6 +724,146 @@
           { id: 'staf', label: 'Staf / Kepala Bagian' },
         ],
       },
+      caferesto: {
+        label: 'mdigi Cafe & Resto',
+        short: 'Cafe & Resto',
+        tagline: 'Kasir F&B POS, Denah Meja & Open Bill, QR Self-Order, Layar Dapur (KDS) & Stok Bahan',
+        icon: 'coffee',
+        colorText: 'text-amber-700',
+        colorBg: 'bg-amber-50',
+        demoTenantId: 'tenant-kopi-senja',
+        roles: [
+          { id: 'owner', label: 'Owner / Manajer Cafe' },
+          { id: 'kasir', label: 'Kasir / Waiter' },
+          { id: 'dapur', label: 'Barista / Kitchen KDS' },
+        ],
+      },
+      kost: {
+        label: 'mdigi Kost & Kontrakan',
+        short: 'Kost & Kontrakan',
+        tagline: 'Denah Kamar, Tagihan Bulanan + Meteran Listrik kWh, Denda Telat, Kontrak A4 & Portal Penghuni',
+        icon: 'home',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-kost-harmoni',
+        roles: [
+          { id: 'owner', label: 'Pemilik / Ibu Kos' },
+          { id: 'penjaga', label: 'Penjaga / Admin Kos' },
+          { id: 'penghuni', label: 'Portal Penghuni Kos' },
+        ],
+      },
+      rtrwnet: {
+        label: 'mdigi Billing WiFi / RT-RW Net',
+        short: 'Billing WiFi',
+        tagline: 'Pelanggan PPPoE, Tagihan Bulanan, Auto-Isolir MikroTik, Voucher Hotspot, ODP & Portal Pelanggan',
+        icon: 'wifi',
+        colorText: 'text-cyan-700',
+        colorBg: 'bg-cyan-50',
+        demoTenantId: 'tenant-wifi-nusantara',
+        roles: [
+          { id: 'owner', label: 'Pemilik / Admin ISP' },
+          { id: 'teknisi', label: 'Teknisi Lapangan / Kolektor' },
+          { id: 'pelanggan', label: 'Portal Pelanggan WiFi' },
+        ],
+      },
+      olahraga: {
+        label: 'mdigi Booking Lapangan',
+        short: 'Booking Lapangan',
+        tagline: 'Jadwal Padel, Badminton, Futsal & Mini Soccer, Anti Double-Booking, Member Kuota, Sewa Alat & QRIS 0%',
+        icon: 'trophy',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-arena-olahraga',
+        roles: [
+          { id: 'owner', label: 'Pemilik / Manajer Arena' },
+          { id: 'kasir', label: 'Kasir / Admin Lapangan' },
+          { id: 'pemain', label: 'Portal Booking Pemain' },
+        ],
+      },
+      koperasi: {
+        label: 'mdigi Koperasi Simpan Pinjam',
+        short: 'Koperasi KSP',
+        tagline: 'Simpanan Pokok/Wajib/Sukarela, Pinjaman Flat & Anuitas, Akad A4, Tagihan Angsuran QRIS 0%, Kalkulator SHU RAT & Portal Anggota',
+        icon: 'landmark',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-ksp-sejahtera',
+        roles: [
+          { id: 'pengurus', label: 'Pengurus / Ketua & Bendahara' },
+          { id: 'teller', label: 'Teller / Kolektor Lapangan' },
+          { id: 'anggota', label: 'Portal Anggota Koperasi' },
+        ],
+      },
+      gym: {
+        label: 'mdigi Gym, Fitness & Studio',
+        short: 'Gym & Studio',
+        tagline: 'Check-In QR Member, Daily Pass, Paket Pilates/Yoga, Freeze Cuti, Jadwal Kelas Anti-Overbook, Personal Trainer & Portal Member',
+        icon: 'dumbbell',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-pulse-gym',
+        roles: [
+          { id: 'owner', label: 'Pemilik / Manajer Studio' },
+          { id: 'frontdesk', label: 'Resepsionis / Instruktur' },
+          { id: 'member', label: 'Portal Member Studio' },
+        ],
+      },
+      warga: {
+        label: 'mdigi Kas RT/RW & DKM Masjid',
+        short: 'RT/RW & DKM',
+        tagline: 'Iuran Warga (IPL/Keamanan/Sampah) Batch 1-Klik, Data KK, Surat Pengantar A4, Kas DKM Masjid (Infaq/Zakat/Qurban), QRIS 0% & Portal Transparansi',
+        icon: 'building-2',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-rt05-harmoni',
+        roles: [
+          { id: 'pengurus', label: 'Pengurus RT / Bendahara & DKM' },
+          { id: 'sekretaris', label: 'Sekretaris / Petugas Ronda' },
+          { id: 'warga', label: 'Portal Transparansi Warga' },
+        ],
+      },
+      petshop: {
+        label: 'mdigi Pet Shop, Grooming & Pet Hotel',
+        short: 'Pet Shop',
+        tagline: 'Kasir POS Pakan & Stok, Antrean Grooming 4 Tahap + Komisi Groomer, Denah Kandang Pet Hotel + Laporan Harian Makan/Pup/Mood, Jadwal Vaksin & Portal Pemilik Anabul QRIS 0%',
+        icon: 'paw-print',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-pawshouse',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Pet Shop' },
+          { id: 'groomer', label: 'Groomer & Kasir' },
+          { id: 'pemilik', label: 'Portal Pemilik Anabul' },
+        ],
+      },
+      umroh: {
+        label: 'mdigi Travel Umroh & Tour Organizer',
+        short: 'Travel Umroh',
+        tagline: 'Paket & Kloter Keberangkatan (Quad/Triple/Double), Manifest Jamaah A4, Checklist KTP/KK/Paspor <7 Bln/Vaksin/Visa/Koper, Tabungan Cicilan QRIS 0%, Komisi Agen Syiar & Portal Jamaah',
+        icon: 'plane',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-alharamain',
+        roles: [
+          { id: 'owner', label: 'Pimpinan / Admin Travel' },
+          { id: 'staff', label: 'Staf Operasional / CS' },
+          { id: 'jamaah', label: 'Portal Jamaah' },
+        ],
+      },
+      gereja: {
+        label: 'mdigi Manajemen Gereja & Jemaat (ChMS)',
+        short: 'Gereja & Jemaat',
+        tagline: 'Database Jemaat & KK, Jadwal Ibadah & Roster Pelayan (Musik/WL/Usher), Persembahan & Perpuluhan QRIS 0%, Warta Jemaat Digital, Pokok Doa & Pastoral, Surat Gereja A4 & Portal Jemaat',
+        icon: 'church',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-gki-kasihkarunia',
+        roles: [
+          { id: 'majelis', label: 'Gembala / Majelis & Bendahara' },
+          { id: 'pelayan', label: 'Sekretariat / Koordinator Pelayan' },
+          { id: 'jemaat', label: 'Portal Jemaat Digital' },
+        ],
+      },
     },
 
     seo: {
@@ -723,32 +876,40 @@
       privateRobots: 'noindex, nofollow',
       views: {
         landing: {
-          title: 'mdigi.my.id — 18 Aplikasi E-Office, HRIS Payroll, Kasir, Toko Online & Bisnis Mulai 29rb',
+          title: 'mdigi.my.id — Aplikasi Kasir POS, UMKM & Bisnis Siap Pakai',
           description:
-            'Kelola E-Office Persuratan & Arsip Digital, HRIS Absensi GPS & Payroll PPh 21 TER, Undangan Digital, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Laundry & Percetakan. QRIS 0%!',
+            '28 aplikasi kasir POS Android, HRIS payroll, booking padel, travel umroh, kost, WiFi RT/RW Net, gereja & UMKM. QRIS 0%, mulai 29rb/bln atau beli putus!',
           keywords:
-            'aplikasi e-office indonesia, persuratan dinas disposisi digital, arsip digital jra, tanda tangan elektronik qr, aplikasi hris umkm, aplikasi absensi gps swafoto, aplikasi payroll bpjs pph 21 ter, aplikasi undangan digital, aplikasi toko online umkm, aplikasi kasir, aplikasi pembukuan umkm, mdigi.my.id',
+            'aplikasi kasir android terbaik, software pos gratis indonesia, aplikasi kasir bluetooth termurah, aplikasi kasir umkm qris 0 persen, aplikasi booking lapangan padel, aplikasi travel umroh ppiu, aplikasi manajemen gereja chms, aplikasi pengelola kost android, aplikasi billing rt rw net mikrotik, aplikasi pet shop grooming, aplikasi kas rt rw dkm masjid, aplikasi gym pilates, aplikasi koperasi ksp shu, software hris payroll pph 21 ter, aplikasi e-office disposisi tte qr, aplikasi beli putus white label, mdigi.my.id',
           canonicalPath: '/',
           ogType: 'website',
-          imageKey: 'hero',
-          imageAlt: 'Kantor mdigi.my.id — Platform 18 Aplikasi E-Office, HRIS Payroll, Kasir, Toko Online & Pembukuan UMKM Indonesia',
+          imageKey: 'heroShowcase',
+          imageAlt: 'mdigi.my.id — 28 Aplikasi Kasir POS Android, HRIS Payroll, Booking Padel, Travel Umroh, Kost, RT/RW Net, Gereja & UMKM',
           robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         },
         landingCategories: {
-          jasa: {
-            title: 'Aplikasi Bisnis Jasa: Cuci Mobil, Barbershop, Servis HP & Rental — mdigi.my.id',
+          perkantoran: {
+            title: 'Aplikasi E-Office, HRIS Payroll, Koperasi, RT/RW & Gereja — mdigi.my.id',
             description:
-              'Kelola antrean doorsmeer, komisi tukang cuci & capster, tiket servis HP/laptop + garansi, dan jadwal rental anti double-booking dengan QRIS 0% & nota WA.',
+              'Software E-Office persuratan & TTE QR, HRIS absensi GPS & payroll PPh 21 TER, Koperasi KSP SHU, Kas RT/RW & DKM Masjid, serta Manajemen Gereja ChMS.',
             keywords:
-              'aplikasi cuci mobil doorsmeer, aplikasi barbershop salon, aplikasi servis hp elektronik, aplikasi rental mobil kamera, hitung komisi otomatis, mdigi.my.id',
-            imageKey: 'cucimobil',
+              'aplikasi e-office indonesia, software hris payroll umkm, absensi wajah gps, hitung pph 21 ter bpjs, aplikasi koperasi simpan pinjam ksp shu, aplikasi kas rt rw iuran warga ipl, aplikasi kas dkm masjid, aplikasi manajemen gereja chms, mdigi.my.id',
+            imageKey: 'eoffice',
+          },
+          jasa: {
+            title: 'Aplikasi Booking Padel, Travel Umroh, Kost, WiFi & Jasa — mdigi.my.id',
+            description:
+              'Aplikasi booking lapangan padel/futsal, travel umroh PPIU, pet shop & grooming, pengelola kost, billing WiFi RT/RW Net MikroTik, gym, rental, barbershop & servis HP.',
+            keywords:
+              'aplikasi booking lapangan padel, software sewa lapangan olahraga, aplikasi travel umroh ppiu, aplikasi pet shop grooming pet hotel, aplikasi pengelola kost android, aplikasi billing rt rw net mikrotik, aplikasi gym fitness pilates, aplikasi cuci mobil barbershop servis hp rental, mdigi.my.id',
+            imageKey: 'olahraga',
           },
           pendidikan: {
-            title: 'Aplikasi Pendidikan: Sekolah, Bimbel, Pesantren & PAUD — mdigi.my.id',
+            title: 'Aplikasi SPP Sekolah, Bimbel, Pesantren & PAUD — mdigi.my.id',
             description:
               'Digitalisasi administrasi SPP sekolah, kuota pertemuan bimbel, syahriah & tahfidz pesantren, serta buku penghubung PAUD/Daycare dengan QRIS 0% potongan.',
             keywords:
-              'aplikasi spp sekolah, aplikasi bimbel kursus, aplikasi pesantren tahfidz, aplikasi paud daycare, buku penghubung orang tua, qris pendidikan, mdigi.my.id',
+              'aplikasi spp sekolah, aplikasi pembayaran sekolah qris, aplikasi bimbel kursus, aplikasi pesantren tahfidz syahriah, aplikasi paud daycare, buku penghubung orang tua, mdigi.my.id',
             imageKey: 'sekolah',
           },
           kesehatan: {
@@ -756,16 +917,16 @@
             description:
               'Atur stok obat batch & kedaluwarsa (ED), tebus resep, antrean poli, rekam medis ringan, dan pengingat kontrol pasien via WhatsApp untuk Apotek & Klinik.',
             keywords:
-              'aplikasi apotek, aplikasi stok obat batch ed, aplikasi klinik bidan, rekam medis ringan, antrean poli pasien, kasir kesehatan, mdigi.my.id',
+              'aplikasi apotek terbaik, aplikasi stok obat batch ed, aplikasi klinik bidan, rekam medis elektronik ringan, antrean poli pasien, kasir apotek qris, mdigi.my.id',
             imageKey: 'bannerApotekKlinik',
           },
           retail: {
-            title: 'Aplikasi Toko Online UMKM, Kasir Toko, Bengkel, Laundry & Percetakan — mdigi.my.id',
+            title: 'Aplikasi Kasir POS Cafe, Toko Online, Bengkel & Laundry — mdigi.my.id',
             description:
-              'Bangun toko online UMKM hemat storage (WebP & CDN 0-EP), kasir POS toko, work order bengkel, tracking laundry & percetakan dengan struk 58mm & QRIS 0% potongan.',
+              'Aplikasi kasir POS F&B cafe resto KDS, toko online UMKM WhatsApp, kasir toko retail bluetooth 58mm, bengkel work order, laundry kiloan & percetakan digital.',
             keywords:
-              'aplikasi toko online umkm, katalog produk whatsapp, aplikasi kasir toko, aplikasi bengkel work order, aplikasi laundry kiloan, aplikasi percetakan digital, struk thermal 58mm, qris umkm, mdigi.my.id',
-            imageKey: 'tokoonline',
+              'aplikasi kasir android terbaik, aplikasi kasir cafe resto kds, qr self order meja, aplikasi toko online umkm whatsapp, aplikasi kasir toko bluetooth 58mm, aplikasi bengkel work order, aplikasi laundry kiloan, aplikasi percetakan digital, qris 0 persen, mdigi.my.id',
+            imageKey: 'caferesto',
           },
         },
         'platform-login': {
@@ -1054,6 +1215,126 @@
             'aplikasi e-office indonesia, aplikasi persuratan dinas, surat masuk surat keluar, disposisi digital, arsip digital jra, tanda tangan elektronik qr, notulen rapat mom, {tenantName}, mdigi eoffice',
           schemaCategory: 'BusinessApplication',
           imageKey: 'eoffice',
+        },
+        caferesto: {
+          titleSuffix: 'mdigi Cafe & Resto POS',
+          defaultTitle: 'mdigi Cafe & Resto — Aplikasi Kasir F&B POS, Denah Meja, QR Self-Order & KDS',
+          descriptionTemplate:
+            'Portal kasir & menu {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Open bill meja, QR self-order, layar dapur KDS, split bill & QRIS 0%.',
+          loginDescriptionTemplate:
+            'Login Owner, Kasir & Dapur {tenantName} ({appLabel}). Kelola pesanan meja, KDS barista/dapur, stok bahan baku & laporan kas harian.',
+          keywords:
+            'aplikasi kasir cafe resto, software pos f&b indonesia, qr self order meja, layar dapur kds, kasir restoran bluetooth 58mm, {tenantName}, mdigi caferesto',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'caferesto',
+        },
+        kost: {
+          titleSuffix: 'mdigi Kost & Kontrakan',
+          defaultTitle: 'mdigi Kost & Kontrakan — Aplikasi Pengelola Indekos, Tagihan Sewa & kWh',
+          descriptionTemplate:
+            'Portal manajemen {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Denah kamar, tagihan sewa & meteran listrik kWh otomatis, surat kontrak A4 & QRIS 0%.',
+          loginDescriptionTemplate:
+            'Login Pemilik, Penjaga & Penghuni {tenantName} ({appLabel}). Pantau kamar kosong, tagihan bulanan & keluhan penghuni.',
+          keywords:
+            'aplikasi pengelola kost android, software manajemen indekos indonesia, pms kost tagihan otomatis, aplikasi kontrakan meteran kwh, {tenantName}, mdigi kost',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'kost',
+        },
+        rtrwnet: {
+          titleSuffix: 'mdigi Billing WiFi RT-RW Net',
+          defaultTitle: 'mdigi Billing WiFi RT-RW Net — Tagihan PPPoE, Auto-Isolir MikroTik & Voucher',
+          descriptionTemplate:
+            'Portal billing WiFi {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Tagihan PPPoE otomatis, auto-isolir MikroTik, voucher hotspot & pembayaran QRIS 0%.',
+          loginDescriptionTemplate:
+            'Login Admin, Teknisi & Pelanggan {tenantName} ({appLabel}). Kelola pelanggan PPPoE, ODP, tiket gangguan LOS & tagihan WiFi.',
+          keywords:
+            'aplikasi billing rt rw net, software mikrotik hotspot voucher, billing wifi pppoe auto isolir, aplikasi isp lokal indonesia, {tenantName}, mdigi rtrwnet',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'rtrwnet',
+        },
+        olahraga: {
+          titleSuffix: 'mdigi Booking Lapangan Padel & GOR',
+          defaultTitle: 'mdigi Booking Lapangan — Aplikasi Sewa Lapangan Padel, Badminton & Futsal',
+          descriptionTemplate:
+            'Booking online lapangan {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Jadwal real-time anti double-booking, tarif prime-time & bayar QRIS 0%.',
+          loginDescriptionTemplate:
+            'Login Pengelola, Kasir & Pemain {tenantName} ({appLabel}). Kelola jadwal padel, badminton, futsal, mini soccer & kuota member.',
+          keywords:
+            'aplikasi booking lapangan padel, software manajemen lapangan padel, aplikasi sewa lapangan badminton futsal, reservasi sport center online, {tenantName}, mdigi olahraga',
+          schemaCategory: 'SportsApplication',
+          imageKey: 'olahraga',
+        },
+        koperasi: {
+          titleSuffix: 'mdigi Koperasi Simpan Pinjam (KSP)',
+          defaultTitle: 'mdigi Koperasi KSP — Simpanan, Pinjaman Anuitas/Flat & Pembagian SHU RAT',
+          descriptionTemplate:
+            'Portal anggota {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Transparansi simpanan pokok/wajib/sukarela, angsuran pinjaman, akad A4 & SHU RAT.',
+          loginDescriptionTemplate:
+            'Login Pengurus, Teller & Anggota {tenantName} ({appLabel}). Kelola simpan pinjam, denda otomatis & laporan SHU.',
+          keywords:
+            'aplikasi koperasi simpan pinjam ksp, software pembagian shu rat, kalkulator pinjaman anuitas flat menurun, aplikasi koperasi indonesia, {tenantName}, mdigi koperasi',
+          schemaCategory: 'FinanceApplication',
+          imageKey: 'koperasi',
+        },
+        gym: {
+          titleSuffix: 'mdigi Gym, Fitness & Studio Pilates',
+          defaultTitle: 'mdigi Gym & Studio — Check-In QR Member, Kelas Pilates/Yoga & Personal Trainer',
+          descriptionTemplate:
+            'Portal member {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Check-in QR, booking kelas pilates/yoga, paket PT & pembayaran QRIS 0%.',
+          loginDescriptionTemplate:
+            'Login Owner, Frontdesk & Member {tenantName} ({appLabel}). Kelola membership gym, freeze cuti, jadwal kelas & komisi PT.',
+          keywords:
+            'aplikasi gym fitness indonesia, software pilates yoga studio, aplikasi membership gym check in qr, aplikasi personal trainer, {tenantName}, mdigi gym',
+          schemaCategory: 'HealthApplication',
+          imageKey: 'gym',
+        },
+        warga: {
+          titleSuffix: 'mdigi Kas RT/RW & DKM Masjid',
+          defaultTitle: 'mdigi Kas RT/RW & DKM Masjid — Iuran Warga IPL, Surat Pengantar & Infaq QRIS',
+          descriptionTemplate:
+            'Portal transparansi {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Tagihan iuran IPL warga, kas DKM masjid 4 pos, surat pengantar A4 & QRIS 0%.',
+          loginDescriptionTemplate:
+            'Login Pengurus RT/RW, DKM & Warga {tenantName} ({appLabel}). Pantau kas transparan, iuran warga & pengajuan surat pengantar.',
+          keywords:
+            'aplikasi kas rt rw iuran warga ipl, aplikasi kas dkm masjid infaq zakat, aplikasi surat pengantar rt rw online, transparansi kas komplek, {tenantName}, mdigi warga',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'warga',
+        },
+        petshop: {
+          titleSuffix: 'mdigi Pet Shop, Grooming & Pet Hotel',
+          defaultTitle: 'mdigi Pet Shop — Kasir POS Pakan, Antrean Grooming & Pet Hotel Laporan WA',
+          descriptionTemplate:
+            'Portal pelanggan {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Kasir pakan, antrean grooming 4 tahap, pet hotel + laporan harian WA & pengingat vaksin.',
+          loginDescriptionTemplate:
+            'Login Owner, Groomer & Pemilik Anabul {tenantName} ({appLabel}). Pantau progres grooming, suite pet hotel & jadwal vaksin.',
+          keywords:
+            'aplikasi pet shop kasir pakan, aplikasi grooming kucing anjing, software pet hotel laporan harian wa, aplikasi klinik hewan vaksin anabul, {tenantName}, mdigi petshop',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'petshop',
+        },
+        umroh: {
+          titleSuffix: 'mdigi Travel Umroh & Halal Tour',
+          defaultTitle: 'mdigi Travel Umroh PPIU — Manifest Jamaah A4, Cicilan QRIS 0% & Komisi Agen',
+          descriptionTemplate:
+            'Portal jamaah {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Cek kloter keberangkatan, status paspor/visa, tabungan cicilan umroh QRIS 0% & jadwal manasik.',
+          loginDescriptionTemplate:
+            'Login Admin Travel, Agen & Jamaah {tenantName} ({appLabel}). Kelola paket umroh, manifest A4, dokumen visa & komisi syiar.',
+          keywords:
+            'software manajemen umroh, aplikasi travel haji dan umroh ppiu, aplikasi manifest jamaah umroh, tabungan cicilan umroh qris, erp biro perjalanan wisata, {tenantName}, mdigi umroh',
+          schemaCategory: 'TravelApplication',
+          imageKey: 'umroh',
+        },
+        gereja: {
+          titleSuffix: 'mdigi Manajemen Gereja & Jemaat (ChMS)',
+          defaultTitle: 'mdigi Gereja (ChMS) — Data Jemaat & KK, Roster Pelayan & Persembahan QRIS 0%',
+          descriptionTemplate:
+            'Portal jemaat {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Jadwal ibadah & pelayan, warta digital, persembahan/perpuluhan QRIS 0% & pokok doa pastoral.',
+          loginDescriptionTemplate:
+            'Login Majelis, Pelayan & Jemaat {tenantName} ({appLabel}). Kelola data jemaat KK, baptis/sidi, roster pelayanan & kas gereja.',
+          keywords:
+            'aplikasi manajemen gereja chms, software database jemaat kk baptis sidi, aplikasi persembahan perpuluhan qris gereja, jadwal pelayan ibadah warta jemaat, {tenantName}, mdigi gereja',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'gereja',
         },
       },
     },
@@ -1428,6 +1709,216 @@
         ],
         lockedCells: { admin: ['pengaturan'], staf: ['disposisi'] },
       },
+      caferesto: {
+        label: 'mdigi Cafe & Resto',
+        desc: 'Centang menu dan hak akses untuk Owner/Manajer Cafe, Kasir/Waiter, dan Barista/Kitchen KDS.',
+        roles: [
+          { id: 'owner', label: 'Owner / Manajer Cafe' },
+          { id: 'kasir', label: 'Kasir / Waiter' },
+          { id: 'dapur', label: 'Barista / Kitchen KDS' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan F&B, Omzet & Menu Terlaris', group: 'Menu' },
+          { id: 'pos', label: 'Kasir F&B POS, Varian/Topping & Split Bill', group: 'Menu' },
+          { id: 'meja', label: 'Denah Meja, Open Bill & Pelunasan QRIS', group: 'Menu' },
+          { id: 'kds', label: 'Layar Dapur & Barista (Kitchen Display KDS)', group: 'Menu' },
+          { id: 'qrorder', label: 'QR Self-Order Meja & Simulasi Pesan Mandiri', group: 'Menu' },
+          { id: 'menu', label: 'Daftar Menu, Resep & Stok Bahan Baku', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Laba Harian', group: 'Menu' },
+          { id: 'pengaturan', label: 'PB1, Service Charge, WiFi Struk & Profil', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Tambah Pesanan, Edit Menu & Restok Bahan', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'], dapur: ['kds'] },
+      },
+      kost: {
+        label: 'mdigi Kost & Kontrakan',
+        desc: 'Centang menu dan hak akses untuk Pemilik/Ibu Kos, Penjaga/Admin Kos, dan Portal Penghuni.',
+        roles: [
+          { id: 'owner', label: 'Pemilik / Ibu Kos' },
+          { id: 'penjaga', label: 'Penjaga / Admin Kos' },
+          { id: 'penghuni', label: 'Portal Penghuni Kos' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan Hunian, Okupansi & Tunggakan', group: 'Menu' },
+          { id: 'kamar', label: 'Denah Kamar, Check-In & Check-Out Deposit', group: 'Menu' },
+          { id: 'tagihan', label: 'Tagihan Bulanan, Meteran kWh, Denda & QRIS 0%', group: 'Menu' },
+          { id: 'penghuni', label: 'Data Penghuni, KTP, Deposit & Kontrak A4', group: 'Menu' },
+          { id: 'komplain', label: 'Tiket Komplain Perbaikan & Portal Penghuni', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) Sewa & Maintenance', group: 'Menu' },
+          { id: 'pengaturan', label: 'Tarif Listrik/Air, Denda Telat & Tata Tertib', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Check-In/Out, Terima Bayar & Edit Tarif', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'], penghuni: ['komplain'] },
+      },
+      rtrwnet: {
+        label: 'mdigi Billing WiFi / RT-RW Net',
+        desc: 'Centang menu dan hak akses untuk Pemilik/Admin ISP, Teknisi Lapangan/Kolektor, dan Portal Pelanggan WiFi.',
+        roles: [
+          { id: 'owner', label: 'Pemilik / Admin ISP' },
+          { id: 'teknisi', label: 'Teknisi Lapangan / Kolektor' },
+          { id: 'pelanggan', label: 'Portal Pelanggan WiFi' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan Jaringan, Pendapatan & Status Isolir', group: 'Menu' },
+          { id: 'pelanggan', label: 'Data Pelanggan, PPPoE & Script MikroTik', group: 'Menu' },
+          { id: 'tagihan', label: 'Tagihan Bulanan, Auto-Isolir & Pembayaran QRIS 0%', group: 'Menu' },
+          { id: 'paket', label: 'Paket Bandwidth & Batch Voucher Hotspot', group: 'Menu' },
+          { id: 'odp', label: 'Monitoring ODP, Access Point & Kapasitas Port', group: 'Menu' },
+          { id: 'gangguan', label: 'Tiket Gangguan Teknisi & Portal Pelanggan', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Rekap Material', group: 'Menu' },
+          { id: 'pengaturan', label: 'Tarif PSB, Jatuh Tempo, Profile Isolir MikroTik', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Tambah Pelanggan, Isolir, Bayar & Generate Voucher', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'], pelanggan: ['gangguan'] },
+      },
+      olahraga: {
+        label: 'mdigi Booking Lapangan',
+        desc: 'Centang menu dan hak akses untuk Pemilik/Manajer Arena, Kasir/Admin Lapangan, dan Portal Booking Pemain.',
+        roles: [
+          { id: 'owner', label: 'Pemilik / Manajer Arena' },
+          { id: 'kasir', label: 'Kasir / Admin Lapangan' },
+          { id: 'pemain', label: 'Portal Booking Pemain' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan Okupansi, Omzet & Jadwal Hari Ini', group: 'Menu' },
+          { id: 'jadwal', label: 'Matriks Jadwal Lapangan per Jam (Anti Bentrok)', group: 'Menu' },
+          { id: 'booking', label: 'Daftar Booking, DP/Pelunasan QRIS 0% & Struk 58mm', group: 'Menu' },
+          { id: 'member', label: 'Member Rutin Klub & Paket Kuota Jam', group: 'Menu' },
+          { id: 'lapangan', label: 'Master Lapangan, Sewa Alat & Kasir Kantin Mini', group: 'Menu' },
+          { id: 'portal', label: 'Portal Booking Mandiri Pemain (Cek Slot Real-Time)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Rekap Operasional Arena', group: 'Menu' },
+          { id: 'pengaturan', label: 'Jam Operasional, Prime-Time, Min DP & Branding Arena', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Buat Booking, Terima DP/Lunas, Edit Lapangan & Member', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'], pemain: ['portal'] },
+      },
+      koperasi: {
+        label: 'mdigi Koperasi Simpan Pinjam (KSP)',
+        desc: 'Centang menu dan hak akses untuk Pengurus/Ketua & Bendahara, Teller/Kolektor Lapangan, dan Portal Anggota Koperasi.',
+        roles: [
+          { id: 'pengurus', label: 'Pengurus / Ketua & Bendahara' },
+          { id: 'teller', label: 'Teller / Kolektor Lapangan' },
+          { id: 'anggota', label: 'Portal Anggota Koperasi' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan Dana Simpanan, Pinjaman Beredar & Kolektibilitas', group: 'Menu' },
+          { id: 'simpanan', label: 'Buku Simpanan Pokok, Wajib (Batch 1-Klik) & Sukarela', group: 'Menu' },
+          { id: 'pinjaman', label: 'Pengajuan, Simulasi Flat/Menurun, Approval & Akad A4', group: 'Menu' },
+          { id: 'angsuran', label: 'Tagihan Angsuran, Denda Otomatis, QRIS 0% & Pengingat WA', group: 'Menu' },
+          { id: 'anggota', label: 'Buku Induk Anggota & Kalkulator Pembagian SHU RAT', group: 'Menu' },
+          { id: 'portal', label: 'Portal Anggota Mandiri (Cek Saldo, Angsuran & Estimasi SHU)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Neraca Kas Koperasi', group: 'Menu' },
+          { id: 'pengaturan', label: 'Tarif Simpanan, Suku Bunga, Provisi, Denda & Porsi SHU', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Setor/Tarik Simpanan, Setujui Pinjaman & Terima Angsuran', group: 'Hak Aksi' },
+        ],
+        lockedCells: { pengurus: ['pengaturan'], anggota: ['portal'] },
+      },
+      gym: {
+        label: 'mdigi Gym, Fitness & Studio (Pilates / Yoga)',
+        desc: 'Centang menu dan hak akses untuk Pemilik/Manajer Studio, Resepsionis/Instruktur, dan Portal Member Studio.',
+        roles: [
+          { id: 'owner', label: 'Pemilik / Manajer Studio' },
+          { id: 'frontdesk', label: 'Resepsionis / Instruktur' },
+          { id: 'member', label: 'Portal Member Studio' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan Member Aktif, Check-In, Kelas Hari Ini & Omzet', group: 'Menu' },
+          { id: 'checkin', label: 'Pos Check-In QR Member & Kasir Daily Pass Walk-In', group: 'Menu' },
+          { id: 'member', label: 'Daftar Member, Paket Membership/Kuota, Freeze & Perpanjang', group: 'Menu' },
+          { id: 'kelas', label: 'Jadwal Kelas Studio (Pilates/Yoga/Zumba/HIIT) & Booking Slot', group: 'Menu' },
+          { id: 'pt', label: 'Personal Trainer (Sisa Sesi PT, Catat Latihan & Komisi Trainer)', group: 'Menu' },
+          { id: 'portal', label: 'Portal Member Mandiri (Kartu Digital, Kuota & Perpanjang QRIS 0%)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Laporan Keuangan Studio', group: 'Menu' },
+          { id: 'pengaturan', label: 'Jam Operasional, Tarif Daily Pass, Aturan Freeze & Profil Studio', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Check-In, Daftar/Perpanjang Member, Booking Kelas & Bayar Komisi', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'], member: ['portal'] },
+      },
+      warga: {
+        label: 'mdigi Kas RT/RW, Iuran Warga & DKM Masjid',
+        desc: 'Centang menu dan hak akses untuk Pengurus RT/Bendahara & DKM, Sekretaris/Petugas Ronda, dan Portal Transparansi Warga.',
+        roles: [
+          { id: 'pengurus', label: 'Pengurus RT / Bendahara & DKM' },
+          { id: 'sekretaris', label: 'Sekretaris / Petugas Ronda' },
+          { id: 'warga', label: 'Portal Transparansi Warga' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan KK Aktif, Iuran Bulan Ini, Tunggakan & Saldo DKM', group: 'Menu' },
+          { id: 'iuran', label: 'Tagihan Iuran Warga (IPL/Keamanan/Sampah), Batch 1-Klik & WA', group: 'Menu' },
+          { id: 'warga', label: 'Buku Induk Data KK, Rumah & Status Hunian Warga', group: 'Menu' },
+          { id: 'surat', label: 'Surat Pengantar RT/RW Resmi A4 & Papan Pengumuman Warga', group: 'Menu' },
+          { id: 'dkm', label: 'Kas DKM Masjid (Kotak Jumat, Pembangunan, Yatim & Qurban)', group: 'Menu' },
+          { id: 'portal', label: 'Portal Transparansi Warga (Cek Iuran, Saldo Kas & Infaq QRIS 0%)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Laporan Keuangan Gabungan', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil RT/RW, DKM Masjid, Tarif Iuran & Jatuh Tempo', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Terbitkan Iuran, Terima Bayar, TTD Surat & Catat Kas DKM', group: 'Hak Aksi' },
+        ],
+        lockedCells: { pengurus: ['pengaturan'], warga: ['portal'] },
+      },
+      petshop: {
+        label: 'mdigi Pet Shop, Grooming & Pet Hotel',
+        desc: 'Centang menu dan hak akses untuk Owner/Admin Pet Shop, Groomer & Kasir, serta Portal Pemilik Anabul.',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Pet Shop' },
+          { id: 'groomer', label: 'Groomer & Kasir' },
+          { id: 'pemilik', label: 'Portal Pemilik Anabul' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Ringkasan Omzet, Antrean Grooming, Okupansi Hotel & Vaksin', group: 'Menu' },
+          { id: 'kasir', label: 'Kasir POS Pakan, Pasir, Vitamin & Manajemen Stok Modal', group: 'Menu' },
+          { id: 'grooming', label: 'Antrean Grooming 4 Tahap, WA Siap Jemput & Komisi Groomer', group: 'Menu' },
+          { id: 'hotel', label: 'Denah Kandang Pet Hotel, Check-In/Out & Laporan Harian', group: 'Menu' },
+          { id: 'hewan', label: 'Data Profil Anabul, Alergi & Pengingat Jadwal Vaksin WA', group: 'Menu' },
+          { id: 'portal', label: 'Portal Pemilik Anabul (Status Grooming, Laporan Hotel & QRIS 0%)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Laporan Laba Rugi Pet Shop', group: 'Menu' },
+          { id: 'pengaturan', label: 'Jam Operasional, Komisi Groomer, Denda Hotel & Profil Usaha', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Transaksi POS, Update Grooming/Hotel & Input Data Anabul', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'], pemilik: ['portal'] },
+      },
+      umroh: {
+        label: 'mdigi Travel Umroh & Tour Organizer',
+        desc: 'Centang menu dan hak akses untuk Pimpinan/Admin Travel, Staf Operasional/CS, serta Portal Jamaah Mandiri.',
+        roles: [
+          { id: 'owner', label: 'Pimpinan / Admin Travel' },
+          { id: 'staff', label: 'Staf Operasional / CS' },
+          { id: 'jamaah', label: 'Portal Jamaah' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Dana Masuk, Piutang Pelunasan, Kuota Kloter & Alert Paspor/Visa', group: 'Menu' },
+          { id: 'paket', label: 'Paket & Kloter Keberangkatan (Quad/Triple/Double), Brosur WA & Jadwal Manasik', group: 'Menu' },
+          { id: 'jamaah', label: 'Manifest Jamaah A4, Checklist KTP/KK/Paspor/Vaksin, Status Visa & Koper', group: 'Menu' },
+          { id: 'pembayaran', label: 'Tabungan Umroh, DP, Cicilan, Pelunasan QRIS 0% & Kwitansi A5/58mm', group: 'Menu' },
+          { id: 'agen', label: 'Mitra Agen Syiar, Perhitungan Komisi per Pax & Pencairan Fee', group: 'Menu' },
+          { id: 'portal', label: 'Portal Jamaah Mandiri (Cek Pelunasan, Paspor/Visa, Jadwal Manasik & QRIS 0%)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Laporan Arus Kas Travel Umroh', group: 'Menu' },
+          { id: 'pengaturan', label: 'Izin PPIU Kemenag, Fee Agen Default, Batas Paspor/Pelunasan & Profil Biro', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Tambah Kloter, Daftar Jamaah, Terima Setoran & Update Dokumen/Visa', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'], jamaah: ['portal'] },
+      },
+      gereja: {
+        label: 'mdigi Manajemen Gereja & Jemaat (ChMS)',
+        desc: 'Centang menu dan hak akses untuk Gembala/Majelis & Bendahara, Sekretariat/Koordinator Pelayan, serta Portal Jemaat Digital.',
+        roles: [
+          { id: 'majelis', label: 'Gembala / Majelis & Bendahara' },
+          { id: 'pelayan', label: 'Sekretariat / Koordinator Pelayan' },
+          { id: 'jemaat', label: 'Portal Jemaat Digital' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Jemaat, Persembahan, Ulang Tahun & Pengingat Ibadah', group: 'Menu' },
+          { id: 'jemaat', label: 'Database Jemaat & Keluarga (KK), Baptis/Sidi, Wilayah/Komsel & Surat A4', group: 'Menu' },
+          { id: 'ibadah', label: 'Jadwal Ibadah, Roster Pelayan (Pengkhotbah, WL, Musik, Usher) & Kehadiran', group: 'Menu' },
+          { id: 'persembahan', label: 'Persembahan Ibadah, Perpuluhan, Diakonia, QRIS 0% & Tanda Terima A5/58mm', group: 'Menu' },
+          { id: 'warta', label: 'Warta Jemaat Digital, Renungan Mingguan & Bagikan ke Grup WA', group: 'Menu' },
+          { id: 'pastoral', label: 'Pokok Doa, Kunjungan Jemaat Sakit, Pendaftaran Baptis/Nikah & Pastoral', group: 'Menu' },
+          { id: 'portal', label: 'Portal Jemaat Digital (Warta, Jadwal Ibadah, QRIS Persembahan & Pokok Doa)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Transparansi Keuangan Gereja', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil Gereja, Sinode/Denominasi, Gembala & Kop Surat Resmi', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input Jemaat, Roster, Persembahan, Warta & Tindak Lanjut Pastoral', group: 'Hak Aksi' },
+        ],
+        lockedCells: { majelis: ['pengaturan'], jemaat: ['portal'] },
+      },
     },
 
     defaultRolePermissions: {
@@ -1512,6 +2003,56 @@
         admin: { dashboard: true, masuk: true, keluar: true, disposisi: true, arsip: true, notulen: true, aruskas: true, pengaturan: true, can_edit: true },
         pimpinan: { dashboard: true, masuk: true, keluar: true, disposisi: true, arsip: true, notulen: true, aruskas: true, pengaturan: false, can_edit: true },
         staf: { dashboard: true, masuk: false, keluar: true, disposisi: true, arsip: true, notulen: true, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      caferesto: {
+        owner: { dashboard: true, pos: true, meja: true, kds: true, qrorder: true, menu: true, aruskas: true, pengaturan: true, can_edit: true },
+        kasir: { dashboard: true, pos: true, meja: true, kds: true, qrorder: true, menu: false, aruskas: false, pengaturan: false, can_edit: true },
+        dapur: { dashboard: true, pos: false, meja: false, kds: true, qrorder: false, menu: true, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      kost: {
+        owner: { dashboard: true, kamar: true, tagihan: true, penghuni: true, komplain: true, aruskas: true, pengaturan: true, can_edit: true },
+        penjaga: { dashboard: true, kamar: true, tagihan: true, penghuni: true, komplain: true, aruskas: false, pengaturan: false, can_edit: true },
+        penghuni: { dashboard: false, kamar: false, tagihan: false, penghuni: false, komplain: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      rtrwnet: {
+        owner: { dashboard: true, pelanggan: true, tagihan: true, paket: true, odp: true, gangguan: true, aruskas: true, pengaturan: true, can_edit: true },
+        teknisi: { dashboard: true, pelanggan: true, tagihan: true, paket: false, odp: true, gangguan: true, aruskas: false, pengaturan: false, can_edit: true },
+        pelanggan: { dashboard: false, pelanggan: false, tagihan: false, paket: false, odp: false, gangguan: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      olahraga: {
+        owner: { dashboard: true, jadwal: true, booking: true, member: true, lapangan: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        kasir: { dashboard: true, jadwal: true, booking: true, member: true, lapangan: true, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        pemain: { dashboard: false, jadwal: false, booking: false, member: false, lapangan: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      koperasi: {
+        pengurus: { dashboard: true, simpanan: true, pinjaman: true, angsuran: true, anggota: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        teller: { dashboard: true, simpanan: true, pinjaman: true, angsuran: true, anggota: true, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        anggota: { dashboard: false, simpanan: false, pinjaman: false, angsuran: false, anggota: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      gym: {
+        owner: { dashboard: true, checkin: true, member: true, kelas: true, pt: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        frontdesk: { dashboard: true, checkin: true, member: true, kelas: true, pt: true, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        member: { dashboard: false, checkin: false, member: false, kelas: false, pt: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      warga: {
+        pengurus: { dashboard: true, iuran: true, warga: true, surat: true, dkm: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        sekretaris: { dashboard: true, iuran: true, warga: true, surat: true, dkm: true, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        warga: { dashboard: false, iuran: false, warga: false, surat: false, dkm: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      petshop: {
+        owner: { dashboard: true, kasir: true, grooming: true, hotel: true, hewan: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        groomer: { dashboard: true, kasir: true, grooming: true, hotel: true, hewan: true, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        pemilik: { dashboard: false, kasir: false, grooming: false, hotel: false, hewan: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      umroh: {
+        owner: { dashboard: true, paket: true, jamaah: true, pembayaran: true, agen: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        staff: { dashboard: true, paket: true, jamaah: true, pembayaran: true, agen: true, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        jamaah: { dashboard: false, paket: false, jamaah: false, pembayaran: false, agen: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      gereja: {
+        majelis: { dashboard: true, jemaat: true, ibadah: true, persembahan: true, warta: true, pastoral: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        pelayan: { dashboard: true, jemaat: true, ibadah: true, persembahan: false, warta: true, pastoral: true, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        jemaat: { dashboard: false, jemaat: false, ibadah: false, persembahan: false, warta: false, pastoral: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
       },
     },
 
@@ -1912,6 +2453,219 @@
           'Notulen Rapat (MoM) dengan checklist Action Items, Memo Internal & Buku Kas Sekretariat',
         ],
       },
+      caferesto: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Coffee Shop, Cafe, Restoran, Rumah Makan, Angkringan Modern & Bistro',
+        monthly: 49000,
+        limit: 'Semua Fitur · Meja, Menu & Transaksi Unlimited',
+        demoTitle: 'Kopi & Bistro Senja (7 Meja, 8 Menu, KDS Bar/Dapur, QR Self-Order & Stok Bahan)',
+        demoHighlights: [
+          'Uji Kasir F&B POS lengkap varian Hot/Ice, Sugar/Pedas, Topping, PB1/Service & Split Bill',
+          'Kelola Denah Meja per zona Indoor/Outdoor/VIP dengan Open Bill & pelunasan QRIS 0%',
+          'Pantau antrean Layar Dapur & Barista (KDS) terpisah antara station Bar Kopi & Dapur',
+          'Cetak Kartu QR Self-Order Meja & coba simulasi pesan mandiri pelanggan langsung ke KDS',
+        ],
+        features: [
+          'Kasir F&B POS super cepat: Dine-In, Takeaway & Delivery lengkap varian, topping & catatan dapur',
+          'Denah Meja interaktif (Indoor, Outdoor, VIP) dengan Open Bill, Split Bill & gabung tagihan',
+          'Layar Dapur & Barista (KDS) real-time terpisah Bar Kopi vs Dapur + cetak tiket pesanan 58mm',
+          'QR Self-Order Meja siap cetak (A5) agar pelanggan bisa pesan langsung dari kursi tanpa antre',
+          'Auto-potong Stok Bahan Baku berbasis resep (gram/ml/porsi) lengkap notifikasi bahan kritis',
+          'Kalkulator PB1 Pajak Restoran, Service Charge, Diskon, WiFi di struk thermal 58mm & kirim WA',
+          'Pembayaran QRIS Dinamis 0% potongan & pencatatan otomatis ke Buku Kas Umum (BKU)',
+        ],
+      },
+      kost: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Pemilik Kos Eksklusif, Kos Mahasiswa/Karyawan, Kontrakan Petak & Coliving',
+        monthly: 49000,
+        limit: 'Semua Fitur · Kamar, Penghuni & Tagihan Unlimited',
+        demoTitle: 'Kost Eksklusif Harmoni (8 Kamar, Meteran Listrik kWh, Deposit & Portal Penghuni)',
+        demoHighlights: [
+          'Pantau Denah Kamar per lantai (Terisi, Kosong, Perbaikan) & proses Check-In / Check-Out cepat',
+          'Terbitkan tagihan bulanan massal 1-klik + kalkulator meteran listrik kWh & denda telat otomatis',
+          'Kirim tagihan ke WhatsApp penghuni, terima QRIS Dinamis 0% & cetak Kwitansi 58mm / Kontrak A4',
+          'Coba Portal Penghuni Mandiri untuk cek tagihan berdasarkan kode kamar & lapor kerusakan',
+        ],
+        features: [
+          'Denah Kamar & Unit Kontrakan per lantai/blok dengan status real-time & pencatatan angka kWh',
+          'Generator Tagihan Sewa Bulanan massal + kalkulator listrik (kWh), air, WiFi & denda keterlambatan',
+          'Pengingat jatuh tempo otomatis (H-3 & lewat tempo) dengan kirim rincian tagihan 1-klik ke WA',
+          'Manajemen Penghuni lengkap NIK/KTP, kontak darurat, deposit jaminan & cetak Surat Kontrak A4',
+          'Proses Check-Out otomatis menghitung potongan kerusakan & pengembalian deposit ke Buku Kas',
+          'Tiket Laporan Kerusakan / Maintenance (catat biaya perbaikan ke BKU) & Portal Penghuni Mandiri',
+          'Pembayaran QRIS Dinamis 0% potongan, kwitansi thermal 58mm & Buku Kas Umum (BKU) otomatis',
+        ],
+      },
+      rtrwnet: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Pengusaha RT-RW Net, ISP Lokal FTTH/Wireless & Pengelola WiFi Voucher Hotspot',
+        monthly: 49000,
+        limit: 'Semua Fitur · Pelanggan, ODP & Voucher Unlimited',
+        demoTitle: 'Nusantara Net RT-RW (6 Pelanggan PPPoE, Auto-Isolir MikroTik, 3 ODP & Voucher Hotspot)',
+        demoHighlights: [
+          'Terbitkan tagihan bulanan massal 1-klik + Auto-Isolir pelanggan telat lengkap script MikroTik',
+          'Terima pembayaran Tunai/Transfer/QRIS 0% — otomatis buka isolir & masuk ke Buku Kas (BKU)',
+          'Generate batch Voucher Hotspot (siap cetak 58mm & export script MikroTik Hotspot)',
+          'Pantau kapasitas port ODP, kelola tiket LOS Merah & coba Portal Pelanggan Mandiri',
+        ],
+        features: [
+          'Manajemen Pelanggan PPPoE/Hotspot lengkap ID Pelanggan, paket Mbps, ODP/Port, SN ONT & status isolir',
+          'Generator Tagihan Bulanan Massal 1-klik + tombol Auto-Isolir pelanggan melewati masa tenggang',
+          'Generator Script MikroTik Terminal siap tempel (Winbox) untuk isolir, buka isolir & import voucher hotspot',
+          'Pembayaran Tunai, Transfer & QRIS Dinamis 0% potongan — otomatis buka isolir & tercatat di BKU',
+          'Cetak Struk Thermal 58mm / Nota A5 & kirim tagihan atau notifikasi isolir 1-klik ke WhatsApp',
+          'Master Paket Bandwidth, Monitoring Kapasitas Port ODP/AP & Generator Batch Voucher Hotspot',
+          'Tiket Gangguan Teknisi (LOS Merah, lambat, biaya material ke BKU) & Portal Cek Tagihan Mandiri Pelanggan',
+        ],
+      },
+      olahraga: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Pengelola Lapangan Padel, GOR Badminton, Futsal, Mini Soccer, Tenis & Sport Center',
+        monthly: 49000,
+        limit: 'Semua Fitur · Lapangan, Booking & Member Unlimited',
+        demoTitle: 'Nusantara Padel & Sport Arena (5 Lapangan Padel/Badminton/Futsal, Member Kuota & Portal Pemain)',
+        demoHighlights: [
+          'Matriks jadwal lapangan per jam dengan proteksi Anti Double-Booking & tarif Reguler vs Prime-Time',
+          'Terima DP atau Pelunasan via Tunai/Transfer/QRIS 0% — langsung masuk BKU & cetak struk 58mm',
+          'Kelola Member Klub paket kuota jam (otomatis potong kuota saat booking) & top-up 1-klik',
+          'Kasir sewa alat (raket padel, bola, shuttlecock, rompi) & Portal Booking Mandiri untuk pemain',
+        ],
+        features: [
+          'Matriks Jadwal Lapangan per Jam visual dengan validasi Anti Double-Booking & kalkulasi otomatis Reguler vs Prime-Time',
+          'Manajemen Booking lengkap DP / Pelunasan via Tunai, Transfer & QRIS Dinamis 0% (otomatis tercatat di BKU)',
+          'Cetak Bukti Booking Thermal 58mm / Nota A5 & kirim Konfirmasi atau Pengingat Jadwal H-2 Jam via WhatsApp 1-klik',
+          'Manajemen Member Rutin Klub & Paket Kuota Jam (auto-potong jam saat booking & tombol top-up kuota)',
+          'Master Lapangan (Padel, Badminton, Futsal, Mini Soccer, Tenis) + status Maintenance + Kasir Sewa Alat & Kantin Mini',
+          'Portal Booking Mandiri Pemain: cek slot kosong real-time, pesan lapangan langsung & bayar DP QRIS 0%',
+        ],
+      },
+      koperasi: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Koperasi Simpan Pinjam (KSP), Koperasi Karyawan, Koperasi Desa Merah Putih & Credit Union',
+        monthly: 59000,
+        limit: 'Semua Fitur · Anggota, Simpanan & Pinjaman Unlimited',
+        demoTitle: 'KSP Sejahtera Bersama (5 Anggota, Simpanan Pokok/Wajib/Sukarela, Pinjaman Flat/Menurun & Kalkulator SHU RAT)',
+        demoHighlights: [
+          'Catat Simpanan Pokok, Wajib (Batch 1-Klik bulanan) & Sukarela dengan validasi tarik & bukti cetak 58mm/A5',
+          'Simulasi pinjaman Flat vs Menurun/Anuitas, biaya provisi, approval pencairan & cetak Akad Pinjaman A4',
+          'Tagihan angsuran bulanan dengan denda telat otomatis, bayar QRIS 0% & pengingat WA 1-klik',
+          'Kalkulator Pembagian SHU Tahunan (Jasa Modal + Jasa Usaha) siap cetak RAT & Portal Anggota Mandiri',
+        ],
+        features: [
+          'Buku Simpanan Anggota terpisah (Pokok, Wajib & Sukarela) lengkap tombol Setor Simpanan Wajib Massal 1-Klik',
+          'Pengajuan Pinjaman dengan Kalkulator Bunga Flat vs Menurun/Anuitas, Provisi, Agunan & Approval Pengurus',
+          'Cetak Surat Akad Pinjaman A4 beserta jadwal cicilan bulanan + pencatatan otomatis pencairan & provisi ke BKU',
+          'Penagihan Angsuran Bulanan otomatis hitung denda telat harian, bayar Tunai/Transfer/QRIS 0% & Kwitansi Thermal 58mm',
+          'Kalkulator Pembagian SHU RAT (Jasa Modal Simpanan + Jasa Usaha Pinjaman) proporsional per anggota siap cetak A4',
+          'Portal Anggota Mandiri (cek saldo simpanan, mutasi terakhir, bayar angsuran QRIS 0% & estimasi SHU tahunan)',
+        ],
+      },
+      gym: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Gym Modern, Reformer Pilates Studio, Yoga Studio, Zumba, CrossFit & Sanggar Senam',
+        monthly: 49000,
+        limit: 'Semua Fitur · Member, Kelas & Personal Trainer Unlimited',
+        demoTitle: 'Pulse Fitness & Pilates Studio (5 Member, 4 Paket, 3 Coach & Jadwal Kelas Pilates/Yoga/HIIT)',
+        demoHighlights: [
+          'Pos Check-In cepat validasi status Aktif/Freeze/Expired + auto-potong kuota kelas & Kasir Daily Pass',
+          'Paket membership bulanan & kuota visit (Pilates 10x, Yoga Unlimited), fitur Freeze Cuti & Perpanjang 1-Klik',
+          'Jadwal kelas studio (Pilates Reformer, Yoga, HIIT) dengan kapasitas slot anti-overbook',
+          'Personal Trainer (PT) catat 1-klik sesi selesai, hitung komisi otomatis & Portal Member Digital',
+        ],
+        features: [
+          'Check-In Cepat Member dengan validasi status Aktif/Freeze/Expired, potong kuota visit otomatis & Kasir Daily Pass',
+          'Manajemen Member & Katalog Paket (Bulanan Unlimited, Paket 10x Pilates/Yoga, Paket PT) + Freeze/Unfreeze Cuti',
+          'Jadwal Kelas Studio harian lengkap slot kapasitas anti-overbook untuk Reformer Pilates, Yoga, Zumba & HIIT',
+          'Modul Personal Trainer (PT): pantau sisa sesi klien, catat latihan selesai & bayar komisi trainer langsung ke BKU',
+          'Pembayaran Tunai, Transfer & QRIS Dinamis 0% potongan + cetak Struk 58mm/Nota A5 & pengingat WA H-7 otomatis',
+          'Portal Member Mandiri: Kartu Member Digital, cek masa aktif/kuota sesi PT & perpanjang paket via QRIS 0%',
+        ],
+      },
+      warga: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Pengurus RT/RW, Paguyuban Cluster Perumahan, Desa & DKM Masjid / Musholla',
+        monthly: 29000,
+        limit: 'Semua Fitur · KK/Rumah, Iuran, Surat & Kas DKM Unlimited',
+        demoTitle: 'Paguyuban RT 05 / RW 02 & DKM Al-Ikhlas (6 KK, Iuran IPL, Surat Pengantar A4 & 4 Pos Dana DKM)',
+        demoHighlights: [
+          'Terbitkan tagihan iuran bulanan massal 1-klik (Keamanan + Sampah + Kas RT), bayar QRIS 0% & tagih WA',
+          'Buku Induk KK/Rumah & Surat Pengantar RT/RW (Domisili, KTP/KK, SKTM, Nikah) siap cetak A4',
+          'Kas DKM Masjid terpisah 4 pos dana (Operasional, Pembangunan, Yatim/Sosial & Qurban) + bukti 58mm/A5',
+          'Portal Transparansi Warga: cek iuran per Blok/Rumah, lihat saldo kas real-time & Kotak Infaq QRIS 0%',
+        ],
+        features: [
+          'Generate Tagihan Iuran Warga (IPL, Keamanan, Sampah, Kas RT) Massal 1-Klik tiap bulan tanpa dobel tagih',
+          'Terima pembayaran iuran via Tunai, Transfer & QRIS Dinamis 0% potongan + cetak Kwitansi 58mm/A5 & tagih WA',
+          'Buku Induk KK & Rumah (Pemilik, Kontrak, Kosong) lengkap jumlah jiwa, nomor KK & kontak WhatsApp warga',
+          'Surat Pengantar RT/RW resmi dengan penomoran otomatis & cetak A4 + Papan Pengumuman siap bagikan ke Grup WA',
+          'Kas DKM Masjid terpisah per amanah pos dana (Kotak Jumat, Pembangunan, Yatim & Qurban) + bukti terima donasi',
+          'Portal Transparansi Warga mandiri: cek iuran per nomor rumah, lihat laporan kas terbuka & Kotak Infaq QRIS 0%',
+        ],
+      },
+      petshop: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Pet Shop, Salon Grooming Kucing/Anjing, Pet Hotel & Cat Boarding Modern',
+        monthly: 49000,
+        limit: 'Semua Fitur · Produk, Anabul, Antrean Grooming & Suite Hotel Unlimited',
+        demoTitle: 'Paws & Whiskers Pet Care & Hotel (6 Produk, 5 Anabul, 4 Grooming & 6 Suite Hotel)',
+        demoHighlights: [
+          'Kasir POS pakan, pasir, vitamin & snack dengan potong stok otomatis, alert stok minim & hitung laba bersih',
+          'Antrean Grooming 4 tahap (Antre → Mandi → Siap Jemput → Selesai) + kirim WA siap jemput & rekap komisi groomer',
+          'Denah Suite Pet Hotel (Tersedia/Terisi/Sterilisasi), catatan harian makan/pup/mood ke WA pemilik & pelunasan QRIS 0%',
+          'Profil Anabul, catatan alergi, pengingat jadwal vaksin WA & Portal Pemilik Anabul real-time',
+        ],
+        features: [
+          'Kasir POS Pet Shop lengkap manajemen stok pakan/pasir/vitamin, harga modal, laba otomatis & struk thermal 58mm',
+          'Papan Antrean Grooming 4 tahap dengan perhitungan komisi groomer otomatis & notifikasi WA Siap Jemput 1-klik',
+          'Denah Kandang & Suite Pet Hotel (Kucing/Anjing), hitung tarif per malam + DP + denda telat jemput otomatis',
+          'Buku Laporan Harian Pet Hotel (Nafsu Makan, Pup/Pipis, Mood & Catatan) langsung kirim ke WhatsApp pemilik anabul',
+          'Database Profil Anabul (ras, berat badan, alergi grooming) + Pengingat otomatis jadwal vaksin tahunan via WA',
+          'Portal Pemilik Anabul mandiri: cek progres grooming live, baca laporan harian hotel & bayar sisa via QRIS 0%',
+        ],
+      },
+      umroh: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Biro Travel Umroh PPIU, Penyelenggara Haji Khusus, KBIHU & Halal Tour Organizer',
+        monthly: 69000,
+        limit: 'Semua Fitur · Paket Kloter, Manifest Jamaah, Kwitansi & Mitra Agen Unlimited',
+        demoTitle: 'Al-Haramain Safar Tour & Umroh (3 Kloter, 6 Jamaah, 2 Agen Syiar & Jadwal Manasik)',
+        demoHighlights: [
+          'Manajemen Paket & Kloter Keberangkatan lengkap harga Quad/Triple/Double, kuota seat, hotel Makkah-Madinah & brosur WA 1-klik',
+          'Manifest Jamaah A4 + Checklist dokumen KTP/KK/Paspor/Vaksin, peringatan otomatis Paspor < 7 Bulan, status Visa & Koper',
+          'Tabungan Umroh, DP, Cicilan & Pelunasan QRIS Dinamis 0% potongan lengkap cetak Kwitansi A5/58mm & masuk BKU otomatis',
+          'Perhitungan komisi Mitra Agen Syiar per pax, pencairan fee ke BKU, Jadwal Manasik & Portal Jamaah Mandiri cek nomor registrasi',
+        ],
+        features: [
+          'Kelola Paket Umroh Reguler, VIP, Umroh Plus Turki, Haji Khusus & Halal Tour dengan kuota seat dan harga Quad/Triple/Double',
+          'Manifest Keberangkatan & Rooming List A4 siap cetak untuk maskapai, hotel, imigrasi, dan pembimbing (Muthawwif)',
+          'Checklist kelengkapan berkas 1-klik (KTP, KK, Paspor, Vaksin Meningitis) + deteksi otomatis masa berlaku paspor < 7 bulan',
+          'Tracking progres Visa (Belum → Proses → Terbit) & serah terima Perlengkapan/Koper jamaah dengan pengingat WA 1-klik',
+          'Pencatatan DP, Tabungan Cicilan & Pelunasan via QRIS Dinamis 0% potongan, Transfer Bank atau Tunai + Kwitansi A5/58mm',
+          'Manajemen Mitra Agen Syiar, akumulasi komisi otomatis per jamaah, pencairan fee ke Buku Kas Umum (BKU) & Portal Jamaah',
+        ],
+      },
+      gereja: {
+        plan: 'Langganan Penuh',
+        audience: 'Untuk Gereja Protestan, Katolik, Pantekosta, Karismatik, Persekutuan Doa & Komisi Pemuda/Sekolah Minggu',
+        monthly: 29000,
+        limit: 'Semua Fitur · Data Jemaat, KK, Jadwal Ibadah, Persembahan & Warta Digital Unlimited',
+        demoTitle: 'GKI Kasih Karunia (6 Jemaat/KK, 3 Jadwal Ibadah, Persembahan QRIS 0% & Warta Digital)',
+        demoHighlights: [
+          'Database Jemaat & Keluarga (KK), wilayah/komsel, status baptis/sidi, deteksi ulang tahun + ucapan WA 1-klik & cetak Surat Gereja A4',
+          'Jadwal Ibadah Raya & Sekolah Minggu lengkap Roster Pelayan (Pengkhotbah, WL, Musik, Usher, Multimedia), WA reminder & cetak A4',
+          'Transparansi Persembahan Ibadah, Perpuluhan, Diakonia & Dana Pembangunan via QRIS Dinamis 0% otomatis masuk Buku Kas Umum (BKU)',
+          'Warta Jemaat Digital paperless, Renungan, antrean Pokok Doa & Kunjungan Pastoral, serta Portal Jemaat Mandiri langsung dari HP',
+        ],
+        features: [
+          'Database Jemaat & Keluarga (KK) lengkap pembagian wilayah/komsel, status Baptis/Sidi, bidang pelayanan & pengingat ulang tahun otomatis',
+          'Jadwal Ibadah Raya, Pemuda & Sekolah Minggu lengkap Roster Pelayan (Pengkhotbah, WL, Musik, Usher, Multimedia) + rekap kehadiran',
+          'Pencatatan Persembahan, Perpuluhan, Dana Pembangunan & Diakonia via QRIS Dinamis 0% potongan lengkap tanda terima 58mm/A5',
+          'Warta Jemaat Digital & Renungan Mingguan paperless yang langsung tampil di Portal Jemaat dan siap dibagikan ke grup WA 1-klik',
+          'Layanan Pastoral & Pokok Doa (kunjungan sakit/duka, pendaftaran baptis/katekisasi/nikah) + cetak Surat Keterangan Jemaat A4',
+          'Portal Jemaat Mandiri di HP Android & iPhone: baca warta, cek jadwal ibadah, kirim pokok doa & persembahan QRIS 0%',
+        ],
+      },
     },
 
     faqs: [
@@ -1987,6 +2741,16 @@
           undangan: 39000,
           hris: 69000,
           eoffice: 59000,
+          caferesto: 49000,
+          kost: 49000,
+          rtrwnet: 49000,
+          olahraga: 49000,
+          koperasi: 59000,
+          gym: 49000,
+          warga: 29000,
+          petshop: 49000,
+          umroh: 69000,
+          gereja: 29000,
         },
         app_buyout_prices: {
           sekolah: 199000,
@@ -2007,6 +2771,16 @@
           undangan: 199000,
           hris: 199000,
           eoffice: 199000,
+          caferesto: 199000,
+          kost: 199000,
+          rtrwnet: 199000,
+          olahraga: 199000,
+          koperasi: 199000,
+          gym: 199000,
+          warga: 199000,
+          petshop: 199000,
+          umroh: 199000,
+          gereja: 199000,
         },
         yearly_months: 10,
         tax_enabled: true,
@@ -2035,6 +2809,16 @@
           undangan: true,
           hris: true,
           eoffice: true,
+          caferesto: true,
+          kost: true,
+          rtrwnet: true,
+          olahraga: true,
+          koperasi: true,
+          gym: true,
+          warga: true,
+          petshop: true,
+          umroh: true,
+          gereja: true,
         },
         app_taglines: {
           sekolah: BUKAS_CONFIG.appMeta.sekolah.tagline,
@@ -2055,6 +2839,16 @@
           undangan: BUKAS_CONFIG.appMeta.undangan.tagline,
           hris: BUKAS_CONFIG.appMeta.hris.tagline,
           eoffice: BUKAS_CONFIG.appMeta.eoffice.tagline,
+          caferesto: BUKAS_CONFIG.appMeta.caferesto.tagline,
+          kost: BUKAS_CONFIG.appMeta.kost.tagline,
+          rtrwnet: BUKAS_CONFIG.appMeta.rtrwnet.tagline,
+          olahraga: BUKAS_CONFIG.appMeta.olahraga.tagline,
+          koperasi: BUKAS_CONFIG.appMeta.koperasi.tagline,
+          gym: BUKAS_CONFIG.appMeta.gym.tagline,
+          warga: BUKAS_CONFIG.appMeta.warga.tagline,
+          petshop: BUKAS_CONFIG.appMeta.petshop.tagline,
+          umroh: BUKAS_CONFIG.appMeta.umroh.tagline,
+          gereja: BUKAS_CONFIG.appMeta.gereja.tagline,
         },
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
         role_permissions: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultRolePermissions)),
@@ -4335,6 +5129,1552 @@
             ],
           },
         },
+        {
+          id: 'tenant-kopi-senja',
+          name: 'Kopi & Bistro Senja',
+          subdomain: 'kopisenja',
+          app_type: 'caferesto',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          expired_date: offsetDateISO(180),
+          suspended: false,
+          settings: {
+            address: 'Jl. Kemang Raya No. 48, Jakarta Selatan',
+            admin_wa: '6281299448811',
+            bank_account: 'BCA 8820918821 a.n. Kopi & Bistro Senja',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Setiap Hari 08:00 – 23:00 WIB',
+            public_bio: 'Specialty coffee roastery & bistro keluarga dengan WiFi kencang, area outdoor nyaman, dan QR self-order langsung dari meja.',
+            public_page_enabled: true,
+            footer_note: 'Terima kasih telah berkunjung ke Kopi & Bistro Senja — Sampai jumpa kembali!',
+          },
+          cashflow: [
+            {
+              id: 'cf-cafe-1',
+              date: d1,
+              type: 'out',
+              category: 'Belanja Bahan Baku',
+              desc: 'Restok Biji Kopi Arabika Gayo 5 kg & Fresh Milk 20L',
+              amount: 1450000,
+              ref: 'PO-CAFE-001',
+            },
+            {
+              id: 'cf-cafe-2',
+              date: d0,
+              type: 'in',
+              category: 'Penjualan Cafe & Resto',
+              desc: 'Order #CS-2601 (Meja 01 — Dine-In · QRIS)',
+              amount: 147200,
+              ref: 'CS-2601',
+            },
+            {
+              id: 'cf-cafe-3',
+              date: d0,
+              type: 'in',
+              category: 'Penjualan Cafe & Resto',
+              desc: 'Order #CS-2602 (Takeaway — Raka Pratama · Tunai)',
+              amount: 82800,
+              ref: 'CS-2602',
+            },
+          ],
+          data: {
+            cafe_config: {
+              pb1_pct: 10,
+              service_pct: 5,
+              wifi_name: 'KopiSenja_FreeWiFi',
+              wifi_pass: 'kopisenja2026',
+              auto_print_kitchen: true,
+            },
+            cafe_tables: [
+              { id: 'tbl-1', code: 'M-01', name: 'Meja 01', zone: 'Indoor', capacity: 4, status: 'Kosong', active_order_id: null },
+              { id: 'tbl-2', code: 'M-02', name: 'Meja 02', zone: 'Indoor', capacity: 4, status: 'Terisi', active_order_id: 'ord-cafe-3' },
+              { id: 'tbl-3', code: 'M-03', name: 'Meja 03', zone: 'Indoor', capacity: 2, status: 'Kosong', active_order_id: null },
+              { id: 'tbl-4', code: 'M-04', name: 'Meja 04', zone: 'Indoor', capacity: 6, status: 'Kosong', active_order_id: null },
+              { id: 'tbl-5', code: 'T-01', name: 'Teras 01', zone: 'Outdoor', capacity: 4, status: 'Terisi', active_order_id: 'ord-cafe-4' },
+              { id: 'tbl-6', code: 'T-02', name: 'Teras 02', zone: 'Outdoor', capacity: 4, status: 'Kosong', active_order_id: null },
+              { id: 'tbl-7', code: 'VIP-1', name: 'Ruang VIP 1', zone: 'VIP', capacity: 10, status: 'Kosong', active_order_id: null },
+            ],
+            cafe_ingredients: [
+              { id: 'ing-1', name: 'Biji Kopi Arabika Gayo', unit: 'gr', stock: 3400, min_stock: 1000, cost_per_unit: 240 },
+              { id: 'ing-2', name: 'Susu Fresh Milk', unit: 'ml', stock: 12500, min_stock: 3000, cost_per_unit: 24 },
+              { id: 'ing-3', name: 'Susu Oat Barista', unit: 'ml', stock: 900, min_stock: 1500, cost_per_unit: 48 },
+              { id: 'ing-4', name: 'Sirup Gula Aren Organik', unit: 'ml', stock: 2600, min_stock: 800, cost_per_unit: 45 },
+              { id: 'ing-5', name: 'Beras Pandan Wangi', unit: 'gr', stock: 8500, min_stock: 2000, cost_per_unit: 18 },
+              { id: 'ing-6', name: 'Ayam Fillet Dada', unit: 'gr', stock: 4200, min_stock: 1500, cost_per_unit: 65 },
+            ],
+            cafe_menus: [
+              {
+                id: 'mn-1',
+                name: 'Es Kopi Susu Gula Aren',
+                category: 'Kopi & Espresso',
+                station: 'Bar Kopi',
+                price: 26000,
+                cost: 9500,
+                available: true,
+                variants: ['Ice', 'Hot', 'Less Sugar', 'Normal Sugar', 'Oat Milk (+8rb)'],
+                recipe: [
+                  { ingredient_id: 'ing-1', qty: 18 },
+                  { ingredient_id: 'ing-2', qty: 140 },
+                  { ingredient_id: 'ing-4', qty: 25 },
+                ],
+              },
+              {
+                id: 'mn-2',
+                name: 'Caramel Macchiato',
+                category: 'Kopi & Espresso',
+                station: 'Bar Kopi',
+                price: 34000,
+                cost: 12500,
+                available: true,
+                variants: ['Ice', 'Hot', 'Extra Shot (+6rb)', 'Oat Milk (+8rb)'],
+                recipe: [
+                  { ingredient_id: 'ing-1', qty: 18 },
+                  { ingredient_id: 'ing-2', qty: 160 },
+                ],
+              },
+              {
+                id: 'mn-3',
+                name: 'Oat Matcha Latte',
+                category: 'Non-Kopi',
+                station: 'Bar Kopi',
+                price: 36000,
+                cost: 14000,
+                available: true,
+                variants: ['Ice', 'Hot', 'Less Sugar'],
+                recipe: [{ ingredient_id: 'ing-3', qty: 160 }],
+              },
+              {
+                id: 'mn-4',
+                name: 'Lychee Iced Tea',
+                category: 'Non-Kopi',
+                station: 'Bar Kopi',
+                price: 24000,
+                cost: 7500,
+                available: true,
+                variants: ['Ice', 'Less Ice', 'Less Sugar'],
+                recipe: [],
+              },
+              {
+                id: 'mn-5',
+                name: 'Nasi Goreng Kampung Senja',
+                category: 'Makanan Utama',
+                station: 'Dapur',
+                price: 42000,
+                cost: 17000,
+                available: true,
+                variants: ['Tidak Pedas', 'Pedas Sedang', 'Pedas Level 3', 'Tambah Telur (+6rb)'],
+                recipe: [
+                  { ingredient_id: 'ing-5', qty: 200 },
+                  { ingredient_id: 'ing-6', qty: 90 },
+                ],
+              },
+              {
+                id: 'mn-6',
+                name: 'Chicken Katsu Curry Rice',
+                category: 'Makanan Utama',
+                station: 'Dapur',
+                price: 48000,
+                cost: 20000,
+                available: true,
+                variants: ['Original', 'Pedas Sedang', 'Extra Keju (+7rb)'],
+                recipe: [
+                  { ingredient_id: 'ing-5', qty: 200 },
+                  { ingredient_id: 'ing-6', qty: 150 },
+                ],
+              },
+              {
+                id: 'mn-7',
+                name: 'Butter Croissant Almond',
+                category: 'Snack & Pastry',
+                station: 'Dapur',
+                price: 28000,
+                cost: 11000,
+                available: true,
+                variants: ['Hangatkan', 'Suhu Ruang'],
+                recipe: [],
+              },
+              {
+                id: 'mn-8',
+                name: 'Truffle French Fries',
+                category: 'Snack & Pastry',
+                station: 'Dapur',
+                price: 30000,
+                cost: 10500,
+                available: true,
+                variants: ['Original', 'Extra Mayo', 'Pedas Tabur'],
+                recipe: [],
+              },
+            ],
+            cafe_orders: [
+              {
+                id: 'ord-cafe-1',
+                order_no: 'CS-2601',
+                date: d0,
+                time: '09:40',
+                order_type: 'Dine-In',
+                table_id: 'tbl-1',
+                table_name: 'Meja 01',
+                customer_name: 'Nadia Kusuma',
+                customer_wa: '6281233445566',
+                source: 'POS',
+                items: [
+                  { menu_id: 'mn-1', name: 'Es Kopi Susu Gula Aren', station: 'Bar Kopi', qty: 2, unit_price: 26000, variant: 'Ice · Less Sugar', note: '', subtotal: 52000, cost: 19000 },
+                  { menu_id: 'mn-5', name: 'Nasi Goreng Kampung Senja', station: 'Dapur', qty: 1, unit_price: 42000, variant: 'Pedas Sedang', note: 'Tanpa acar', subtotal: 42000, cost: 17000 },
+                  { menu_id: 'mn-2', name: 'Caramel Macchiato', station: 'Bar Kopi', qty: 1, unit_price: 34000, variant: 'Hot', note: '', subtotal: 34000, cost: 12500 },
+                ],
+                subtotal: 128000,
+                discount: 0,
+                service_charge: 6400,
+                pb1_tax: 12800,
+                total: 147200,
+                profit: 79500,
+                payment_method: 'QRIS',
+                payment_status: 'Lunas',
+                kitchen_status: 'Disajikan',
+                split_count: 2,
+              },
+              {
+                id: 'ord-cafe-2',
+                order_no: 'CS-2602',
+                date: d0,
+                time: '10:15',
+                order_type: 'Takeaway',
+                table_id: '',
+                table_name: 'Takeaway',
+                customer_name: 'Raka Pratama',
+                customer_wa: '6281355667788',
+                source: 'POS',
+                items: [
+                  { menu_id: 'mn-3', name: 'Oat Matcha Latte', station: 'Bar Kopi', qty: 2, unit_price: 36000, variant: 'Ice · Less Sugar', note: 'Pisah es', subtotal: 72000, cost: 28000 },
+                ],
+                subtotal: 72000,
+                discount: 0,
+                service_charge: 3600,
+                pb1_tax: 7200,
+                total: 82800,
+                profit: 44000,
+                payment_method: 'Tunai',
+                payment_status: 'Lunas',
+                kitchen_status: 'Disajikan',
+                split_count: 1,
+              },
+              {
+                id: 'ord-cafe-3',
+                order_no: 'CS-2603',
+                date: d0,
+                time: '11:25',
+                order_type: 'Dine-In',
+                table_id: 'tbl-2',
+                table_name: 'Meja 02',
+                customer_name: 'Dimas & Tim',
+                customer_wa: '6281277889900',
+                source: 'POS',
+                items: [
+                  { menu_id: 'mn-6', name: 'Chicken Katsu Curry Rice', station: 'Dapur', qty: 2, unit_price: 48000, variant: 'Pedas Sedang', note: 'Saus kari dipisah 1', subtotal: 96000, cost: 40000 },
+                  { menu_id: 'mn-1', name: 'Es Kopi Susu Gula Aren', station: 'Bar Kopi', qty: 2, unit_price: 26000, variant: 'Ice · Normal Sugar', note: '', subtotal: 52000, cost: 19000 },
+                  { menu_id: 'mn-8', name: 'Truffle French Fries', station: 'Dapur', qty: 1, unit_price: 30000, variant: 'Extra Mayo', note: '', subtotal: 30000, cost: 10500 },
+                ],
+                subtotal: 178000,
+                discount: 0,
+                service_charge: 8900,
+                pb1_tax: 17800,
+                total: 204700,
+                profit: 108500,
+                payment_method: 'Open Bill',
+                payment_status: 'Belum Bayar',
+                kitchen_status: 'Dimasak',
+                split_count: 1,
+              },
+              {
+                id: 'ord-cafe-4',
+                order_no: 'QR-2604',
+                date: d0,
+                time: '11:42',
+                order_type: 'Dine-In',
+                table_id: 'tbl-5',
+                table_name: 'Teras 01',
+                customer_name: 'Sinta Dewi (QR Meja)',
+                customer_wa: '',
+                source: 'QR Self-Order',
+                items: [
+                  { menu_id: 'mn-2', name: 'Caramel Macchiato', station: 'Bar Kopi', qty: 1, unit_price: 34000, variant: 'Ice', note: 'Sedikit es', subtotal: 34000, cost: 12500 },
+                  { menu_id: 'mn-7', name: 'Butter Croissant Almond', station: 'Dapur', qty: 1, unit_price: 28000, variant: 'Hangatkan', note: '', subtotal: 28000, cost: 11000 },
+                ],
+                subtotal: 62000,
+                discount: 0,
+                service_charge: 3100,
+                pb1_tax: 6200,
+                total: 71300,
+                profit: 38500,
+                payment_method: 'Open Bill',
+                payment_status: 'Belum Bayar',
+                kitchen_status: 'Menunggu',
+                split_count: 1,
+              },
+            ],
+          },
+        },
+        {
+          id: 'tenant-kost-harmoni',
+          name: 'Kost Eksklusif Harmoni',
+          subdomain: 'kostharmoni',
+          app_type: 'kost',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          expired_date: offsetDateISO(180),
+          suspended: false,
+          settings: {
+            address: 'Jl. Kaliurang KM 6,5 No. 18, Sleman, Yogyakarta',
+            admin_wa: '6281277665500',
+            bank_account: 'BCA 4560192837 a.n. Kost Eksklusif Harmoni',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Layanan Pengelola 07:00 – 21:00 WIB',
+            public_bio: 'Kost eksklusif modern dekat kampus & perkantoran. Fasilitas AC, KM Dalam water heater, WiFi 100 Mbps, parkir mobil/motor, CCTV 24 jam.',
+            public_page_enabled: true,
+            footer_note: 'Terima kasih telah mempercayakan hunian Anda di Kost Eksklusif Harmoni.',
+          },
+          cashflow: [
+            {
+              id: 'cf-kost-1',
+              date: d4,
+              type: 'in',
+              category: 'Sewa Kamar & Utilitas',
+              desc: 'Sewa A-01 — Dimas Anggara (' + m + ' · QRIS)',
+              amount: 1938400,
+              ref: 'KST-' + m.replace('-', '') + '-A01',
+            },
+            {
+              id: 'cf-kost-2',
+              date: d2,
+              type: 'in',
+              category: 'Sewa Kamar & Utilitas',
+              desc: 'Sewa A-02 — Putri Rahmawati (' + m + ' · Transfer Bank)',
+              amount: 1861900,
+              ref: 'KST-' + m.replace('-', '') + '-A02',
+            },
+            {
+              id: 'cf-kost-3',
+              date: d1,
+              type: 'out',
+              category: 'Perawatan & Perbaikan Kamar',
+              desc: 'Servis cuci AC rutin 4 unit Lantai 1',
+              amount: 320000,
+              ref: 'MNT-AC-01',
+            },
+          ],
+          data: {
+            kost_config: {
+              kwh_rate: 1700,
+              water_flat: 50000,
+              trash_wifi_fee: 50000,
+              late_fee_per_day: 25000,
+              grace_days: 3,
+              house_rules: '1. Tamu harap melapor penjaga & batas jam bertamu pukul 22:00 WIB.\n2. Dilarang merokok di dalam kamar ber-AC.\n3. Pembayaran sewa maksimal H+3 tanggal jatuh tempo.',
+            },
+            kost_rooms: [
+              { id: 'rm-1', code: 'A-01', floor: 'Lantai 1', type: 'Deluxe AC + KM Dalam', monthly_rate: 1750000, facilities: 'AC, KM Dalam, Water Heater, WiFi, Meja Kerja', status: 'Terisi', resident_id: 'res-1', resident_name: 'Dimas Anggara', last_kwh: 1242 },
+              { id: 'rm-2', code: 'A-02', floor: 'Lantai 1', type: 'Deluxe AC + KM Dalam', monthly_rate: 1750000, facilities: 'AC, KM Dalam, Water Heater, WiFi, Meja Kerja', status: 'Terisi', resident_id: 'res-2', resident_name: 'Putri Rahmawati', last_kwh: 985 },
+              { id: 'rm-3', code: 'A-03', floor: 'Lantai 1', type: 'Standard AC + KM Dalam', monthly_rate: 1450000, facilities: 'AC, KM Dalam, WiFi, Lemari', status: 'Terisi', resident_id: 'res-3', resident_name: 'Fajar Nugroho', last_kwh: 740 },
+              { id: 'rm-4', code: 'A-04', floor: 'Lantai 1', type: 'Standard AC + KM Dalam', monthly_rate: 1450000, facilities: 'AC, KM Dalam, WiFi, Lemari', status: 'Kosong', resident_id: '', resident_name: '', last_kwh: 410 },
+              { id: 'rm-5', code: 'B-01', floor: 'Lantai 2', type: 'VIP Balkon + Smart TV', monthly_rate: 2250000, facilities: 'AC, Balkon, Smart TV, Kulkas Mini, KM Dalam', status: 'Terisi', resident_id: 'res-4', resident_name: 'Nadia Safitri', last_kwh: 1580 },
+              { id: 'rm-6', code: 'B-02', floor: 'Lantai 2', type: 'Deluxe AC + KM Dalam', monthly_rate: 1750000, facilities: 'AC, KM Dalam, Water Heater, WiFi, Meja Kerja', status: 'Terisi', resident_id: 'res-5', resident_name: 'Reza Mahendra', last_kwh: 820 },
+              { id: 'rm-7', code: 'B-03', floor: 'Lantai 2', type: 'Deluxe AC + KM Dalam', monthly_rate: 1750000, facilities: 'AC, KM Dalam, WiFi, Lemari', status: 'Kosong', resident_id: '', resident_name: '', last_kwh: 300 },
+              { id: 'rm-8', code: 'K-01', floor: 'Kontrakan', type: 'Kontrakan 2KT + Dapur', monthly_rate: 2600000, facilities: '2 Kamar Tidur, Dapur, Garasi Motor, Token Mandiri', status: 'Perbaikan', resident_id: '', resident_name: '', last_kwh: 0 },
+            ],
+            kost_residents: [
+              { id: 'res-1', name: 'Dimas Anggara', phone: '6281234001122', ktp_no: '3404071205960002', emergency_contact: 'Bpk. Hendra (081234009988)', room_id: 'rm-1', room_code: 'A-01', monthly_rate: 1750000, check_in: offsetDateISO(-120), check_out: '', billing_day: 5, deposit_amount: 500000, deposit_status: 'Ditahan', status: 'Aktif' },
+              { id: 'res-2', name: 'Putri Rahmawati', phone: '6281355112233', ktp_no: '3578095408980001', emergency_contact: 'Ibu Wati (081355119900)', room_id: 'rm-2', room_code: 'A-02', monthly_rate: 1750000, check_in: offsetDateISO(-95), check_out: '', billing_day: 6, deposit_amount: 500000, deposit_status: 'Ditahan', status: 'Aktif' },
+              { id: 'res-3', name: 'Fajar Nugroho', phone: '6281566223344', ktp_no: '3374112203970004', emergency_contact: 'Bpk. Slamet (081566228877)', room_id: 'rm-3', room_code: 'A-03', monthly_rate: 1450000, check_in: offsetDateISO(-65), check_out: '', billing_day: 3, deposit_amount: 500000, deposit_status: 'Ditahan', status: 'Aktif' },
+              { id: 'res-4', name: 'Nadia Safitri', phone: '6281788334455', ktp_no: '3174056109950003', emergency_contact: 'Ibu Rina (081788337766)', room_id: 'rm-5', room_code: 'B-01', monthly_rate: 2250000, check_in: offsetDateISO(-150), check_out: '', billing_day: 10, deposit_amount: 1000000, deposit_status: 'Ditahan', status: 'Aktif' },
+              { id: 'res-5', name: 'Reza Mahendra', phone: '6281999445566', ktp_no: '3273021807990005', emergency_contact: 'Bpk. Agus (081999441122)', room_id: 'rm-6', room_code: 'B-02', monthly_rate: 1750000, check_in: offsetDateISO(-40), check_out: '', billing_day: 9, deposit_amount: 500000, deposit_status: 'Ditahan', status: 'Aktif' },
+            ],
+            kost_invoices: [
+              { id: 'inv-k-1', invoice_no: 'KST-' + m.replace('-', '') + '-A01', room_id: 'rm-1', room_code: 'A-01', resident_id: 'res-1', resident_name: 'Dimas Anggara', resident_wa: '6281234001122', period: m, due_date: d4, rent_amount: 1750000, kwh_prev: 1190, kwh_curr: 1242, kwh_used: 52, electric_cost: 88400, water_cost: 50000, other_fee: 50000, late_fee: 0, discount: 0, total: 1938400, status: 'Lunas', paid_date: d4, payment_method: 'QRIS' },
+              { id: 'inv-k-2', invoice_no: 'KST-' + m.replace('-', '') + '-A02', room_id: 'rm-2', room_code: 'A-02', resident_id: 'res-2', resident_name: 'Putri Rahmawati', resident_wa: '6281355112233', period: m, due_date: d2, rent_amount: 1750000, kwh_prev: 948, kwh_curr: 985, kwh_used: 37, electric_cost: 62900, water_cost: 50000, other_fee: 0, late_fee: 0, discount: 1000, total: 1861900, status: 'Lunas', paid_date: d2, payment_method: 'Transfer Bank' },
+              { id: 'inv-k-3', invoice_no: 'KST-' + m.replace('-', '') + '-A03', room_id: 'rm-3', room_code: 'A-03', resident_id: 'res-3', resident_name: 'Fajar Nugroho', resident_wa: '6281566223344', period: m, due_date: d6, rent_amount: 1450000, kwh_prev: 685, kwh_curr: 740, kwh_used: 55, electric_cost: 93500, water_cost: 50000, other_fee: 50000, late_fee: 0, discount: 0, total: 1643500, status: 'Belum Bayar', paid_date: '', payment_method: '' },
+              { id: 'inv-k-4', invoice_no: 'KST-' + m.replace('-', '') + '-B01', room_id: 'rm-5', room_code: 'B-01', resident_id: 'res-4', resident_name: 'Nadia Safitri', resident_wa: '6281788334455', period: m, due_date: offsetDateISO(2), rent_amount: 2250000, kwh_prev: 1510, kwh_curr: 1580, kwh_used: 70, electric_cost: 119000, water_cost: 50000, other_fee: 50000, late_fee: 0, discount: 0, total: 2469000, status: 'Belum Bayar', paid_date: '', payment_method: '' },
+              { id: 'inv-k-5', invoice_no: 'KST-' + m.replace('-', '') + '-B02', room_id: 'rm-6', room_code: 'B-02', resident_id: 'res-5', resident_name: 'Reza Mahendra', resident_wa: '6281999445566', period: m, due_date: offsetDateISO(1), rent_amount: 1750000, kwh_prev: 775, kwh_curr: 820, kwh_used: 45, electric_cost: 76500, water_cost: 50000, other_fee: 50000, late_fee: 0, discount: 0, total: 1926500, status: 'Belum Bayar', paid_date: '', payment_method: '' },
+            ],
+            kost_complaints: [
+              { id: 'cmp-1', room_code: 'B-01', reporter_name: 'Nadia Safitri', category: 'AC / Elektronik', priority: 'Mendesak', description: 'AC kamar kurang dingin dan terdengar bunyi tetesan air dari unit indoor.', date: d0, status: 'Baru', repair_cost: 0 },
+              { id: 'cmp-2', room_code: 'A-03', reporter_name: 'Fajar Nugroho', category: 'Air / Sanitasi', priority: 'Normal', description: 'Kran shower kamar mandi agak longgar saat diputar penuh.', date: d1, status: 'Diproses', repair_cost: 0 },
+            ],
+          },
+        },
+        {
+          id: 'tenant-wifi-nusantara',
+          name: 'Nusantara Net RT-RW',
+          subdomain: 'nusantaranet',
+          app_type: 'rtrwnet',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          expired_date: offsetDateISO(180),
+          suspended: false,
+          settings: {
+            address: 'Jl. Raya Sukamakmur No. 42, RW 03, Kab. Malang, Jawa Timur',
+            admin_wa: '6281299008811',
+            bank_account: 'BRI 005101029384501 a.n. Nusantara Net RT-RW',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'NOC & Teknisi 07:00 – 21:00 WIB',
+            public_bio: 'Layanan internet fiber optic (FTTH) rumahan & voucher hotspot unlimited tanpa FUP untuk wilayah RT 01–05 Sukamakmur. Teknisi lokal cepat tanggap.',
+            public_page_enabled: true,
+            footer_note: 'Terima kasih telah berlangganan internet Nusantara Net RT-RW. Simpan struk ini sebagai bukti pembayaran sah.',
+          },
+          cashflow: [
+            {
+              id: 'cf-wifi-1',
+              date: d4,
+              type: 'in',
+              category: 'Tagihan Internet Bulanan',
+              desc: 'Tagihan WiFi NET-0101 — Budi Santoso (' + m + ' · QRIS)',
+              amount: 200000,
+              ref: 'INV-' + m.replace('-', '') + '-001',
+            },
+            {
+              id: 'cf-wifi-2',
+              date: d2,
+              type: 'in',
+              category: 'Tagihan Internet Bulanan',
+              desc: 'Tagihan WiFi NET-0102 — Siti Aminah (' + m + ' · Transfer Bank)',
+              amount: 250000,
+              ref: 'INV-' + m.replace('-', '') + '-002',
+            },
+            {
+              id: 'cf-wifi-3',
+              date: d1,
+              type: 'out',
+              category: 'Material & Perbaikan Jaringan',
+              desc: 'Beli kabel dropcore 1 roll + konektor SC/UPC',
+              amount: 285000,
+              ref: 'MAT-FO-01',
+            },
+          ],
+          data: {
+            wifi_config: {
+              due_day: 10,
+              grace_days: 3,
+              psb_fee: 150000,
+              isolir_profile: 'isolir-tagihan',
+              mikrotik_host: '192.168.88.1',
+              cs_hours: '07:00 - 21:00 WIB',
+              wa_footer: 'Pembayaran bisa lewat QRIS 0% atau transfer BRI resmi Nusantara Net. Internet otomatis aktif setelah lunas.',
+            },
+            wifi_packages: [
+              { id: 'pkg-1', name: 'Paket Hemat 10 Mbps', speed_label: '10 Mbps', monthly_price: 150000, mikrotik_profile: 'paket-10mbps' },
+              { id: 'pkg-2', name: 'Paket Keluarga 20 Mbps', speed_label: '20 Mbps', monthly_price: 200000, mikrotik_profile: 'paket-20mbps' },
+              { id: 'pkg-3', name: 'Paket Ngebut 30 Mbps', speed_label: '30 Mbps', monthly_price: 250000, mikrotik_profile: 'paket-30mbps' },
+              { id: 'pkg-4', name: 'Paket Usaha / Warkop 50 Mbps', speed_label: '50 Mbps', monthly_price: 350000, mikrotik_profile: 'paket-50mbps' },
+            ],
+            wifi_odps: [
+              { id: 'odp-1', code: 'ODP-RT01-A', area: 'Perumahan Griya Asri RT 01', location_note: 'Tiang PLN #08 depan Pos Kamling', total_ports: 8, status: 'Normal' },
+              { id: 'odp-2', code: 'ODP-RT02-B', area: 'Jl. Melati & Gang Mawar RT 02', location_note: 'Tiang Fiber #14 dekat Masjid Al-Huda', total_ports: 8, status: 'Normal' },
+              { id: 'odp-3', code: 'ODP-RT03-C', area: 'Ruko Pasar & Warkop RT 03', location_note: 'Tiang Sudut #21 samping Indomaret', total_ports: 16, status: 'Normal' },
+            ],
+            wifi_customers: [
+              { id: 'cust-1', customer_code: 'NET-0101', name: 'Budi Santoso', phone: '6281234560101', pppoe_user: 'budi.rt01@net', address: 'Perum Griya Asri Blok A-04, RT 01', package_id: 'pkg-2', package_name: 'Paket Keluarga 20 Mbps', mikrotik_profile: 'paket-20mbps', monthly_price: 200000, odp_code: 'ODP-RT01-A', ont_sn: 'ZTEGC81A0101', join_date: offsetDateISO(-180), due_day: 5, status: 'Aktif' },
+              { id: 'cust-2', customer_code: 'NET-0102', name: 'Siti Aminah', phone: '6281345670102', pppoe_user: 'siti.rt01@net', address: 'Perum Griya Asri Blok A-11, RT 01', package_id: 'pkg-3', package_name: 'Paket Ngebut 30 Mbps', mikrotik_profile: 'paket-30mbps', monthly_price: 250000, odp_code: 'ODP-RT01-A', ont_sn: 'ZTEGC81A0102', join_date: offsetDateISO(-150), due_day: 6, status: 'Aktif' },
+              { id: 'cust-3', customer_code: 'NET-0103', name: 'Ahmad Fauzi', phone: '6281567890103', pppoe_user: 'ahmad.rt02@net', address: 'Jl. Melati No. 19, RT 02', package_id: 'pkg-1', package_name: 'Paket Hemat 10 Mbps', mikrotik_profile: 'paket-10mbps', monthly_price: 150000, odp_code: 'ODP-RT02-B', ont_sn: 'HWTC49B20103', join_date: offsetDateISO(-120), due_day: 3, status: 'Isolir' },
+              { id: 'cust-4', customer_code: 'NET-0104', name: 'Warkop Kopi Kawan', phone: '6281789010104', pppoe_user: 'warkop.rt03@net', address: 'Ruko Pasar Blok C-02, RT 03', package_id: 'pkg-4', package_name: 'Paket Usaha / Warkop 50 Mbps', mikrotik_profile: 'paket-50mbps', monthly_price: 350000, odp_code: 'ODP-RT03-C', ont_sn: 'ZTEGC81A0104', join_date: offsetDateISO(-210), due_day: 4, status: 'Aktif' },
+              { id: 'cust-5', customer_code: 'NET-0105', name: 'Rina Kusuma', phone: '6281901230105', pppoe_user: 'rina.rt02@net', address: 'Gang Mawar No. 07, RT 02', package_id: 'pkg-2', package_name: 'Paket Keluarga 20 Mbps', mikrotik_profile: 'paket-20mbps', monthly_price: 200000, odp_code: 'ODP-RT02-B', ont_sn: 'HWTC49B20105', join_date: offsetDateISO(-90), due_day: 12, status: 'Aktif' },
+              { id: 'cust-6', customer_code: 'NET-0106', name: 'Hendra Wijaya', phone: '6282112340106', pppoe_user: 'hendra.rt03@net', address: 'Ruko Pasar Blok C-09, RT 03', package_id: 'pkg-3', package_name: 'Paket Ngebut 30 Mbps', mikrotik_profile: 'paket-30mbps', monthly_price: 250000, odp_code: 'ODP-RT03-C', ont_sn: 'ZTEGC81A0106', join_date: offsetDateISO(-60), due_day: 11, status: 'Aktif' },
+            ],
+            wifi_invoices: [
+              { id: 'inv-w-1', invoice_no: 'INV-' + m.replace('-', '') + '-001', customer_id: 'cust-1', customer_code: 'NET-0101', customer_name: 'Budi Santoso', customer_wa: '6281234560101', pppoe_user: 'budi.rt01@net', package_name: 'Paket Keluarga 20 Mbps', period: m, due_date: d4, amount: 200000, other_fee: 0, discount: 0, total: 200000, status: 'Lunas', paid_date: d4, payment_method: 'QRIS' },
+              { id: 'inv-w-2', invoice_no: 'INV-' + m.replace('-', '') + '-002', customer_id: 'cust-2', customer_code: 'NET-0102', customer_name: 'Siti Aminah', customer_wa: '6281345670102', pppoe_user: 'siti.rt01@net', package_name: 'Paket Ngebut 30 Mbps', period: m, due_date: d2, amount: 250000, other_fee: 0, discount: 0, total: 250000, status: 'Lunas', paid_date: d2, payment_method: 'Transfer Bank' },
+              { id: 'inv-w-3', invoice_no: 'INV-' + m.replace('-', '') + '-003', customer_id: 'cust-3', customer_code: 'NET-0103', customer_name: 'Ahmad Fauzi', customer_wa: '6281567890103', pppoe_user: 'ahmad.rt02@net', package_name: 'Paket Hemat 10 Mbps', period: m, due_date: d6, amount: 150000, other_fee: 0, discount: 0, total: 150000, status: 'Belum Bayar', paid_date: null, payment_method: null },
+              { id: 'inv-w-4', invoice_no: 'INV-' + m.replace('-', '') + '-004', customer_id: 'cust-4', customer_code: 'NET-0104', customer_name: 'Warkop Kopi Kawan', customer_wa: '6281789010104', pppoe_user: 'warkop.rt03@net', package_name: 'Paket Usaha / Warkop 50 Mbps', period: m, due_date: d4, amount: 350000, other_fee: 0, discount: 0, total: 350000, status: 'Belum Bayar', paid_date: null, payment_method: null },
+              { id: 'inv-w-5', invoice_no: 'INV-' + m.replace('-', '') + '-005', customer_id: 'cust-5', customer_code: 'NET-0105', customer_name: 'Rina Kusuma', customer_wa: '6281901230105', pppoe_user: 'rina.rt02@net', package_name: 'Paket Keluarga 20 Mbps', period: m, due_date: offsetDateISO(2), amount: 200000, other_fee: 0, discount: 0, total: 200000, status: 'Belum Bayar', paid_date: null, payment_method: null },
+              { id: 'inv-w-6', invoice_no: 'INV-' + m.replace('-', '') + '-006', customer_id: 'cust-6', customer_code: 'NET-0106', customer_name: 'Hendra Wijaya', customer_wa: '6282112340106', pppoe_user: 'hendra.rt03@net', package_name: 'Paket Ngebut 30 Mbps', period: m, due_date: offsetDateISO(1), amount: 250000, other_fee: 0, discount: 0, total: 250000, status: 'Belum Bayar', paid_date: null, payment_method: null },
+            ],
+            wifi_vouchers: [
+              { id: 'vch-1', code: 'WF24K9M', profile_name: 'Voucher Harian', duration_label: '24 Jam', price: 5000, status: 'Terjual', sold_date: d1, created_date: d4 },
+              { id: 'vch-2', code: 'WF7D3RP', profile_name: 'Voucher Mingguan', duration_label: '7 Hari', price: 20000, status: 'Terjual', sold_date: d0, created_date: d4 },
+              { id: 'vch-3', code: 'WF24H8N', profile_name: 'Voucher Harian', duration_label: '24 Jam', price: 5000, status: 'Tersedia', sold_date: null, created_date: d2 },
+              { id: 'vch-4', code: 'WF24B6T', profile_name: 'Voucher Harian', duration_label: '24 Jam', price: 5000, status: 'Tersedia', sold_date: null, created_date: d2 },
+              { id: 'vch-5', code: 'WF6J4QX', profile_name: 'Voucher 6 Jam', duration_label: '6 Jam', price: 3000, status: 'Tersedia', sold_date: null, created_date: d1 },
+              { id: 'vch-6', code: 'WF7D9YV', profile_name: 'Voucher Mingguan', duration_label: '7 Hari', price: 20000, status: 'Tersedia', sold_date: null, created_date: d1 },
+            ],
+            wifi_tickets: [
+              { id: 'tkt-w-1', customer_code: 'NET-0105', customer_name: 'Rina Kusuma', category: 'LOS Merah / Putus Total', priority: 'Mendesak', description: 'Lampu indikator LOS di modem ZTE berkedip merah sejak hujan deras tadi sore, kemungkinan kabel dropcore ketarik dahan.', report_date: d0, status: 'Baru', technician: '', material_cost: 0 },
+              { id: 'tkt-w-2', customer_code: 'NET-0104', customer_name: 'Warkop Kopi Kawan', category: 'Koneksi Lambat', priority: 'Normal', description: 'Ping game online sedikit naik saat jam ramai malam, mohon dicek redaman ODP-RT03-C.', report_date: d1, status: 'Diproses', technician: 'Mas Dani', material_cost: 0 },
+            ],
+          },
+        },
+        {
+          id: 'tenant-arena-olahraga',
+          name: 'Nusantara Padel & Sport Arena',
+          subdomain: 'nusantaraarena',
+          app_type: 'olahraga',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          referred_by: 'aff-001',
+          referred_code: 'RINA20',
+          expired_date: offsetDateISO(52),
+          suspended: false,
+          created_at: offsetDateISO(-18),
+          settings: {
+            address: 'Jl. Kemang Selatan Raya No. 88, Jakarta Selatan',
+            admin_wa: '6281277008811',
+            bank_account: 'BCA 8820-9911-33 a.n. Nusantara Padel & Sport Arena',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Setiap Hari 07:00 – 23:00 WIB',
+            public_bio: 'Arena Padel Panoramic, Badminton Karpet BWF & Futsal modern dengan sistem booking anti-bentrok, sewa raket pro & pembayaran QRIS 0%.',
+            public_page_enabled: true,
+            footer_note: 'Terima kasih telah bermain di Nusantara Padel & Sport Arena. Tunjukkan bukti booking ini di resepsionis.',
+          },
+          cashflow: [
+            { id: 'cf-sp-1', date: d0, type: 'in', category: 'Booking Lapangan Olahraga', desc: 'Lunas BKG-101 · Padel Panoramic 1 (Padel Club Selatan)', amount: 500000, ref: 'BKG-101' },
+            { id: 'cf-sp-2', date: d0, type: 'in', category: 'Booking Lapangan Olahraga', desc: 'DP Masuk BKG-102 · Padel Panoramic 2 (Dimas & Friends)', amount: 350000, ref: 'BKG-102' },
+            { id: 'cf-sp-3', date: d0, type: 'in', category: 'Sewa Alat Olahraga', desc: 'Sewa Raket Padel Pro x2 + Tabung Bola Padel isi 3 x1 (QRIS)', amount: 210000, ref: 'POS-101' },
+            { id: 'cf-sp-4', date: d1, type: 'out', category: 'Operasional Arena', desc: 'Perawatan jaring & pembersihan karpet BWF + lampu LED', amount: 185000, ref: 'OPS-SP-01' },
+          ],
+          data: {
+            sport_config: {
+              open_hour: 7,
+              close_hour: 23,
+              prime_start_hour: 17,
+              dp_min_pct: 50,
+              cancel_cutoff_hours: 6,
+              wa_footer: 'Harap hadir 15 menit sebelum jadwal main. Sisa pelunasan bisa lewat QRIS 0% tanpa potongan di meja resepsionis.',
+            },
+            sport_courts: [
+              { id: 'crt-1', code: 'PADEL-1', name: 'Padel Panoramic Court 1', sport_type: 'Padel', surface: 'Rumput Sintetis Mondo Blue + Kaca Tempered', rate_regular: 250000, rate_prime: 350000, status: 'Aktif' },
+              { id: 'crt-2', code: 'PADEL-2', name: 'Padel Panoramic Court 2', sport_type: 'Padel', surface: 'Rumput Sintetis Mondo Blue + Kaca Tempered', rate_regular: 250000, rate_prime: 350000, status: 'Aktif' },
+              { id: 'crt-3', code: 'BDM-1', name: 'Badminton Karpet BWF 1', sport_type: 'Badminton', surface: 'Karpet Vinyl BWF Hijau 4.5mm', rate_regular: 75000, rate_prime: 100000, status: 'Aktif' },
+              { id: 'crt-4', code: 'BDM-2', name: 'Badminton Karpet BWF 2', sport_type: 'Badminton', surface: 'Karpet Vinyl BWF Hijau 4.5mm', rate_regular: 75000, rate_prime: 100000, status: 'Aktif' },
+              { id: 'crt-5', code: 'FTS-1', name: 'Futsal Vinyl Arena 1', sport_type: 'Futsal', surface: 'Interlock Pro + Jaring Pelindung', rate_regular: 150000, rate_prime: 220000, status: 'Aktif' },
+            ],
+            sport_addons: [
+              { id: 'add-1', name: 'Sewa Raket Padel Pro Carbon', category: 'Sewa Alat', price: 50000, unit: 'sesi', stock: 12 },
+              { id: 'add-2', name: 'Tabung Bola Padel Head (isi 3)', category: 'Perlengkapan', price: 110000, unit: 'tabung', stock: 18 },
+              { id: 'add-3', name: 'Shuttlecock Tournament (1 Slop)', category: 'Perlengkapan', price: 125000, unit: 'slop', stock: 24 },
+              { id: 'add-4', name: 'Sewa Rompi Futsal Tim (10 pcs)', category: 'Sewa Alat', price: 25000, unit: 'set', stock: 10 },
+              { id: 'add-5', name: 'Minuman Isotonik Dingin 500ml', category: 'Minuman & Kantin', price: 12000, unit: 'botol', stock: 48 },
+            ],
+            sport_members: [
+              { id: 'mbr-1', member_code: 'MBR-101', name: 'Rendi Saputra', phone: '6281288112201', club_name: 'Padel Club Selatan', sport_type: 'Padel', routine_schedule: 'Selasa & Kamis 19:00', quota_hours: 10, used_hours: 4, expires_at: offsetDateISO(38), status: 'Aktif' },
+              { id: 'mbr-2', member_code: 'MBR-102', name: 'Bagus Santoso', phone: '6281377223302', club_name: 'PB Garuda Jaya', sport_type: 'Badminton', routine_schedule: 'Rabu & Sabtu 20:00', quota_hours: 12, used_hours: 10, expires_at: offsetDateISO(21), status: 'Aktif' },
+              { id: 'mbr-3', member_code: 'MBR-103', name: 'Fajar Ramadhan', phone: '6281599334403', club_name: 'FC Nusantara Muda', sport_type: 'Futsal', routine_schedule: 'Jumat 20:00-22:00', quota_hours: 8, used_hours: 2, expires_at: offsetDateISO(45), status: 'Aktif' },
+            ],
+            sport_bookings: [
+              { id: 'bkg-1', booking_no: 'BKG-101', court_id: 'crt-1', court_code: 'PADEL-1', court_name: 'Padel Panoramic Court 1', sport_type: 'Padel', booking_date: d0, start_hour: 9, duration_hours: 2, end_hour: 11, customer_name: 'Padel Club Selatan', customer_wa: '6281288112201', member_id: 'mbr-1', court_fee: 500000, addon_total: 0, discount: 0, total: 500000, dp_amount: 500000, paid_amount: 500000, payment_method: 'QRIS', status: 'Lunas', addons: [], notes: 'Potong kuota member rutin 2 jam', created_at: d0 },
+              { id: 'bkg-2', booking_no: 'BKG-102', court_id: 'crt-2', court_code: 'PADEL-2', court_name: 'Padel Panoramic Court 2', sport_type: 'Padel', booking_date: d0, start_hour: 18, duration_hours: 2, end_hour: 20, customer_name: 'Dimas & Friends', customer_wa: '6281299445511', member_id: '', court_fee: 700000, addon_total: 100000, discount: 0, total: 800000, dp_amount: 400000, paid_amount: 400000, payment_method: 'QRIS', status: 'DP Masuk', addons: [{ id: 'add-1', name: 'Sewa Raket Padel Pro Carbon', qty: 2, price: 50000 }], notes: 'Prime-time malam + 2 raket sewa', created_at: d0 },
+              { id: 'bkg-3', booking_no: 'BKG-103', court_id: 'crt-3', court_code: 'BDM-1', court_name: 'Badminton Karpet BWF 1', sport_type: 'Badminton', booking_date: d0, start_hour: 19, duration_hours: 2, end_hour: 21, customer_name: 'PB Garuda Jaya', customer_wa: '6281377223302', member_id: 'mbr-2', court_fee: 200000, addon_total: 125000, discount: 0, total: 325000, dp_amount: 325000, paid_amount: 325000, payment_method: 'Transfer Bank', status: 'Lunas', addons: [{ id: 'add-3', name: 'Shuttlecock Tournament (1 Slop)', qty: 1, price: 125000 }], notes: 'Latihan rutin mingguan', created_at: d0 },
+              { id: 'bkg-4', booking_no: 'BKG-104', court_id: 'crt-5', court_code: 'FTS-1', court_name: 'Futsal Vinyl Arena 1', sport_type: 'Futsal', booking_date: d0, start_hour: 20, duration_hours: 2, end_hour: 22, customer_name: 'Komunitas Kantor SCBD', customer_wa: '6281788556622', member_id: '', court_fee: 440000, addon_total: 25000, discount: 0, total: 465000, dp_amount: 0, paid_amount: 0, payment_method: '', status: 'Menunggu DP', addons: [{ id: 'add-4', name: 'Sewa Rompi Futsal Tim (10 pcs)', qty: 1, price: 25000 }], notes: 'Booking lewat portal, tunggu DP 50%', created_at: d0 },
+              { id: 'bkg-5', booking_no: 'BKG-105', court_id: 'crt-1', court_code: 'PADEL-1', court_name: 'Padel Panoramic Court 1', sport_type: 'Padel', booking_date: offsetDateISO(1), start_hour: 17, duration_hours: 2, end_hour: 19, customer_name: 'Salsa & Tim Padel', customer_wa: '6281911223344', member_id: '', court_fee: 700000, addon_total: 0, discount: 0, total: 700000, dp_amount: 350000, paid_amount: 350000, payment_method: 'QRIS', status: 'DP Masuk', addons: [], notes: 'DP 50% sudah masuk via QRIS', created_at: d0 },
+            ],
+            sport_addon_sales: [
+              { id: 'ads-1', sale_no: 'POS-101', sale_date: d0, customer_name: 'Padel Club Selatan', items: [{ id: 'add-1', name: 'Sewa Raket Padel Pro Carbon', qty: 2, price: 50000 }, { id: 'add-2', name: 'Tabung Bola Padel Head (isi 3)', qty: 1, price: 110000 }], total: 210000, payment_method: 'QRIS', booking_no: 'BKG-101' },
+              { id: 'ads-2', sale_no: 'POS-102', sale_date: d0, customer_name: 'Walk-in Lapangan BDM-1', items: [{ id: 'add-5', name: 'Minuman Isotonik Dingin 500ml', qty: 4, price: 12000 }], total: 48000, payment_method: 'Tunai', booking_no: '' },
+            ],
+          },
+        },
+        {
+          id: 'tenant-ksp-sejahtera',
+          name: 'KSP Sejahtera Bersama',
+          subdomain: 'kspsejahtera',
+          app_type: 'koperasi',
+          plan: 'Langganan Penuh',
+          price_monthly: 59000,
+          referred_by: 'aff-001',
+          referred_code: 'RINA20',
+          expired_date: offsetDateISO(56),
+          suspended: false,
+          created_at: offsetDateISO(-24),
+          settings: {
+            address: 'Jl. Diponegoro No. 42, Kota Kediri, Jawa Timur',
+            admin_wa: '6281277009922',
+            bank_account: 'BRI 0033-01-004422-30-9 a.n. KSP Sejahtera Bersama',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin – Sabtu 08:00 – 16:00 WIB',
+            public_bio: 'Koperasi Simpan Pinjam modern & transparan melayani Simpanan Pokok, Wajib, Sukarela, Pinjaman Modal UMKM bunga ringan & pembagian SHU RAT akuntabel.',
+            public_page_enabled: true,
+            footer_note: 'Terima kasih atas kepercayaan Anda sebagai Anggota KSP Sejahtera Bersama. Simpan bukti transaksi ini dengan baik.',
+          },
+          cashflow: [
+            { id: 'cf-ksp-1', date: d0, type: 'in', category: 'Simpanan Sukarela', desc: 'SMP-105 · KSP-001 Bambang Sutrisno (QRIS)', amount: 500000, ref: 'SMP-105' },
+            { id: 'cf-ksp-2', date: d1, type: 'in', category: 'Angsuran Pinjaman KSP', desc: 'ANG-101-01 · PJM-101 Ke-1 (Bambang Sutrisno · Transfer Bank)', amount: 1150000, ref: 'ANG-101-01' },
+            { id: 'cf-ksp-3', date: d2, type: 'in', category: 'Angsuran Pinjaman KSP', desc: 'ANG-102-01 · PJM-102 Ke-1 (Sri Wahyuni · QRIS)', amount: 1090000, ref: 'ANG-102-01' },
+            { id: 'cf-ksp-4', date: d4, type: 'in', category: 'Simpanan Wajib', desc: 'Batch Simpanan Wajib Bulanan 5 Anggota Aktif', amount: 250000, ref: 'SMP-104' },
+            { id: 'cf-ksp-5', date: d6, type: 'out', category: 'Operasional Koperasi', desc: 'Biaya ATK, buku tabungan anggota & rapat pengurus', amount: 275000, ref: 'OPS-KSP-01' },
+          ],
+          data: {
+            ksp_config: {
+              simpanan_pokok: 100000,
+              simpanan_wajib: 50000,
+              interest_rate_pct: 1.5,
+              interest_type: 'Flat',
+              admin_fee_pct: 1.0,
+              late_fee_pct_day: 0.2,
+              shu_modal_pct: 40,
+              shu_usaha_pct: 40,
+              wa_footer: 'Pembayaran simpanan/angsuran dapat dilakukan via QRIS 0% tanpa potongan atau transfer ke rekening resmi KSP Sejahtera Bersama.',
+            },
+            ksp_members: [
+              { id: 'km-1', member_no: 'KSP-001', name: 'Bambang Sutrisno', nik: '3571011204800001', phone: '6281234500101', address: 'Jl. Dhoho No. 15, Kediri', occupation: 'Pedagang Grosir Sembako', join_date: '2024-02-10', simpanan_pokok: 100000, simpanan_wajib: 1200000, simpanan_sukarela: 3500000, status: 'Aktif' },
+              { id: 'km-2', member_no: 'KSP-002', name: 'Sri Wahyuni', nik: '3571025407850002', phone: '6281334500102', address: 'Perum Mojoroto Indah Blok B-4', occupation: 'Pemilik Katering & Kue', join_date: '2024-04-18', simpanan_pokok: 100000, simpanan_wajib: 1100000, simpanan_sukarela: 2400000, status: 'Aktif' },
+              { id: 'km-3', member_no: 'KSP-003', name: 'Agus Prasetyo', nik: '3571030911880003', phone: '6281534500103', address: 'Jl. Panglima Sudirman No. 89', occupation: 'Bengkel & Suku Cadang', join_date: '2024-07-05', simpanan_pokok: 100000, simpanan_wajib: 950000, simpanan_sukarela: 1850000, status: 'Aktif' },
+              { id: 'km-4', member_no: 'KSP-004', name: 'Dewi Kartika', nik: '3571016203910004', phone: '6281734500104', address: 'Jl. Hayam Wuruk No. 27', occupation: 'Karyawan Swasta', join_date: '2025-01-12', simpanan_pokok: 100000, simpanan_wajib: 650000, simpanan_sukarela: 4200000, status: 'Aktif' },
+              { id: 'km-5', member_no: 'KSP-005', name: 'Eko Nugroho', nik: '3571021809920005', phone: '6281934500105', address: 'Desa Ngasem RT 04/RW 02', occupation: 'Petani & Agen Pupuk', join_date: '2025-05-20', simpanan_pokok: 100000, simpanan_wajib: 450000, simpanan_sukarela: 1100000, status: 'Aktif' },
+            ],
+            ksp_savings_tx: [
+              { id: 'smp-5', tx_no: 'SMP-105', tx_date: d0, member_id: 'km-1', member_no: 'KSP-001', member_name: 'Bambang Sutrisno', saving_type: 'Sukarela', direction: 'Setor', amount: 500000, payment_method: 'QRIS', notes: 'Tabungan sukarela harian usaha' },
+              { id: 'smp-4', tx_no: 'SMP-104', tx_date: d2, member_id: 'km-4', member_no: 'KSP-004', member_name: 'Dewi Kartika', saving_type: 'Sukarela', direction: 'Setor', amount: 750000, payment_method: 'Transfer Bank', notes: 'Setoran tabungan pendidikan' },
+              { id: 'smp-3', tx_no: 'SMP-103', tx_date: d4, member_id: 'km-2', member_no: 'KSP-002', member_name: 'Sri Wahyuni', saving_type: 'Wajib', direction: 'Setor', amount: 50000, payment_method: 'Tunai', notes: 'Simpanan Wajib Bulan ' + m },
+              { id: 'smp-2', tx_no: 'SMP-102', tx_date: d4, member_id: 'km-3', member_no: 'KSP-003', member_name: 'Agus Prasetyo', saving_type: 'Wajib', direction: 'Setor', amount: 50000, payment_method: 'Tunai', notes: 'Simpanan Wajib Bulan ' + m },
+              { id: 'smp-1', tx_no: 'SMP-101', tx_date: d6, member_id: 'km-5', member_no: 'KSP-005', member_name: 'Eko Nugroho', saving_type: 'Sukarela', direction: 'Tarik', amount: 200000, payment_method: 'Tunai', notes: 'Penarikan dana operasional panen' },
+            ],
+            ksp_loans: [
+              { id: 'ln-1', loan_no: 'PJM-101', member_id: 'km-1', member_no: 'KSP-001', member_name: 'Bambang Sutrisno', member_wa: '6281234500101', apply_date: offsetDateISO(-40), disburse_date: offsetDateISO(-38), principal: 10000000, interest_rate_pct: 1.5, interest_type: 'Flat', tenor_months: 10, admin_fee: 100000, monthly_installment: 1150000, total_payable: 11500000, remaining_principal: 9000000, paid_installments: 1, collateral: 'BPKB Mobil Pickup L300', purpose: 'Tambah Stok Sembako Lebaran', status: 'Berjalan' },
+              { id: 'ln-2', loan_no: 'PJM-102', member_id: 'km-2', member_no: 'KSP-002', member_name: 'Sri Wahyuni', member_wa: '6281334500102', apply_date: offsetDateISO(-36), disburse_date: offsetDateISO(-34), principal: 6000000, interest_rate_pct: 1.5, interest_type: 'Flat', tenor_months: 6, admin_fee: 60000, monthly_installment: 1090000, total_payable: 6540000, remaining_principal: 5000000, paid_installments: 1, collateral: 'BPKB Motor Honda PCX', purpose: 'Beli Oven Deck Katering', status: 'Berjalan' },
+              { id: 'ln-3', loan_no: 'PJM-103', member_id: 'km-3', member_no: 'KSP-003', member_name: 'Agus Prasetyo', member_wa: '6281534500103', apply_date: d0, disburse_date: '', principal: 4000000, interest_rate_pct: 1.5, interest_type: 'Menurun', tenor_months: 6, admin_fee: 40000, monthly_installment: 702101, total_payable: 4212606, remaining_principal: 4000000, paid_installments: 0, collateral: 'BPKB Motor Yamaha NMAX', purpose: 'Pembelian Kompresor & Sparepart Bengkel', status: 'Menunggu' },
+            ],
+            ksp_installments: [
+              { id: 'ang-1', installment_no: 'ANG-101-01', loan_id: 'ln-1', loan_no: 'PJM-101', member_id: 'km-1', member_no: 'KSP-001', member_name: 'Bambang Sutrisno', member_wa: '6281234500101', period_no: 1, due_date: offsetDateISO(-8), principal_part: 1000000, interest_part: 150000, late_fee: 0, total_due: 1150000, status: 'Lunas', paid_date: d1, payment_method: 'Transfer Bank' },
+              { id: 'ang-2', installment_no: 'ANG-101-02', loan_id: 'ln-1', loan_no: 'PJM-101', member_id: 'km-1', member_no: 'KSP-001', member_name: 'Bambang Sutrisno', member_wa: '6281234500101', period_no: 2, due_date: offsetDateISO(2), principal_part: 1000000, interest_part: 150000, late_fee: 0, total_due: 1150000, status: 'Belum Bayar', paid_date: '', payment_method: '' },
+              { id: 'ang-3', installment_no: 'ANG-101-03', loan_id: 'ln-1', loan_no: 'PJM-101', member_id: 'km-1', member_no: 'KSP-001', member_name: 'Bambang Sutrisno', member_wa: '6281234500101', period_no: 3, due_date: offsetDateISO(32), principal_part: 1000000, interest_part: 150000, late_fee: 0, total_due: 1150000, status: 'Belum Bayar', paid_date: '', payment_method: '' },
+              { id: 'ang-4', installment_no: 'ANG-102-01', loan_id: 'ln-2', loan_no: 'PJM-102', member_id: 'km-2', member_no: 'KSP-002', member_name: 'Sri Wahyuni', member_wa: '6281334500102', period_no: 1, due_date: offsetDateISO(-10), principal_part: 1000000, interest_part: 90000, late_fee: 0, total_due: 1090000, status: 'Lunas', paid_date: d2, payment_method: 'QRIS' },
+              { id: 'ang-5', installment_no: 'ANG-102-02', loan_id: 'ln-2', loan_no: 'PJM-102', member_id: 'km-2', member_no: 'KSP-002', member_name: 'Sri Wahyuni', member_wa: '6281334500102', period_no: 2, due_date: d4, principal_part: 1000000, interest_part: 90000, late_fee: 0, total_due: 1090000, status: 'Belum Bayar', paid_date: '', payment_method: '' },
+              { id: 'ang-6', installment_no: 'ANG-102-03', loan_id: 'ln-2', loan_no: 'PJM-102', member_id: 'km-2', member_no: 'KSP-002', member_name: 'Sri Wahyuni', member_wa: '6281334500102', period_no: 3, due_date: offsetDateISO(26), principal_part: 1000000, interest_part: 90000, late_fee: 0, total_due: 1090000, status: 'Belum Bayar', paid_date: '', payment_method: '' },
+            ],
+            ksp_shu_periods: [
+              { id: 'shu-2025', fiscal_year: 2025, total_shu: 15200000, shu_modal_pct: 40, shu_usaha_pct: 40, status: 'Dibagikan', distributed_date: '2026-01-25', notes: 'Disahkan pada RAT Tahun Buku 2025' },
+            ],
+          },
+        },
+        {
+          id: 'tenant-pulse-gym',
+          name: 'Pulse Fitness & Pilates Studio',
+          subdomain: 'pulsefitness',
+          app_type: 'gym',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          expired_date: offsetDateISO(29),
+          suspended: false,
+          created_at: offsetDateISO(-40),
+          settings: {
+            address: 'Jl. Kemang Raya No. 48, Jakarta Selatan',
+            admin_wa: '6281299004455',
+            bank_account: 'BCA 8820-4411-90 a.n. Pulse Fitness & Pilates Studio',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin–Minggu, 06:00 – 22:00 WIB',
+            public_bio: 'Boutique Gym, Reformer Pilates & Yoga Studio dengan instruktur bersertifikat, kelas small-group eksklusif, Personal Trainer privat & pembayaran QRIS 0%.',
+            public_page_enabled: true,
+            footer_note: 'Bawa handuk latihan & sepatu indoor bersih. Perpanjangan paket bisa via QRIS 0% tanpa potongan.',
+          },
+          cashflow: [
+            { id: 'cf-gym-1', date: d9, type: 'in', category: 'Paket Pilates Studio', desc: 'FIT-101 · Reformer Pilates 10x Sesi — Nadia Larasati (QRIS)', amount: 1850000, ref: 'FIT-101' },
+            { id: 'cf-gym-2', date: d6, type: 'in', category: 'Personal Trainer', desc: 'FIT-102 · Paket Personal Trainer 8 Sesi — Nadia Larasati (Transfer)', amount: 2400000, ref: 'FIT-102' },
+            { id: 'cf-gym-3', date: d4, type: 'in', category: 'Paket Kelas Studio', desc: 'FIT-103 · Yoga & Zumba Unlimited — Tasya Putri (QRIS)', amount: 450000, ref: 'FIT-103' },
+            { id: 'cf-gym-4', date: d1, type: 'in', category: 'Daily Pass Gym', desc: 'FIT-104 · Daily Pass Walk-In — Bagas Prakoso (Tunai)', amount: 75000, ref: 'FIT-104' },
+            { id: 'cf-gym-5', date: d2, type: 'out', category: 'Operasional Studio', desc: 'Laundry handuk member, mat cleaner & air mineral dispenser', amount: 340000, ref: 'OPS-GYM-01' },
+          ],
+          data: {
+            gym_config: {
+              open_hours: '06:00 – 22:00 WIB',
+              daily_pass_price: 75000,
+              max_freeze_days: 14,
+              remind_before_days: 7,
+              studio_rooms: 'Main Gym Floor, Studio Reformer A, Studio Mind & Body B',
+              wa_footer: 'Tunjukkan nomor member saat check-in di resepsionis. Perpanjangan paket bisa via QRIS 0% tanpa biaya admin.',
+            },
+            gym_plans: [
+              { id: 'pln-1', code: 'GYM-1M', name: 'Gym All-Access Bulanan', category: 'Gym Membership', duration_days: 30, visit_quota: 0, price: 350000, description: 'Akses penuh area beban, cardio & loker selama 30 hari', is_active: true },
+              { id: 'pln-2', code: 'PIL-10X', name: 'Reformer Pilates 10x Sesi', category: 'Paket Kelas Studio', duration_days: 60, visit_quota: 10, price: 1850000, description: '10 kali kelas Reformer Pilates small-group maks 6 orang', is_active: true },
+              { id: 'pln-3', code: 'YOG-1M', name: 'Yoga & Zumba Unlimited', category: 'Paket Kelas Studio', duration_days: 30, visit_quota: 0, price: 450000, description: 'Bebas ikut semua jadwal kelas Yoga, Mat Pilates & Zumba', is_active: true },
+              { id: 'pln-4', code: 'PT-8X', name: 'Paket Personal Trainer 8 Sesi', category: 'Personal Trainer', duration_days: 45, visit_quota: 8, price: 2400000, description: '8 sesi latihan 1-on-1 bersama Coach bersertifikat + cek InBody', is_active: true },
+            ],
+            gym_trainers: [
+              { id: 'tr-1', name: 'Coach Dimas Pratama', specialty: 'Strength & Hypertrophy', phone: '6281234511001', pt_rate_per_session: 150000, class_fee: 120000, sessions_done: 14, classes_taught: 6, commission_unpaid: 450000, status: 'Aktif' },
+              { id: 'tr-2', name: 'Coach Clara Wijaya', specialty: 'Reformer Pilates & Posture', phone: '6281234511002', pt_rate_per_session: 175000, class_fee: 150000, sessions_done: 10, classes_taught: 12, commission_unpaid: 350000, status: 'Aktif' },
+              { id: 'tr-3', name: 'Coach Sinta Dewi', specialty: 'Vinyasa Yoga & Zumba', phone: '6281234511003', pt_rate_per_session: 125000, class_fee: 120000, sessions_done: 6, classes_taught: 15, commission_unpaid: 0, status: 'Aktif' },
+            ],
+            gym_members: [
+              { id: 'gm-1', member_no: 'GYM-001', name: 'Nadia Larasati', phone: '6281288001101', gender: 'Wanita', plan_id: 'pln-2', plan_name: 'Reformer Pilates 10x Sesi', join_date: offsetDateISO(-32), expires_at: offsetDateISO(28), remaining_visits: 6, pt_trainer_id: 'tr-2', pt_trainer_name: 'Coach Clara Wijaya', pt_sessions_left: 4, freeze_days_used: 0, status: 'Aktif', notes: 'Fokus posture & core stability' },
+              { id: 'gm-2', member_no: 'GYM-002', name: 'Raka Mahendra', phone: '6281388001102', gender: 'Pria', plan_id: 'pln-1', plan_name: 'Gym All-Access Bulanan', join_date: offsetDateISO(-27), expires_at: offsetDateISO(3), remaining_visits: 0, pt_trainer_id: 'tr-1', pt_trainer_name: 'Coach Dimas Pratama', pt_sessions_left: 2, freeze_days_used: 0, status: 'Aktif', notes: 'Program fat loss 12 minggu' },
+              { id: 'gm-3', member_no: 'GYM-003', name: 'Tasya Putri', phone: '6281588001103', gender: 'Wanita', plan_id: 'pln-3', plan_name: 'Yoga & Zumba Unlimited', join_date: offsetDateISO(-11), expires_at: offsetDateISO(19), remaining_visits: 0, pt_trainer_id: '', pt_trainer_name: '', pt_sessions_left: 0, freeze_days_used: 0, status: 'Aktif', notes: 'Rutin kelas pagi' },
+              { id: 'gm-4', member_no: 'GYM-004', name: 'Kevin Sanjaya', phone: '6281788001104', gender: 'Pria', plan_id: 'pln-1', plan_name: 'Gym All-Access Bulanan', join_date: offsetDateISO(-33), expires_at: offsetDateISO(-3), remaining_visits: 0, pt_trainer_id: '', pt_trainer_name: '', pt_sessions_left: 0, freeze_days_used: 0, status: 'Expired', notes: 'Perlu follow-up perpanjangan' },
+              { id: 'gm-5', member_no: 'GYM-005', name: 'Ayu Lestari', phone: '6281988001105', gender: 'Wanita', plan_id: 'pln-2', plan_name: 'Reformer Pilates 10x Sesi', join_date: offsetDateISO(-25), expires_at: offsetDateISO(15), remaining_visits: 4, pt_trainer_id: '', pt_trainer_name: '', pt_sessions_left: 0, freeze_days_used: 7, status: 'Freeze', notes: 'Sedang dinas luar kota 1 minggu' },
+            ],
+            gym_classes: [
+              {
+                id: 'cls-1',
+                class_code: 'CLS-101',
+                title: 'Reformer Pilates Core & Posture',
+                category: 'Pilates',
+                trainer_id: 'tr-2',
+                trainer_name: 'Coach Clara Wijaya',
+                room: 'Studio Reformer A',
+                schedule_date: d0,
+                start_time: '08:00',
+                duration_min: 55,
+                capacity: 6,
+                booked_members: [
+                  { member_id: 'gm-1', member_no: 'GYM-001', member_name: 'Nadia Larasati', booked_at: d1 },
+                  { member_id: 'gm-3', member_no: 'GYM-003', member_name: 'Tasya Putri', booked_at: d0 },
+                ],
+                status: 'Terjadwal',
+              },
+              {
+                id: 'cls-2',
+                class_code: 'CLS-102',
+                title: 'Morning Vinyasa Flow Yoga',
+                category: 'Yoga',
+                trainer_id: 'tr-3',
+                trainer_name: 'Coach Sinta Dewi',
+                room: 'Studio Mind & Body B',
+                schedule_date: d0,
+                start_time: '09:30',
+                duration_min: 60,
+                capacity: 12,
+                booked_members: [
+                  { member_id: 'gm-3', member_no: 'GYM-003', member_name: 'Tasya Putri', booked_at: d1 },
+                  { member_id: 'gm-1', member_no: 'GYM-001', member_name: 'Nadia Larasati', booked_at: d0 },
+                ],
+                status: 'Terjadwal',
+              },
+              {
+                id: 'cls-3',
+                class_code: 'CLS-103',
+                title: 'Evening HIIT Fat Burn',
+                category: 'HIIT',
+                trainer_id: 'tr-1',
+                trainer_name: 'Coach Dimas Pratama',
+                room: 'Main Gym Floor',
+                schedule_date: d0,
+                start_time: '18:30',
+                duration_min: 45,
+                capacity: 15,
+                booked_members: [
+                  { member_id: 'gm-2', member_no: 'GYM-002', member_name: 'Raka Mahendra', booked_at: d0 },
+                ],
+                status: 'Terjadwal',
+              },
+            ],
+            gym_checkins: [
+              { id: 'chk-1', checkin_no: 'CHK-101', checkin_date: d0, checkin_time: '07:45', member_id: 'gm-1', member_no: 'GYM-001', member_name: 'Nadia Larasati', entry_type: 'Kelas Studio', note: 'Reformer Pilates Core & Posture · Sisa kuota: 6x', trainer_id: 'tr-2', fee_paid: 0, payment_method: '' },
+              { id: 'chk-2', checkin_no: 'CHK-102', checkin_date: d0, checkin_time: '08:20', member_id: 'gm-2', member_no: 'GYM-002', member_name: 'Raka Mahendra', entry_type: 'Sesi PT', note: 'Latihan 1-on-1 bersama Coach Dimas Pratama (Sisa 2 sesi)', trainer_id: 'tr-1', fee_paid: 0, payment_method: '' },
+              { id: 'chk-3', checkin_no: 'CHK-103', checkin_date: d1, checkin_time: '17:10', member_id: '', member_no: 'DAILY', member_name: 'Bagas Prakoso', entry_type: 'Daily Pass', note: 'Pengunjung Harian Walk-In', trainer_id: '', fee_paid: 75000, payment_method: 'Tunai' },
+            ],
+            gym_payments: [
+              { id: 'gpay-1', invoice_no: 'FIT-101', tx_date: d9, member_id: 'gm-1', member_no: 'GYM-001', member_name: 'Nadia Larasati', plan_name: 'Reformer Pilates 10x Sesi', category: 'Paket Kelas Studio', amount: 1850000, payment_method: 'QRIS', notes: 'Aktif 60 hari · 10x kuota kelas' },
+              { id: 'gpay-2', invoice_no: 'FIT-102', tx_date: d6, member_id: 'gm-1', member_no: 'GYM-001', member_name: 'Nadia Larasati', plan_name: 'Paket Personal Trainer 8 Sesi', category: 'Personal Trainer', amount: 2400000, payment_method: 'Transfer Bank', notes: '8 sesi PT bersama Coach Clara Wijaya' },
+              { id: 'gpay-3', invoice_no: 'FIT-103', tx_date: d4, member_id: 'gm-3', member_no: 'GYM-003', member_name: 'Tasya Putri', plan_name: 'Yoga & Zumba Unlimited', category: 'Paket Kelas Studio', amount: 450000, payment_method: 'QRIS', notes: 'Aktif 30 hari unlimited kelas' },
+              { id: 'gpay-4', invoice_no: 'FIT-104', tx_date: d1, member_id: '', member_no: 'DAILY', member_name: 'Bagas Prakoso', plan_name: 'Daily Pass / Walk-In Gym', category: 'Daily Pass', amount: 75000, payment_method: 'Tunai', notes: 'Akses harian walk-in' },
+            ],
+          },
+        },
+        {
+          id: 'tenant-rt05-harmoni',
+          name: 'Paguyuban RT 05 / RW 02 & DKM Al-Ikhlas',
+          subdomain: 'rt05harmoni',
+          app_type: 'warga',
+          plan: 'Langganan Penuh',
+          price_monthly: 29000,
+          expired_date: offsetDateISO(29),
+          suspended: false,
+          created_at: offsetDateISO(-50),
+          settings: {
+            address: 'Perumahan Harmoni Asri RT 05 / RW 02, Kel. Mekarsari, Depok',
+            admin_wa: '6281290118899',
+            bank_account: 'BSI 7120-5544-88 a.n. Kas RT 05 & DKM Al-Ikhlas',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Sekretariat RT: 08:00 – 20:00 WIB · Masjid 24 Jam',
+            public_bio: 'Portal Transparansi Iuran Warga (IPL, Keamanan, Sampah), Surat Pengantar RT/RW & Laporan Kas DKM Masjid Al-Ikhlas dengan pembayaran QRIS 0%.',
+            public_page_enabled: true,
+            footer_note: 'Terima kasih atas dukungan & amanah warga RT 05 / RW 02.',
+          },
+          cashflow: [
+            { id: 'cf-wrg-1', date: d4, type: 'in', category: 'Iuran Warga (IPL)', desc: `IPL-${m.replace('-', '')}-101 · Iuran ${m} — A-01 Bpk. Hendra Kusuma (QRIS)`, amount: 150000, ref: `IPL-${m.replace('-', '')}-101` },
+            { id: 'cf-wrg-2', date: d2, type: 'in', category: 'Iuran Warga (IPL)', desc: `IPL-${m.replace('-', '')}-102 · Iuran ${m} — A-02 Bpk. Agus Santoso (Transfer Bank)`, amount: 150000, ref: `IPL-${m.replace('-', '')}-102` },
+            { id: 'cf-wrg-3', date: d1, type: 'in', category: 'Iuran Warga (IPL)', desc: `IPL-${m.replace('-', '')}-105 · Iuran ${m} — B-02 Bpk. Budi Hartono (Tunai)`, amount: 150000, ref: `IPL-${m.replace('-', '')}-105` },
+            { id: 'cf-wrg-4', date: d4, type: 'in', category: 'DKM · Kas Operasional Masjid', desc: 'DKM-101 · Kotak Amal Jumat — Jamaah Sholat Jumat (Tunai)', amount: 1850000, ref: 'DKM-101' },
+            { id: 'cf-wrg-5', date: d2, type: 'in', category: 'DKM · Dana Pembangunan', desc: 'DKM-102 · Infaq Renovasi Tempat Wudhu — Hamba Allah (QRIS)', amount: 2500000, ref: 'DKM-102' },
+            { id: 'cf-wrg-6', date: d1, type: 'out', category: 'DKM · Kas Operasional Masjid', desc: 'DKM-105 · Token Listrik & Kebersihan Masjid — PLN & Marbot (Tunai)', amount: 620000, ref: 'DKM-105' },
+          ],
+          data: {
+            warga_config: {
+              rt_rw_label: 'RT 05 / RW 02',
+              kelurahan: 'Kel. Mekarsari, Kec. Cimanggis',
+              ketua_rt: 'H. Bambang Wijaya',
+              bendahara_rt: 'Ibu Ratna Sari',
+              ketua_dkm: 'Ust. Ahmad Fauzi',
+              mosque_name: 'Masjid Al-Ikhlas',
+              security_fee: 75000,
+              trash_fee: 35000,
+              kas_fee: 40000,
+              due_day: 10,
+              wa_footer: 'Pembayaran iuran bulanan & infaq masjid dapat melalui QRIS Dinamis 0% tanpa potongan. Terima kasih atas partisipasi warga.',
+            },
+            warga_households: [
+              { id: 'hh-1', house_no: 'A-01', block_name: 'A', kk_no: '3276011205880001', head_name: 'Bpk. Hendra Kusuma', phone: '6281290110001', members_count: 4, occupancy_status: 'Pemilik', notes: '1 Mobil, 2 Motor', is_active: true },
+              { id: 'hh-2', house_no: 'A-02', block_name: 'A', kk_no: '3276011408850002', head_name: 'Bpk. Agus Santoso', phone: '6281390110002', members_count: 3, occupancy_status: 'Pemilik', notes: 'Koordinator Seksi Keamanan', is_active: true },
+              { id: 'hh-3', house_no: 'A-03', block_name: 'A', kk_no: '3276012004900003', head_name: 'Ibu Dewi Kartika', phone: '6281590110003', members_count: 5, occupancy_status: 'Pemilik', notes: 'Ada lansia di rumah', is_active: true },
+              { id: 'hh-4', house_no: 'B-01', block_name: 'B', kk_no: '3276010511940004', head_name: 'Bpk. Rizky Pratama', phone: '6281790110004', members_count: 2, occupancy_status: 'Kontrak', notes: 'Kontrak s.d. Desember 2027', is_active: true },
+              { id: 'hh-5', house_no: 'B-02', block_name: 'B', kk_no: '3276011803820005', head_name: 'Bpk. Budi Hartono', phone: '6281990110005', members_count: 4, occupancy_status: 'Pemilik', notes: 'Pengurus DKM Bidang Sosial', is_active: true },
+              { id: 'hh-6', house_no: 'B-03', block_name: 'B', kk_no: '', head_name: 'Bpk. Dedi Kurniawan', phone: '6281190110006', members_count: 0, occupancy_status: 'Kosong', notes: 'Rumah investasi belum dihuni', is_active: true },
+            ],
+            warga_dues: [
+              { id: 'dues-1', bill_no: `IPL-${m.replace('-', '')}-101`, period_month: m, household_id: 'hh-1', house_no: 'A-01', head_name: 'Bpk. Hendra Kusuma', phone: '6281290110001', security_fee: 75000, trash_fee: 35000, kas_fee: 40000, other_fee: 0, total_amount: 150000, due_date: offsetDateISO(2), status: 'Lunas', paid_date: d4, payment_method: 'QRIS' },
+              { id: 'dues-2', bill_no: `IPL-${m.replace('-', '')}-102`, period_month: m, household_id: 'hh-2', house_no: 'A-02', head_name: 'Bpk. Agus Santoso', phone: '6281390110002', security_fee: 75000, trash_fee: 35000, kas_fee: 40000, other_fee: 0, total_amount: 150000, due_date: offsetDateISO(2), status: 'Lunas', paid_date: d2, payment_method: 'Transfer Bank' },
+              { id: 'dues-3', bill_no: `IPL-${m.replace('-', '')}-103`, period_month: m, household_id: 'hh-3', house_no: 'A-03', head_name: 'Ibu Dewi Kartika', phone: '6281590110003', security_fee: 75000, trash_fee: 35000, kas_fee: 40000, other_fee: 0, total_amount: 150000, due_date: offsetDateISO(-2), status: 'Belum Bayar', paid_date: '', payment_method: '' },
+              { id: 'dues-4', bill_no: `IPL-${m.replace('-', '')}-104`, period_month: m, household_id: 'hh-4', house_no: 'B-01', head_name: 'Bpk. Rizky Pratama', phone: '6281790110004', security_fee: 75000, trash_fee: 35000, kas_fee: 40000, other_fee: 0, total_amount: 150000, due_date: offsetDateISO(2), status: 'Belum Bayar', paid_date: '', payment_method: '' },
+              { id: 'dues-5', bill_no: `IPL-${m.replace('-', '')}-105`, period_month: m, household_id: 'hh-5', house_no: 'B-02', head_name: 'Bpk. Budi Hartono', phone: '6281990110005', security_fee: 75000, trash_fee: 35000, kas_fee: 40000, other_fee: 0, total_amount: 150000, due_date: offsetDateISO(2), status: 'Lunas', paid_date: d1, payment_method: 'Tunai' },
+            ],
+            warga_letters: [
+              { id: 'sp-1', letter_no: '001/SP-RT05RW02/XII/2026', issue_date: d0, household_id: 'hh-4', house_no: 'B-01', resident_name: 'Rizky Pratama', nik: '3276010511940004', letter_type: 'Surat Keterangan Domisili', purpose: 'Persyaratan administrasi perbankan & NPWP', status: 'Menunggu' },
+              { id: 'sp-2', letter_no: '002/SP-RT05RW02/XII/2026', issue_date: d2, household_id: 'hh-1', house_no: 'A-01', resident_name: 'Hendra Kusuma', nik: '3276011205880001', letter_type: 'Surat Pengantar KTP / KK', purpose: 'Penambahan anggota keluarga baru pada Kartu Keluarga', status: 'Disetujui' },
+            ],
+            warga_dkm_tx: [
+              { id: 'dkm-1', tx_no: 'DKM-101', tx_date: d4, fund_type: 'Kas Operasional Masjid', direction: 'Masuk', donor_or_payee: 'Jamaah Sholat Jumat', phone: '', category: 'Kotak Amal Jumat', amount: 1850000, payment_method: 'Tunai', notes: 'Dihitung bersama 3 pengurus DKM' },
+              { id: 'dkm-2', tx_no: 'DKM-102', tx_date: d2, fund_type: 'Dana Pembangunan', direction: 'Masuk', donor_or_payee: 'Hamba Allah (Blok A)', phone: '', category: 'Infaq Renovasi Tempat Wudhu', amount: 2500000, payment_method: 'QRIS', notes: 'Renovasi keramik & kran wudhu' },
+              { id: 'dkm-3', tx_no: 'DKM-103', tx_date: d6, fund_type: 'Dana Yatim & Sosial', direction: 'Masuk', donor_or_payee: 'Ibu Dewi Kartika (A-03)', phone: '6281590110003', category: 'Santunan Anak Yatim Bulanan', amount: 750000, payment_method: 'Transfer Bank', notes: 'Untuk santunan pekan ke-4' },
+              { id: 'dkm-4', tx_no: 'DKM-104', tx_date: d9, fund_type: 'Dana Qurban', direction: 'Masuk', donor_or_payee: 'Bpk. Agus Santoso (A-02)', phone: '6281390110002', category: 'Tabungan Qurban Patungan Sapi', amount: 1500000, payment_method: 'Transfer Bank', notes: 'Cicilan ke-2 tabungan qurban' },
+              { id: 'dkm-5', tx_no: 'DKM-105', tx_date: d1, fund_type: 'Kas Operasional Masjid', direction: 'Keluar', donor_or_payee: 'PLN & Marbot Masjid', phone: '', category: 'Token Listrik & Kebersihan Masjid', amount: 620000, payment_method: 'Tunai', notes: 'Listrik AC utama & perlengkapan kebersihan' },
+            ],
+            warga_announcements: [
+              { id: 'ann-1', publish_date: d2, event_date: offsetDateISO(4), category: 'Kerja Bakti', title: 'Kerja Bakti Bersih Saluran Air Blok A & B', location: 'Titik Kumpul Balai Warga RT 05', content: 'Mohon kehadiran Bapak/Ibu warga RT 05 mulai pukul 07:00 WIB membawa peralatan kebersihan. Konsumsi sarapan disediakan kas RT.' },
+              { id: 'ann-2', publish_date: d1, event_date: offsetDateISO(5), category: 'Kajian Masjid', title: 'Kajian Subuh & Sarapan Bersama Jamaah', location: 'Masjid Al-Ikhlas', content: 'Mengundang seluruh warga mengikuti kajian Subuh bersama Ust. Ahmad Fauzi dilanjutkan ramah tamah & sarapan pagi bersama.' },
+            ],
+            warga_reports: [
+              { id: 'rep-1', report_date: d1, house_no: 'A-02', reporter_name: 'Bpk. Agus Santoso', category: 'Fasilitas Umum', description: 'Lampu PJU di pertigaan Blok B mati sejak kemarin malam', status: 'Diproses' },
+            ],
+          },
+        },
+        {
+          id: 'tenant-pawshouse',
+          name: 'Paws & Whiskers Pet Care & Hotel',
+          subdomain: 'pawshouse',
+          app_type: 'petshop',
+          plan: 'Langganan Penuh',
+          price_monthly: 49000,
+          expired_date: offsetDateISO(27),
+          suspended: false,
+          created_at: offsetDateISO(-40),
+          settings: {
+            address: 'Jl. Kemang Timur No. 48, Jakarta Selatan',
+            admin_wa: '6281290887766',
+            bank_account: 'BCA 8820-4411-90 a.n. Paws & Whiskers Pet Care',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Setiap Hari: 08:00 – 20:00 WIB',
+            public_bio: 'Butik Pet Shop, Salon Grooming Kucing & Anjing, serta Luxury Pet Hotel ber-AC dengan laporan harian langsung ke WhatsApp pemilik.',
+            public_page_enabled: true,
+            footer_note: 'Terima kasih telah mempercayakan anabul kesayangan Anda di Paws & Whiskers Pet Care!',
+          },
+          cashflow: [
+            { id: 'cf-pet-1', date: d0, type: 'in', category: 'Penjualan Pet Shop', desc: 'POS-PET-001 — Ibu Nadia Putri (Royal Canin Indoor Cat 2kg x1, Snack Churu x2)', amount: 329000, ref: 'POS-PET-001' },
+            { id: 'cf-pet-2', date: d1, type: 'in', category: 'Penjualan Pet Shop', desc: 'POS-PET-002 — Bpk. Kevin Pratama (Pedigree Adult 3kg x1, Vitamin Nutri-Plus Gel x1)', amount: 320000, ref: 'POS-PET-002' },
+            { id: 'cf-pet-3', date: d1, type: 'in', category: 'Jasa Grooming', desc: 'GRM-2612-004 — Oyen (Grooming Sehat + Blow Dry Kucing)', amount: 85000, ref: 'GRM-2612-004' },
+            { id: 'cf-pet-4', date: d2, type: 'in', category: 'DP Pet Hotel', desc: 'HTL-2612-001 — DP Mochi (CAT-VIP, 2 mlm)', amount: 100000, ref: 'HTL-2612-001' },
+            { id: 'cf-pet-5', date: d0, type: 'in', category: 'DP Pet Hotel', desc: 'HTL-2612-003 — DP Bruno (DOG-VIP, 3 mlm)', amount: 250000, ref: 'HTL-2612-003' },
+            { id: 'cf-pet-6', date: d4, type: 'out', category: 'Belanja Stok Pet Shop', desc: 'Restok Shampoo Anti Jamur & Pasir Tofu', amount: 420000, ref: 'PO-PET-01' },
+          ],
+          data: {
+            pet_config: {
+              open_hours: '08:00 - 20:00 WIB',
+              groomer_commission_pct: 20,
+              late_pickup_fee: 25000,
+              vaccine_remind_days: 14,
+              wa_footer: 'Terima kasih telah mempercayakan anabul kesayangan Anda di Paws & Whiskers Pet Care!',
+            },
+            pet_products: [
+              { id: 'p1', sku: 'PET-001', name: 'Royal Canin Indoor Cat 2kg', category: 'Pakan Kucing', cost_price: 210000, sell_price: 265000, stock: 14, min_stock: 5, unit: 'sak' },
+              { id: 'p2', sku: 'PET-002', name: 'Pasir Kucing Tofu Soya 7L Lavender', category: 'Pasir & Kebersihan', cost_price: 48000, sell_price: 68000, stock: 3, min_stock: 5, unit: 'pack' },
+              { id: 'p3', sku: 'PET-003', name: 'Pedigree Adult Chicken & Veg 3kg', category: 'Pakan Anjing', cost_price: 128000, sell_price: 165000, stock: 9, min_stock: 4, unit: 'sak' },
+              { id: 'p4', sku: 'PET-004', name: 'Vitamin Bulu Nutri-Plus Gel 120g', category: 'Vitamin & Obat', cost_price: 115000, sell_price: 155000, stock: 6, min_stock: 3, unit: 'tube' },
+              { id: 'p5', sku: 'PET-005', name: 'Shampoo Anti Jamur & Kutu 250ml', category: 'Perawatan', cost_price: 55000, sell_price: 85000, stock: 11, min_stock: 3, unit: 'botol' },
+              { id: 'p6', sku: 'PET-006', name: 'Snack Churu Tuna Isi 4 Sachet', category: 'Snack', cost_price: 22000, sell_price: 32000, stock: 24, min_stock: 8, unit: 'pack' },
+            ],
+            pet_profiles: [
+              { id: 'pet-1', pet_code: 'PET-001', pet_name: 'Mochi', species: 'Kucing', breed: 'British Shorthair', gender: 'Betina', weight_kg: 4.2, owner_name: 'Ibu Nadia Putri', owner_wa: '6281234567811', last_vaccine_date: offsetDateISO(-362), next_vaccine_date: offsetDateISO(3), allergies: 'Sensitif parfum menyengat' },
+              { id: 'pet-2', pet_code: 'PET-002', pet_name: 'Bruno', species: 'Anjing', breed: 'Golden Retriever', gender: 'Jantan', weight_kg: 24.5, owner_name: 'Bpk. Kevin Pratama', owner_wa: '6281234567822', last_vaccine_date: offsetDateISO(-320), next_vaccine_date: offsetDateISO(45), allergies: 'Alergi ayam mentah' },
+              { id: 'pet-3', pet_code: 'PET-003', pet_name: 'Oyen', species: 'Kucing', breed: 'Persia Peaknose', gender: 'Jantan', weight_kg: 4.8, owner_name: 'Kak Sinta Dewi', owner_wa: '6281234567833', last_vaccine_date: offsetDateISO(-367), next_vaccine_date: offsetDateISO(-2), allergies: '-' },
+              { id: 'pet-4', pet_code: 'PET-004', pet_name: 'Boba', species: 'Anjing', breed: 'Poodle Toy', gender: 'Betina', weight_kg: 3.6, owner_name: 'Ibu Clara Wijaya', owner_wa: '6281234567844', last_vaccine_date: offsetDateISO(-285), next_vaccine_date: offsetDateISO(80), allergies: '-' },
+              { id: 'pet-5', pet_code: 'PET-005', pet_name: 'Snowy', species: 'Kucing', breed: 'Ragdoll', gender: 'Betina', weight_kg: 5.1, owner_name: 'Bpk. Dimas Saputra', owner_wa: '6281234567855', last_vaccine_date: offsetDateISO(-305), next_vaccine_date: offsetDateISO(60), allergies: 'Tidak suka pengering terlalu panas' },
+            ],
+            pet_groomings: [
+              { id: 'grm-1', order_no: 'GRM-2612-001', groom_date: d0, pet_id: 'pet-1', pet_name: 'Mochi', species: 'Kucing', owner_name: 'Ibu Nadia Putri', owner_wa: '6281234567811', service_name: 'Grooming Jamur & Kutu (Kucing)', groomer_name: 'Rani', price: 110000, commission_amount: 22000, stage: 'Siap Jemput', payment_status: 'Belum Bayar', payment_method: '', paid_date: '', notes: 'Sudah kering, halus & wangi, siap dijemput' },
+              { id: 'grm-2', order_no: 'GRM-2612-002', groom_date: d0, pet_id: 'pet-2', pet_name: 'Bruno', species: 'Anjing', owner_name: 'Bpk. Kevin Pratama', owner_wa: '6281234567822', service_name: 'Full Grooming & Potong Kuku (Anjing Besar)', groomer_name: 'Bimo', price: 185000, commission_amount: 37000, stage: 'Mandi & Treatment', payment_status: 'Belum Bayar', payment_method: '', paid_date: '', notes: 'Extra conditioner bulu panjang' },
+              { id: 'grm-3', order_no: 'GRM-2612-003', groom_date: d0, pet_id: 'pet-4', pet_name: 'Boba', species: 'Anjing', owner_name: 'Ibu Clara Wijaya', owner_wa: '6281234567844', service_name: 'Styling Trim & Spa (Anjing Kecil)', groomer_name: 'Rani', price: 145000, commission_amount: 29000, stage: 'Antre', payment_status: 'Belum Bayar', payment_method: '', paid_date: '', notes: 'Model teddy bear cut' },
+              { id: 'grm-4', order_no: 'GRM-2612-004', groom_date: d1, pet_id: 'pet-3', pet_name: 'Oyen', species: 'Kucing', owner_name: 'Kak Sinta Dewi', owner_wa: '6281234567833', service_name: 'Grooming Sehat + Blow Dry (Kucing)', groomer_name: 'Rani', price: 85000, commission_amount: 17000, stage: 'Selesai', payment_status: 'Lunas', payment_method: 'QRIS', paid_date: d1, notes: 'Selesai tepat waktu' },
+            ],
+            pet_kennels: [
+              { id: 'k1', code: 'CAT-01', name: 'Cat Suite Standard 01', pet_type: 'Kucing', nightly_rate: 75000, status: 'Terisi', current_pet_name: 'Snowy' },
+              { id: 'k2', code: 'CAT-02', name: 'Cat Suite Standard 02', pet_type: 'Kucing', nightly_rate: 75000, status: 'Tersedia', current_pet_name: '' },
+              { id: 'k3', code: 'CAT-VIP', name: 'Cat Penthouse AC & CCTV', pet_type: 'Kucing', nightly_rate: 125000, status: 'Terisi', current_pet_name: 'Mochi' },
+              { id: 'k4', code: 'DOG-01', name: 'Dog Cozy Room (Small/Med)', pet_type: 'Anjing', nightly_rate: 110000, status: 'Tersedia', current_pet_name: '' },
+              { id: 'k5', code: 'DOG-VIP', name: 'Dog Large Suite + Yard', pet_type: 'Anjing', nightly_rate: 165000, status: 'Terisi', current_pet_name: 'Bruno' },
+              { id: 'k6', code: 'ISO-01', name: 'Kamar Observasi / Steril', pet_type: 'Kucing / Anjing', nightly_rate: 95000, status: 'Sterilisasi', current_pet_name: '' },
+            ],
+            pet_hotel_stays: [
+              {
+                id: 'stay-1',
+                stay_no: 'HTL-2612-001',
+                kennel_id: 'k3',
+                kennel_code: 'CAT-VIP',
+                pet_id: 'pet-1',
+                pet_name: 'Mochi',
+                owner_name: 'Ibu Nadia Putri',
+                owner_wa: '6281234567811',
+                check_in: d2,
+                check_out: d0,
+                nights: 2,
+                nightly_rate: 125000,
+                addon_fee: 35000,
+                total: 285000,
+                dp_amount: 100000,
+                paid_amount: 100000,
+                status: 'Menginap',
+                payment_method: 'QRIS',
+                paid_date: d2,
+                notes: 'Dry food 2x sehari + snack Churu sore',
+                daily_logs: [
+                  { date: d0, time: '09:00', appetite: 'Lahap', litter: 'Normal', mood: 'Aktif & Ceria', note: 'Sarapan Royal Canin habis tuntas, senang main laser pointer!' },
+                  { date: d1, time: '17:00', appetite: 'Normal', litter: 'Normal', mood: 'Tenang & Manja', note: 'Tidur nyenyak di bantal penthouse.' },
+                ],
+              },
+              {
+                id: 'stay-2',
+                stay_no: 'HTL-2612-002',
+                kennel_id: 'k1',
+                kennel_code: 'CAT-01',
+                pet_id: 'pet-5',
+                pet_name: 'Snowy',
+                owner_name: 'Bpk. Dimas Saputra',
+                owner_wa: '6281234567855',
+                check_in: d1,
+                check_out: offsetDateISO(2),
+                nights: 3,
+                nightly_rate: 75000,
+                addon_fee: 0,
+                total: 225000,
+                dp_amount: 100000,
+                paid_amount: 100000,
+                status: 'Menginap',
+                payment_method: 'Transfer',
+                paid_date: d1,
+                notes: 'Pakan bawa sendiri',
+                daily_logs: [
+                  { date: d0, time: '08:30', appetite: 'Lahap', litter: 'Normal', mood: 'Tenang & Manja', note: 'Sudah nyaman dan suka dielus.' },
+                ],
+              },
+              {
+                id: 'stay-3',
+                stay_no: 'HTL-2612-003',
+                kennel_id: 'k5',
+                kennel_code: 'DOG-VIP',
+                pet_id: 'pet-2',
+                pet_name: 'Bruno',
+                owner_name: 'Bpk. Kevin Pratama',
+                owner_wa: '6281234567822',
+                check_in: d0,
+                check_out: offsetDateISO(3),
+                nights: 3,
+                nightly_rate: 165000,
+                addon_fee: 50000,
+                total: 545000,
+                dp_amount: 250000,
+                paid_amount: 250000,
+                status: 'Menginap',
+                payment_method: 'QRIS',
+                paid_date: d0,
+                notes: 'Ajak jalan pagi di yard 20 menit',
+                daily_logs: [
+                  { date: d0, time: '10:00', appetite: 'Lahap', litter: 'Normal', mood: 'Aktif & Ceria', note: 'Senang bermain bola di yard berpagar.' },
+                ],
+              },
+              {
+                id: 'stay-4',
+                stay_no: 'HTL-2612-004',
+                kennel_id: 'k4',
+                kennel_code: 'DOG-01',
+                pet_id: 'pet-4',
+                pet_name: 'Boba',
+                owner_name: 'Ibu Clara Wijaya',
+                owner_wa: '6281234567844',
+                check_in: d6,
+                check_out: d4,
+                nights: 2,
+                nightly_rate: 110000,
+                addon_fee: 0,
+                total: 220000,
+                dp_amount: 100000,
+                paid_amount: 220000,
+                status: 'Selesai',
+                payment_method: 'QRIS',
+                paid_date: d4,
+                notes: 'Check-out lancar',
+                daily_logs: [],
+              },
+            ],
+            pet_sales: [
+              {
+                id: 'sale-1',
+                invoice_no: 'POS-PET-001',
+                tx_date: d0,
+                customer_name: 'Ibu Nadia Putri',
+                items_summary: 'Royal Canin Indoor Cat 2kg x1, Snack Churu Tuna Isi 4 Sachet x2',
+                items_json: [
+                  { id: 'p1', name: 'Royal Canin Indoor Cat 2kg', price: 265000, cost: 210000, qty: 1 },
+                  { id: 'p6', name: 'Snack Churu Tuna Isi 4 Sachet', price: 32000, cost: 22000, qty: 2 },
+                ],
+                total: 329000,
+                profit: 75000,
+                payment_method: 'QRIS',
+              },
+              {
+                id: 'sale-2',
+                invoice_no: 'POS-PET-002',
+                tx_date: d1,
+                customer_name: 'Bpk. Kevin Pratama',
+                items_summary: 'Pedigree Adult Chicken & Veg 3kg x1, Vitamin Bulu Nutri-Plus Gel 120g x1',
+                items_json: [
+                  { id: 'p3', name: 'Pedigree Adult Chicken & Veg 3kg', price: 165000, cost: 128000, qty: 1 },
+                  { id: 'p4', name: 'Vitamin Bulu Nutri-Plus Gel 120g', price: 155000, cost: 115000, qty: 1 },
+                ],
+                total: 320000,
+                profit: 77000,
+                payment_method: 'Transfer',
+              },
+            ],
+          },
+        },
+        {
+          id: 'tenant-alharamain',
+          name: 'Al-Haramain Safar Tour & Umroh',
+          subdomain: 'alharamain',
+          app_type: 'umroh',
+          plan: 'Langganan Penuh',
+          price_monthly: 69000,
+          expired_date: offsetDateISO(29),
+          suspended: false,
+          created_at: offsetDateISO(-45),
+          settings: {
+            address: 'Jl. Ahmad Yani No. 118, Gayungan, Surabaya',
+            admin_wa: '6281234009988',
+            bank_account: 'BSI 7711-2288-90 a.n. PT Al-Haramain Safar Wisata',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin – Sabtu: 08:30 – 17:00 WIB',
+            public_bio: 'Biro Penyelenggara Perjalanan Ibadah Umroh (PPIU) Resmi Kemenag & Halal Tour Internasional — Amanah, Nyaman, Transparan & Sesuai Sunnah.',
+            public_page_enabled: true,
+            footer_note: 'Al-Haramain Safar Tour & Umroh — Semoga menjadi Umroh yang mabrur & penuh keberkahan.',
+          },
+          cashflow: [
+            { id: 'cf-umr-1', date: d12, type: 'in', category: 'Pembayaran Umroh & Tour', desc: 'KW-UMR-001 — Pelunasan H. Ahmad Fauzi (UMR-2501)', amount: 33000000, ref: 'KW-UMR-001' },
+            { id: 'cf-umr-2', date: d12, type: 'in', category: 'Pembayaran Umroh & Tour', desc: 'KW-UMR-002 — Pelunasan Hj. Siti Aminah (UMR-2501)', amount: 33000000, ref: 'KW-UMR-002' },
+            { id: 'cf-umr-3', date: d9, type: 'in', category: 'Pembayaran Umroh & Tour', desc: 'KW-UMR-003 — DP + Cicilan Bpk. Hendra Kusuma (UMR-2501)', amount: 15000000, ref: 'KW-UMR-003' },
+            { id: 'cf-umr-4', date: d6, type: 'in', category: 'Pembayaran Umroh & Tour', desc: 'KW-UMR-004 — Pelunasan Ibu Kartini Wulandari (UMR-2501)', amount: 28500000, ref: 'KW-UMR-004' },
+            { id: 'cf-umr-5', date: d4, type: 'in', category: 'Pembayaran Umroh & Tour', desc: 'KW-UMR-005 — DP + Cicilan dr. Farhan Pratama (UMR-2502)', amount: 20000000, ref: 'KW-UMR-005' },
+            { id: 'cf-umr-6', date: d1, type: 'in', category: 'Pembayaran Umroh & Tour', desc: 'KW-UMR-006 — DP Pendaftaran Ibu Nadia Rahma (UMR-2502)', amount: 10000000, ref: 'KW-UMR-006' },
+            { id: 'cf-umr-7', date: d2, type: 'out', category: 'Komisi Agen Syiar', desc: 'PO-AGN-001 — Pencairan Fee Agen Ust. Hasan Basri (AGN-01)', amount: 1500000, ref: 'PO-AGN-001' },
+            { id: 'cf-umr-8', date: d4, type: 'out', category: 'Operasional Kloter', desc: 'DP Booking Tiket Maskapai Saudia & Perlengkapan Koper Kloter UMR-2501', amount: 42000000, ref: 'OP-UMR-01' },
+          ],
+          data: {
+            umroh_config: {
+              ppiu_license: 'SK Kemenag PPIU No. U.218 / 2024',
+              office_hours: '08:30 - 17:00 WIB (Senin - Sabtu)',
+              default_agent_fee: 1500000,
+              passport_min_months: 7,
+              pelunasan_days_before: 30,
+              wa_footer: 'Al-Haramain Safar Tour & Umroh — Semoga menjadi Umroh yang mabrur & penuh keberkahan.',
+            },
+            umroh_packages: [
+              {
+                id: 'pkg-1',
+                code: 'UMR-2501',
+                name: 'Umroh Syawal Ekonomis 9 Hari',
+                category: 'Umroh Reguler',
+                departure_date: offsetDateISO(22),
+                duration_days: 9,
+                airline: 'Saudia Airlines (Direct SUB-JED)',
+                hotel_makkah: 'Emaar Grand Hotel (Bintang 4)',
+                hotel_madinah: 'Grand Plaza Al Madinah (Bintang 4)',
+                price_quad: 28500000,
+                price_triple: 30500000,
+                price_double: 33000000,
+                quota: 45,
+                booked_count: 4,
+                muthawwif_name: 'Ust. H. M. Ridwan, Lc., M.A.',
+                status: 'Buka',
+              },
+              {
+                id: 'pkg-2',
+                code: 'UMR-2502',
+                name: 'Umroh Plus Turki Cappadocia 12 Hari',
+                category: 'Umroh Plus Turki',
+                departure_date: offsetDateISO(55),
+                duration_days: 12,
+                airline: 'Turkish Airlines (SUB-IST-MED)',
+                hotel_makkah: 'Swissotel Al Maqam (Bintang 5)',
+                hotel_madinah: 'Anwar Al Madinah Movenpick (Bintang 5)',
+                price_quad: 37500000,
+                price_triple: 39800000,
+                price_double: 42500000,
+                quota: 35,
+                booked_count: 2,
+                muthawwif_name: 'Ust. H. Syarif Hidayatullah, Lc.',
+                status: 'Buka',
+              },
+              {
+                id: 'pkg-3',
+                code: 'TUR-2503',
+                name: 'Halal Tour Aqsa, Jordan & Mesir 10 Hari',
+                category: 'Halal Tour',
+                departure_date: offsetDateISO(85),
+                duration_days: 10,
+                airline: 'Emirates Airlines (SUB-DXB-AMM)',
+                hotel_makkah: 'Grand Palace Amman & Cairo Nile',
+                hotel_madinah: 'National Hotel Jerusalem',
+                price_quad: 34900000,
+                price_triple: 36900000,
+                price_double: 39500000,
+                quota: 30,
+                booked_count: 0,
+                muthawwif_name: 'Ust. H. Ahmad Zaki, M.Pd.I',
+                status: 'Buka',
+              },
+            ],
+            umroh_pilgrims: [
+              {
+                id: 'plg-1',
+                reg_no: 'REG-001',
+                package_id: 'pkg-1',
+                package_code: 'UMR-2501',
+                package_name: 'Umroh Syawal Ekonomis 9 Hari',
+                departure_date: offsetDateISO(22),
+                full_name: 'H. Ahmad Fauzi',
+                gender: 'Laki-laki',
+                phone_wa: '6281234567001',
+                room_type: 'Double',
+                room_group: 'Kamar D-01 (Suami-Istri)',
+                package_price: 33000000,
+                paid_amount: 33000000,
+                passport_no: 'C4829104',
+                passport_expiry: offsetDateISO(540),
+                doc_ktp: true,
+                doc_kk: true,
+                doc_passport: true,
+                doc_vaccine: true,
+                doc_visa: 'Terbit',
+                kit_status: 'Sudah Ambil',
+                agent_id: 'agn-1',
+                agent_name: 'Ust. Hasan Basri',
+                agent_fee: 1500000,
+                notes: 'Request kursi roda di bandara Jeddah',
+              },
+              {
+                id: 'plg-2',
+                reg_no: 'REG-002',
+                package_id: 'pkg-1',
+                package_code: 'UMR-2501',
+                package_name: 'Umroh Syawal Ekonomis 9 Hari',
+                departure_date: offsetDateISO(22),
+                full_name: 'Hj. Siti Aminah',
+                gender: 'Perempuan',
+                phone_wa: '6281234567002',
+                room_type: 'Double',
+                room_group: 'Kamar D-01 (Suami-Istri)',
+                package_price: 33000000,
+                paid_amount: 33000000,
+                passport_no: 'C4829105',
+                passport_expiry: offsetDateISO(500),
+                doc_ktp: true,
+                doc_kk: true,
+                doc_passport: true,
+                doc_vaccine: true,
+                doc_visa: 'Terbit',
+                kit_status: 'Sudah Ambil',
+                agent_id: 'agn-1',
+                agent_name: 'Ust. Hasan Basri',
+                agent_fee: 1500000,
+                notes: 'Istri H. Ahmad Fauzi (1 kamar)',
+              },
+              {
+                id: 'plg-3',
+                reg_no: 'REG-003',
+                package_id: 'pkg-1',
+                package_code: 'UMR-2501',
+                package_name: 'Umroh Syawal Ekonomis 9 Hari',
+                departure_date: offsetDateISO(22),
+                full_name: 'Bpk. Hendra Kusuma',
+                gender: 'Laki-laki',
+                phone_wa: '6281234567003',
+                room_type: 'Quad',
+                room_group: 'Kamar Q-01 (Ikhwan)',
+                package_price: 28500000,
+                paid_amount: 15000000,
+                passport_no: 'C7712049',
+                passport_expiry: offsetDateISO(420),
+                doc_ktp: true,
+                doc_kk: true,
+                doc_passport: true,
+                doc_vaccine: true,
+                doc_visa: 'Proses',
+                kit_status: 'Belum Ambil',
+                agent_id: 'agn-2',
+                agent_name: 'Ibu Dewi Syiar',
+                agent_fee: 1500000,
+                notes: 'Rencana pelunasan minggu ini via transfer BSI',
+              },
+              {
+                id: 'plg-4',
+                reg_no: 'REG-004',
+                package_id: 'pkg-1',
+                package_code: 'UMR-2501',
+                package_name: 'Umroh Syawal Ekonomis 9 Hari',
+                departure_date: offsetDateISO(22),
+                full_name: 'Ibu Kartini Wulandari',
+                gender: 'Perempuan',
+                phone_wa: '6281234567004',
+                room_type: 'Quad',
+                room_group: 'Kamar Q-02 (Akhwat)',
+                package_price: 28500000,
+                paid_amount: 28500000,
+                passport_no: 'B9934120',
+                passport_expiry: offsetDateISO(120),
+                doc_ktp: true,
+                doc_kk: true,
+                doc_passport: true,
+                doc_vaccine: false,
+                doc_visa: 'Belum',
+                kit_status: 'Belum Ambil',
+                agent_id: '',
+                agent_name: 'Kantor Pusat',
+                agent_fee: 0,
+                notes: 'Segera perpanjang paspor (<7 bln) sebelum pengajuan visa',
+              },
+              {
+                id: 'plg-5',
+                reg_no: 'REG-005',
+                package_id: 'pkg-2',
+                package_code: 'UMR-2502',
+                package_name: 'Umroh Plus Turki Cappadocia 12 Hari',
+                departure_date: offsetDateISO(55),
+                full_name: 'dr. Farhan Pratama',
+                gender: 'Laki-laki',
+                phone_wa: '6281234567005',
+                room_type: 'Double',
+                room_group: 'Kamar D-02',
+                package_price: 42500000,
+                paid_amount: 20000000,
+                passport_no: 'C8810392',
+                passport_expiry: offsetDateISO(700),
+                doc_ktp: true,
+                doc_kk: true,
+                doc_passport: true,
+                doc_vaccine: true,
+                doc_visa: 'Belum',
+                kit_status: 'Belum Ambil',
+                agent_id: 'agn-2',
+                agent_name: 'Ibu Dewi Syiar',
+                agent_fee: 1750000,
+                notes: 'Cicilan tabungan tahap 2 dijadwalkan awal bulan depan',
+              },
+              {
+                id: 'plg-6',
+                reg_no: 'REG-006',
+                package_id: 'pkg-2',
+                package_code: 'UMR-2502',
+                package_name: 'Umroh Plus Turki Cappadocia 12 Hari',
+                departure_date: offsetDateISO(55),
+                full_name: 'Ibu Nadia Rahma',
+                gender: 'Perempuan',
+                phone_wa: '6281234567006',
+                room_type: 'Double',
+                room_group: 'Kamar D-02',
+                package_price: 42500000,
+                paid_amount: 10000000,
+                passport_no: 'C8810393',
+                passport_expiry: offsetDateISO(650),
+                doc_ktp: true,
+                doc_kk: true,
+                doc_passport: true,
+                doc_vaccine: false,
+                doc_visa: 'Belum',
+                kit_status: 'Belum Ambil',
+                agent_id: '',
+                agent_name: 'Kantor Pusat',
+                agent_fee: 0,
+                notes: 'DP awal pendaftaran Umroh Plus Turki',
+              },
+            ],
+            umroh_payments: [
+              { id: 'pay-1', receipt_no: 'KW-UMR-001', pay_date: d12, pilgrim_id: 'plg-1', reg_no: 'REG-001', pilgrim_name: 'H. Ahmad Fauzi', package_name: 'Umroh Syawal Ekonomis 9 Hari', payment_type: 'Pelunasan', amount: 33000000, method: 'Transfer Bank', notes: 'Lunas langsung paket Double' },
+              { id: 'pay-2', receipt_no: 'KW-UMR-002', pay_date: d12, pilgrim_id: 'plg-2', reg_no: 'REG-002', pilgrim_name: 'Hj. Siti Aminah', package_name: 'Umroh Syawal Ekonomis 9 Hari', payment_type: 'Pelunasan', amount: 33000000, method: 'Transfer Bank', notes: 'Lunas langsung paket Double' },
+              { id: 'pay-3', receipt_no: 'KW-UMR-003', pay_date: d9, pilgrim_id: 'plg-3', reg_no: 'REG-003', pilgrim_name: 'Bpk. Hendra Kusuma', package_name: 'Umroh Syawal Ekonomis 9 Hari', payment_type: 'Cicilan Tabungan', amount: 15000000, method: 'Transfer Bank', notes: 'DP & cicilan pertama' },
+              { id: 'pay-4', receipt_no: 'KW-UMR-004', pay_date: d6, pilgrim_id: 'plg-4', reg_no: 'REG-004', pilgrim_name: 'Ibu Kartini Wulandari', package_name: 'Umroh Syawal Ekonomis 9 Hari', payment_type: 'Pelunasan', amount: 28500000, method: 'QRIS', notes: 'Pelunasan paket Quad via QRIS' },
+              { id: 'pay-5', receipt_no: 'KW-UMR-005', pay_date: d4, pilgrim_id: 'plg-5', reg_no: 'REG-005', pilgrim_name: 'dr. Farhan Pratama', package_name: 'Umroh Plus Turki Cappadocia 12 Hari', payment_type: 'Cicilan Tabungan', amount: 20000000, method: 'Transfer Bank', notes: 'DP + cicilan 1 Umroh Plus Turki' },
+              { id: 'pay-6', receipt_no: 'KW-UMR-006', pay_date: d1, pilgrim_id: 'plg-6', reg_no: 'REG-006', pilgrim_name: 'Ibu Nadia Rahma', package_name: 'Umroh Plus Turki Cappadocia 12 Hari', payment_type: 'DP Pendaftaran', amount: 10000000, method: 'QRIS', notes: 'DP pendaftaran seat' },
+            ],
+            umroh_agents: [
+              { id: 'agn-1', agent_code: 'AGN-01', name: 'Ust. Hasan Basri', city: 'Sidoarjo', phone_wa: '6281234568001', bank_info: 'BSI 7001234567 a.n. Hasan Basri', fee_per_pax: 1500000, total_pax: 2, total_commission: 3000000, paid_commission: 1500000, status: 'Aktif' },
+              { id: 'agn-2', agent_code: 'AGN-02', name: 'Ibu Dewi Syiar', city: 'Malang', phone_wa: '6281234568002', bank_info: 'BCA 4410987654 a.n. Dewi Lestari', fee_per_pax: 1500000, total_pax: 2, total_commission: 3250000, paid_commission: 0, status: 'Aktif' },
+            ],
+            umroh_agent_payouts: [
+              { id: 'po-1', payout_no: 'PO-AGN-001', payout_date: d2, agent_id: 'agn-1', agent_name: 'Ust. Hasan Basri', amount: 1500000, method: 'Transfer Bank', notes: 'Pencairan sebagian komisi Kloter UMR-2501 (1 pax)' },
+            ],
+            umroh_manasik: [
+              { id: 'mnk-1', package_id: 'pkg-1', package_code: 'UMR-2501', event_date: offsetDateISO(5), event_time: '08:30 - 12:30 WIB', title: 'Manasik Praktik Ihram, Tawaf & Pembagian Koper Kloter UMR-2501', location: 'Aula Masjid Al-Akbar Surabaya', speaker: 'Ust. H. M. Ridwan, Lc., M.A.', notes: 'Harap membawa paspor asli & buku vaksin meningitis' },
+              { id: 'mnk-2', package_id: 'pkg-2', package_code: 'UMR-2502', event_date: offsetDateISO(35), event_time: '09:00 - 12:00 WIB', title: 'Briefing Persiapan Dokumen & Manasik Teori Umroh Plus Turki', location: 'Ballroom Hotel Mercure Grand Mirama Surabaya', speaker: 'Ust. H. Syarif Hidayatullah, Lc.', notes: 'Penjelasan itinerary Istanbul & Cappadocia' },
+            ],
+          },
+        },
+        {
+          id: 'tenant-gki-kasihkarunia',
+          name: 'GKI Kasih Karunia',
+          subdomain: 'kasihkarunia',
+          app_type: 'gereja',
+          plan: 'Langganan Penuh',
+          price_monthly: 29000,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-40),
+          settings: {
+            address: 'Jl. Diponegoro No. 84, Menteng, Jakarta Pusat',
+            admin_wa: '6281288005544',
+            bank_account: 'BCA 5210-8899-12 a.n. Majelis GKI Kasih Karunia',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Selasa – Minggu: 08:00 – 17:00 WIB',
+            public_bio: 'Gereja yang ramah keluarga — Bertumbuh dalam Iman, Sehati dalam Pelayanan, dan Menjadi Berkat bagi Sesama.',
+            public_page_enabled: true,
+            footer_note: 'Tuhan Yesus memberkati — Sekretariat GKI Kasih Karunia.',
+          },
+          cashflow: [
+            { id: 'cf-grj-1', date: d6, type: 'in', category: 'Persembahan Ibadah Raya', desc: 'PRB-2026-001 — Kolekte Ibadah Raya I & II Minggu Lalu', amount: 8450000, ref: 'PRB-2026-001' },
+            { id: 'cf-grj-2', date: d4, type: 'in', category: 'Perpuluhan', desc: 'PRB-2026-002 — Perpuluhan Kel. Bpk. Andreas Wijaya (QRIS)', amount: 2500000, ref: 'PRB-2026-002' },
+            { id: 'cf-grj-3', date: d2, type: 'in', category: 'Dana Pembangunan', desc: 'PRB-2026-003 — Persembahan Pembangunan Ruang Sekolah Minggu (NN)', amount: 5000000, ref: 'PRB-2026-003' },
+            { id: 'cf-grj-4', date: d1, type: 'in', category: 'Diakonia & Misi', desc: 'PRB-2026-004 — Kas Diakonia & Pelayanan Panti Asuhan', amount: 1850000, ref: 'PRB-2026-004' },
+            { id: 'cf-grj-5', date: d2, type: 'out', category: 'Pelayanan Diakonia', desc: 'Bantuan Sembako & Kunjungan Jemaat Lansia Wilayah 1-3', amount: 2200000, ref: 'DIAK-01' },
+            { id: 'cf-grj-6', date: d1, type: 'out', category: 'Operasional Ibadah', desc: 'Perawatan Sound System, Listrik Gedung & Materi Sekolah Minggu', amount: 1650000, ref: 'OPS-GRJ-01' },
+          ],
+          data: {
+            gereja_config: {
+              denomination: 'Gereja Kristen Indonesia (GKI)',
+              pastor_name: 'Pdt. Daniel Pratama, M.Th.',
+              church_motto: 'Bertumbuh dalam Iman, Melayani dengan Kasih',
+              sunday_schedule: 'Ibadah Raya I: 07.30 WIB • Ibadah Raya II: 10.00 WIB • Sekolah Minggu: 10.00 WIB • Pemuda: Sabtu 17.00 WIB',
+              wa_footer: 'Tuhan Yesus memberkati — Sekretariat GKI Kasih Karunia.',
+            },
+            gereja_members: [
+              {
+                id: 'jmt-1',
+                member_no: 'JMT-001',
+                family_code: 'KK-01',
+                full_name: 'Andreas Wijaya',
+                gender: 'L',
+                birth_date: `${new Date().getFullYear() - 42}-${String(new Date().getMonth() + 1).padStart(2, '0')}-14`,
+                phone_wa: '6281234561001',
+                address: 'Jl. Cemara Raya No. 12, Menteng',
+                sector: 'Wilayah 1 - Utara',
+                family_role: 'Kepala Keluarga',
+                status_baptis: 'Sudah Baptis',
+                status_sidi: 'Sudah Sidi',
+                ministry_role: 'Majelis / Penatua',
+                status: 'Aktif',
+                notes: 'Koordinator Bidang Keuangan Majelis',
+              },
+              {
+                id: 'jmt-2',
+                member_no: 'JMT-002',
+                family_code: 'KK-01',
+                full_name: 'Ester Liana Wijaya',
+                gender: 'P',
+                birth_date: '1986-09-22',
+                phone_wa: '6281234561002',
+                address: 'Jl. Cemara Raya No. 12, Menteng',
+                sector: 'Wilayah 1 - Utara',
+                family_role: 'Istri',
+                status_baptis: 'Sudah Baptis',
+                status_sidi: 'Sudah Sidi',
+                ministry_role: 'Guru Sekolah Minggu',
+                status: 'Aktif',
+                notes: 'Koordinator Kelas Madya Sekolah Minggu',
+              },
+              {
+                id: 'jmt-3',
+                member_no: 'JMT-003',
+                family_code: 'KK-02',
+                full_name: 'Kevin Natanael',
+                gender: 'L',
+                birth_date: `${new Date().getFullYear() - 25}-${String(new Date().getMonth() + 1).padStart(2, '0')}-24`,
+                phone_wa: '6281234561003',
+                address: 'Jl. Cikini Tengah No. 45',
+                sector: 'Pemuda & Remaja',
+                family_role: 'Pemuda',
+                status_baptis: 'Sudah Baptis',
+                status_sidi: 'Sudah Sidi',
+                ministry_role: 'Pemusik',
+                status: 'Aktif',
+                notes: 'Pianist & Music Director Ibadah Raya II',
+              },
+              {
+                id: 'jmt-4',
+                member_no: 'JMT-004',
+                family_code: 'KK-03',
+                full_name: 'Grace Margaretha',
+                gender: 'P',
+                birth_date: '1997-03-11',
+                phone_wa: '6281234561004',
+                address: 'Jl. Teuku Umar No. 19',
+                sector: 'Komsel Anugerah',
+                family_role: 'Anak',
+                status_baptis: 'Sudah Baptis',
+                status_sidi: 'Sudah Sidi',
+                ministry_role: 'WL / Singer',
+                status: 'Aktif',
+                notes: 'Worship Leader & Pemimpin Komsel Anugerah',
+              },
+              {
+                id: 'jmt-5',
+                member_no: 'JMT-005',
+                family_code: 'KK-04',
+                full_name: 'Opa Yohanes Santoso',
+                gender: 'L',
+                birth_date: '1954-11-08',
+                phone_wa: '6281234561005',
+                address: 'Jl. Raden Saleh No. 7',
+                sector: 'Wilayah 2 - Selatan',
+                family_role: 'Lansia',
+                status_baptis: 'Sudah Baptis',
+                status_sidi: 'Sudah Sidi',
+                ministry_role: 'Tim Diakonia',
+                status: 'Aktif',
+                notes: 'Perlu kunjungan rutin & perjamuan kudus di rumah',
+              },
+              {
+                id: 'jmt-6',
+                member_no: 'JMT-006',
+                family_code: 'KK-05',
+                full_name: 'Jonathan Saputra',
+                gender: 'L',
+                birth_date: '2007-08-19',
+                phone_wa: '6281234561006',
+                address: 'Jl. Salemba Raya No. 31',
+                sector: 'Pemuda & Remaja',
+                family_role: 'Anak',
+                status_baptis: 'Sudah Baptis',
+                status_sidi: 'Katekisasi',
+                ministry_role: 'Multimedia / Sound',
+                status: 'Aktif',
+                notes: 'Peserta kelas Katekisasi Sidi 2026 & operator LCD/Live Stream',
+              },
+            ],
+            gereja_services: [
+              {
+                id: 'sv-1',
+                service_code: 'IBD-001',
+                title: 'Ibadah Raya Minggu I (Umum & Lansia)',
+                service_date: offsetDateISO(3),
+                service_time: '07:30 - 09:00 WIB',
+                location: 'Gedung Gereja Utama',
+                theme: 'Kasih yang Memulihkan Keluarga (Yohanes 15:9-12)',
+                preacher: 'Pdt. Daniel Pratama, M.Th.',
+                liturgist: 'Pnt. Andreas Wijaya',
+                musicians: 'Ibu Ratna (Organ), Paduan Suara Serafim',
+                ushers: 'Pnt. Hendra, Ibu Lidya, Jonathan (Multimedia)',
+                attendance_adult: 0,
+                attendance_youth: 0,
+                offering_total: 0,
+                status: 'Terjadwal',
+              },
+              {
+                id: 'sv-2',
+                service_code: 'IBD-002',
+                title: 'Ibadah Raya Minggu II & Sekolah Minggu',
+                service_date: offsetDateISO(3),
+                service_time: '10:00 - 11:45 WIB',
+                location: 'Gedung Utama & Ruang SM Lt. 2',
+                theme: 'Bertumbuh dalam Anugerah & Kebenaran (2 Petrus 3:18)',
+                preacher: 'Pdt. Daniel Pratama, M.Th.',
+                liturgist: 'Grace Margaretha (WL)',
+                musicians: 'Kevin Natanael (Piano), Rio (Drum), Tim Singer Pemuda',
+                ushers: 'Tim Usher Wilayah 2, Ibu Ester (Koord. SM)',
+                attendance_adult: 0,
+                attendance_youth: 0,
+                offering_total: 0,
+                status: 'Terjadwal',
+              },
+              {
+                id: 'sv-3',
+                service_code: 'IBD-000',
+                title: 'Ibadah Raya Minggu Lalu (Rekap)',
+                service_date: d6,
+                service_time: '07:30 & 10:00 WIB',
+                location: 'Gedung Gereja Utama',
+                theme: 'Tuhan adalah Gembalaku (Mazmur 23:1-6)',
+                preacher: 'Pdt. Daniel Pratama, M.Th.',
+                liturgist: 'Grace Margaretha',
+                musicians: 'Kevin Natanael & Tim Musik A',
+                ushers: 'Tim Usher Wilayah 1 & Multimedia',
+                attendance_adult: 245,
+                attendance_youth: 68,
+                offering_total: 8450000,
+                status: 'Selesai',
+              },
+            ],
+            gereja_offerings: [
+              { id: 'off-1', receipt_no: 'PRB-2026-001', offering_date: d6, category: 'Persembahan Ibadah Raya', donor_name: 'Kolekte Ibadah Raya I & II', member_id: '', service_id: 'sv-3', amount: 8450000, method: 'Tunai / Kantong Kolekte', notes: 'Total kantong merah & putih 2 sesi ibadah' },
+              { id: 'off-2', receipt_no: 'PRB-2026-002', offering_date: d4, category: 'Perpuluhan', donor_name: 'Kel. Andreas Wijaya', member_id: 'jmt-1', service_id: '', amount: 2500000, method: 'QRIS Dinamis 0%', notes: 'Perpuluhan bulan berjalan' },
+              { id: 'off-3', receipt_no: 'PRB-2026-003', offering_date: d2, category: 'Dana Pembangunan', donor_name: 'Hamba Tuhan (NN)', member_id: '', service_id: '', amount: 5000000, method: 'Transfer Bank', notes: 'Renovasi ruang kelas Sekolah Minggu Lt. 2' },
+              { id: 'off-4', receipt_no: 'PRB-2026-004', offering_date: d1, category: 'Diakonia & Misi', donor_name: 'Komsel Anugerah', member_id: '', service_id: '', amount: 1850000, method: 'QRIS Dinamis 0%', notes: 'Dukungan misi & bakti sosial panti asuhan' },
+            ],
+            gereja_bulletins: [
+              {
+                id: 'wrt-1',
+                edition_no: 'WRT-2026-01',
+                publish_date: d1,
+                category: 'Warta Mingguan',
+                title: 'Warta Jemaat Minggu Ini: Sakramen Perjamuan Kudus & Komsel',
+                bible_verse: 'Yohanes 15:12 — "Inilah perintah-Ku, yaitu supaya kamu saling mengasihi."',
+                content: '1. Ibadah Perjamuan Kudus akan dilaksanakan Minggu depan pada Ibadah Raya I (07.30) & II (10.00 WIB).\n2. Pendaftaran Kelas Katekisasi Sidi & Baptis Dewasa gelombang 2 dibuka hingga akhir bulan ini melalui Portal Jemaat.\n3. Persekutuan Komsel Anugerah diadakan Kamis pukul 19.00 WIB di rumah Kel. Andreas Wijaya.',
+                is_pinned: true,
+              },
+              {
+                id: 'wrt-2',
+                edition_no: 'WRT-2026-02',
+                publish_date: d0,
+                category: 'Renungan Harian',
+                title: 'Damai Sejahtera di Tengah Kesibukan Kerja',
+                bible_verse: 'Filipi 4:6-7 — "Janganlah hendaknya kamu kuatir tentang apapun juga..."',
+                content: 'Di tengah rutinitas pekerjaan dan tantangan keluarga, firman Tuhan mengingatkan kita untuk membawa setiap kekhawatiran dalam doa dengan ucapan syukur. Damai sejahtera Allah yang melampaui segala akal akan memelihara hati dan pikiran kita.',
+                is_pinned: false,
+              },
+            ],
+            gereja_pastoral: [
+              {
+                id: 'pst-1',
+                ticket_no: 'PST-001',
+                request_date: d1,
+                requester_name: 'Keluarga Opa Yohanes Santoso',
+                phone_wa: '6281234561005',
+                request_type: 'Kunjungan Sakit / Duka',
+                details: 'Mohon doa dan kunjungan pastoral dari Bapak Pendeta untuk Opa Yohanes yang baru pulang rawat jalan pasca operasi katarak.',
+                assigned_to: 'Pdt. Daniel Pratama, M.Th.',
+                status: 'Menunggu',
+                is_confidential: false,
+              },
+              {
+                id: 'pst-2',
+                ticket_no: 'PST-002',
+                request_date: d0,
+                requester_name: 'Kevin Natanael & Grace',
+                phone_wa: '6281234561003',
+                request_type: 'Konseling & Pemberkatan Nikah',
+                details: 'Pendaftaran kelas Bimbingan Pra-Nikah untuk rencana pemberkatan nikah bulan Oktober mendatang.',
+                assigned_to: 'Pdt. Daniel Pratama, M.Th.',
+                status: 'Ditindaklanjuti',
+                is_confidential: true,
+              },
+            ],
+          },
+        },
       ],
       standalone_licenses: [
         {
@@ -4578,6 +6918,15 @@
             'tenant-undangan-raya',
             'tenant-nusantara-corp',
             'tenant-sinergi-office',
+            'tenant-kopi-senja',
+            'tenant-kost-harmoni',
+            'tenant-wifi-nusantara',
+            'tenant-arena-olahraga',
+            'tenant-ksp-sejahtera',
+            'tenant-pulse-gym',
+            'tenant-rt05-harmoni',
+            'tenant-pawshouse',
+            'tenant-alharamain',
           ];
           const missingIds = demoIdsToEnsure.filter((id) => !parsed.tenants.some((t) => t.id === id));
           if (missingIds.length > 0) {
@@ -4616,6 +6965,18 @@
               pc.owner_qris_static = BUKAS_CONFIG.ownerQrisStatic;
               dirty = true;
             }
+            if (!pc.owner_wa || pc.owner_wa === '6281234567890') {
+              pc.owner_wa = BUKAS_CONFIG.ownerWa;
+              dirty = true;
+            }
+            if (Array.isArray(parsed.standalone_licenses)) {
+              parsed.standalone_licenses.forEach((lic) => {
+                if (lic && (!lic.support_wa || lic.support_wa === '6281234567890')) {
+                  lic.support_wa = BUKAS_CONFIG.ownerWa;
+                  dirty = true;
+                }
+              });
+            }
             const defaults = createSeedDatabase().platform_config;
             const hadAppPrices = Boolean(pc.app_prices && typeof pc.app_prices === 'object');
             const keysToBackfill = [
@@ -4644,8 +7005,8 @@
                 dirty = true;
               }
             });
-            // Ensure all 18 app_prices and app_buyout_prices keys exist
-            const all18AppKeys = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'];
+            // Ensure all 28 app_prices and app_buyout_prices keys exist
+            const all18AppKeys = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'];
             all18AppKeys.forEach((appKey) => {
               if (pc.app_prices && !(Number(pc.app_prices[appKey]) > 0)) {
                 pc.app_prices[appKey] = defaults.app_prices[appKey];
@@ -4686,7 +7047,7 @@
               });
             }
             // Backfill newly added verticals into enabled_apps, app_taglines & role_permissions
-            ['apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'].forEach((appKey) => {
+            ['apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'].forEach((appKey) => {
               if (pc.enabled_apps && pc.enabled_apps[appKey] === undefined) {
                 pc.enabled_apps[appKey] = true;
                 dirty = true;
@@ -5104,6 +7465,28 @@
       return Boolean(matrix[roleId][permId]);
     },
 
+    filterNavItemsByRole(scope, roleId, navItems, tenant) {
+      const items = Array.isArray(navItems) ? navItems : [];
+      const matrix = this.getRolePermissions(scope, tenant);
+      if (!matrix || !Object.prototype.hasOwnProperty.call(matrix, roleId)) return items;
+      const rolePerms = matrix[roleId] || {};
+      const filtered = items.filter((item) => {
+        const key = 'tab_' + item.id;
+        if (Object.prototype.hasOwnProperty.call(rolePerms, key)) return Boolean(rolePerms[key]);
+        if (Object.prototype.hasOwnProperty.call(rolePerms, item.id)) return Boolean(rolePerms[item.id]);
+        return true;
+      });
+      return filtered.length ? filtered : items.slice(0, 1);
+    },
+
+    canEditTenant(scope, roleId, tenant) {
+      const matrix = this.getRolePermissions(scope, tenant);
+      if (!matrix || !Object.prototype.hasOwnProperty.call(matrix, roleId)) return roleId !== 'member';
+      const rolePerms = matrix[roleId] || {};
+      if (Object.prototype.hasOwnProperty.call(rolePerms, 'can_edit')) return Boolean(rolePerms.can_edit);
+      return roleId !== 'member' && roleId !== 'wali' && roleId !== 'pelanggan';
+    },
+
     updatePlatformRolePermissions(scope, matrix) {
       const schema = BUKAS_CONFIG.roleSchemas[scope];
       if (!schema) return null;
@@ -5497,7 +7880,7 @@
           }
         });
 
-        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice'];
+        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'];
         const cleanTenants = [];
         const seenSubs = new Set();
         for (let i = 0; i < parsed.tenants.length; i++) {
@@ -5670,6 +8053,10 @@
         }
       } catch (e) {}
       return db.tenants[idx];
+    },
+
+    mutateTenant(id, updaterFn) {
+      return this.updateTenant(id, updaterFn);
     },
 
     createTenant({ name, subdomain, app_type, admin_wa, duration_days, referred_by }) {
@@ -5999,6 +8386,255 @@
           eoffice_archives: [],
           eoffice_minutes: [],
           eoffice_memos: [],
+        };
+      } else if (app_type === 'caferesto') {
+        appData = {
+          cafe_config: {
+            pb1_pct: 10,
+            service_pct: 0,
+            wifi_name: String(name || 'Cafe').replace(/\s+/g, '') + '_WiFi',
+            wifi_pass: 'selamatdatang',
+            auto_print_kitchen: true,
+          },
+          cafe_tables: [
+            { id: 'tbl-init-1', code: 'M-01', name: 'Meja 01', zone: 'Indoor', capacity: 4, status: 'Kosong', active_order_id: null },
+            { id: 'tbl-init-2', code: 'M-02', name: 'Meja 02', zone: 'Indoor', capacity: 4, status: 'Kosong', active_order_id: null },
+            { id: 'tbl-init-3', code: 'T-01', name: 'Teras 01', zone: 'Outdoor', capacity: 4, status: 'Kosong', active_order_id: null },
+          ],
+          cafe_ingredients: [
+            { id: 'ing-init-1', name: 'Biji Kopi House Blend', unit: 'gr', stock: 2000, min_stock: 500, cost_per_unit: 220 },
+            { id: 'ing-init-2', name: 'Susu Fresh Milk', unit: 'ml', stock: 6000, min_stock: 1500, cost_per_unit: 24 },
+          ],
+          cafe_menus: [
+            { id: 'mn-init-1', name: 'Es Kopi Susu Gula Aren', category: 'Kopi & Espresso', station: 'Bar Kopi', price: 24000, cost: 9000, available: true, variants: ['Ice', 'Hot', 'Less Sugar'], recipe: [{ ingredient_id: 'ing-init-1', qty: 18 }, { ingredient_id: 'ing-init-2', qty: 140 }] },
+            { id: 'mn-init-2', name: 'Nasi Goreng Spesial', category: 'Makanan Utama', station: 'Dapur', price: 32000, cost: 14000, available: true, variants: ['Tidak Pedas', 'Pedas Sedang', 'Pedas'], recipe: [] },
+          ],
+          cafe_orders: [],
+        };
+      } else if (app_type === 'kost') {
+        appData = {
+          kost_config: {
+            kwh_rate: 1700,
+            water_flat: 50000,
+            trash_wifi_fee: 50000,
+            late_fee_per_day: 25000,
+            grace_days: 3,
+            house_rules: 'Menjaga kebersihan, ketertiban, dan membayar sewa tepat waktu maksimal H+3 jatuh tempo.',
+          },
+          kost_rooms: [
+            { id: 'rm-init-1', code: 'A-01', floor: 'Lantai 1', type: 'Deluxe AC + KM Dalam', monthly_rate: 1500000, facilities: 'AC, KM Dalam, WiFi, Lemari', status: 'Kosong', resident_id: '', resident_name: '', last_kwh: 0 },
+            { id: 'rm-init-2', code: 'A-02', floor: 'Lantai 1', type: 'Deluxe AC + KM Dalam', monthly_rate: 1500000, facilities: 'AC, KM Dalam, WiFi, Lemari', status: 'Kosong', resident_id: '', resident_name: '', last_kwh: 0 },
+            { id: 'rm-init-3', code: 'B-01', floor: 'Lantai 2', type: 'Standard + KM Dalam', monthly_rate: 1200000, facilities: 'Kipas, KM Dalam, WiFi', status: 'Kosong', resident_id: '', resident_name: '', last_kwh: 0 },
+          ],
+          kost_residents: [],
+          kost_invoices: [],
+          kost_complaints: [],
+        };
+      } else if (app_type === 'rtrwnet') {
+        appData = {
+          wifi_config: {
+            due_day: 10,
+            grace_days: 3,
+            psb_fee: 150000,
+            isolir_profile: 'isolir-tagihan',
+            mikrotik_host: '192.168.88.1',
+            cs_hours: '07:00 - 21:00 WIB',
+            wa_footer: 'Pembayaran bisa via QRIS 0% atau transfer rekening resmi kami. Terima kasih.',
+          },
+          wifi_packages: [
+            { id: 'pkg-init-1', name: 'Paket Hemat 10 Mbps', speed_label: '10 Mbps', monthly_price: 150000, mikrotik_profile: 'paket-10mbps' },
+            { id: 'pkg-init-2', name: 'Paket Keluarga 20 Mbps', speed_label: '20 Mbps', monthly_price: 200000, mikrotik_profile: 'paket-20mbps' },
+          ],
+          wifi_odps: [
+            { id: 'odp-init-1', code: 'ODP-01', area: 'Wilayah Utama RT 01', location_note: 'Tiang Utama #01', total_ports: 8, status: 'Normal' },
+            { id: 'odp-init-2', code: 'ODP-02', area: 'Wilayah Timur RT 02', location_note: 'Tiang Utama #02', total_ports: 8, status: 'Normal' },
+          ],
+          wifi_customers: [],
+          wifi_invoices: [],
+          wifi_vouchers: [],
+          wifi_tickets: [],
+        };
+      } else if (app_type === 'olahraga') {
+        appData = {
+          sport_config: {
+            open_hour: 7,
+            close_hour: 23,
+            prime_start_hour: 17,
+            dp_min_pct: 50,
+            cancel_cutoff_hours: 6,
+            wa_footer: 'Harap hadir 15 menit sebelum jadwal main. Pembayaran DP/pelunasan bisa via QRIS 0% tanpa potongan.',
+          },
+          sport_courts: [
+            { id: 'crt-init-1', code: 'COURT-1', name: 'Lapangan Utama 1', sport_type: 'Padel', surface: 'Panoramic Sintetis', rate_regular: 200000, rate_prime: 300000, status: 'Aktif' },
+            { id: 'crt-init-2', code: 'COURT-2', name: 'Lapangan Utama 2', sport_type: 'Badminton', surface: 'Karpet BWF', rate_regular: 75000, rate_prime: 100000, status: 'Aktif' },
+          ],
+          sport_addons: [
+            { id: 'add-init-1', name: 'Sewa Raket', category: 'Sewa Alat', price: 35000, unit: 'sesi', stock: 10 },
+            { id: 'add-init-2', name: 'Minuman Isotonik Dingin', category: 'Minuman & Kantin', price: 12000, unit: 'botol', stock: 30 },
+          ],
+          sport_members: [],
+          sport_bookings: [],
+          sport_addon_sales: [],
+        };
+      } else if (app_type === 'koperasi') {
+        appData = {
+          ksp_config: {
+            simpanan_pokok: 100000,
+            simpanan_wajib: 50000,
+            interest_rate_pct: 1.5,
+            interest_type: 'Flat',
+            admin_fee_pct: 1.0,
+            late_fee_pct_day: 0.2,
+            shu_modal_pct: 40,
+            shu_usaha_pct: 40,
+            wa_footer: 'Pembayaran simpanan/angsuran dapat dilakukan via QRIS 0% tanpa potongan atau transfer rekening resmi koperasi.',
+          },
+          ksp_members: [
+            { id: 'km-init-1', member_no: 'KSP-001', name: 'Anggota Pendiri Pertama', nik: '3500000000000001', phone: admin_wa || '6281200000001', address: 'Alamat Anggota', occupation: 'Wiraswasta', join_date: todayISO(), simpanan_pokok: 100000, simpanan_wajib: 50000, simpanan_sukarela: 0, status: 'Aktif' },
+          ],
+          ksp_savings_tx: [],
+          ksp_loans: [],
+          ksp_installments: [],
+          ksp_shu_periods: [],
+        };
+      } else if (app_type === 'gym') {
+        appData = {
+          gym_config: {
+            open_hours: '06:00 – 22:00 WIB',
+            daily_pass_price: 75000,
+            max_freeze_days: 14,
+            remind_before_days: 7,
+            studio_rooms: 'Main Gym Floor, Studio Reformer A, Studio Mind & Body B',
+            wa_footer: 'Tunjukkan nomor member saat check-in di resepsionis. Perpanjangan paket bisa via QRIS 0% tanpa potongan.',
+          },
+          gym_plans: [
+            { id: 'pln-init-1', code: 'GYM-1M', name: 'Gym All-Access Bulanan', category: 'Gym Membership', duration_days: 30, visit_quota: 0, price: 350000, description: 'Akses penuh area beban & cardio 30 hari', is_active: true },
+            { id: 'pln-init-2', code: 'CLS-10X', name: 'Paket Kelas Studio 10x Sesi', category: 'Paket Kelas Studio', duration_days: 60, visit_quota: 10, price: 1500000, description: '10x kelas Pilates/Yoga/Zumba', is_active: true },
+          ],
+          gym_trainers: [
+            { id: 'tr-init-1', name: 'Coach Utama', specialty: 'Strength & Pilates', phone: admin_wa || '6281200000001', pt_rate_per_session: 150000, class_fee: 120000, sessions_done: 0, classes_taught: 0, commission_unpaid: 0, status: 'Aktif' },
+          ],
+          gym_members: [],
+          gym_classes: [],
+          gym_checkins: [],
+          gym_payments: [],
+        };
+      } else if (app_type === 'warga') {
+        appData = {
+          warga_config: {
+            rt_rw_label: 'RT 01 / RW 01',
+            kelurahan: 'Kelurahan Setempat',
+            ketua_rt: 'Ketua RT',
+            bendahara_rt: 'Bendahara RT',
+            ketua_dkm: 'Ketua DKM Masjid',
+            mosque_name: 'Masjid Lingkungan',
+            security_fee: 75000,
+            trash_fee: 35000,
+            kas_fee: 40000,
+            due_day: 10,
+            wa_footer: 'Pembayaran iuran bulanan & infaq masjid dapat melalui QRIS Dinamis 0% tanpa potongan.',
+          },
+          warga_households: [
+            { id: 'hh-init-1', house_no: 'A-01', block_name: 'A', kk_no: '', head_name: 'Kepala Keluarga Contoh', phone: admin_wa || '6281200000001', members_count: 4, occupancy_status: 'Pemilik', notes: '', is_active: true },
+          ],
+          warga_dues: [],
+          warga_letters: [],
+          warga_dkm_tx: [],
+          warga_announcements: [],
+          warga_reports: [],
+        };
+      } else if (app_type === 'petshop') {
+        appData = {
+          pet_config: {
+            open_hours: '08:00 - 20:00 WIB',
+            groomer_commission_pct: 20,
+            late_pickup_fee: 25000,
+            vaccine_remind_days: 14,
+            wa_footer: `Terima kasih telah mempercayakan anabul kesayangan Anda di ${name}!`,
+          },
+          pet_products: [
+            { id: 'p-init-1', sku: 'PET-001', name: 'Pakan Kucing Premium 1kg', category: 'Pakan Kucing', cost_price: 55000, sell_price: 78000, stock: 12, min_stock: 4, unit: 'pack' },
+            { id: 'p-init-2', sku: 'PET-002', name: 'Pasir Kucing Tofu 7L', category: 'Pasir & Kebersihan', cost_price: 45000, sell_price: 65000, stock: 10, min_stock: 4, unit: 'pack' },
+          ],
+          pet_profiles: [
+            { id: 'pet-init-1', pet_code: 'PET-001', pet_name: 'Milo', species: 'Kucing', breed: 'Domestic Shorthair', gender: 'Jantan', weight_kg: 3.8, owner_name: 'Pelanggan Contoh', owner_wa: admin_wa || '6281200000001', last_vaccine_date: todayISO(), next_vaccine_date: offsetDateISO(365), allergies: '-' },
+          ],
+          pet_groomings: [],
+          pet_kennels: [
+            { id: 'k-init-1', code: 'CAT-01', name: 'Cat Suite Standard 01', pet_type: 'Kucing', nightly_rate: 75000, status: 'Tersedia', current_pet_name: '' },
+            { id: 'k-init-2', code: 'DOG-01', name: 'Dog Cozy Room 01', pet_type: 'Anjing', nightly_rate: 110000, status: 'Tersedia', current_pet_name: '' },
+          ],
+          pet_hotel_stays: [],
+          pet_sales: [],
+        };
+      } else if (app_type === 'umroh') {
+        appData = {
+          umroh_config: {
+            ppiu_license: 'Izin PPIU Kemenag RI',
+            office_hours: '08:30 - 17:00 WIB (Senin - Sabtu)',
+            default_agent_fee: 1500000,
+            passport_min_months: 7,
+            pelunasan_days_before: 30,
+            wa_footer: `${name} — Amanah, Nyaman & Sesuai Sunnah.`,
+          },
+          umroh_packages: [
+            {
+              id: 'pkg-init-1',
+              code: 'UMR-01',
+              name: 'Paket Umroh Reguler 9 Hari',
+              category: 'Umroh Reguler',
+              departure_date: offsetDateISO(45),
+              duration_days: 9,
+              airline: 'Saudia / Garuda Indonesia',
+              hotel_makkah: 'Hotel Bintang 4 Makkah',
+              hotel_madinah: 'Hotel Bintang 4 Madinah',
+              price_quad: 29500000,
+              price_triple: 31500000,
+              price_double: 34000000,
+              quota: 45,
+              booked_count: 0,
+              muthawwif_name: 'Ustadz Pembimbing Ibadah',
+              status: 'Buka',
+            },
+          ],
+          umroh_pilgrims: [],
+          umroh_payments: [],
+          umroh_agents: [],
+          umroh_agent_payouts: [],
+          umroh_manasik: [],
+        };
+      } else if (app_type === 'gereja') {
+        appData = {
+          gereja_config: {
+            denomination: 'Gereja Kristen Umum',
+            pastor_name: 'Pdt. Gembala Sidang',
+            church_motto: 'Bertumbuh dalam Iman, Melayani dengan Kasih',
+            sunday_schedule: 'Ibadah Raya Minggu: 08.00 & 10.00 WIB • Sekolah Minggu: 10.00 WIB',
+            wa_footer: `Tuhan Yesus memberkati — Sekretariat ${name}.`,
+          },
+          gereja_members: [],
+          gereja_services: [
+            {
+              id: 'sv-init-1',
+              service_code: 'IBD-001',
+              title: 'Ibadah Raya Minggu',
+              service_date: offsetDateISO(3),
+              service_time: '09:00 - 11:00 WIB',
+              location: 'Gedung Gereja Utama',
+              theme: 'Bertumbuh dalam Kasih & Iman',
+              preacher: 'Pdt. Gembala Sidang',
+              liturgist: 'Tim Liturgos / WL',
+              musicians: 'Tim Musik Gereja',
+              ushers: 'Tim Usher & Multimedia',
+              attendance_adult: 0,
+              attendance_youth: 0,
+              offering_total: 0,
+              status: 'Terjadwal',
+            },
+          ],
+          gereja_offerings: [],
+          gereja_bulletins: [],
+          gereja_pastoral: [],
         };
       } else {
         appData = {
@@ -6508,7 +9144,7 @@
           date: (entry && entry.date) || todayISO(),
           type: cleanType,
           category: String((entry && entry.category) || (cleanType === 'in' ? 'Pemasukan' : 'Operasional')).slice(0, 100),
-          description: String((entry && entry.description) || '-').slice(0, 255),
+          description: String((entry && (entry.description || entry.desc || entry.note)) || '-').slice(0, 255),
           amount: safeAmount,
           ref: String((entry && entry.ref) || '-').slice(0, 80),
         });
@@ -7370,12 +10006,41 @@
       if (root) root.innerHTML = '';
     },
 
-    openModal(html) {
+    openModal(htmlOrOpts) {
       const root = document.getElementById('modal-root');
       if (!root) return;
+      let innerHtml = '';
+      if (htmlOrOpts && typeof htmlOrOpts === 'object') {
+        const title = htmlOrOpts.title || '';
+        const subtitle = htmlOrOpts.subtitle || '';
+        const body = htmlOrOpts.bodyHtml || htmlOrOpts.content || htmlOrOpts.html || '';
+        const sizeMap = {
+          sm: 'max-w-md',
+          md: 'max-w-lg',
+          lg: 'max-w-2xl',
+          xl: 'max-w-4xl',
+        };
+        const widthCls = sizeMap[htmlOrOpts.size] || 'max-w-lg';
+        innerHtml = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full ${widthCls} overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(title || 'Formulir')}</h3>
+                ${subtitle ? `<p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(subtitle)}</p>` : ''}
+              </div>
+              <button type="button" onclick="UI.closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Tutup">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="p-5 max-h-[82vh] overflow-y-auto">${body}</div>
+          </div>
+        `;
+      } else {
+        innerHtml = String(htmlOrOpts || '');
+      }
       root.innerHTML = `
         <div class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) UI.closeModal()">
-          ${html}
+          ${innerHtml}
         </div>
       `;
       refreshIcons();
@@ -7456,23 +10121,51 @@
       if (root) root.innerHTML = '';
     },
 
-    openPrintModal({ title, paper, htmlByPaper, htmlContent, waSummary, waPhone, waName }) {
+    openPrintModal(opts) {
       const root = document.getElementById('print-modal-root');
       if (!root) return;
+      const o = opts && typeof opts === 'object' ? opts : {};
+      const title = o.title || 'Pratinjau Cetak Dokumen';
+      const normalizePaperKey = (k) => {
+        const s = String(k || '').trim();
+        if (!s) return '58mm';
+        const lower = s.toLowerCase();
+        if (lower === '58mm' || lower === 'thermal' || lower === 'struk') return '58mm';
+        if (lower === 'a5') return 'A5';
+        if (lower === 'a4') return 'A4';
+        return s;
+      };
+      const normalizedByPaper = {};
+      if (o.htmlByPaper && typeof o.htmlByPaper === 'object') {
+        Object.keys(o.htmlByPaper).forEach((k) => {
+          if (o.htmlByPaper[k]) normalizedByPaper[normalizePaperKey(k)] = o.htmlByPaper[k];
+        });
+      }
+      if (o.html58) normalizedByPaper['58mm'] = o.html58;
+      if (o.htmlA5) normalizedByPaper['A5'] = o.htmlA5;
+      if (o.htmlA4) normalizedByPaper['A4'] = o.htmlA4;
+      const paperKeys = Object.keys(normalizedByPaper);
+      const htmlByPaper = paperKeys.length > 0 ? normalizedByPaper : null;
+      const htmlContent = o.htmlContent || o.html || (htmlByPaper ? htmlByPaper[paperKeys[0]] : '');
+      const requestedPaper = o.paper || o.defaultPaper ? normalizePaperKey(o.paper || o.defaultPaper) : '';
+      const waSummary = o.waSummary || o.waMessage || '';
+      const waPhone = o.waPhone || (o.tenant && ((o.tenant.settings && o.tenant.settings.admin_wa) || o.tenant.admin_wa)) || '';
+      const waName = o.waName || (o.tenant && o.tenant.name) || '';
 
-      const availablePapers = htmlByPaper ? Object.keys(htmlByPaper) : [paper || '58mm'];
-      let activePaper = paper && availablePapers.includes(paper) ? paper : availablePapers[0];
+      const availablePapers = htmlByPaper ? Object.keys(htmlByPaper) : [requestedPaper || '58mm'];
+      let activePaper = requestedPaper && availablePapers.includes(requestedPaper) ? requestedPaper : availablePapers[0];
 
       const renderInner = () => {
         const content = htmlByPaper ? htmlByPaper[activePaper] : htmlContent;
-        const paperClass = activePaper === '58mm' ? 'paper-58mm' : activePaper === 'A5' ? 'paper-A5' : 'paper-A4';
+        const paperUpper = String(activePaper || '').toUpperCase();
+        const paperClass = paperUpper === '58MM' ? 'paper-58mm' : paperUpper === 'A5' ? 'paper-A5' : 'paper-A4';
 
         root.innerHTML = `
           <div class="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) UI.closePrintModal()">
             <div class="bg-slate-100 rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
               <div class="bg-white px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
                 <div class="min-w-0">
-                  <h3 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(title || 'Pratinjau Cetak Dokumen')}</h3>
+                  <h3 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(title)}</h3>
                   <p class="text-xs text-slate-500">Pilih ukuran kertas lalu klik Cetak / Simpan PDF</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -7589,7 +10282,36 @@
     /**
      * Dynamic QRIS Payment Modal (Generates EMVCo Tag 54 + CRC16-CCITT)
      */
-    openQrisModal({ title, subtitle, merchantName, staticQris, amount, taxBreakdown, waPhone, waName, waMessage, onConfirmPaid }) {
+    openQrisModal(opts) {
+      const o = opts && typeof opts === 'object' ? opts : {};
+      const tenantObj = o.tenant && typeof o.tenant === 'object' ? o.tenant : null;
+      const title = o.title || 'Pembayaran QRIS Dinamis';
+      const merchantName = o.merchantName || (tenantObj && tenantObj.name) || o.title || 'Merchant QRIS';
+      const subtitle = o.subtitle || o.note || merchantName || '';
+      const staticQris =
+        o.staticQris ||
+        o.qrisStatic ||
+        (tenantObj && tenantObj.settings && tenantObj.settings.qris_static) ||
+        (tenantObj && tenantObj.qris_static) ||
+        BUKAS_CONFIG.ownerQrisStatic;
+      const amount = o.amount;
+      const taxBreakdown = o.taxBreakdown;
+      const waPhone =
+        o.waPhone ||
+        o.phone ||
+        (tenantObj && tenantObj.settings && tenantObj.settings.admin_wa) ||
+        (tenantObj && tenantObj.admin_wa) ||
+        '';
+      const waName = o.waName || o.recipientName || merchantName || 'Admin';
+      const waMessage = o.waMessage || o.message || '';
+      const confirmLabel = o.confirmLabel || 'Tandai Pembayaran Diterima & Catat Kas';
+      const onConfirmPaid =
+        typeof o.onConfirmPaid === 'function'
+          ? o.onConfirmPaid
+          : typeof o.onConfirm === 'function'
+          ? o.onConfirm
+          : null;
+
       const hasTax = Boolean(taxBreakdown && taxBreakdown.enabled && Number(taxBreakdown.rate) > 0);
       const effectiveAmount = hasTax && Number(taxBreakdown.total) > 0 ? Number(taxBreakdown.total) : amount;
       const result = QRISUtil.generateDynamicQRIS(staticQris, effectiveAmount);
@@ -7621,8 +10343,8 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
           <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <h3 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(title || 'Pembayaran QRIS Dinamis')}</h3>
-              <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(subtitle || merchantName || '')}</p>
+              <h3 class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(title)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(subtitle)}</p>
             </div>
             <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Tutup">
               <i data-lucide="x" class="w-4 h-4"></i>
@@ -7630,7 +10352,7 @@
           </div>
           <div class="p-6 flex flex-col items-center text-center space-y-4">
             <div class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center">
-              <div class="text-xs font-semibold text-slate-500">${escapeHtml(merchantName || 'Merchant QRIS')}</div>
+              <div class="text-xs font-semibold text-slate-500">${escapeHtml(merchantName)}</div>
               <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-1">${formatRp(result.nominal)}</div>
               ${hasTax ? `<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">Termasuk PPN ${escapeHtml(String(taxBreakdown.rate))}%</div>` : ''}
               <div id="dynamic-qris-canvas" class="mt-4 p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
@@ -7651,7 +10373,7 @@
                 typeof onConfirmPaid === 'function'
                   ? `<button type="button" id="qris-mark-paid-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors">
                       <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                      Tandai Pembayaran Diterima & Catat Kas
+                      ${escapeHtml(confirmLabel)}
                     </button>`
                   : ''
               }
@@ -7727,15 +10449,19 @@
     /* ======================================================================
        8. SHARED MODULE: ARUS KAS / BKU (Tersedia di Semua 3 Aplikasi)
        ====================================================================== */
-    renderCashflowView(container, tenant, { readOnly, onMutate }) {
+    renderCashflowView(container, tenant, opts) {
+      const o = opts && typeof opts === 'object' ? opts : {};
+      const readOnly = typeof o.readOnly === 'boolean' ? o.readOnly : (typeof o.canEdit === 'boolean' ? !o.canEdit : false);
+      const onMutate = typeof o.onMutate === 'function' ? o.onMutate : (typeof o.onUpdate === 'function' ? o.onUpdate : null);
       const activeSubTab = container.dataset.cfSubTab || 'bku';
       if (activeSubTab !== 'bku' && global.EnterpriseSuite) {
         global.EnterpriseSuite.renderSubTabContent(activeSubTab, container, tenant, { readOnly, onMutate });
         return;
       }
 
+      const cashflowList = Array.isArray(tenant.cashflow) ? tenant.cashflow : [];
       const allMonths = Array.from(
-        new Set([currentMonthISO(), ...tenant.cashflow.map((c) => (c.date || '').slice(0, 7)).filter(Boolean)])
+        new Set([currentMonthISO(), ...cashflowList.map((c) => (c.date || '').slice(0, 7)).filter(Boolean)])
       ).sort().reverse();
 
       let selectedMonth = container.dataset.cfMonth || 'all';
@@ -7743,11 +10469,15 @@
         selectedMonth = 'all';
       }
 
-      const sorted = [...tenant.cashflow].sort((a, b) => (a.date > b.date ? 1 : a.date < b.date ? -1 : 0));
+      const sorted = [...cashflowList].sort((a, b) => (a.date > b.date ? 1 : a.date < b.date ? -1 : 0));
       let running = 0;
       const withBalance = sorted.map((row) => {
         running += row.type === 'in' ? Number(row.amount) : -Number(row.amount);
-        return Object.assign({}, row, { running_balance: running });
+        return Object.assign({}, row, {
+          description: row.description || row.desc || row.note || '-',
+          ref: row.ref || '-',
+          running_balance: running,
+        });
       });
 
       const filtered = selectedMonth === 'all' ? withBalance : withBalance.filter((r) => (r.date || '').startsWith(selectedMonth));
@@ -8054,7 +10784,7 @@
             global.EnterpriseSuite.logAudit(tenant.id, {
               category: 'Buku Kas (BKU)',
               action: `Hapus Entri BKU ${row.ref || row.id}`,
-              detail: `${row.type === 'in' ? 'Pemasukan' : 'Pengeluaran'} ${formatRp(row.amount)} · ${row.description}`,
+              detail: `${row.type === 'in' ? 'Pemasukan' : 'Pengeluaran'} ${formatRp(row.amount)} · ${row.description || row.desc || row.note || '-'}`,
               severity: 'high',
             });
           }
@@ -8227,7 +10957,10 @@
     /* ======================================================================
        9. SHARED MODULE: PENGATURAN TENANT (Logo <=300px Canvas + jsQR Statis)
        ====================================================================== */
-    renderSettingsView(container, tenant, { readOnly, onMutate }) {
+    renderSettingsView(container, tenant, opts) {
+      const o = opts && typeof opts === 'object' ? opts : {};
+      const readOnly = typeof o.readOnly === 'boolean' ? o.readOnly : (typeof o.canEdit === 'boolean' ? !o.canEdit : false);
+      const onMutate = typeof o.onMutate === 'function' ? o.onMutate : (typeof o.onUpdate === 'function' ? o.onUpdate : null);
       const s = tenant.settings || {};
       const appType = tenant.app_type || 'sekolah';
       const roleSchema = BUKAS_CONFIG.roleSchemas[appType];

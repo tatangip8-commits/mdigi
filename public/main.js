@@ -1686,6 +1686,16 @@
     const pUndangan = getAppPrice('undangan', platform);
     const pHris = getAppPrice('hris', platform);
     const pEoffice = getAppPrice('eoffice', platform);
+    const pCafeResto = getAppPrice('caferesto', platform);
+    const pKost = getAppPrice('kost', platform);
+    const pRtrwnet = getAppPrice('rtrwnet', platform);
+    const pOlahraga = getAppPrice('olahraga', platform);
+    const pKoperasi = getAppPrice('koperasi', platform);
+    const pGym = getAppPrice('gym', platform);
+    const pWarga = getAppPrice('warga', platform);
+    const pPetshop = getAppPrice('petshop', platform);
+    const pUmroh = getAppPrice('umroh', platform);
+    const pGereja = getAppPrice('gereja', platform);
     const pToko = getAppPrice('toko', platform);
     const pBengkel = getAppPrice('bengkel', platform);
     const pPercetakan = getAppPrice('percetakan', platform);
@@ -1705,6 +1715,16 @@
       pUndangan,
       pHris,
       pEoffice,
+      pCafeResto,
+      pKost,
+      pRtrwnet,
+      pOlahraga,
+      pKoperasi,
+      pGym,
+      pWarga,
+      pPetshop,
+      pUmroh,
+      pGereja,
       pToko,
       pBengkel,
       pPercetakan,
@@ -1956,6 +1976,16 @@
     undangan: 'app-undangan.js',
     hris: 'app-hris.js',
     eoffice: 'app-eoffice.js',
+    caferesto: 'app-caferesto.js',
+    kost: 'app-kost.js',
+    rtrwnet: 'app-rtrwnet.js',
+    olahraga: 'app-olahraga.js',
+    koperasi: 'app-koperasi.js',
+    gym: 'app-gym.js',
+    warga: 'app-warga.js',
+    petshop: 'app-petshop.js',
+    umroh: 'app-umroh.js',
+    gereja: 'app-gereja.js',
     percetakan: 'app-percetakan.js',
     laundry: 'app-laundry.js',
     apotek: 'app-apotek.js',
@@ -1979,6 +2009,16 @@
     'app-undangan.js': () => Boolean(global.AppUndangan),
     'app-hris.js': () => Boolean(global.AppHris),
     'app-eoffice.js': () => Boolean(global.AppEoffice),
+    'app-caferesto.js': () => Boolean(global.AppCafeResto),
+    'app-kost.js': () => Boolean(global.AppKost),
+    'app-rtrwnet.js': () => Boolean(global.AppRtrwnet),
+    'app-olahraga.js': () => Boolean(global.AppOlahraga),
+    'app-koperasi.js': () => Boolean(global.AppKoperasi),
+    'app-gym.js': () => Boolean(global.AppGym),
+    'app-warga.js': () => Boolean(global.AppWarga),
+    'app-petshop.js': () => Boolean(global.AppPetshop),
+    'app-umroh.js': () => Boolean(global.AppUmroh),
+    'app-gereja.js': () => Boolean(global.AppGereja),
     'app-percetakan.js': () => Boolean(global.AppPercetakan),
     'app-laundry.js': () => Boolean(global.AppLaundry),
     'app-apotek.js': () => Boolean(global.AppApotek),
@@ -2105,6 +2145,16 @@
     if (appType === 'undangan') return global.AppUndangan;
     if (appType === 'hris') return global.AppHris;
     if (appType === 'eoffice') return global.AppEoffice;
+    if (appType === 'caferesto') return global.AppCafeResto;
+    if (appType === 'kost') return global.AppKost;
+    if (appType === 'rtrwnet') return global.AppRtrwnet;
+    if (appType === 'olahraga') return global.AppOlahraga;
+    if (appType === 'koperasi') return global.AppKoperasi;
+    if (appType === 'gym') return global.AppGym;
+    if (appType === 'warga') return global.AppWarga;
+    if (appType === 'petshop') return global.AppPetshop;
+    if (appType === 'umroh') return global.AppUmroh;
+    if (appType === 'gereja') return global.AppGereja;
     if (appType === 'percetakan') return global.AppPercetakan;
     if (appType === 'laundry') return global.AppLaundry;
     if (appType === 'apotek') return global.AppApotek;
@@ -3448,8 +3498,18 @@
     updateViewSeoMeta({ view: 'landing', category: STATE.landingCategory });
 
     const platform = API.getPlatformConfig();
-    const allAppKeys = ['eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeys = ['gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const enabledAppsMap = platform.enabled_apps || {
+      gereja: true,
+      umroh: true,
+      petshop: true,
+      warga: true,
+      gym: true,
+      koperasi: true,
+      olahraga: true,
+      rtrwnet: true,
+      kost: true,
+      caferesto: true,
       eoffice: true,
       hris: true,
       undangan: true,
@@ -3507,6 +3567,96 @@
     const isBuyout = pricingMode === 'buyout';
 
     const allProducts = [
+      {
+        key: 'gereja',
+        categoryGroup: 'perkantoran',
+        categoryLabel: 'Gereja, Jemaat & Pelayanan',
+        isNew: true,
+        title: 'mdigi Manajemen Gereja & Jemaat',
+        shortSpec: 'Data jemaat & KK, jadwal ibadah & roster pelayan, persembahan QRIS 0%, warta digital, pokok doa & surat A4',
+        demoId: 'tenant-gki-kasihkarunia',
+      },
+      {
+        key: 'umroh',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Travel Umroh, Haji & Halal Tour',
+        isNew: true,
+        title: 'mdigi Travel Umroh & Tour',
+        shortSpec: 'Paket & kloter Quad/Triple/Double, manifest A4, paspor <7 bln & visa, cicilan QRIS 0%, komisi agen & portal jamaah',
+        demoId: 'tenant-alharamain',
+      },
+      {
+        key: 'petshop',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Pet Shop, Grooming & Pet Hotel',
+        isNew: true,
+        title: 'mdigi Pet Shop, Grooming & Hotel',
+        shortSpec: 'Kasir POS pakan & stok, antrean grooming 4 tahap + komisi, denah Pet Hotel + laporan harian WA & QRIS 0%',
+        demoId: 'tenant-pawshouse',
+      },
+      {
+        key: 'warga',
+        categoryGroup: 'perkantoran',
+        categoryLabel: 'Komunitas, RT/RW & DKM Masjid',
+        isNew: true,
+        title: 'mdigi Kas RT/RW & DKM Masjid',
+        shortSpec: 'Iuran warga (IPL/keamanan/sampah) 1-klik, surat pengantar A4, kas DKM masjid & transparansi QRIS 0%',
+        demoId: 'tenant-rt05-harmoni',
+      },
+      {
+        key: 'gym',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Gym, Fitness, Pilates & Yoga Studio',
+        isNew: true,
+        title: 'mdigi Gym, Fitness & Studio',
+        shortSpec: 'Check-In QR member, Daily Pass, paket Pilates/Yoga, Freeze cuti, jadwal kelas & Personal Trainer',
+        demoId: 'tenant-pulse-gym',
+      },
+      {
+        key: 'koperasi',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Keuangan, Koperasi & Simpan Pinjam',
+        isNew: true,
+        title: 'mdigi Koperasi Simpan Pinjam',
+        shortSpec: 'Simpanan Pokok/Wajib/Sukarela, pinjaman Flat/Anuitas, Akad A4, angsuran QRIS 0% & SHU RAT',
+        demoId: 'tenant-ksp-sejahtera',
+      },
+      {
+        key: 'olahraga',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Olahraga, Padel, Badminton & Futsal',
+        isNew: true,
+        title: 'mdigi Booking Lapangan',
+        shortSpec: 'Matriks jadwal per jam anti-bentrok, tarif Prime-Time, DP QRIS 0%, member kuota & sewa alat',
+        demoId: 'tenant-arena-olahraga',
+      },
+      {
+        key: 'rtrwnet',
+        categoryGroup: 'jasa',
+        categoryLabel: 'ISP Lokal, WiFi & RT-RW Net',
+        isNew: true,
+        title: 'mdigi Billing WiFi / RT-RW Net',
+        shortSpec: 'Pelanggan PPPoE, tagihan massal, auto-isolir + script MikroTik, voucher hotspot & ODP',
+        demoId: 'tenant-wifi-nusantara',
+      },
+      {
+        key: 'kost',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Properti, Kost & Kontrakan',
+        isNew: true,
+        title: 'mdigi Kost & Kontrakan',
+        shortSpec: 'Denah kamar, tagihan bulanan + kWh listrik, denda telat, kontrak A4 & portal penghuni',
+        demoId: 'tenant-kost-harmoni',
+      },
+      {
+        key: 'caferesto',
+        categoryGroup: 'retail',
+        categoryLabel: 'F&B, Cafe & Restoran',
+        isNew: true,
+        title: 'mdigi Cafe & Resto',
+        shortSpec: 'Kasir F&B POS, denah meja & open bill, QR self-order, KDS dapur/bar & stok bahan',
+        demoId: 'tenant-kopi-senja',
+      },
       {
         key: 'eoffice',
         categoryGroup: 'perkantoran',
@@ -3687,52 +3837,34 @@
     const buyoutFlat = minBuyoutPrice === maxBuyoutPrice;
     const slides = [
       {
-        image: BUKAS_CONFIG.images.hero,
-        kicker: `Install Android & iPhone (PWA) · Notif Aktif Meski Ditutup · ${priceLeadLabel}`,
-        title: `${allProducts.length} Aplikasi Bisnis & Perkantoran Profesional Siap Pakai`,
-        subtitle: 'Bisa diinstall langsung di HP Android & iPhone, notifikasi real-time aktif walau aplikasi ditutup, laporan bisa offline & QRIS 0% — tersedia langganan atau beli putus White-Label.',
-        ctaLabel: 'Pilih Aplikasi',
+        image: BUKAS_CONFIG.images.heroShowcase || BUKAS_CONFIG.images.hero,
+        kicker: `${allProducts.length} Aplikasi Siap Pakai · Aktif 5 Menit · ${priceLeadLabel}`,
+        title: 'Usaha Makin Rapi. Transaksi Lebih Cepat.',
+        subtitle: `Langganan mulai ${shortPriceK}/bln atau beli putus pakai merek sendiri.`,
+        ctaLabel: 'Pilih Aplikasi Sekarang',
         ctaAction: 'catalog',
+        secondaryLabel: 'Lihat Beli Putus',
+        secondaryAction: 'whitelabel',
       },
       {
-        image: BUKAS_CONFIG.images.eoffice || BUKAS_CONFIG.images.hero,
-        kicker: 'Rilis Terbaru · E-Office, Persuratan Dinas & Arsip Digital',
-        title: 'E-Office Persuratan, Disposisi & Arsip Digital — Lengkap TTE QR',
-        subtitle: 'Kelola buku agenda surat masuk/keluar, penomoran otomatis bulan Romawi, lembar disposisi + notifikasi tenggat ke HP, TTE QR Kop Surat A4, arsip JRA & notulen rapat.',
-        ctaLabel: demoEnabled ? 'Coba Demo E-Office & Arsip' : 'Lihat Perkantoran & HR',
-        ctaAction: demoEnabled && visibleKeys.includes('eoffice') ? 'demo:tenant-sinergi-office' : 'cat:perkantoran',
+        image: BUKAS_CONFIG.images.heroWhiteLabel || BUKAS_CONFIG.images.bannerBengkelUmkm,
+        kicker: `Beli Putus White-Label · ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK} / Lisensi`,
+        title: 'Punya Aplikasi Merek Sendiri. Rp 0/Bulan.',
+        subtitle: 'Bayar sekali seumur hidup. Domain, logo & hak pakai penuh di tangan Anda.',
+        ctaLabel: 'Beli Lisensi Sekarang',
+        ctaAction: 'buyoutMode',
+        secondaryLabel: 'Tanya Admin',
+        secondaryAction: 'waConsult',
       },
       {
-        image: BUKAS_CONFIG.images.hris || BUKAS_CONFIG.images.hero,
-        kicker: 'Populer · HRIS, Absensi GPS & Payroll Indonesia',
-        title: 'HRIS, Absensi GPS & Payroll Otomatis — BPJS & PPh 21 TER',
-        subtitle: 'Absensi GPS/Swafoto langsung dari HP Android & iPhone, notifikasi approval cuti/lembur, hitung gaji otomatis lengkap BPJS & PPh 21 TER (PP 58/2023), cetak slip gaji & kirim via WA.',
-        ctaLabel: demoEnabled ? 'Coba Demo HRIS & Payroll' : 'Lihat Perkantoran & HR',
-        ctaAction: demoEnabled && visibleKeys.includes('hris') ? 'demo:tenant-nusantara-corp' : 'cat:perkantoran',
-      },
-      {
-        image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.hero,
-        kicker: `Paket Standalone White-Label · ${buyoutFlat ? '' : 'Mulai '}${formatRp(minBuyoutPrice)} / Lisensi`,
-        title: 'Beli Putus Tanpa Langganan — Pakai Merek & Domain Sendiri',
-        subtitle: 'Sekali bayar seumur hidup per lisensi domain. Tetap mendukung install Android/iPhone & Web Push Notification, tanpa branding mdigi.my.id, paket ZIP siap unggah ke cPanel atau Cloudflare.',
-        ctaLabel: 'Lihat Harga Per Lisensi',
-        ctaAction: 'whitelabel',
-      },
-      {
-        image: BUKAS_CONFIG.images.undangan || BUKAS_CONFIG.images.hero,
-        kicker: 'Populer · Anti-Phishing Tanpa Kirim Link',
-        title: 'Undangan Digital & Event — Unduh Kartu Gambar HD PNG/JPG',
-        subtitle: 'Untuk Pernikahan & Acara Resmi Instansi (Kop Surat & Nomor Surat). Kirim undangan aman lewat WA berupa gambar HD + QR Check-In tanpa bikin tamu takut klik link!',
-        ctaLabel: demoEnabled ? 'Coba Demo Undangan' : 'Lihat Kategori Jasa',
-        ctaAction: demoEnabled && visibleKeys.includes('undangan') ? 'demo:tenant-undangan-raya' : 'cat:jasa',
-      },
-      {
-        image: BUKAS_CONFIG.images.bannerBengkelUmkm || BUKAS_CONFIG.images.bengkel,
-        kicker: savedMonths > 0 ? `Promo Tahunan · Hemat ${savedMonths} Bulan` : 'Paket Tahunan Hemat',
-        title: `${minMonthlyPrice === maxMonthlyPrice ? 'Bayar' : 'Mulai'} ${formatRp(minAnnualTotal)} untuk 1 Tahun Penuh`,
-        subtitle: 'Berlaku untuk E-Office & Arsip, HRIS & Payroll, Undangan & Event, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik, Bengkel, Toko, Percetakan & Laundry.',
-        ctaLabel: 'Lihat Harga Tahunan',
-        ctaAction: 'annual',
+        image: BUKAS_CONFIG.images.heroQrisCheckout || BUKAS_CONFIG.images.hero,
+        kicker: savedMonths > 0 ? `Promo Tahunan · Gratis ${savedMonths} Bulan` : 'QRIS 0% Potongan · Langsung ke Rekening Anda',
+        title: 'Coba Demo Gratis, Langsung Pakai Hari Ini.',
+        subtitle: 'Tanpa potongan transaksi. Siap di HP Android, iPhone & Komputer.',
+        ctaLabel: savedMonths > 0 ? 'Ambil Promo Tahunan' : 'Coba Demo Sekarang',
+        ctaAction: savedMonths > 0 ? 'annual' : 'catalog',
+        secondaryLabel: 'Lihat Katalog',
+        secondaryAction: 'catalog',
       },
     ];
 
@@ -3763,8 +3895,6 @@
 
       return filtered
         .map((card) => {
-          const customTagline = (platform.app_taglines || {})[card.key];
-          const specText = customTagline || card.shortSpec;
           const cardMonthly = getAppPrice(card.key, platform);
           const cardAnnual = cardMonthly * yearlyMonths;
           const cardRegularAnnual = cardMonthly * 12;
@@ -3773,8 +3903,8 @@
           const displayUnit = isBuyout ? '/lisensi' : isAnnual ? '/thn' : '/bln';
 
           return `
-            <article class="group rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/5">
-              <button type="button" data-quickview-app="${card.key}" class="block w-full aspect-[4/3] bg-slate-100 overflow-hidden text-left focus:outline-none">
+            <article class="group rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg hover:shadow-slate-900/5">
+              <button type="button" data-quickview-app="${card.key}" class="relative block w-full aspect-square sm:aspect-[4/3] bg-slate-100 overflow-hidden text-left focus:outline-none">
                 <img
                   src="${BUKAS_CONFIG.images[card.key]}"
                   alt="${escapeHtml(card.title)}"
@@ -3782,77 +3912,68 @@
                   decoding="async"
                   referrerpolicy="no-referrer"
                   onerror="this.style.display='none'"
-                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                 />
+                <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent pointer-events-none"></div>
+                <span class="absolute bottom-2 left-2.5 right-2.5 text-[10px] sm:text-[11px] font-medium text-white/95 truncate drop-shadow-sm">${escapeHtml(card.categoryLabel)}</span>
+                ${
+                  card.isNew
+                    ? '<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold tracking-wide leading-none shadow-sm">BARU</span>'
+                    : ''
+                }
               </button>
 
-              <div class="p-4 flex-1 flex flex-col justify-between gap-3.5">
-                <div>
-                  <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
-                    <span class="truncate">${escapeHtml(card.categoryLabel)}${card.isNew ? ' · <span class="text-emerald-700">Baru</span>' : ''}</span>
-                    <button type="button" data-quickview-app="${card.key}" class="text-emerald-700 hover:text-emerald-900 font-bold underline underline-offset-2 shrink-0">Lihat Fitur</button>
-                  </div>
-
-                  <button type="button" data-quickview-app="${card.key}" class="block text-left mt-1">
-                    <h3 class="font-display font-bold text-base text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug">${escapeHtml(card.title)}</h3>
-                  </button>
-
-                  <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(specText)}</p>
-
-                  <div class="mt-2 flex items-center gap-3 text-[11px] font-medium text-slate-600">
-                    <span class="inline-flex items-center gap-1"><i data-lucide="smartphone" class="w-3 h-3 text-emerald-600 shrink-0"></i>Android &amp; iPhone</span>
-                    <span class="inline-flex items-center gap-1"><i data-lucide="bell-ring" class="w-3 h-3 text-emerald-600 shrink-0"></i>Notif Real-Time</span>
+              <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <button type="button" data-quickview-app="${card.key}" class="block flex-1 text-left min-w-0">
+                      <h3 class="font-display font-bold text-[13px] sm:text-[15px] text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug line-clamp-2 min-h-[2.2rem] sm:min-h-[2.5rem]">${escapeHtml(card.title)}</h3>
+                    </button>
+                    <button type="button" data-quickview-app="${card.key}" class="hidden sm:inline-block text-[11px] text-slate-500 hover:text-emerald-700 font-semibold underline underline-offset-2 shrink-0 pt-0.5">Detail</button>
                   </div>
 
                   ${
                     isBuyout
                       ? `
-                    <div class="mt-3 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2.5">
-                      <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Beli Aplikasi · Tanpa Langganan</div>
-                      <div class="mt-0.5 flex items-baseline gap-1.5 flex-wrap">
-                        <span class="font-mono text-2xl sm:text-[26px] font-extrabold text-emerald-700 tabular-nums leading-tight">${displayCardPrice}</span>
-                        <span class="text-xs font-semibold text-emerald-800/80">${displayUnit}</span>
+                    <div class="mt-2 rounded-lg sm:rounded-xl bg-slate-950 px-2.5 py-2 sm:px-3 sm:py-2.5 text-white">
+                      <div class="text-[9px] sm:text-[10px] font-semibold text-emerald-300 truncate">Beli Putus · Sekali Bayar</div>
+                      <div class="mt-0.5 flex items-baseline gap-1 flex-wrap">
+                        <span class="font-mono text-[15px] sm:text-xl font-extrabold text-white tabular-nums leading-tight">${displayCardPrice}</span>
+                        <span class="text-[10px] sm:text-[11px] text-slate-300">${displayUnit}</span>
                       </div>
-                      <div class="text-[11px] font-medium text-slate-600 mt-0.5">Sekali bayar · White-Label domain sendiri</div>
                     </div>
                   `
                       : `
-                    <div class="mt-2.5 flex items-baseline gap-1.5">
-                      <span class="font-mono text-lg font-extrabold text-slate-900 tabular-nums">${displayCardPrice}</span>
-                      <span class="text-xs text-slate-500">${displayUnit}</span>
+                    <div class="mt-2 flex items-baseline gap-1 flex-wrap">
+                      <span class="font-mono text-[15px] sm:text-lg font-extrabold text-slate-900 tabular-nums leading-none">${displayCardPrice}</span>
+                      <span class="text-[10px] sm:text-xs text-slate-500 font-medium">${displayUnit}</span>
                       ${
                         isAnnual && savedMonths > 0
-                          ? `<span class="font-mono text-[11px] text-slate-400 line-through tabular-nums ml-1">${formatRp(cardRegularAnnual)}</span>`
+                          ? `<span class="font-mono text-[10px] sm:text-[11px] text-slate-400 line-through tabular-nums">${formatRp(cardRegularAnnual)}</span>`
                           : ''
                       }
                     </div>
-                    <button type="button" data-buyout-app="${card.key}" class="mt-2 w-full rounded-xl bg-emerald-50/70 border border-emerald-200/90 hover:border-emerald-400 hover:bg-emerald-50 px-3 py-2 text-left transition-colors">
-                      <div class="text-[11px] font-bold text-emerald-800">Beli Aplikasi (Tanpa Langganan)</div>
-                      <div class="mt-0.5 flex items-baseline gap-1">
-                        <span class="font-mono text-xl font-extrabold text-emerald-700 tabular-nums leading-tight">${formatRp(cardBuyout)}</span>
-                        <span class="text-xs font-semibold text-emerald-800/80">/lisensi</span>
-                      </div>
+                    <button type="button" data-buyout-app="${card.key}" class="mt-1.5 w-full rounded-lg bg-emerald-50/80 border border-emerald-200/80 hover:border-emerald-400 hover:bg-emerald-50 px-2 py-1 sm:px-2.5 sm:py-1.5 flex items-center justify-between gap-1 text-left transition-colors">
+                      <span class="text-[9px] sm:text-[11px] font-semibold text-emerald-800 truncate">Beli Putus</span>
+                      <span class="font-mono text-[11px] sm:text-xs font-extrabold text-emerald-700 tabular-nums whitespace-nowrap shrink-0">${formatRp(cardBuyout)}</span>
                     </button>
                   `
                   }
                 </div>
 
-                <div class="${demoEnabled ? 'grid grid-cols-2 gap-2' : ''}">
+                <div class="${demoEnabled ? 'grid grid-cols-2 gap-1.5 sm:gap-2' : ''}">
                   ${
                     demoEnabled
                       ? `
-                    <button type="button" data-demo-tenant="${card.demoId}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors whitespace-nowrap">
-                      <i data-lucide="play" class="w-3.5 h-3.5 shrink-0"></i>
+                    <button type="button" data-demo-tenant="${card.demoId}" class="min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] sm:text-xs font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors whitespace-nowrap">
                       Demo
                     </button>
-                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
-                      ${isBuyout ? 'Beli Aplikasi' : 'Pilih'}
-                      <i data-lucide="arrow-right" class="w-3.5 h-3.5 shrink-0"></i>
+                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-600 text-white text-[11px] sm:text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                      ${isBuyout ? 'Beli' : 'Langganan'}
                     </button>`
                       : `
-                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
-                      ${isBuyout ? 'Beli Aplikasi White-Label' : 'Berlangganan'}
-                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="w-full min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-600 text-white text-[11px] sm:text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                      ${isBuyout ? 'Beli Lisensi' : 'Langganan'}
                     </button>`
                   }
                 </div>
@@ -3868,27 +3989,25 @@
         <!-- NAVBAR 3-ZONA RINGKAS -->
         <div class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200">
           <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-6 py-2.5 sm:py-3">
+            <div class="flex items-center justify-between gap-8 py-2.5 sm:py-3">
               <a href="#banner-promo" class="flex items-center shrink-0 whitespace-nowrap">
                 ${UI.renderBrandLogo({ dark: false, size: 'md' })}
               </a>
 
               <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
                 <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Katalog</a>
-                <a href="#keunggulan" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Keunggulan</a>
-                <a href="#white-label" class="hover:text-emerald-700 font-semibold text-slate-800 transition-colors whitespace-nowrap shrink-0">Beli Aplikasi &amp; White-Label</a>
+                <a href="#white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Paket &amp; Beli Putus</a>
                 <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">FAQ</a>
               </nav>
 
               <div class="hidden md:flex items-center gap-2 shrink-0">
                 ${ThemeManager.renderToggleButton({ compact: true })}
-                <button type="button" id="nav-share-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0" title="Bagikan web ke sosmed">
-                  <i data-lucide="share-2" class="w-3.5 h-3.5 text-slate-500"></i>
-                  Bagikan
+                <button type="button" id="nav-share-btn" class="inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors shrink-0" title="Bagikan web" aria-label="Bagikan web">
+                  <i data-lucide="share-2" class="w-4 h-4"></i>
                 </button>
                 <button type="button" id="nav-wa-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
                   <i data-lucide="message-circle" class="w-4 h-4"></i>
-                  Tanya Admin
+                  Chat Admin
                 </button>
               </div>
 
@@ -3906,8 +4025,7 @@
             <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
               <div class="flex flex-col gap-1 text-sm font-medium text-slate-700">
                 <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Katalog Aplikasi</a>
-                <a href="#keunggulan" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Keunggulan &amp; Teknologi</a>
-                <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-emerald-700 hover:text-emerald-800">Beli Aplikasi &amp; White-Label</a>
+                <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-emerald-700 hover:text-emerald-800">Paket &amp; Beli Putus</a>
                 <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
               </div>
               <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
@@ -3917,7 +4035,7 @@
                 </button>
                 <button type="button" id="nav-wa-btn-mobile" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold">
                   <i data-lucide="message-circle" class="w-4 h-4"></i>
-                  Tanya Admin
+                  Chat Admin
                 </button>
               </div>
             </div>
@@ -3934,7 +4052,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-2 min-w-0">
                 <i data-lucide="link-2" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
-                <span class="truncate">Mitra <strong>${escapeHtml(activeRefAff.name)}</strong> · Kode <span class="font-mono font-bold">${escapeHtml(activeRefAff.code)}</span> otomatis aktif.</span>
+                <span class="truncate">Mitra <strong>${escapeHtml(activeRefAff.name)}</strong> · Kode <span class="font-mono font-bold">${escapeHtml(activeRefAff.code)}</span> aktif.</span>
               </div>
               <button type="button" id="clear-ref-banner-btn" class="text-emerald-700 hover:text-emerald-950 font-semibold whitespace-nowrap shrink-0">Hapus</button>
             </div>
@@ -3943,15 +4061,15 @@
             : ''
         }
 
-        <!-- SECTION 1: SLIDE BANNER CAROUSEL (STOREFRONT HERO) -->
-        <section id="banner-promo" class="pt-4 pb-5 sm:pt-6 sm:pb-6">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div id="hero-carousel" class="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-sm">
+        <!-- SECTION 1: VISUAL HERO CAROUSEL -->
+        <section id="banner-promo" class="pt-3 pb-3 sm:pt-5 sm:pb-4">
+          <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+            <div id="hero-carousel" class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-200/80 shadow-md">
               <div id="hero-carousel-track" class="flex transition-transform duration-500 ease-out" style="transform: translateX(-${STATE.landingBannerIndex * 100}%);">
                 ${slides
                   .map(
                     (slide, idx) => `
-                  <div class="w-full shrink-0 relative aspect-[16/9] sm:aspect-[21/9] lg:aspect-[24/9] max-h-[360px] bg-slate-900">
+                  <div class="w-full shrink-0 relative aspect-[16/10] sm:aspect-[21/9] lg:aspect-[24/9] min-h-[220px] max-h-[420px] bg-slate-950">
                     <img
                       src="${slide.image}"
                       alt="${escapeHtml(slide.title)}"
@@ -3962,21 +4080,29 @@
                       onerror="this.style.display='none'"
                       class="w-full h-full object-cover object-center"
                     />
-                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/45 to-slate-950/5"></div>
+                    <div class="absolute inset-0 bg-slate-950/40 sm:bg-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-slate-950/20"></div>
                     <div class="absolute inset-0 flex items-center">
-                      <div class="px-6 sm:px-10 lg:px-14 max-w-xl">
-                        <div class="text-xs font-semibold text-emerald-300 tracking-wide">${escapeHtml(slide.kicker)}</div>
-                        <h1 class="font-display font-extrabold text-xl sm:text-3xl lg:text-4xl text-white leading-tight mt-1.5 text-balance">
+                      <div class="px-5 sm:px-10 lg:px-14 max-w-xl">
+                        <div class="text-[11px] sm:text-xs font-bold text-emerald-300 tracking-wide drop-shadow-sm">${escapeHtml(slide.kicker)}</div>
+                        <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] text-white leading-[1.12] tracking-tight mt-1.5 text-balance drop-shadow-sm">
                           ${escapeHtml(slide.title)}
                         </h1>
-                        <p class="hidden sm:block text-sm text-slate-200 mt-2 leading-snug max-w-md">
+                        <p class="hidden sm:block text-sm sm:text-base text-slate-100 mt-2.5 leading-snug max-w-md drop-shadow-sm">
                           ${escapeHtml(slide.subtitle)}
                         </p>
-                        <div class="mt-4 sm:mt-5">
-                          <button type="button" data-slide-cta="${escapeHtml(slide.ctaAction)}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-500 transition-colors shadow-sm whitespace-nowrap">
+                        <div class="mt-4 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                          <button type="button" data-slide-cta="${escapeHtml(slide.ctaAction)}" class="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-emerald-500 text-slate-950 text-xs sm:text-sm font-extrabold hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-950/30 whitespace-nowrap">
                             ${escapeHtml(slide.ctaLabel)}
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                           </button>
+                          ${
+                            slide.secondaryLabel
+                              ? `<button type="button" data-slide-cta="${escapeHtml(slide.secondaryAction)}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-xl bg-slate-950/60 backdrop-blur-sm border border-white/30 text-white text-xs sm:text-sm font-semibold hover:bg-slate-900/80 transition-colors whitespace-nowrap">
+                                  ${escapeHtml(slide.secondaryLabel)}
+                                </button>`
+                              : ''
+                          }
                         </div>
                       </div>
                     </div>
@@ -4007,20 +4133,40 @@
                   .join('')}
               </div>
             </div>
+
+            <!-- 4-METRIC PROOF STRIP (RINGKAS, TANPA PARAGRAF) -->
+            <div class="mt-2.5 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+                <span class="font-mono text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums shrink-0">${allProducts.length}</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Aplikasi Bisnis Siap Pakai</span>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+                <span class="font-mono text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums shrink-0">0%</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Potongan QRIS &amp; Transaksi</span>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+                <span class="font-mono text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums shrink-0">5 Mnt</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Aktif di HP &amp; Laptop</span>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+                <span class="font-mono text-lg sm:text-2xl font-extrabold text-emerald-700 tabular-nums shrink-0">1x</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Opsi Beli Putus White-Label</span>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- SECTION 2: KATALOG PRODUK APLIKASI (ONLINE SHOP GRID) -->
-        <section id="pilihan-aplikasi" class="pb-12 pt-1 flex-1">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- SECTION 2: KATALOG PRODUK APLIKASI (ETALASE 2-KOLOM MOBILE / 4-KOLOM DESKTOP) -->
+        <section id="pilihan-aplikasi" class="pb-12 pt-2 flex-1">
+          <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
             <!-- Storefront Toolbar: Category Filter + Search + Price Cycle -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3.5 mb-4 sm:mb-5">
               <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
                 ${categoryTabs
                   .map((tab) => {
                     const active = STATE.landingCategory === tab.id;
                     return `
-                      <button type="button" data-cat-tab="${tab.id}" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      <button type="button" data-cat-tab="${tab.id}" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         active
                           ? 'bg-slate-900 text-white'
                           : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300'
@@ -4032,9 +4178,9 @@
                   .join('')}
               </div>
 
-              <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
                 <!-- Search Input -->
-                <div class="relative flex-1 sm:w-56">
+                <div class="relative w-full sm:w-52">
                   <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                   <input
                     type="search"
@@ -4045,166 +4191,118 @@
                   />
                 </div>
 
-                <!-- Bulanan / Tahunan / Beli Aplikasi Toggle -->
-                <div class="inline-flex items-center p-1 bg-white border border-slate-200 rounded-lg shrink-0">
-                  <button type="button" data-billing-cycle="monthly" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                <!-- Bulanan / Tahunan / Beli Putus Toggle -->
+                <div class="grid grid-cols-3 sm:inline-flex items-center p-1 bg-white border border-slate-200 rounded-lg shrink-0">
+                  <button type="button" data-billing-cycle="monthly" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                     pricingMode === 'monthly' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
                   }">Bulanan</button>
-                  <button type="button" data-billing-cycle="annual" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  <button type="button" data-billing-cycle="annual" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                     pricingMode === 'annual' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:text-slate-900'
-                  }">Tahunan${savedMonths > 0 ? ' · -' + savedMonths + ' Bln' : ''}</button>
-                  <button type="button" data-billing-cycle="buyout" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                    pricingMode === 'buyout' ? 'bg-emerald-700 text-white' : 'text-emerald-700 hover:bg-emerald-50'
-                  }">Beli Aplikasi</button>
+                  }">Tahunan${savedMonths > 0 ? '<span class="hidden sm:inline"> · -' + savedMonths + ' Bln</span>' : ''}</button>
+                  <button type="button" data-billing-cycle="buyout" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
+                    pricingMode === 'buyout' ? 'bg-slate-950 text-emerald-300' : 'text-emerald-700 hover:bg-emerald-50'
+                  }">Beli Putus</button>
                 </div>
               </div>
             </div>
 
-            <!-- Product Cards Grid -->
-            <div id="catalog-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- Product Cards Grid (Shopee-style 2-column mobile feed) -->
+            <div id="catalog-product-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5">
               ${renderProductGridHtml()}
-            </div>
-
-            <!-- SECTION 2A: STANDAR TEKNOLOGI PROFESIONAL DI SEMUA 18 APLIKASI -->
-            <div id="keunggulan" class="mt-12 pt-10 border-t border-slate-200 scroll-mt-20">
-              <div class="max-w-2xl mb-6">
-                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Standar Profesional · Termasuk di Semua ${allProducts.length} Aplikasi</div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight mt-1">
-                  Lebih Modern &amp; Andal Dibanding Aplikasi Kasir atau Kantor Biasa
-                </h2>
-                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  Setiap aplikasi mdigi.my.id—baik langganan bulanan maupun beli putus White-Label—sudah membawa teknologi aplikasi modern siap pakai di HP maupun komputer.
-                </p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
-                    <i data-lucide="smartphone" class="w-4 h-4"></i>
-                  </div>
-                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Bisa Diinstall di HP Android &amp; iPhone</h3>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    Didukung teknologi PWA: pasang 1-klik ke Layar Utama Android &amp; iPhone/iPad (iOS Safari) dengan ikon sendiri dan tampilan layar penuh, tetap ringan tanpa menguras memori HP.
-                  </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
-                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
-                  </div>
-                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Notifikasi Aktif Meskipun Aplikasi Ditutup</h3>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    Service Worker &amp; Web Push mengirim pemberitahuan real-time langsung ke layar perangkat untuk pesanan baru, stok menipis, obat ED, order siap ambil, pengajuan cuti &amp; disposisi surat.
-                  </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
-                    <i data-lucide="wifi-off" class="w-4 h-4"></i>
-                  </div>
-                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Akses Offline &amp; Sinkronisasi Otomatis</h3>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    Laporan keuangan (Buku Kas Umum / BKU) tetap bisa dibuka walau koneksi internet terputus, dan otomatis tersinkronisasi kembali ketika perangkat terhubung jaringan.
-                  </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
-                    <i data-lucide="qr-code" class="w-4 h-4"></i>
-                  </div>
-                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">QRIS Dinamis 0% Potongan &amp; WA 1-Klik</h3>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    Nominal tagihan terisi otomatis di QRIS milik rekening Anda sendiri (0% potongan platform) + kirim struk, tagihan SPP, ACC biaya &amp; pengingat kontrol langsung ke WhatsApp.
-                  </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                  </div>
-                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Multi-Role Ketat &amp; Halaman Publik</h3>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    Pisahkan hak akses Owner/Pimpinan, Admin/Kasir, Operator/Teknisi, hingga mode Read-Only &amp; Portal Wali/Karyawan — plus halaman publik/etalase online di subdomain usaha Anda.
-                  </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
-                  </div>
-                  <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Struk 58mm, Dokumen A4/PDF &amp; Dark Mode</h3>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    Siap cetak struk thermal Bluetooth 58mm, Kop Surat &amp; Slip Gaji A4/A5, grafik performa Chart.js, Mode Gelap nyaman di mata, serta ekspor backup JSON kapan saja.
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 2B: PAKET BELI PUTUS & WHITE-LABEL (TANPA LANGGANAN) + HARGA PER LISENSI -->
-        <section id="white-label" class="py-12 bg-white border-t border-slate-200 scroll-mt-16">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div class="lg:col-span-6 space-y-3">
-                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Beli Putus · Tanpa Biaya Langganan</div>
-                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight leading-tight">
-                  Ingin Pakai Merek &amp; Domain Sendiri Tanpa Berlangganan?
-                </h2>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                  Selain paket langganan bulanan, seluruh <strong>${allProducts.length} aplikasi</strong> kami tersedia dalam <strong>Paket Standalone White-Label (Beli Putus)</strong>. Cukup bayar sekali per lisensi domain, tanpa tagihan bulanan lagi — cocok untuk usaha mapan, yayasan, instansi, maupun agensi yang ingin memasang aplikasi di hosting sendiri.
-                </p>
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-700">
-                  <span class="inline-flex items-center gap-1.5 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> 1x Bayar, Aktif Selamanya</span>
-                  <span class="inline-flex items-center gap-1.5 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> 100% Tanpa Branding Platform</span>
-                  <span class="inline-flex items-center gap-1.5 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> Paket ZIP + Web Installer 1 Klik</span>
+        <!-- SECTION 3: PERBANDINGAN VISUAL LANGGANAN VS BELI PUTUS -->
+        <section id="white-label" class="py-10 sm:py-14 bg-white border-t border-slate-200 scroll-mt-16">
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="text-center max-w-xl mx-auto">
+              <div class="text-xs font-semibold text-emerald-700">Fleksibel Sesuai Skala Usaha</div>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight mt-1 text-balance">
+                Langganan Ringan atau Beli Putus Selamanya
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
+              <!-- Opsi 1: Langganan Cloud -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-7 flex flex-col justify-between gap-6">
+                <div class="space-y-4">
+                  <div class="text-sm font-bold text-slate-600">Langganan Cloud</div>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="font-mono text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums leading-none">${formatRp(minMonthlyPrice)}</span>
+                    <span class="text-xs sm:text-sm text-slate-500 font-medium">/bulan</span>
+                  </div>
+                  <ul class="space-y-2.5 text-sm text-slate-700 pt-2 border-t border-slate-200/80">
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Terima beres tanpa beli hosting</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Aktif 5 menit di HP &amp; laptop</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Hemat ${savedMonths} bulan untuk paket tahunan</li>
+                  </ul>
                 </div>
-                <div class="pt-2">
-                  <button type="button" id="wl-consult-wa-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold hover:bg-slate-50 transition-colors whitespace-nowrap">
-                    <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
-                    Konsultasi Paket Multi-Lisensi
+                <button type="button" data-slide-cta="catalog" class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors whitespace-nowrap">
+                  Pilih Aplikasi &amp; Langganan
+                </button>
+              </div>
+
+              <!-- Opsi 2: Beli Putus White-Label (Focal Anchor) -->
+              <div class="rounded-2xl bg-slate-950 text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xl shadow-slate-950/15">
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-emerald-400">Beli Putus White-Label</span>
+                    <span class="text-xs font-semibold text-slate-300">Paling Hemat</span>
+                  </div>
+                  <div class="flex items-baseline gap-1.5 flex-wrap">
+                    <span class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
+                    <span class="text-xs sm:text-sm text-slate-300 font-medium">/lisensi · 1x bayar</span>
+                  </div>
+                  <ul class="space-y-2.5 text-sm text-slate-200 pt-2 border-t border-slate-800">
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Sekali bayar, Rp 0 biaya bulanan</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> 100% domain, logo &amp; merek sendiri</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> File standalone + installer 1 klik</li>
+                  </ul>
+                </div>
+                <div class="space-y-2">
+                  <button type="button" data-slide-cta="buyoutMode" class="w-full py-3 px-4 rounded-xl bg-emerald-500 text-slate-950 text-sm font-extrabold hover:bg-emerald-400 transition-colors whitespace-nowrap">
+                    Beli Lisensi Sekarang
+                  </button>
+                  <button type="button" id="wl-consult-wa-btn" class="w-full py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors">
+                    Butuh banyak lisensi? Konsultasi via WA
                   </button>
                 </div>
               </div>
+            </div>
 
-              <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-3">
-                  <div class="text-xs font-bold text-slate-500">Langganan Cloud SaaS</div>
-                  <div class="flex items-baseline gap-1.5">
-                    <span class="font-mono text-xl font-extrabold text-slate-900 tabular-nums">${formatRp(minMonthlyPrice)}</span>
-                    <span class="text-xs text-slate-500">/bulan</span>
-                  </div>
-                  <ul class="space-y-1.5 text-xs text-slate-600">
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Terima beres di subdomain <span class="font-mono">.mdigi.my.id</span></li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Install di HP Android/iPhone &amp; Notifikasi Push aktif</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Tanpa perlu beli hosting atau domain sendiri</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i> Cocok untuk mulai cepat dengan modal ringan</li>
-                  </ul>
+            <!-- CLOSING VISUAL CTA BANNER -->
+            <div class="relative rounded-2xl overflow-hidden bg-slate-950 mt-8">
+              <img
+                src="${BUKAS_CONFIG.images.heroQrisCheckout || BUKAS_CONFIG.images.hero}"
+                alt="Aktifkan aplikasi usaha Anda hari ini"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-30"
+              />
+              <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/80 to-slate-950/60"></div>
+              <div class="relative px-6 py-8 sm:px-10 sm:py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div class="max-w-lg">
+                  <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white leading-tight text-balance drop-shadow-sm">
+                    Siap Pakai Hari Ini? Aktif dalam 5 Menit.
+                  </h3>
+                  <p class="text-xs sm:text-sm text-slate-100 mt-1">
+                    Bingung memilih aplikasi yang pas? Tim kami bantu pilihkan gratis.
+                  </p>
                 </div>
-
-                <div class="rounded-2xl border-2 border-emerald-600 bg-emerald-50/40 p-5 space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-emerald-800">Beli Aplikasi · White-Label</span>
-                    <span class="text-[11px] font-bold text-emerald-700">Tanpa Langganan</span>
-                  </div>
-                  <div class="flex items-baseline gap-1.5 flex-wrap">
-                    <span class="font-mono text-3xl sm:text-4xl font-extrabold text-emerald-700 tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
-                    <span class="text-sm font-semibold text-emerald-800/80">/lisensi</span>
-                  </div>
-                  <ul class="space-y-1.5 text-xs text-slate-700">
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> Sekali bayar selamanya, 0 biaya bulanan</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> Domain, logo &amp; ikon aplikasi PWA merek sendiri</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> Lengkap Web Push Notification &amp; tabel database MySQL</li>
-                    <li class="flex items-start gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i> File standalone + Web Installer 1 Klik &amp; kunci resmi</li>
-                  </ul>
-                </div>
+                <button type="button" id="closing-wa-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 text-sm font-extrabold hover:bg-emerald-400 transition-colors shadow-lg whitespace-nowrap shrink-0">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  Chat WhatsApp Sekarang
+                </button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- SECTION 3: FAQ RINGKAS (COLLAPSED BY DEFAULT) -->
-        <section id="faq" class="py-10 bg-white border-t border-slate-200">
+        <!-- SECTION 4: FAQ RINGKAS (COLLAPSED BY DEFAULT) -->
+        <section id="faq" class="py-10 bg-slate-50/60 border-t border-slate-200">
           <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-4 mb-4">
               <h2 class="font-display font-bold text-lg text-slate-900">Pertanyaan Umum</h2>
@@ -4243,6 +4341,13 @@
                 <p class="flex items-start gap-1.5 text-xs text-slate-400 leading-relaxed max-w-md">
                   <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
                   <span><strong class="text-slate-300 font-semibold">Office:</strong> Jl. Sumberkepuh Ds.Butuh Kec.Kras Kab.Kediri Jawa Timur 64172</span>
+                </p>
+                <p class="flex items-center gap-1.5 text-xs text-slate-400">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                  <button type="button" id="footer-wa-btn" class="inline-flex items-center gap-1.5 hover:text-emerald-300 transition-colors text-left">
+                    <strong class="text-slate-300 font-semibold">WhatsApp Admin:</strong>
+                    <span class="font-mono text-emerald-400 font-semibold">${escapeHtml((() => { const raw = String(platform.owner_wa || BUKAS_CONFIG.ownerWa || '').replace(/[^0-9]/g, ''); const local = raw.startsWith('62') ? '0' + raw.slice(2) : raw; return local.length >= 11 ? local.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3') : local; })())}</span>
+                  </button>
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
@@ -4406,6 +4511,21 @@
         } else if (action === 'whitelabel') {
           const el = document.getElementById('white-label');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
+        } else if (action === 'buyoutMode') {
+          STATE.pricingMode = 'buyout';
+          STATE.pricingAnnual = false;
+          renderLandingPage(root);
+          refreshIcons();
+          const el = document.getElementById('pilihan-aplikasi');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        } else if (action === 'waConsult') {
+          const selectedAppPrice = getAppPrice(STATE.pricingApp, platform);
+          UI.openWaModal({
+            phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
+            recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
+            title: 'Konsultasi & Pemesanan ' + (platform.brand_name || 'mdigi.my.id'),
+            message: `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya ingin tanya & pesan aplikasi ${activeAppMeta.label} (${formatRp(selectedAppPrice)}/bln atau Beli Putus White-Label).`,
+          });
         } else if (action === 'annual') {
           STATE.pricingMode = 'annual';
           STATE.pricingAnnual = true;
@@ -4493,8 +4613,12 @@
     if (navWaMobile) navWaMobile.addEventListener('click', openConsultWa);
     const faqWa = document.getElementById('faq-wa-btn');
     if (faqWa) faqWa.addEventListener('click', openConsultWa);
+    const closingWa = document.getElementById('closing-wa-btn');
+    if (closingWa) closingWa.addEventListener('click', openConsultWa);
     const floatWa = document.getElementById('floating-wa-btn');
     if (floatWa) floatWa.addEventListener('click', openConsultWa);
+    const footerWa = document.getElementById('footer-wa-btn');
+    if (footerWa) footerWa.addEventListener('click', openConsultWa);
 
     const clearRefBtn = document.getElementById('clear-ref-banner-btn');
     if (clearRefBtn) {
@@ -4560,6 +4684,16 @@
     const pUndangan = getAppPrice('undangan', platform);
     const pHris = getAppPrice('hris', platform);
     const pEoffice = getAppPrice('eoffice', platform);
+    const pCafeResto = getAppPrice('caferesto', platform);
+    const pKost = getAppPrice('kost', platform);
+    const pRtrwnet = getAppPrice('rtrwnet', platform);
+    const pOlahraga = getAppPrice('olahraga', platform);
+    const pKoperasi = getAppPrice('koperasi', platform);
+    const pGym = getAppPrice('gym', platform);
+    const pWarga = getAppPrice('warga', platform);
+    const pPetshop = getAppPrice('petshop', platform);
+    const pUmroh = getAppPrice('umroh', platform);
+    const pGereja = getAppPrice('gereja', platform);
     const pPercetakan = getAppPrice('percetakan', platform);
     const pToko = getAppPrice('toko', platform);
     const pLaundry = getAppPrice('laundry', platform);
@@ -4581,11 +4715,21 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan / Sekolah / Lembaga / Usaha</label>
-              <input type="text" name="name" required placeholder="Contoh: PT Sinergi Karya / PT Nusantara / Undangan Raya WO" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              <input type="text" name="name" required placeholder="Contoh: Al-Haramain Travel Umroh / Paws & Whiskers / RT 05 RW 02" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Aplikasi</label>
               <select name="app_type" id="sa-new-app-type" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="gereja">mdigi Manajemen Gereja &amp; Jemaat (${formatRp(pGereja)}/bln)</option>
+                <option value="umroh">mdigi Travel Umroh &amp; Tour (${formatRp(pUmroh)}/bln)</option>
+                <option value="petshop">mdigi Pet Shop, Grooming &amp; Pet Hotel (${formatRp(pPetshop)}/bln)</option>
+                <option value="warga">mdigi Kas RT/RW &amp; DKM Masjid (${formatRp(pWarga)}/bln)</option>
+                <option value="gym">mdigi Gym, Fitness &amp; Studio (${formatRp(pGym)}/bln)</option>
+                <option value="koperasi">mdigi Koperasi Simpan Pinjam (${formatRp(pKoperasi)}/bln)</option>
+                <option value="olahraga">mdigi Booking Lapangan (${formatRp(pOlahraga)}/bln)</option>
+                <option value="rtrwnet">mdigi Billing WiFi / RT-RW Net (${formatRp(pRtrwnet)}/bln)</option>
+                <option value="kost">mdigi Kost &amp; Kontrakan (${formatRp(pKost)}/bln)</option>
+                <option value="caferesto">mdigi Cafe &amp; Resto (${formatRp(pCafeResto)}/bln)</option>
                 <option value="eoffice">mdigi E-Office &amp; Arsip (${formatRp(pEoffice)}/bln)</option>
                 <option value="hris">mdigi HRIS &amp; Payroll (${formatRp(pHris)}/bln)</option>
                 <option value="undangan">mdigi Undangan &amp; Event (${formatRp(pUndangan)}/bln)</option>
@@ -4989,6 +5133,16 @@
       getAppPrice('undangan', platform),
       getAppPrice('hris', platform),
       getAppPrice('eoffice', platform),
+      getAppPrice('caferesto', platform),
+      getAppPrice('kost', platform),
+      getAppPrice('rtrwnet', platform),
+      getAppPrice('olahraga', platform),
+      getAppPrice('koperasi', platform),
+      getAppPrice('gym', platform),
+      getAppPrice('warga', platform),
+      getAppPrice('petshop', platform),
+      getAppPrice('umroh', platform),
+      getAppPrice('gereja', platform),
       getAppPrice('toko', platform),
       getAppPrice('bengkel', platform),
       getAppPrice('percetakan', platform),
@@ -5228,6 +5382,141 @@
         link,
         `(Kode referensi: *${aff.code}*)`,
       ].join('\n'),
+      caferesto: [
+        `Halo Owner Coffee Shop, Cafe, Restoran & Kedai Kuliner!`,
+        `Orderan ramai sering bikin dapur salah bikin menu, catatan open bill meja berantakan, atau stok kopi/susu mendadak habis?`,
+        `Pakai *mdigi Cafe & Resto* — aplikasi kasir F&B modern tanpa potongan QRIS:`,
+        `• Kasir POS lengkap varian (Hot/Ice, Level Pedas, Topping), PB1/Service Charge & Split Bill`,
+        `• Denah Meja (Indoor/Outdoor/VIP) + Open Bill & Kartu QR Self-Order langsung dari meja`,
+        `• Layar Dapur & Barista (KDS) terpisah antara Bar Kopi & Dapur + cetak tiket thermal 58mm`,
+        `• Auto-potong Stok Bahan Baku berbasis resep & laporan BKU harian otomatis`,
+        `• Hanya *${formatRp(getAppPrice('caferesto', platform))}/bulan* (menu & meja unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      kost: [
+        `Halo Bapak/Ibu Pemilik Kost, Kontrakan & Coliving!`,
+        `Sering lupa tagih sewa penghuni yang jatuh tempo, ribet hitung meteran listrik kWh, atau catatan uang deposit & kontrak masih manual?`,
+        `Pakai *mdigi Kost & Kontrakan* — kelola kamar & keuangan kost jadi serba otomatis:`,
+        `• Denah Kamar per lantai (Terisi, Kosong, Perbaikan) + Check-In / Check-Out & hitung deposit`,
+        `• Terbitkan tagihan bulanan massal 1-klik + kalkulator kWh listrik, air & denda telat otomatis`,
+        `• Kirim pengingat tagihan ke WA penghuni, bayar QRIS 0%, cetak Kwitansi 58mm & Surat Kontrak A4`,
+        `• Dilengkapi Tiket Komplain Kerusakan & Portal Penghuni Mandiri`,
+        `• Hanya *${formatRp(getAppPrice('kost', platform))}/bulan* (kamar unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      rtrwnet: [
+        `Halo Juragan RT-RW Net & Pengusaha WiFi ISP Lokal!`,
+        `Ribet rekap tagihan bulanan pelanggan, lupa isolir yang menunggak, atau masih buat kode voucher hotspot manual satu-satu?`,
+        `Pakai *mdigi Billing WiFi / RT-RW Net* — kelola pelanggan PPPoE & keuangan jaringan makin rapi:`,
+        `• Terbitkan tagihan bulanan massal 1-klik + tombol Auto-Isolir pelanggan telat & Generator Script MikroTik Winbox`,
+        `• Bayar Tunai/Transfer/QRIS Dinamis 0% (otomatis buka isolir & langsung tercatat ke Buku Kas)`,
+        `• Generator batch Voucher Hotspot (cetak 58mm + script MikroTik), Monitoring Port ODP, Tiket LOS Merah & Portal Pelanggan`,
+        `• Hanya *${formatRp(getAppPrice('rtrwnet', platform))}/bulan* (pelanggan unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      olahraga: [
+        `Halo Pengelola Lapangan Padel, GOR Badminton, Futsal & Mini Soccer!`,
+        `Jadwal booking sering bentrok di chat WA, repot bedakan tarif Reguler vs Prime-Time, atau lupa catat sisa kuota member klub?`,
+        `Pakai *mdigi Booking Lapangan* — kelola venue olahraga modern serba otomatis:`,
+        `• Matriks jadwal lapangan per jam dengan proteksi Anti Double-Booking & hitung otomatis tarif Reguler vs Prime-Time`,
+        `• Terima DP / Pelunasan via QRIS Dinamis 0% tanpa potongan, cetak struk 58mm & pengingat jadwal 1-klik ke WA`,
+        `• Member paket kuota jam (otomatis potong jam saat booking), Kasir Sewa Raket/Bola/Kantin & Portal Booking Mandiri Pemain`,
+        `• Hanya *${formatRp(getAppPrice('olahraga', platform))}/bulan* (lapangan & booking unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      koperasi: [
+        `Halo Pengurus Koperasi Simpan Pinjam (KSP), Koperasi Karyawan & Koperasi Desa!`,
+        `Masih catat Simpanan Pokok/Wajib/Sukarela di buku besar manual, ribet hitung cicilan Flat/Menurun & bagi SHU saat RAT tahunan?`,
+        `Pakai *mdigi Koperasi Simpan Pinjam (KSP)* — pembukuan koperasi transparan & siap RAT:`,
+        `• Buku Simpanan Pokok, Wajib (Batch 1-Klik bulanan) & Sukarela lengkap cetak bukti 58mm/A5`,
+        `• Pengajuan Pinjaman + Kalkulator Bunga Flat vs Menurun/Anuitas, biaya provisi & cetak Surat Akad A4`,
+        `• Tagihan Angsuran otomatis hitung denda telat, terima bayar QRIS 0%, kirim pengingat WA & Kalkulator Pembagian SHU RAT`,
+        `• Dilengkapi Portal Anggota Mandiri (cek saldo, mutasi & estimasi SHU sendiri)`,
+        `• Hanya *${formatRp(getAppPrice('koperasi', platform))}/bulan* (anggota unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      gym: [
+        `Halo Owner Gym, Reformer Pilates Studio, Yoga Studio & Sanggar Senam!`,
+        `Ribet cek masa aktif member satu-satu, kuota kelas Pilates/Yoga sering bentrok, atau repot rekap komisi Personal Trainer?`,
+        `Pakai *mdigi Gym, Fitness & Studio* — manajemen studio modern serba otomatis:`,
+        `• Pos Check-In cepat validasi status Aktif/Freeze/Expired + potong kuota visit otomatis & Kasir Daily Pass`,
+        `• Manajemen paket bulanan & kuota kelas (Pilates 10x, Yoga Unlimited), fitur Freeze Cuti & pengingat WA H-7`,
+        `• Jadwal kelas studio anti-overbook, catatan sesi & komisi Personal Trainer (PT), QRIS 0% & Portal Member Digital`,
+        `• Hanya *${formatRp(getAppPrice('gym', platform))}/bulan* (member & kelas unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      warga: [
+        `Assalamu'alaikum Bapak/Ibu Pengurus RT/RW, Paguyuban Cluster & DKM Masjid!`,
+        `Ingin laporan iuran warga (IPL/keamanan/sampah) dan kas masjid transparan tanpa ribet rekap manual di buku atau Excel?`,
+        `Pakai *mdigi Kas RT/RW & DKM Masjid* — lingkungan makin tertib & amanah:`,
+        `• Terbitkan tagihan iuran bulanan massal 1-klik, tagih via WA & bayar pakai QRIS Dinamis 0% potongan`,
+        `• Cetak Surat Pengantar RT/RW (Domisili, KTP/KK, SKTM, Nikah) format A4 otomatis + papan pengumuman`,
+        `• Kas DKM Masjid terpisah 4 pos dana (Kotak Jumat, Pembangunan, Yatim & Qurban) + Portal Transparansi Warga`,
+        `• Hanya *${formatRp(getAppPrice('warga', platform))}/bulan* (KK & jamaah unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      petshop: [
+        `Halo Owner Pet Shop, Salon Grooming & Pet Hotel!`,
+        `Ribet kelola stok pakan & pasir, antrean grooming sering lupa kabari pemilik, atau susah update laporan harian anabul yang menginap di Pet Hotel?`,
+        `Pakai *mdigi Pet Shop, Grooming & Pet Hotel* — perawatan anabul makin profesional:`,
+        `• Kasir POS pakan, pasir, vitamin & aksesoris dengan auto potong stok + peringatan stok menipis`,
+        `• Antrean Grooming 4 tahap (Antre → Mandi → Siap Jemput → Selesai) + hitung komisi groomer otomatis & WA siap jemput`,
+        `• Denah Suite Pet Hotel + Buku Harian anabul (makan, pup/pipis, mood) kirim WA 1-klik, pengingat jadwal vaksin tahunan & QRIS 0%`,
+        `• Hanya *${formatRp(getAppPrice('petshop', platform))}/bulan* (produk & anabul unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      umroh: [
+        `Assalamu'alaikum Pimpinan Biro Travel Umroh (PPIU), KBIHU & Halal Tour Organizer!`,
+        `Masih rekap manifest jamaah di Excel, sering kecolongan masa berlaku paspor < 7 bulan, atau ribet hitung cicilan tabungan & komisi agen syiar?`,
+        `Pakai *mdigi Travel Umroh & Tour Organizer* — operasional kloter makin amanah & profesional:`,
+        `• Kelola Paket & Kloter (Quad/Triple/Double), kuota seat, brosur WA 1-klik & Cetak Manifest A4`,
+        `• Checklist dokumen 1-klik (KTP/KK/Paspor/Vaksin), alert Paspor < 7 Bulan, tracking Visa & Koper`,
+        `• Tabungan Umroh, DP, Cicilan & Pelunasan via QRIS Dinamis 0% potongan + Kwitansi A5/58mm & BKU otomatis`,
+        `• Perhitungan komisi Mitra Agen Syiar per pax, Jadwal Manasik & Portal Jamaah Mandiri`,
+        `• Hanya *${formatRp(getAppPrice('umroh', platform))}/bulan* (kloter & jamaah unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
+      gereja: [
+        `Shalom Majelis, Gembala Sidang & Sekretariat Gereja!`,
+        `Ingin database jemaat & KK lebih rapi, jadwal pelayan ibadah/musik tidak bentrok, warta jemaat hemat kertas, dan persembahan/perpuluhan QRIS 0% transparan?`,
+        `Pakai *mdigi Manajemen Gereja & Jemaat (ChMS)* — pelayanan makin tertib & modern:`,
+        `• Database Jemaat & Keluarga (KK), wilayah/komsel, status Baptis/Sidi, pengingat ulang tahun & cetak Surat Keterangan A4`,
+        `• Jadwal Ibadah Raya & Sekolah Minggu lengkap Roster Pelayan (Pengkhotbah, WL, Musik, Usher, Multimedia) + WA reminder`,
+        `• Persembahan, Perpuluhan, Dana Pembangunan & Diakonia via QRIS Dinamis 0% potongan otomatis masuk Buku Kas Umum (BKU)`,
+        `• Warta Jemaat Digital, antrean Pokok Doa & Kunjungan Pastoral, serta Portal Jemaat langsung dari HP`,
+        `• Hanya *${formatRp(getAppPrice('gereja', platform))}/bulan* (jemaat unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
+        '',
+        `Coba demo gratis tanpa login di:`,
+        link,
+        `(Kode referensi: *${aff.code}*)`,
+      ].join('\n'),
     };
 
     UI.openModal(`
@@ -5244,6 +5533,16 @@
             ${[
               { id: 'semua', label: 'Semua App' },
               { id: 'whitelabel', label: 'White-Label' },
+              { id: 'gereja', label: 'Gereja & Jemaat' },
+              { id: 'umroh', label: 'Travel Umroh' },
+              { id: 'petshop', label: 'Pet Shop & Hotel' },
+              { id: 'warga', label: 'RT/RW & DKM' },
+              { id: 'gym', label: 'Gym & Studio' },
+              { id: 'koperasi', label: 'Koperasi KSP' },
+              { id: 'olahraga', label: 'Booking Lapangan' },
+              { id: 'rtrwnet', label: 'Billing WiFi / RT-RW Net' },
+              { id: 'kost', label: 'Kost & Kontrakan' },
+              { id: 'caferesto', label: 'Cafe & Resto' },
               { id: 'eoffice', label: 'E-Office & Arsip' },
               { id: 'hris', label: 'HRIS & Payroll' },
               { id: 'undangan', label: 'Undangan & Event' },
@@ -5339,7 +5638,7 @@
     const affSettings = API.getAffiliateSettings();
     const storageStats = API.getStorageStats();
 
-    const allAppKeysSA = ['eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeysSA = ['gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const allAppPricesSA = allAppKeysSA.map((k) => getAppPrice(k, platform));
     const minAppPrice = Math.min.apply(null, allAppPricesSA);
     const maxAppPrice = Math.max.apply(null, allAppPricesSA);
@@ -5354,6 +5653,16 @@
     const priceRangeFull =
       minAppPrice === maxAppPrice ? formatRp(minAppPrice) : `${formatRp(minAppPrice)}–${formatRp(maxAppPrice)}`;
     const enabledApps = platform.enabled_apps || {
+      gereja: true,
+      umroh: true,
+      petshop: true,
+      warga: true,
+      gym: true,
+      koperasi: true,
+      olahraga: true,
+      rtrwnet: true,
+      kost: true,
+      caferesto: true,
       eoffice: true,
       hris: true,
       undangan: true,
@@ -5379,6 +5688,16 @@
 
     const activeItems = enriched.filter((x) => !x.status.locked);
     const totalMrr = activeItems.reduce((sum, x) => sum + Number(x.tenant.price_monthly || 0), 0);
+    const activeGereja = activeItems.filter((x) => x.tenant.app_type === 'gereja').length;
+    const activeUmroh = activeItems.filter((x) => x.tenant.app_type === 'umroh').length;
+    const activePetshop = activeItems.filter((x) => x.tenant.app_type === 'petshop').length;
+    const activeWarga = activeItems.filter((x) => x.tenant.app_type === 'warga').length;
+    const activeGym = activeItems.filter((x) => x.tenant.app_type === 'gym').length;
+    const activeKoperasi = activeItems.filter((x) => x.tenant.app_type === 'koperasi').length;
+    const activeOlahraga = activeItems.filter((x) => x.tenant.app_type === 'olahraga').length;
+    const activeRtrwnet = activeItems.filter((x) => x.tenant.app_type === 'rtrwnet').length;
+    const activeKost = activeItems.filter((x) => x.tenant.app_type === 'kost').length;
+    const activeCafeResto = activeItems.filter((x) => x.tenant.app_type === 'caferesto').length;
     const activeEoffice = activeItems.filter((x) => x.tenant.app_type === 'eoffice').length;
     const activeHris = activeItems.filter((x) => x.tenant.app_type === 'hris').length;
     const activeUndangan = activeItems.filter((x) => x.tenant.app_type === 'undangan').length;
@@ -5648,6 +5967,16 @@
     // Build main viewport content per active menu
     let mainContentHtml = '';
     const appDist = [
+      { key: 'gereja', label: 'Gereja & Jemaat', fullLabel: 'mdigi Manajemen Gereja & Jemaat (ChMS)', active: activeGereja, total: enriched.filter((x) => x.tenant.app_type === 'gereja').length },
+      { key: 'umroh', label: 'Travel Umroh', fullLabel: 'mdigi Travel Umroh & Tour Organizer', active: activeUmroh, total: enriched.filter((x) => x.tenant.app_type === 'umroh').length },
+      { key: 'petshop', label: 'Pet Shop', fullLabel: 'mdigi Pet Shop, Grooming & Pet Hotel', active: activePetshop, total: enriched.filter((x) => x.tenant.app_type === 'petshop').length },
+      { key: 'warga', label: 'RT/RW & DKM', fullLabel: 'mdigi Kas RT/RW & DKM Masjid', active: activeWarga, total: enriched.filter((x) => x.tenant.app_type === 'warga').length },
+      { key: 'gym', label: 'Gym & Studio', fullLabel: 'mdigi Gym, Fitness & Studio', active: activeGym, total: enriched.filter((x) => x.tenant.app_type === 'gym').length },
+      { key: 'koperasi', label: 'Koperasi KSP', fullLabel: 'mdigi Koperasi Simpan Pinjam', active: activeKoperasi, total: enriched.filter((x) => x.tenant.app_type === 'koperasi').length },
+      { key: 'olahraga', label: 'Booking Lapangan', fullLabel: 'mdigi Booking Lapangan', active: activeOlahraga, total: enriched.filter((x) => x.tenant.app_type === 'olahraga').length },
+      { key: 'rtrwnet', label: 'Billing WiFi', fullLabel: 'mdigi Billing WiFi / RT-RW Net', active: activeRtrwnet, total: enriched.filter((x) => x.tenant.app_type === 'rtrwnet').length },
+      { key: 'kost', label: 'Kost & Kontrakan', fullLabel: 'mdigi Kost & Kontrakan', active: activeKost, total: enriched.filter((x) => x.tenant.app_type === 'kost').length },
+      { key: 'caferesto', label: 'Cafe & Resto', fullLabel: 'mdigi Cafe & Resto', active: activeCafeResto, total: enriched.filter((x) => x.tenant.app_type === 'caferesto').length },
       { key: 'eoffice', label: 'E-Office', fullLabel: 'mdigi E-Office & Arsip', active: activeEoffice, total: enriched.filter((x) => x.tenant.app_type === 'eoffice').length },
       { key: 'hris', label: 'HRIS & Payroll', fullLabel: 'mdigi HRIS & Payroll', active: activeHris, total: enriched.filter((x) => x.tenant.app_type === 'hris').length },
       { key: 'undangan', label: 'Undangan', fullLabel: 'mdigi Undangan & Event', active: activeUndangan, total: enriched.filter((x) => x.tenant.app_type === 'undangan').length },
@@ -6071,6 +6400,16 @@
               <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
                 ${[
                   { id: 'all', label: 'Semua (' + tenants.length + ')' },
+                  { id: 'gereja', label: 'Gereja & Jemaat' },
+                  { id: 'umroh', label: 'Travel Umroh' },
+                  { id: 'petshop', label: 'Pet Shop' },
+                  { id: 'warga', label: 'RT/RW & DKM' },
+                  { id: 'gym', label: 'Gym & Studio' },
+                  { id: 'koperasi', label: 'Koperasi KSP' },
+                  { id: 'olahraga', label: 'Booking Lapangan' },
+                  { id: 'rtrwnet', label: 'Billing WiFi / RT-RW Net' },
+                  { id: 'kost', label: 'Kost & Kontrakan' },
+                  { id: 'caferesto', label: 'Cafe & Resto' },
                   { id: 'eoffice', label: 'E-Office & Arsip' },
                   { id: 'hris', label: 'HRIS & Payroll' },
                   { id: 'undangan', label: 'Undangan & Event' },
@@ -6659,6 +6998,16 @@
       `;
     } else if (tab === 'catalog') {
       const appItems = [
+        { key: 'gereja', label: 'mdigi Manajemen Gereja & Jemaat (ChMS)', desc: 'Database Jemaat & KK, Jadwal Ibadah & Roster Pelayan (Musik/WL/Usher), Persembahan & Perpuluhan QRIS 0%, Warta Digital, Pokok Doa/Pastoral & Surat Gereja A4' },
+        { key: 'umroh', label: 'mdigi Travel Umroh & Tour Organizer', desc: 'Paket & Kloter Keberangkatan (Quad/Triple/Double), Manifest Jamaah A4, Checklist Paspor <7 Bln & Visa, Tabungan Cicilan QRIS 0%, Komisi Agen Syiar & Portal Jamaah' },
+        { key: 'petshop', label: 'mdigi Pet Shop, Grooming & Pet Hotel', desc: 'Kasir POS Pakan & Stok, Antrean Grooming 4 Tahap + Komisi Groomer, Denah Suite Pet Hotel + Laporan Harian WA, Jadwal Vaksin Anabul, QRIS 0% & Portal Pemilik' },
+        { key: 'warga', label: 'mdigi Kas RT/RW & DKM Masjid', desc: 'Iuran Warga (IPL/Keamanan/Sampah) Batch 1-Klik, Data KK, Surat Pengantar A4, Kas DKM Masjid (4 Pos Dana), QRIS 0% & Portal Transparansi' },
+        { key: 'gym', label: 'mdigi Gym, Fitness & Studio', desc: 'Check-In QR Member, Daily Pass, Paket Pilates/Yoga, Freeze Cuti, Jadwal Kelas Anti-Overbook, Personal Trainer & Portal Member' },
+        { key: 'koperasi', label: 'mdigi Koperasi Simpan Pinjam', desc: 'Simpanan Pokok/Wajib/Sukarela, Pinjaman Flat & Menurun, Akad A4, Tagihan Angsuran QRIS 0%, Kalkulator SHU RAT & Portal Anggota' },
+        { key: 'olahraga', label: 'mdigi Booking Lapangan', desc: 'Matriks Jadwal Padel/Badminton/Futsal Anti Double-Booking, Tarif Prime-Time, Member Kuota, Sewa Alat & Portal Pemain' },
+        { key: 'rtrwnet', label: 'mdigi Billing WiFi / RT-RW Net', desc: 'Pelanggan PPPoE, Tagihan Massal, Auto-Isolir + Script MikroTik, Voucher Hotspot, ODP & Portal Pelanggan' },
+        { key: 'kost', label: 'mdigi Kost & Kontrakan', desc: 'Denah Kamar, Tagihan Bulanan + Meteran kWh, Denda Telat, Deposit, Kontrak A4 & Portal Penghuni' },
+        { key: 'caferesto', label: 'mdigi Cafe & Resto', desc: 'Kasir F&B POS, Denah Meja & Open Bill, QR Self-Order, Layar Dapur/Bar (KDS) & Stok Bahan Baku' },
         { key: 'eoffice', label: 'mdigi E-Office & Arsip', desc: 'Surat Masuk/Keluar, Penomoran Otomatis, Disposisi Digital, TTE QR Kop Surat, Arsip JRA & Notulen' },
         { key: 'hris', label: 'mdigi HRIS & Payroll', desc: 'Absensi Online GPS/Swafoto, Cuti & Lembur, Payroll BPJS & PPh 21 TER, Slip Gaji WA' },
         { key: 'undangan', label: 'mdigi Undangan & Event', desc: 'Undangan Pernikahan & Resmi Instansi (Kop Surat), Unduh Kartu PNG Anti-Phishing & QR Check-In' },
@@ -6750,10 +7099,10 @@
           </div>
         </form>
 
-        <!-- Form 2: Harga, Aktivasi & Tagline 18 Modul Vertikal -->
+        <!-- Form 2: Harga, Aktivasi & Tagline 27 Modul Vertikal -->
         <form id="sa-catalog-apps-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="border-b border-slate-100 pb-4">
-            <h2 class="font-display font-bold text-base text-slate-900">Harga &amp; Katalog 18 Aplikasi Vertikal</h2>
+            <h2 class="font-display font-bold text-base text-slate-900">Harga &amp; Katalog 27 Aplikasi Vertikal</h2>
             <p class="text-xs text-slate-500 mt-0.5">Atur harga langganan bulanan, harga beli putus per lisensi (White-Label), visibilitas di Landing Page, serta tagline singkat masing-masing aplikasi.</p>
           </div>
 
@@ -6929,6 +7278,16 @@
     } else if (tab === 'roles') {
       const roleScopes = [
         { id: 'platform', label: 'Platform (Super Admin)', icon: 'shield' },
+        { id: 'gereja', label: 'mdigi Manajemen Gereja & Jemaat (ChMS)', icon: 'church' },
+        { id: 'umroh', label: 'mdigi Travel Umroh & Tour Organizer', icon: 'plane' },
+        { id: 'petshop', label: 'mdigi Pet Shop, Grooming & Pet Hotel', icon: 'paw-print' },
+        { id: 'warga', label: 'mdigi Kas RT/RW & DKM Masjid', icon: 'building-2' },
+        { id: 'gym', label: 'mdigi Gym, Fitness & Studio', icon: 'dumbbell' },
+        { id: 'koperasi', label: 'mdigi Koperasi Simpan Pinjam', icon: 'landmark' },
+        { id: 'olahraga', label: 'mdigi Booking Lapangan', icon: 'trophy' },
+        { id: 'rtrwnet', label: 'mdigi Billing WiFi / RT-RW Net', icon: 'wifi' },
+        { id: 'kost', label: 'mdigi Kost & Kontrakan', icon: 'home' },
+        { id: 'caferesto', label: 'mdigi Cafe & Resto', icon: 'coffee' },
         { id: 'eoffice', label: 'mdigi E-Office & Arsip', icon: 'file-text' },
         { id: 'hris', label: 'mdigi HRIS & Payroll', icon: 'briefcase' },
         { id: 'undangan', label: 'mdigi Undangan & Event', icon: 'mail-open' },
@@ -7969,6 +8328,16 @@
         if (!requirePlatformAccess('catalog')) return;
         const fd = new FormData(catalogForm);
         const nextEnabled = {
+          gereja: fd.get('enabled_gereja') === 'on',
+          umroh: fd.get('enabled_umroh') === 'on',
+          petshop: fd.get('enabled_petshop') === 'on',
+          warga: fd.get('enabled_warga') === 'on',
+          gym: fd.get('enabled_gym') === 'on',
+          koperasi: fd.get('enabled_koperasi') === 'on',
+          olahraga: fd.get('enabled_olahraga') === 'on',
+          rtrwnet: fd.get('enabled_rtrwnet') === 'on',
+          kost: fd.get('enabled_kost') === 'on',
+          caferesto: fd.get('enabled_caferesto') === 'on',
           eoffice: fd.get('enabled_eoffice') === 'on',
           hris: fd.get('enabled_hris') === 'on',
           undangan: fd.get('enabled_undangan') === 'on',
@@ -7993,6 +8362,16 @@
           return;
         }
         const nextPrices = {
+          gereja: Number(fd.get('price_gereja')) || 29000,
+          umroh: Number(fd.get('price_umroh')) || 69000,
+          petshop: Number(fd.get('price_petshop')) || 49000,
+          warga: Number(fd.get('price_warga')) || 29000,
+          gym: Number(fd.get('price_gym')) || 49000,
+          koperasi: Number(fd.get('price_koperasi')) || 59000,
+          olahraga: Number(fd.get('price_olahraga')) || 49000,
+          rtrwnet: Number(fd.get('price_rtrwnet')) || 49000,
+          kost: Number(fd.get('price_kost')) || 49000,
+          caferesto: Number(fd.get('price_caferesto')) || 49000,
           eoffice: Number(fd.get('price_eoffice')) || 59000,
           hris: Number(fd.get('price_hris')) || 69000,
           undangan: Number(fd.get('price_undangan')) || 39000,
@@ -8013,6 +8392,16 @@
           bengkel: Number(fd.get('price_bengkel')) || 39000,
         };
         const nextBuyoutPrices = {
+          gereja: Number(fd.get('buyout_gereja')) || 199000,
+          umroh: Number(fd.get('buyout_umroh')) || 199000,
+          petshop: Number(fd.get('buyout_petshop')) || 199000,
+          warga: Number(fd.get('buyout_warga')) || 199000,
+          gym: Number(fd.get('buyout_gym')) || 199000,
+          koperasi: Number(fd.get('buyout_koperasi')) || 199000,
+          olahraga: Number(fd.get('buyout_olahraga')) || 199000,
+          rtrwnet: Number(fd.get('buyout_rtrwnet')) || 199000,
+          kost: Number(fd.get('buyout_kost')) || 199000,
+          caferesto: Number(fd.get('buyout_caferesto')) || 199000,
           eoffice: Number(fd.get('buyout_eoffice')) || 199000,
           hris: Number(fd.get('buyout_hris')) || 199000,
           undangan: Number(fd.get('buyout_undangan')) || 199000,
@@ -8033,6 +8422,16 @@
           bengkel: Number(fd.get('buyout_bengkel')) || 199000,
         };
         const nextTaglines = {
+          gereja: String(fd.get('tagline_gereja') || '').trim(),
+          umroh: String(fd.get('tagline_umroh') || '').trim(),
+          petshop: String(fd.get('tagline_petshop') || '').trim(),
+          warga: String(fd.get('tagline_warga') || '').trim(),
+          gym: String(fd.get('tagline_gym') || '').trim(),
+          koperasi: String(fd.get('tagline_koperasi') || '').trim(),
+          olahraga: String(fd.get('tagline_olahraga') || '').trim(),
+          rtrwnet: String(fd.get('tagline_rtrwnet') || '').trim(),
+          kost: String(fd.get('tagline_kost') || '').trim(),
+          caferesto: String(fd.get('tagline_caferesto') || '').trim(),
           eoffice: String(fd.get('tagline_eoffice') || '').trim(),
           hris: String(fd.get('tagline_hris') || '').trim(),
           undangan: String(fd.get('tagline_undangan') || '').trim(),
@@ -8058,7 +8457,7 @@
           enabled_apps: nextEnabled,
           app_taglines: nextTaglines,
         });
-        UI.toast('Harga langganan, harga beli putus & katalog 16 aplikasi berhasil diperbarui.', 'success');
+        UI.toast('Harga langganan, harga beli putus & katalog 20 aplikasi berhasil diperbarui.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -8636,6 +9035,74 @@
       primaryIcon = 'send';
       counts.disposisi = (d.eoffice_dispositions || []).filter((dp) => dp.status !== 'Selesai').length;
       counts.keluar = (d.eoffice_outgoing || []).filter((o) => o.status === 'Menunggu TTE').length;
+    } else if (app === 'caferesto') {
+      primaryTab = 'pos';
+      primaryLabel = 'Kasir F&B';
+      primaryIcon = 'coffee';
+      counts.kds = (d.cafe_orders || []).filter((o) => o.kitchen_status === 'Menunggu' || o.kitchen_status === 'Dimasak').length;
+      counts.meja = (d.cafe_tables || []).filter((tb) => tb.status === 'Terisi').length;
+    } else if (app === 'kost') {
+      primaryTab = 'tagihan';
+      primaryLabel = 'Tagihan Sewa';
+      primaryIcon = 'receipt';
+      counts.tagihan = (d.kost_invoices || []).filter((i) => i.status !== 'Lunas').length;
+      counts.komplain = (d.kost_complaints || []).filter((c) => c.status !== 'Selesai').length;
+    } else if (app === 'rtrwnet') {
+      primaryTab = 'tagihan';
+      primaryLabel = 'Tagihan WiFi';
+      primaryIcon = 'receipt';
+      counts.tagihan = (d.wifi_invoices || []).filter((i) => i.status !== 'Lunas').length;
+      counts.gangguan = (d.wifi_tickets || []).filter((tk) => tk.status !== 'Selesai').length;
+    } else if (app === 'olahraga') {
+      primaryTab = 'jadwal';
+      primaryLabel = 'Jadwal Lapangan';
+      primaryIcon = 'calendar-clock';
+      counts.booking = (d.sport_bookings || []).filter((b) => b.status === 'Menunggu DP' || b.status === 'DP Masuk').length;
+      counts.member = (d.sport_members || []).filter((m) => m.status === 'Aktif' && Math.max(0, Number(m.quota_hours || 0) - Number(m.used_hours || 0)) <= 2).length;
+    } else if (app === 'koperasi') {
+      primaryTab = 'angsuran';
+      primaryLabel = 'Tagihan Angsuran';
+      primaryIcon = 'calendar-check-2';
+      counts.angsuran = (d.ksp_installments || []).filter((i) => i.status !== 'Lunas').length;
+      counts.pinjaman = (d.ksp_loans || []).filter((l) => l.status === 'Menunggu').length;
+    } else if (app === 'gym') {
+      primaryTab = 'checkin';
+      primaryLabel = 'Check-In Member';
+      primaryIcon = 'qr-code';
+      const todayStr = todayISO();
+      const remindDays = Number((d.gym_config && d.gym_config.remind_before_days) || 7);
+      counts.member = (d.gym_members || []).filter((m) => {
+        if (m.status === 'Freeze') return false;
+        if (m.status === 'Expired') return true;
+        if (!m.expires_at) return false;
+        const diff = Math.round((new Date(m.expires_at + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
+        return diff <= remindDays;
+      }).length;
+      counts.kelas = (d.gym_classes || []).filter((c) => c.status === 'Terjadwal' && c.schedule_date === todayStr).length;
+    } else if (app === 'warga') {
+      primaryTab = 'iuran';
+      primaryLabel = 'Iuran Warga';
+      primaryIcon = 'receipt';
+      counts.iuran = (d.warga_dues || []).filter((b) => b.status !== 'Lunas').length;
+      counts.surat = (d.warga_letters || []).filter((l) => l.status === 'Menunggu').length;
+    } else if (app === 'petshop') {
+      primaryTab = 'kasir';
+      primaryLabel = 'Kasir POS';
+      primaryIcon = 'shopping-bag';
+      counts.grooming = (d.pet_groomings || []).filter((g) => g.stage !== 'Selesai').length;
+      counts.hotel = (d.pet_hotel_stays || []).filter((s) => s.status === 'Menginap').length;
+    } else if (app === 'umroh') {
+      primaryTab = 'jamaah';
+      primaryLabel = 'Data Jamaah';
+      primaryIcon = 'users';
+      counts.jamaah = (d.umroh_pilgrims || []).filter((p) => p.doc_visa !== 'Terbit').length;
+      counts.pembayaran = (d.umroh_pilgrims || []).filter((p) => Number(p.paid_amount || 0) < Number(p.package_price || 0)).length;
+    } else if (app === 'gereja') {
+      primaryTab = 'jemaat';
+      primaryLabel = 'Data Jemaat';
+      primaryIcon = 'users';
+      counts.pastoral = (d.gereja_pastoral || []).filter((p) => p.status !== 'Selesai').length;
+      counts.ibadah = (d.gereja_services || []).filter((s) => s.status !== 'Selesai').length;
     }
     return { counts, primaryTab, primaryLabel, primaryIcon };
   }
@@ -9842,6 +10309,206 @@
           unit: '',
         });
       });
+    } else if (appType === 'caferesto') {
+      sectionTitle = 'Menu Favorit & Rekomendasi Cafe / Resto';
+      ctaVerb = 'Reservasi Meja / Pesan';
+      const cfg = d.cafe_config || {};
+      const tableCount = (d.cafe_tables || []).length;
+      if (tableCount > 0) highlights.push(`${tableCount} Meja Dine-In (Indoor / Outdoor)`);
+      if (cfg.wifi_name) highlights.push(`Free WiFi: ${cfg.wifi_name}`);
+      highlights.push('QR Self-Order di Meja & Pembayaran QRIS 0%');
+      (d.cafe_menus || [])
+        .filter((m) => m.available !== false)
+        .slice(0, 8)
+        .forEach((m) => {
+          items.push({
+            name: m.name,
+            sub: `${m.category || 'Menu'}${m.station ? ` · ${m.station}` : ''}`,
+            price: Number(m.price || 0),
+            unit: 'porsi',
+          });
+        });
+    } else if (appType === 'kost') {
+      sectionTitle = 'Kamar & Unit Kontrakan Tersedia';
+      ctaVerb = 'Tanya Kamar / Booking';
+      const emptyRooms = (d.kost_rooms || []).filter((r) => r.status === 'Kosong');
+      highlights.push(`${emptyRooms.length} Kamar Kosong Siap Huni dari ${(d.kost_rooms || []).length} Unit`);
+      highlights.push('Pembayaran QRIS 0% · Kontrak Resmi & Portal Penghuni');
+      (d.kost_rooms || []).slice(0, 8).forEach((rm) => {
+        items.push({
+          name: `Kamar ${rm.code} — ${rm.type}`,
+          sub: `${rm.floor || 'Lantai 1'} · ${rm.status} · ${rm.facilities || ''}`,
+          price: Number(rm.monthly_rate || 0),
+          unit: 'bulan',
+        });
+      });
+    } else if (appType === 'rtrwnet') {
+      sectionTitle = 'Paket Internet Rumahan & Coverage ODP';
+      ctaVerb = 'Daftar Pasang Baru (PSB)';
+      const odps = d.wifi_odps || [];
+      highlights.push(`${odps.length} Titik ODP Aktif Siap Pasang · Unlimited Tanpa FUP`);
+      highlights.push('Pembayaran QRIS 0% · Cek Tagihan & Lapor Gangguan Mandiri');
+      (d.wifi_packages || []).slice(0, 8).forEach((pkg) => {
+        items.push({
+          name: `${pkg.name}`,
+          sub: `Kecepatan ${pkg.speed_label || ''} · Unlimited tanpa FUP · Teknisi lokal`,
+          price: Number(pkg.monthly_price || 0),
+          unit: 'bulan',
+        });
+      });
+    } else if (appType === 'olahraga') {
+      sectionTitle = 'Daftar Lapangan & Tarif Sewa per Jam';
+      ctaVerb = 'Booking Lapangan via WA';
+      const courts = (d.sport_courts || []).filter((c) => c.status === 'Aktif');
+      const cfg = d.sport_config || {};
+      highlights.push(`${courts.length} Lapangan Aktif Siap Main · Jam Buka ${String(cfg.open_hour || 7).padStart(2, '0')}:00–${String(cfg.close_hour || 23).padStart(2, '0')}:00`);
+      highlights.push('Booking Anti-Bentrok · Pembayaran DP/Lunas via QRIS 0%');
+      courts.slice(0, 8).forEach((c) => {
+        items.push({
+          name: `${c.name} (${c.code})`,
+          sub: `${c.sport_type} · ${c.surface || 'Standar Arena'} · Prime-Time ${formatRp(c.rate_prime || c.rate_regular)}/jam`,
+          price: Number(c.rate_regular || 0),
+          unit: 'jam',
+        });
+      });
+    } else if (appType === 'koperasi') {
+      sectionTitle = 'Layanan Simpanan & Pinjaman Anggota';
+      ctaVerb = 'Daftar Anggota / Ajukan via WA';
+      const cfg = d.ksp_config || {};
+      const activeMembers = (d.ksp_members || []).filter((m) => m.status === 'Aktif').length;
+      highlights.push(`${activeMembers} Anggota Aktif · Suku Bunga Pinjaman ${cfg.interest_rate_pct || 1.5}%/bln (${cfg.interest_type || 'Flat'})`);
+      highlights.push(`Pembagian SHU Transparan: Jasa Modal ${cfg.shu_modal_pct || 40}% & Jasa Usaha ${cfg.shu_usaha_pct || 40}%`);
+      items.push(
+        {
+          name: 'Simpanan Pokok Keanggotaan',
+          sub: 'Dibayar sekali saat pendaftaran anggota koperasi · Masuk perhitungan SHU Jasa Modal',
+          price: Number(cfg.simpanan_pokok || 100000),
+          unit: 'sekali',
+        },
+        {
+          name: 'Simpanan Wajib Bulanan',
+          sub: 'Iuran rutin bulanan anggota aktif · Setor mudah via Tunai, Transfer atau QRIS 0%',
+          price: Number(cfg.simpanan_wajib || 50000),
+          unit: 'bulan',
+        },
+        {
+          name: 'Simpanan Sukarela Fleksibel',
+          sub: 'Bebas setor & tarik kapan saja tanpa biaya admin · Tercatat di buku tabungan digital',
+          price: 0,
+          unit: 'bebas',
+        },
+        {
+          name: 'Pinjaman Modal Usaha & Multiguna',
+          sub: `Jasa ${cfg.interest_rate_pct || 1.5}%/bln (${cfg.interest_type || 'Flat'}) · Provisi ${cfg.admin_fee_pct || 1}% · Tenor fleksibel 3–24 bln`,
+          price: 0,
+          unit: 'akad',
+        }
+      );
+    } else if (appType === 'gym') {
+      sectionTitle = 'Paket Membership, Kelas Pilates/Yoga & Personal Trainer';
+      ctaVerb = 'Daftar Member / Trial via WA';
+      const cfg = d.gym_config || {};
+      const activePlans = (d.gym_plans || []).filter((p) => p.is_active !== false);
+      const activeTrainers = (d.gym_trainers || []).filter((tr) => tr.status === 'Aktif').length;
+      highlights.push(`Jam Operasional ${cfg.open_hours || '06:00 – 22:00 WIB'} · Daily Pass ${formatRp(cfg.daily_pass_price || 75000)}/visit`);
+      highlights.push(`${activeTrainers} Coach & Instruktur Bersertifikat · Pembayaran QRIS 0% tanpa potongan`);
+      activePlans.forEach((p) => {
+        items.push({
+          name: p.name,
+          sub: `${p.category || 'Membership'} · Aktif ${p.duration_days || 30} hari${Number(p.visit_quota || 0) > 0 ? ` · Kuota ${p.visit_quota}x sesi` : ' · Akses Unlimited'}`,
+          price: Number(p.price || 0),
+          unit: 'paket',
+        });
+      });
+    } else if (appType === 'warga') {
+      sectionTitle = 'Iuran Lingkungan & Layanan Warga / DKM Masjid';
+      ctaVerb = 'Hubungi Pengurus / Konfirmasi via WA';
+      const cfg = d.warga_config || {};
+      const activeHh = (d.warga_households || []).filter((h) => h.is_active !== false && h.occupancy_status !== 'Kosong').length;
+      const totalIpl = Number(cfg.security_fee || 75000) + Number(cfg.trash_fee || 35000) + Number(cfg.kas_fee || 40000);
+      highlights.push(`${activeHh} KK / Rumah Aktif · ${cfg.rt_rw_label || 'RT/RW'} · DKM ${cfg.mosque_name || 'Masjid'}`);
+      highlights.push(`Pembayaran Iuran & Kotak Infaq Masjid via QRIS 0% tanpa potongan`);
+      items.push(
+        {
+          name: 'Iuran Bulanan Warga (IPL Lengkap)',
+          sub: `Keamanan ${formatRp(cfg.security_fee || 75000)} + Sampah ${formatRp(cfg.trash_fee || 35000)} + Kas RT ${formatRp(cfg.kas_fee || 40000)}`,
+          price: totalIpl,
+          unit: 'bulan',
+        },
+        {
+          name: 'Surat Pengantar RT/RW Resmi',
+          sub: 'Domisili, KTP/KK, SKTM, Nikah N1-N4, Izin Keramaian & SKU · Cetak A4 resmi',
+          price: 0,
+          unit: 'layanan',
+        },
+        {
+          name: `Infaq & Wakaf DKM ${cfg.mosque_name || 'Masjid'}`,
+          sub: 'Operasional Masjid, Pembangunan, Santunan Yatim & Tabungan Qurban via QRIS 0%',
+          price: 0,
+          unit: 'ikhlas',
+        }
+      );
+    } else if (appType === 'petshop') {
+      sectionTitle = 'Layanan Grooming, Pet Hotel & Produk Pet Shop';
+      ctaVerb = 'Booking Grooming / Hotel via WA';
+      const cfg = d.pet_config || {};
+      const kennels = d.pet_kennels || [];
+      const availKennels = kennels.filter((k) => k.status === 'Tersedia').length;
+      highlights.push(`Grooming Profesional · Pet Hotel (${availKennels}/${kennels.length} suite tersedia) · Pakan & Vitamin`);
+      highlights.push(`Laporan harian foto & aktivitas anabul via WA · Pembayaran QRIS 0%`);
+      items.push(
+        {
+          name: 'Grooming Lengkap (Basic & Anti Kutu/Jamur)',
+          sub: 'Mandi shampoo premium, potong kuku, bersih telinga, blow dry & parfum anabul',
+          price: 65000,
+          unit: 'sesi',
+        },
+        {
+          name: 'Pet Hotel Suite AC + Laporan Harian WA',
+          sub: `Check-out standar ${cfg.hotel_checkout_time || '12:00'} · Cat Suite & Dog VIP Suite ber-AC & CCTV`,
+          price: 85000,
+          unit: 'malam',
+        }
+      );
+      (d.pet_products || []).slice(0, 4).forEach((p) => {
+        items.push({
+          name: p.name,
+          sub: `${p.category || 'Pet Shop'} · Stok ${Number(p.stock || 0)} ${p.unit || 'pcs'}`,
+          price: Number(p.sell_price || 0),
+          unit: p.unit || 'pcs',
+        });
+      });
+    } else if (appType === 'umroh') {
+      sectionTitle = 'Paket Umroh & Halal Tour Terdekat';
+      ctaVerb = 'Daftar / Konsultasi via WA';
+      const cfg = d.umroh_config || {};
+      const pkgs = (d.umroh_packages || []).filter((k) => k.status !== 'Selesai');
+      highlights.push(`${cfg.ppiu_license || 'Penyelenggara Umroh Resmi'} · Pembayaran DP & Cicilan QRIS 0%`);
+      highlights.push(`Portal Jamaah mandiri untuk pantau status paspor, visa, jadwal manasik & kwitansi`);
+      pkgs.slice(0, 6).forEach((k) => {
+        const sisaSeat = Math.max(0, Number(k.quota || 0) - Number(k.booked_count || 0));
+        items.push({
+          name: `${k.name} (${k.code})`,
+          sub: `${k.airline || 'Maskapai Langsung'} · Berangkat ${formatDateID(k.departure_date)} · Sisa ${sisaSeat} seat`,
+          price: Number(k.price_quad || 0),
+          unit: 'pax (Quad)',
+        });
+      });
+    } else if (appType === 'gereja') {
+      sectionTitle = 'Jadwal Ibadah & Warta Jemaat';
+      ctaVerb = 'Hubungi Sekretariat / Doa via WA';
+      const cfg = d.gereja_config || {};
+      const svcs = (d.gereja_services || []).filter((s) => s.status !== 'Selesai');
+      highlights.push(`${cfg.denomination || 'Gereja Kristen'} · ${cfg.sunday_schedule || 'Ibadah Raya & Sekolah Minggu'}`);
+      highlights.push(`Portal Jemaat Digital: baca Warta Jemaat, kirim Pokok Doa & Persembahan QRIS 0%`);
+      svcs.slice(0, 6).forEach((s) => {
+        items.push({
+          name: `${s.title}`,
+          sub: `${formatDateID(s.service_date)} · ${s.service_time || ''} · Firman: ${s.preacher || '-'} · Tema: "${s.theme || '-'}"`,
+          price: 0,
+          unit: s.location || 'Gedung Gereja',
+        });
+      });
     }
 
     return {
@@ -10487,6 +11154,17 @@
           if (matched) {
             STATE.activeRefCode = matched.code;
           }
+        }
+        const qParam = (params.get('q') || '').trim();
+        if (qParam) STATE.landingSearch = qParam;
+        const catParam = (params.get('cat') || '').trim().toLowerCase();
+        if (['all', 'perkantoran', 'jasa', 'kesehatan', 'retail', 'pendidikan'].includes(catParam)) {
+          STATE.landingCategory = catParam;
+        }
+        const modeParam = (params.get('mode') || '').trim().toLowerCase();
+        if (modeParam === 'buyout' || modeParam === 'annual' || modeParam === 'monthly') {
+          STATE.pricingMode = modeParam;
+          STATE.pricingAnnual = modeParam === 'annual';
         }
       } catch (e) {}
       resolveRouteFromLocation();
