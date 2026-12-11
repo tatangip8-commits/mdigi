@@ -447,6 +447,37 @@
           INBOX_CACHE = { orders: [], custom_requests: [], loadedAt: Date.now() };
           return { ok: true, mode: 'mysql' };
         }
+        // Fallback otomatis jika file api.php di cPanel belum diperbarui (404 Endpoint tidak ditemukan):
+        // gunakan endpoint platform_sync yang sudah tersedia untuk menyimpan state kosong 0 / Rp 0.
+        if (res && res.status === 404 && global.API && typeof global.API._read === 'function') {
+          const curDb = global.API._read();
+          const cleanPayload = {
+            platform_config: (curDb && curDb.platform_config) || {},
+            affiliate_settings: (curDb && curDb.affiliate_settings) || {},
+            tenants: [],
+            affiliates: [],
+            affiliate_commissions: [],
+            standalone_licenses: [],
+            web_analytics: {
+              total_visits: 0,
+              total_unique: 0,
+              daily: [],
+              sources: { direct: 0, search: 0, social: 0, referral: 0 },
+              devices: { mobile: 0, desktop: 0, tablet: 0 },
+              pages: [],
+              recent_visits: [],
+            },
+          };
+          const syncRes = await apiRequest('platform_sync', {
+            method: 'POST',
+            token: PLATFORM_TOKEN,
+            body: { state: cleanPayload },
+          });
+          if (syncRes && syncRes.ok) {
+            INBOX_CACHE = { orders: [], custom_requests: [], loadedAt: Date.now() };
+            return { ok: true, mode: 'mysql', fallback: 'platform_sync' };
+          }
+        }
         return {
           ok: false,
           error: (res && res.error) || (res && res.nonJson ? 'Respons server tidak valid (periksa api.php di cPanel).' : 'Gagal mengosongkan database server.'),

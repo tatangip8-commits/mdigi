@@ -79,12 +79,12 @@ define(['./workbox-57aa138c'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "/index.html",
-    "revision": "0.6l1jmuekt4g"
+    "revision": "0.55j936bvv78"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
     allowlist: [/^\/$/],
-    denylist: [/^\/api\//, /\/[^/?]+\.[^/?]+$/]
+    denylist: [/^\/api\//, /^\/api\.php/i, /\/[^/?]+\.[^/?]+$/]
   }));
   workbox.registerRoute(/\/(?:api\/)?(?:reports?|laporan|keuangan|cashflow|aruskas|bku|laba-rugi|neraca|analytics|finance)(?:\/.*)?(?:\?.*)?$/i, new workbox.NetworkFirst({
     "cacheName": "mdigi-financial-reports-cache",
