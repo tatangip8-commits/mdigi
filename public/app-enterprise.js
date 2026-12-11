@@ -589,25 +589,33 @@
     },
 
     exportProfitLossCsv(tenant, report) {
+      const dp = this.getDomainProfile(tenant && tenant.app_type);
       const lines = [
-        ['LAPORAN LABA RUGI BERSIH', tenant.name].map(csvEscape).join(','),
+        [dp.reportPrintHeading, tenant.name].map(csvEscape).join(','),
         ['Periode', report.period === 'all' ? 'Semua Periode' : report.period].map(csvEscape).join(','),
         '',
         ['Komponen Keuangan', 'Nominal (Rp)'].map(csvEscape).join(','),
-        ['Pendapatan / Omzet Efektif', report.effectiveRevenue].map(csvEscape).join(','),
-        ['Harga Pokok Penjualan (HPP / Modal)', -report.totalHpp].map(csvEscape).join(','),
-        ['Laba / Rugi Kotor', report.grossProfit].map(csvEscape).join(','),
+        [dp.reportRevenueLabel, report.effectiveRevenue].map(csvEscape).join(','),
       ];
+      if (!dp.hideHppAndTax) {
+        lines.push(['Harga Pokok Penjualan (HPP / Modal)', -report.totalHpp].map(csvEscape).join(','));
+        lines.push(['Laba / Rugi Kotor', report.grossProfit].map(csvEscape).join(','));
+      }
       Object.keys(report.opexByCat).forEach((cat) => {
-        lines.push([`Beban: ${cat}`, -report.opexByCat[cat]].map(csvEscape).join(','));
+        lines.push([`${dp.expenseRowPrefix}: ${cat}`, -report.opexByCat[cat]].map(csvEscape).join(','));
       });
-      lines.push(['Total Beban Operasional', -report.totalOpex].map(csvEscape).join(','));
-      lines.push(['Laba / Rugi Operasional', report.operatingProfit].map(csvEscape).join(','));
-      lines.push([`Estimasi Pajak (${report.taxRate}%)`, -report.estimatedTax].map(csvEscape).join(','));
-      lines.push(['LABA / RUGI BERSIH (NET PROFIT)', report.netProfit].map(csvEscape).join(','));
-      lines.push(['Status', report.netProfit < 0 ? 'RUGI / MINUS' : report.netProfit > 0 ? 'UNTUNG BERSIH' : 'IMPAS'].map(csvEscape).join(','));
+      lines.push([dp.reportOpexLabel, -report.totalOpex].map(csvEscape).join(','));
+      if (!dp.hideHppAndTax) {
+        lines.push(['Laba / Rugi Operasional', report.operatingProfit].map(csvEscape).join(','));
+        lines.push([`Estimasi Pajak (${report.taxRate}%)`, -report.estimatedTax].map(csvEscape).join(','));
+      }
+      lines.push([report.netProfit < 0 ? dp.reportNetNegative : dp.reportNetPositive, report.netProfit].map(csvEscape).join(','));
+      lines.push([
+        'Status',
+        report.netProfit < 0 ? dp.csvStatusNegative : report.netProfit > 0 ? dp.csvStatusPositive : 'SEIMBANG',
+      ].map(csvEscape).join(','));
 
-      const fname = `LabaRugi-${(tenant.subdomain || 'usaha')}-${report.period === 'all' ? 'semua' : report.period}.csv`;
+      const fname = `${dp.reportCsvPrefix}-${(tenant.subdomain || 'lembaga')}-${report.period === 'all' ? 'semua' : report.period}.csv`;
       const ok = downloadTextFile(fname, '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
       UI.toast(ok ? `Laporan ${fname} berhasil diunduh (Excel/CSV).` : 'Gagal mengekspor CSV.', ok ? 'success' : 'error');
     },
@@ -739,35 +747,357 @@
     },
 
     /* ========================================================================
+       DOMAIN TERMINOLOGY PROFILE (Adaptif untuk 28 Aplikasi: Non-Profit vs Bisnis)
+       ======================================================================== */
+    getDomainProfile(appType) {
+      const t = String(appType || 'toko');
+      const itemNounMap = {
+        toko: 'Produk',
+        apotek: 'Obat & Alkes',
+        bengkel: 'Sparepart & Jasa',
+        percetakan: 'Bahan & Produk Cetak',
+        laundry: 'Layanan Laundry',
+        klinik: 'Tindakan & Layanan',
+        sekolah: 'Pos Pembayaran',
+        bimbel: 'Paket Bimbel & Kursus',
+        pesantren: 'Pos Pembayaran Santri',
+        paud: 'Pos SPP & Program',
+        cucimobil: 'Paket Cuci & Add-On',
+        barbershop: 'Jasa & Produk Barber',
+        servishp: 'Perangkat & Jasa Servis',
+        rental: 'Unit Aset Sewa',
+        tokoonline: 'Produk Toko Online',
+        undangan: 'Pos Amplop & Dana',
+        kost: 'Unit Kamar & Tagihan',
+        caferesto: 'Menu & Paket',
+        rtrwnet: 'Paket Internet & Voucher',
+        umroh: 'Paket Umroh & Haji',
+        petshop: 'Layanan & Produk Petshop',
+        gym: 'Paket Membership & Kelas',
+        olahraga: 'Lapangan & Sewa Alat',
+        koperasi: 'Pos Simpanan & Jasa',
+        warga: 'Pos Iuran & Infaq',
+        gereja: 'Pos Persembahan',
+        eoffice: 'Pos Anggaran & Kas',
+        hris: 'Pos Kas & Payroll',
+      };
+      const itemNoun = itemNounMap[t] || 'Item';
+
+      const baseCommercial = {
+        isNonProfit: false,
+        hideHppAndTax: false,
+        mode: 'commercial',
+        itemNoun,
+        leaderLabel: 'Khusus Pemilik Usaha',
+        analyticsTitle: 'Analitik Visual Owner',
+        analyticsSubtitle: 'Transaksi aktif non-void',
+        avgLabel: 'Rata-rata Penjualan / Hari',
+        txNoun: 'trx',
+        topItemTitle: `${itemNoun} Terlaris #1`,
+        topItemEmpty: 'Belum ada data transaksi',
+        topItemEmptyHint: 'Catat transaksi pertama untuk melihat peringkat',
+        topChartTitle: `Perbandingan ${itemNoun} Terlaris`,
+        topChartSubPrefix: 'item aktif terjual',
+        topChartEmptyTitle: `Belum ada data ${itemNoun.toLowerCase()} terjual`,
+        topChartEmptyDesc: 'Grafik perbandingan peringkat terlaris akan muncul otomatis setelah transaksi pertama tercatat.',
+        metricAmountLabel: 'Omzet (Rp)',
+        metricQtyLabel: 'Qty Terjual',
+        unitNoun: 'unit',
+        shareNoun: 'omzet',
+        dailyTrendTitle: 'Tren Penjualan Harian',
+        dailyTrendSubPrefix: 'Pergerakan omzet harian dibanding garis rata-rata',
+        dailySeriesLabel: 'Omzet Harian',
+        dailyTooltipPrefix: 'Omzet',
+        monthlyCardLabel: 'Proyeksi Omzet Bulan Ini',
+        monthlyChartTitle: 'Proyeksi Pendapatan Bulanan',
+        monthlyChartSubPrefix: 'Aktual vs estimasi sisa bulan & proyeksi 3 bulan ke depan',
+        monthlyStat1: 'Run-Rate Harian',
+        monthlyStat2: 'Est. Akhir Bulan',
+        monthlyStat3: 'Proyeksi 3 Bln',
+        monthlyActualLabel: 'Pendapatan Aktual',
+        monthlyRemainderLabel: 'Estimasi Sisa Bulan Ini',
+        monthlyForecastLabel: 'Proyeksi Bulanan',
+        scenarioLabels: { conservative: 'Konservatif', realistic: 'Realistis', optimistic: 'Optimis' },
+        bkuSubtitle: 'Mutasi kas operasional tercatat otomatis dari transaksi kasir, pembayaran & pengeluaran.',
+        bkuSurplusTitle: 'Laba / Untung Periode',
+        bkuDeficitTitle: 'Rugi / Defisit Periode (Minus)',
+        bkuSurplusStatus: 'Status: UNTUNG / SURPLUS',
+        bkuDeficitStatus: 'Status: RUGI / MINUS (Pengeluaran > Pemasukan)',
+        bkuNeutralStatus: 'Status: IMPAS (Break Even)',
+        bkuAlertTitle: 'Catatan Keuangan Minus / Rugi Terdeteksi',
+        bkuAlertWord: 'RUGI',
+        reportTabLabel: 'Laba Rugi',
+        reportTitle: 'Laporan Laba Rugi Bersih',
+        reportSubtitle: 'Rekonsiliasi otomatis Omzet, HPP (Modal), Beban Operasional BKU & Estimasi Pajak.',
+        reportRevenueLabel: 'Pendapatan / Omzet',
+        reportOpexLabel: 'Total Beban Operasional',
+        expenseRowPrefix: 'Beban',
+        reportNetPositive: 'LABA BERSIH (NET PROFIT)',
+        reportNetNegative: 'RUGI BERSIH (MINUS)',
+        reportMarginLabel: 'Margin Bersih',
+        reportStatementTitle: 'Rincian Laporan Laba Rugi (Income Statement)',
+        reportPrintHeading: 'LAPORAN LABA RUGI BERSIH',
+        reportCsvPrefix: 'LabaRugi',
+        csvStatusPositive: 'UNTUNG BERSIH',
+        csvStatusNegative: 'RUGI / MINUS',
+        subTabs: ['bku', 'labarugi', 'shift', 'kasbon', 'audit'],
+        kasbonTabLabel: 'Hutang & Piutang',
+        powerHubLabel: 'Alat & Kasir',
+        powerSectionLabel: 'Alat & Tambahan',
+        powerSubTabs: ['pro_tools', 'pro_shift', 'pro_debts', 'pro_loyalty'],
+        showQuickScan: true,
+      };
+
+      const makeNonProfit = (overrides) =>
+        Object.assign({}, baseCommercial, {
+          isNonProfit: true,
+          hideHppAndTax: true,
+          mode: 'nonprofit',
+          analyticsSubtitle: 'Catatan kas & penerimaan aktif',
+          avgLabel: 'Rata-rata Penerimaan / Hari',
+          txNoun: 'catatan',
+          topItemTitle: `${itemNoun} Utama #1`,
+          topItemEmpty: 'Belum ada data penerimaan',
+          topItemEmptyHint: 'Catat penerimaan pertama untuk melihat ringkasan kategori',
+          topChartTitle: `Komposisi ${itemNoun}`,
+          topChartSubPrefix: 'kategori tercatat',
+          topChartEmptyTitle: `Belum ada data ${itemNoun.toLowerCase()}`,
+          topChartEmptyDesc: 'Grafik komposisi kategori akan muncul otomatis setelah catatan penerimaan pertama tersimpan.',
+          metricAmountLabel: 'Nominal (Rp)',
+          metricQtyLabel: 'Frekuensi',
+          unitNoun: 'kali',
+          shareNoun: 'porsi',
+          dailyTrendTitle: 'Tren Penerimaan Harian',
+          dailyTrendSubPrefix: 'Pergerakan penerimaan harian dibanding rata-rata',
+          dailySeriesLabel: 'Penerimaan Harian',
+          dailyTooltipPrefix: 'Penerimaan',
+          monthlyCardLabel: 'Estimasi Penerimaan Bulan Ini',
+          monthlyChartTitle: 'Rekap & Estimasi Bulanan',
+          monthlyChartSubPrefix: 'Realisasi aktual per bulan & estimasi 3 bulan berjalan',
+          monthlyStat1: 'Rata-rata / Hari',
+          monthlyStat2: 'Est. Akhir Bulan',
+          monthlyStat3: 'Est. 3 Bln Berikutnya',
+          monthlyActualLabel: 'Realisasi Aktual',
+          monthlyRemainderLabel: 'Estimasi Sisa Bulan',
+          monthlyForecastLabel: 'Estimasi Bulanan',
+          scenarioLabels: { conservative: 'Rendah', realistic: 'Normal', optimistic: 'Tinggi' },
+          bkuSurplusTitle: 'Surplus Kas Periode',
+          bkuDeficitTitle: 'Defisit Kas Periode (Minus)',
+          bkuSurplusStatus: 'Status: SURPLUS (Pemasukan > Pengeluaran)',
+          bkuDeficitStatus: 'Status: DEFISIT / MINUS (Pengeluaran > Pemasukan)',
+          bkuNeutralStatus: 'Status: SEIMBANG (Pemasukan = Pengeluaran)',
+          bkuAlertTitle: 'Catatan Defisit Kas Terdeteksi',
+          bkuAlertWord: 'DEFISIT',
+          reportTabLabel: 'Surplus & Defisit',
+          reportTitle: 'Laporan Surplus & Defisit Kas',
+          reportSubtitle: 'Rekap transparansi penerimaan dana & realisasi pengeluaran operasional pada periode terpilih.',
+          reportRevenueLabel: 'Total Penerimaan Dana',
+          reportOpexLabel: 'Total Pengeluaran Operasional',
+          expenseRowPrefix: 'Pengeluaran',
+          reportNetPositive: 'SURPLUS KAS BERSIH',
+          reportNetNegative: 'DEFISIT KAS BERSIH (MINUS)',
+          reportMarginLabel: 'Rasio Surplus',
+          reportStatementTitle: 'Rincian Realisasi Penerimaan & Pengeluaran Kas',
+          reportPrintHeading: 'LAPORAN SURPLUS & DEFISIT KAS',
+          reportCsvPrefix: 'LaporanKas',
+          csvStatusPositive: 'SURPLUS',
+          csvStatusNegative: 'DEFISIT / MINUS',
+          subTabs: ['bku', 'labarugi', 'audit'],
+          kasbonTabLabel: 'Piutang & Kewajiban',
+          powerHubLabel: 'Alat & Ekspor',
+          powerSectionLabel: 'Alat & Ekspor',
+          powerSubTabs: ['pro_tools', 'pro_shift'],
+          showQuickScan: false,
+        }, overrides);
+
+      if (t === 'gereja') {
+        return makeNonProfit({
+          leaderLabel: 'Khusus Majelis & Bendahara',
+          analyticsTitle: 'Ringkasan Visual Persembahan & Kas',
+          analyticsSubtitle: 'Rekap persembahan, perpuluhan & kas pelayanan aktif',
+          avgLabel: 'Rata-rata Persembahan / Hari',
+          dailyTrendTitle: 'Tren Persembahan & Penerimaan Harian',
+          dailyTrendSubPrefix: 'Pergerakan persembahan & kas masuk dibanding rata-rata',
+          dailySeriesLabel: 'Persembahan Harian',
+          dailyTooltipPrefix: 'Persembahan',
+          monthlyCardLabel: 'Estimasi Persembahan Bulan Ini',
+          monthlyChartTitle: 'Rekap & Estimasi Persembahan Bulanan',
+          monthlyActualLabel: 'Persembahan Aktual',
+          bkuSubtitle: 'Mutasi kas gereja tercatat otomatis dari persembahan, perpuluhan, diakonia & pengeluaran pelayanan.',
+          bkuAlertTitle: 'Catatan Defisit Kas Gereja Terdeteksi',
+          reportTitle: 'Laporan Surplus & Defisit Kas Gereja',
+          reportSubtitle: 'Rekap transparansi persembahan, perpuluhan, dana diakonia & realisasi pengeluaran pelayanan.',
+          reportRevenueLabel: 'Total Persembahan & Penerimaan',
+          reportOpexLabel: 'Pengeluaran Pelayanan & Operasional',
+          reportPrintHeading: 'LAPORAN SURPLUS & DEFISIT KAS GEREJA',
+          reportCsvPrefix: 'LaporanKasGereja',
+        });
+      }
+
+      if (t === 'warga') {
+        return makeNonProfit({
+          leaderLabel: 'Khusus Pengurus RT/RW & DKM',
+          analyticsTitle: 'Ringkasan Visual Iuran & Kas Warga',
+          analyticsSubtitle: 'Rekap iuran warga, infaq & kas lingkungan aktif',
+          avgLabel: 'Rata-rata Kas Masuk / Hari',
+          dailyTrendTitle: 'Tren Iuran & Kas Masuk Harian',
+          dailySeriesLabel: 'Kas Masuk Harian',
+          dailyTooltipPrefix: 'Kas Masuk',
+          monthlyCardLabel: 'Estimasi Kas Masuk Bulan Ini',
+          monthlyChartTitle: 'Rekap & Estimasi Kas Bulanan',
+          bkuSubtitle: 'Mutasi kas lingkungan & masjid tercatat otomatis dari iuran warga, infaq, zakat & pengeluaran kegiatan.',
+          reportTitle: 'Laporan Surplus & Defisit Kas RT/RW & DKM',
+          reportSubtitle: 'Rekap transparansi iuran warga, infaq masjid & realisasi pengeluaran lingkungan.',
+          reportRevenueLabel: 'Total Iuran, Infaq & Penerimaan',
+          reportOpexLabel: 'Pengeluaran Lingkungan & Masjid',
+          reportPrintHeading: 'LAPORAN SURPLUS & DEFISIT KAS RT/RW & DKM',
+          reportCsvPrefix: 'LaporanKasWarga',
+        });
+      }
+
+      if (t === 'sekolah' || t === 'pesantren' || t === 'paud') {
+        const orgLabel = t === 'pesantren' ? 'Pondok Pesantren' : t === 'paud' ? 'PAUD / Daycare' : 'Sekolah';
+        const leaderMap = {
+          sekolah: 'Khusus Kepala Sekolah & Bendahara',
+          pesantren: 'Khusus Pimpinan Pondok & Bendahara',
+          paud: 'Khusus Pengelola PAUD & Bendahara',
+        };
+        return makeNonProfit({
+          mode: 'education',
+          leaderLabel: leaderMap[t],
+          analyticsTitle: `Ringkasan Visual Kas & Penerimaan ${orgLabel}`,
+          analyticsSubtitle: 'Rekap pembayaran SPP/tagihan & penerimaan kas aktif',
+          bkuSubtitle: `Mutasi kas ${orgLabel.toLowerCase()} tercatat otomatis dari pembayaran SPP/tagihan, dana masuk & pengeluaran operasional.`,
+          reportTitle: `Laporan Surplus & Defisit Kas ${orgLabel}`,
+          reportSubtitle: `Rekap transparansi penerimaan SPP/tagihan & realisasi pengeluaran operasional ${orgLabel.toLowerCase()}.`,
+          reportRevenueLabel: 'Total Penerimaan SPP & Dana Masuk',
+          reportOpexLabel: 'Pengeluaran Operasional & Gaji',
+          reportPrintHeading: `LAPORAN SURPLUS & DEFISIT KAS ${orgLabel.toUpperCase()}`,
+          reportCsvPrefix: `LaporanKas-${t}`,
+        });
+      }
+
+      if (t === 'eoffice') {
+        return makeNonProfit({
+          mode: 'institution',
+          leaderLabel: 'Khusus Pimpinan & Sekretariat',
+          analyticsTitle: 'Ringkasan Visual Kas & Anggaran Instansi',
+          analyticsSubtitle: 'Catatan realisasi anggaran & operasional aktif',
+          bkuSubtitle: 'Mutasi kas sekretariat tercatat otomatis dari realisasi anggaran, dana kegiatan & pengeluaran dinas.',
+          reportTitle: 'Laporan Realisasi Anggaran & Kas Instansi',
+          reportRevenueLabel: 'Total Dana Masuk / Anggaran',
+          reportOpexLabel: 'Realisasi Pengeluaran Dinas',
+          reportPrintHeading: 'LAPORAN REALISASI ANGGARAN & KAS',
+          reportCsvPrefix: 'RealisasiKas',
+        });
+      }
+
+      if (t === 'hris') {
+        return makeNonProfit({
+          mode: 'institution',
+          leaderLabel: 'Khusus HRD & Manajemen',
+          analyticsTitle: 'Ringkasan Visual Kas & Penggajian',
+          analyticsSubtitle: 'Catatan mutasi kas operasional & payroll aktif',
+          bkuSubtitle: 'Mutasi kas tercatat otomatis dari dana operasional, penggajian karyawan, kasbon & pengeluaran kantor.',
+          reportTitle: 'Laporan Realisasi Kas & Penggajian',
+          reportRevenueLabel: 'Total Dana Operasional Masuk',
+          reportOpexLabel: 'Total Pengeluaran & Penggajian',
+          reportPrintHeading: 'LAPORAN REALISASI KAS & PENGGAJIAN',
+          reportCsvPrefix: 'RealisasiPayroll',
+          subTabs: ['bku', 'labarugi', 'kasbon', 'audit'],
+          kasbonTabLabel: 'Kasbon Karyawan',
+          powerSubTabs: ['pro_tools', 'pro_debts'],
+        });
+      }
+
+      if (t === 'undangan') {
+        return makeNonProfit({
+          mode: 'institution',
+          leaderLabel: 'Khusus Tuan Rumah & Panitia',
+          analyticsTitle: 'Ringkasan Visual Amplop & Dana Acara',
+          analyticsSubtitle: 'Catatan amplop digital & dana operasional acara',
+          avgLabel: 'Rata-rata Amplop / Hari',
+          dailyTrendTitle: 'Tren Amplop & Dana Masuk Harian',
+          monthlyCardLabel: 'Estimasi Dana Bulan Ini',
+          monthlyChartTitle: 'Rekap Amplop & Dana Bulanan',
+          bkuSubtitle: 'Mutasi dana acara tercatat otomatis dari amplop digital tamu, dana panitia & pengeluaran vendor.',
+          reportTabLabel: 'Rekap Dana',
+          reportTitle: 'Rekap Dana & Pengeluaran Acara',
+          reportRevenueLabel: 'Total Amplop & Dana Masuk',
+          reportOpexLabel: 'Total Pengeluaran Acara',
+          reportPrintHeading: 'REKAP DANA & PENGELUARAN ACARA',
+          reportCsvPrefix: 'RekapDanaAcara',
+        });
+      }
+
+      if (t === 'koperasi') {
+        return makeNonProfit({
+          isNonProfit: false,
+          mode: 'cooperative',
+          leaderLabel: 'Khusus Pengurus & Pengawas Koperasi',
+          analyticsTitle: 'Ringkasan Visual Kas & Simpan Pinjam',
+          analyticsSubtitle: 'Aktivitas simpanan, angsuran & jasa koperasi aktif',
+          avgLabel: 'Rata-rata Arus Masuk / Hari',
+          dailyTrendTitle: 'Tren Arus Masuk Koperasi Harian',
+          monthlyCardLabel: 'Estimasi Arus Masuk Bulan Ini',
+          monthlyChartTitle: 'Rekap & Estimasi Arus Bulanan',
+          bkuSubtitle: 'Mutasi kas koperasi tercatat otomatis dari simpanan anggota, angsuran pinjaman, jasa & biaya operasional.',
+          reportTabLabel: 'Laporan SHU',
+          reportTitle: 'Laporan Sisa Hasil Usaha (SHU)',
+          reportSubtitle: 'Rekap pendapatan jasa koperasi & beban operasional untuk perhitungan Sisa Hasil Usaha (SHU).',
+          reportRevenueLabel: 'Total Pendapatan & Jasa Koperasi',
+          reportOpexLabel: 'Beban Operasional Koperasi',
+          reportNetPositive: 'SISA HASIL USAHA (SHU POSITIF)',
+          reportNetNegative: 'DEFISIT PERIODE (MINUS)',
+          reportPrintHeading: 'LAPORAN SISA HASIL USAHA (SHU)',
+          reportCsvPrefix: 'LaporanSHU',
+          subTabs: ['bku', 'labarugi', 'kasbon', 'audit'],
+          kasbonTabLabel: 'Piutang & Kewajiban',
+          powerSubTabs: ['pro_tools', 'pro_debts', 'pro_shift'],
+        });
+      }
+
+      // Commercial apps with cleaner non-retail scanner visibility
+      const noQuickScanApps = new Set(['kost', 'umroh']);
+      if (noQuickScanApps.has(t)) {
+        return Object.assign({}, baseCommercial, { showQuickScan: false });
+      }
+      return baseCommercial;
+    },
+
+    /* ========================================================================
        SHARED UI HUB: SUB-TABS DI HALAMAN ARUS KAS / OPERASIONAL
        ======================================================================== */
     renderEnterpriseTabsNav(activeSubTab, tenant) {
       ensureEnterpriseArrays(tenant);
+      const dp = this.getDomainProfile(tenant && tenant.app_type);
       const openDebts = (tenant.ledger_debts || []).filter((d) => d.status === 'aktif' && Number(d.amount) > Number(d.paid || 0)).length;
       const highAudits = (tenant.audit_logs || []).filter((a) => a.severity === 'high').length;
-      const tabs = [
-        { id: 'bku', label: 'Buku Kas (BKU)', icon: 'book-open' },
-        { id: 'labarugi', label: 'Laba Rugi Bersih', icon: 'trending-up' },
-        { id: 'shift', label: 'Tutup Shift Kasir', icon: 'lock' },
-        { id: 'kasbon', label: `Kasbon & Hutang${openDebts > 0 ? ' (' + openDebts + ')' : ''}`, icon: 'hand-coins' },
-        { id: 'member', label: `Member & Poin (${(tenant.members || []).length})`, icon: 'award' },
-        { id: 'audit', label: `Audit Log${highAudits > 0 ? ' (' + highAudits + ')' : ''}`, icon: 'shield-alert' },
-      ];
+      const allTabDefs = {
+        bku: { id: 'bku', label: 'Buku Kas (BKU)', icon: 'book-open' },
+        labarugi: { id: 'labarugi', label: dp.reportTabLabel, icon: 'trending-up' },
+        shift: { id: 'shift', label: 'Tutup Shift', icon: 'lock' },
+        kasbon: { id: 'kasbon', label: `${dp.kasbonTabLabel}${openDebts > 0 ? ' (' + openDebts + ')' : ''}`, icon: 'hand-coins' },
+        audit: { id: 'audit', label: `Audit Log${highAudits > 0 ? ' (' + highAudits + ')' : ''}`, icon: 'shield-alert' },
+      };
+      const tabs = (dp.subTabs || ['bku', 'labarugi', 'audit']).map((id) => allTabDefs[id]).filter(Boolean);
       return `
-        <div class="flex flex-wrap items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1.5 shadow-xs">
-          ${tabs
-            .map(
-              (tb) => `
-            <button type="button" data-ent-subtab="${tb.id}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                activeSubTab === tb.id
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }">
-              <i data-lucide="${tb.icon}" class="w-3.5 h-3.5"></i>
-              <span>${tb.label}</span>
-            </button>`
-            )
-            .join('')}
+        <div class="w-full overflow-x-auto no-scrollbar">
+          <div class="inline-flex sm:flex flex-nowrap items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-xs min-w-max sm:min-w-0">
+            ${tabs
+              .map(
+                (tb) => `
+              <button type="button" data-ent-subtab="${tb.id}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  activeSubTab === tb.id
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }">
+                <i data-lucide="${tb.icon}" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>${tb.label}</span>
+              </button>`
+              )
+              .join('')}
+          </div>
         </div>
       `;
     },
@@ -792,14 +1122,24 @@
       }
     },
 
-    /* ---------------- SUB-TAB 2: LABA RUGI BERSIH & EXPORT EXCEL/CSV ---------------- */
+    /* ---------------- SUB-TAB 2: LAPORAN LABA RUGI / SURPLUS-DEFISIT & EXPORT EXCEL/CSV ---------------- */
     renderLabaRugiSubView(container, tenant, { readOnly, reload }) {
+      const dp = this.getDomainProfile(tenant && tenant.app_type);
       const allMonths = Array.from(
         new Set([currentMonthISO(), ...(tenant.cashflow || []).map((c) => (c.date || '').slice(0, 7)).filter(Boolean)])
       ).sort().reverse();
       const selectedMonth = container.dataset.cfMonth || 'all';
-      const taxRate = Number(container.dataset.plTaxRate != null ? container.dataset.plTaxRate : 0.5);
+      const defaultTax = dp.hideHppAndTax ? 0 : 0.5;
+      const taxRate = dp.hideHppAndTax ? 0 : Number(container.dataset.plTaxRate != null ? container.dataset.plTaxRate : defaultTax);
       const r = this.computeNetProfitReport(tenant, selectedMonth, taxRate);
+      if (dp.hideHppAndTax) {
+        r.totalHpp = 0;
+        r.grossProfit = r.effectiveRevenue;
+        r.operatingProfit = r.effectiveRevenue - r.totalOpex;
+        r.estimatedTax = 0;
+        r.netProfit = r.operatingProfit;
+        r.netMarginPct = r.effectiveRevenue > 0 ? Math.round((r.netProfit / r.effectiveRevenue) * 1000) / 10 : 0;
+      }
       const isLoss = r.netProfit < 0;
 
       container.innerHTML = `
@@ -807,20 +1147,24 @@
           ${this.renderEnterpriseTabsNav('labarugi', tenant)}
 
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Laporan Laba Rugi Bersih (Net Profit)</h2>
-              <p class="text-sm text-slate-500 mt-0.5">Rekonsiliasi otomatis Omzet, HPP (Modal), Beban Operasional BKU &amp; Estimasi Pajak.</p>
+            <div class="min-w-0">
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">${escapeHtml(dp.reportTitle)}</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHtml(dp.reportSubtitle)}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="pl-month-filter" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700">
                 <option value="all" ${selectedMonth === 'all' ? 'selected' : ''}>Semua Periode</option>
                 ${allMonths.map((m) => `<option value="${m}" ${selectedMonth === m ? 'selected' : ''}>Periode ${m}</option>`).join('')}
               </select>
-              <select id="pl-tax-rate" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700">
-                <option value="0" ${taxRate === 0 ? 'selected' : ''}>Pajak 0% (Tanpa Pajak)</option>
-                <option value="0.5" ${taxRate === 0.5 ? 'selected' : ''}>PPh Final UMKM 0,5%</option>
-                <option value="11" ${taxRate === 11 ? 'selected' : ''}>PPN 11%</option>
-              </select>
+              ${
+                dp.hideHppAndTax
+                  ? ''
+                  : `<select id="pl-tax-rate" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700">
+                      <option value="0" ${taxRate === 0 ? 'selected' : ''}>Pajak 0% (Tanpa Pajak)</option>
+                      <option value="0.5" ${taxRate === 0.5 ? 'selected' : ''}>PPh Final UMKM 0,5%</option>
+                      <option value="11" ${taxRate === 11 ? 'selected' : ''}>PPN 11%</option>
+                    </select>`
+              }
               <button type="button" id="pl-export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Ekspor Excel / CSV
               </button>
@@ -830,27 +1174,31 @@
             </div>
           </div>
 
-          <!-- KPI 4 Kolom -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI Ringkasan -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 ${dp.hideHppAndTax ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-4">
             <div class="bg-white rounded-xl border border-slate-200 p-4">
-              <div class="text-xs text-slate-500 font-medium">Pendapatan / Omzet</div>
+              <div class="text-xs text-slate-500 font-medium">${escapeHtml(dp.reportRevenueLabel)}</div>
               <div class="font-mono text-xl font-bold text-slate-900 mt-1.5 tabular-nums">${formatRp(r.effectiveRevenue)}</div>
-              <div class="text-[11px] text-slate-500 mt-1">Retur / Void: ${formatRp(r.refundTotal)}</div>
+              <div class="text-[11px] text-slate-500 mt-1">${dp.hideHppAndTax ? 'Total kas masuk tercatat di BKU' : `Retur / Void: ${formatRp(r.refundTotal)}`}</div>
             </div>
+            ${
+              dp.hideHppAndTax
+                ? ''
+                : `<div class="bg-white rounded-xl border border-slate-200 p-4">
+                    <div class="text-xs text-slate-500 font-medium">Laba / Rugi Kotor</div>
+                    <div class="font-mono text-xl font-bold ${r.grossProfit < 0 ? 'text-rose-600' : 'text-emerald-600'} mt-1.5 tabular-nums">${formatSignedRp(r.grossProfit)}</div>
+                    <div class="text-[11px] text-slate-500 mt-1">HPP / Modal: ${formatRp(r.totalHpp)}</div>
+                  </div>`
+            }
             <div class="bg-white rounded-xl border border-slate-200 p-4">
-              <div class="text-xs text-slate-500 font-medium">Laba / Rugi Kotor</div>
-              <div class="font-mono text-xl font-bold ${r.grossProfit < 0 ? 'text-rose-600' : 'text-emerald-600'} mt-1.5 tabular-nums">${formatSignedRp(r.grossProfit)}</div>
-              <div class="text-[11px] text-slate-500 mt-1">HPP / Modal: ${formatRp(r.totalHpp)}</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-4">
-              <div class="text-xs text-slate-500 font-medium">Total Beban Operasional</div>
+              <div class="text-xs text-slate-500 font-medium">${escapeHtml(dp.reportOpexLabel)}</div>
               <div class="font-mono text-xl font-bold text-rose-600 mt-1.5 tabular-nums">${formatRp(r.totalOpex)}</div>
-              <div class="text-[11px] text-slate-500 mt-1">${Object.keys(r.opexByCat).length} kategori beban BKU</div>
+              <div class="text-[11px] text-slate-500 mt-1">${Object.keys(r.opexByCat).length} kategori pengeluaran BKU</div>
             </div>
             <div class="rounded-xl border p-4 ${isLoss ? 'bg-rose-50 border-rose-300' : 'bg-emerald-50/70 border-emerald-300'}">
-              <div class="text-xs font-bold ${isLoss ? 'text-rose-800' : 'text-emerald-800'}">${isLoss ? 'RUGI BERSIH (MINUS)' : 'LABA BERSIH (NET PROFIT)'}</div>
+              <div class="text-xs font-bold ${isLoss ? 'text-rose-800' : 'text-emerald-800'}">${escapeHtml(isLoss ? dp.reportNetNegative : dp.reportNetPositive)}</div>
               <div class="font-mono text-xl font-extrabold ${isLoss ? 'text-rose-700' : 'text-emerald-700'} mt-1.5 tabular-nums">${formatSignedRp(r.netProfit)}</div>
-              <div class="text-[11px] font-semibold ${isLoss ? 'text-rose-700' : 'text-emerald-700'} mt-1">Margin Bersih: ${r.netMarginPct}%</div>
+              <div class="text-[11px] font-semibold ${isLoss ? 'text-rose-700' : 'text-emerald-700'} mt-1">${escapeHtml(dp.reportMarginLabel)}: ${r.netMarginPct}%</div>
             </div>
           </div>
 
@@ -859,39 +1207,51 @@
               ? `<div class="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3.5 flex items-start gap-3">
                   <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
                   <div class="text-xs sm:text-sm text-rose-900">
-                    <strong>Peringatan Rugi Bersih:</strong> Usaha mengalami kerugian bersih sebesar <strong class="font-mono">${formatRp(r.netProfit)}</strong> pada periode ini. Evaluasi biaya operasional (${formatRp(r.totalOpex)}) atau margin jual produk Anda.
+                    ${
+                      dp.hideHppAndTax
+                        ? `<strong>Peringatan Defisit Kas:</strong> Pengeluaran melebihi penerimaan sebesar <strong class="font-mono">${formatRp(Math.abs(r.netProfit))}</strong> pada periode ini. Evaluasi pos pengeluaran (${formatRp(r.totalOpex)}) agar kas tetap sehat.`
+                        : `<strong>Peringatan Rugi Bersih:</strong> Usaha mengalami kerugian bersih sebesar <strong class="font-mono">${formatRp(r.netProfit)}</strong> pada periode ini. Evaluasi biaya operasional (${formatRp(r.totalOpex)}) atau margin jual produk Anda.`
+                    }
                   </div>
                 </div>`
               : ''
           }
 
-          <!-- Rincian Statement Laba Rugi -->
+          <!-- Rincian Statement Keuangan -->
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 class="font-display font-bold text-sm text-slate-900">Rincian Laporan Laba Rugi (Income Statement)</h3>
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-sm text-slate-900">${escapeHtml(dp.reportStatementTitle)}</h3>
               <span class="text-xs font-mono text-slate-500">${selectedMonth === 'all' ? 'Semua Periode' : 'Periode ' + selectedMonth}</span>
             </div>
             <div class="divide-y divide-slate-100 text-sm">
-              <div class="px-5 py-3 flex justify-between"><span class="font-medium text-slate-700">1. Pendapatan / Omzet Usaha (Setelah Retur)</span><span class="font-mono font-bold text-slate-900">${formatRp(r.effectiveRevenue)}</span></div>
-              <div class="px-5 py-3 flex justify-between"><span class="text-slate-600">2. Harga Pokok Penjualan (HPP / Modal Barang)</span><span class="font-mono text-rose-600">${r.totalHpp > 0 ? '-' + formatRp(r.totalHpp) : 'Rp 0'}</span></div>
-              <div class="px-5 py-3 flex justify-between bg-slate-50/80"><span class="font-bold text-slate-900">Laba / Rugi Kotor (Gross Profit)</span><span class="font-mono font-bold ${r.grossProfit < 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatSignedRp(r.grossProfit)}</span></div>
+              <div class="px-5 py-3 flex items-center justify-between gap-3"><span class="font-medium text-slate-700">1. ${escapeHtml(dp.reportRevenueLabel)}</span><span class="font-mono font-bold text-slate-900 shrink-0 tabular-nums">${formatRp(r.effectiveRevenue)}</span></div>
+              ${
+                dp.hideHppAndTax
+                  ? ''
+                  : `<div class="px-5 py-3 flex items-center justify-between gap-3"><span class="text-slate-600">2. Harga Pokok Penjualan (HPP / Modal Barang)</span><span class="font-mono text-rose-600 shrink-0 tabular-nums">${r.totalHpp > 0 ? '-' + formatRp(r.totalHpp) : 'Rp 0'}</span></div>
+                     <div class="px-5 py-3 flex items-center justify-between gap-3 bg-slate-50/80"><span class="font-bold text-slate-900">Laba / Rugi Kotor (Gross Profit)</span><span class="font-mono font-bold ${r.grossProfit < 0 ? 'text-rose-600' : 'text-emerald-700'} shrink-0 tabular-nums">${formatSignedRp(r.grossProfit)}</span></div>`
+              }
               ${
                 Object.keys(r.opexByCat).length === 0
-                  ? `<div class="px-5 py-3 text-xs text-slate-400">Belum ada catatan beban operasional pada periode ini.</div>`
+                  ? `<div class="px-5 py-3 text-xs text-slate-400">Belum ada catatan pengeluaran pada periode ini.</div>`
                   : Object.entries(r.opexByCat)
                       .map(
                         ([cat, val]) => `
-                    <div class="px-5 py-2.5 flex justify-between text-xs pl-8">
-                      <span class="text-slate-600">Beban: ${escapeHtml(cat)}</span>
-                      <span class="font-mono text-rose-600">-${formatRp(val)}</span>
+                    <div class="px-5 py-2.5 flex items-center justify-between gap-3 text-xs pl-8">
+                      <span class="text-slate-600 truncate">${escapeHtml(dp.expenseRowPrefix)}: ${escapeHtml(cat)}</span>
+                      <span class="font-mono text-rose-600 shrink-0 tabular-nums">-${formatRp(val)}</span>
                     </div>`
                       )
                       .join('')
               }
-              <div class="px-5 py-3 flex justify-between"><span class="font-medium text-slate-700">3. Total Beban Operasional</span><span class="font-mono font-semibold text-rose-600">-${formatRp(r.totalOpex)}</span></div>
-              <div class="px-5 py-3 flex justify-between"><span class="text-slate-600">4. Estimasi Pajak Usaha (${r.taxRate}%)</span><span class="font-mono text-slate-700">-${formatRp(r.estimatedTax)}</span></div>
-              <div class="px-5 py-4 flex justify-between items-center ${isLoss ? 'bg-rose-50' : 'bg-emerald-50/70'}">
-                <span class="font-display font-bold text-base ${isLoss ? 'text-rose-900' : 'text-emerald-900'}">${isLoss ? 'RUGI BERSIH PERIODE (MINUS)' : 'LABA BERSIH PERIODE (NET PROFIT)'}</span>
+              <div class="px-5 py-3 flex items-center justify-between gap-3"><span class="font-medium text-slate-700">${dp.hideHppAndTax ? '2' : '3'}. ${escapeHtml(dp.reportOpexLabel)}</span><span class="font-mono font-semibold text-rose-600 shrink-0 tabular-nums">-${formatRp(r.totalOpex)}</span></div>
+              ${
+                dp.hideHppAndTax
+                  ? ''
+                  : `<div class="px-5 py-3 flex items-center justify-between gap-3"><span class="text-slate-600">4. Estimasi Pajak Usaha (${r.taxRate}%)</span><span class="font-mono text-slate-700 shrink-0 tabular-nums">-${formatRp(r.estimatedTax)}</span></div>`
+              }
+              <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 ${isLoss ? 'bg-rose-50' : 'bg-emerald-50/70'}">
+                <span class="font-display font-bold text-sm sm:text-base ${isLoss ? 'text-rose-900' : 'text-emerald-900'}">${escapeHtml(isLoss ? dp.reportNetNegative : dp.reportNetPositive)}</span>
                 <span class="font-mono text-lg font-extrabold ${isLoss ? 'text-rose-700' : 'text-emerald-700'} tabular-nums">${formatSignedRp(r.netProfit)}</span>
               </div>
             </div>
@@ -913,38 +1273,49 @@
         printBtn.addEventListener('click', () => {
           const htmlA4 = `
             <div class="space-y-4">
-              <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-start">
+              <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-start gap-4">
                 <div>
                   <div class="font-display font-bold text-lg text-slate-900">${escapeHtml(tenant.name)}</div>
                   <div class="text-xs text-slate-600">${escapeHtml(tenant.settings.address || '')}</div>
                 </div>
                 <div class="text-right">
-                  <div class="font-display font-bold text-sm">LAPORAN LABA RUGI BERSIH</div>
+                  <div class="font-display font-bold text-sm">${escapeHtml(dp.reportPrintHeading)}</div>
                   <div class="text-xs text-slate-500">Periode: ${selectedMonth === 'all' ? 'Semua Periode' : selectedMonth}</div>
                 </div>
               </div>
               <table class="w-full text-xs border-collapse border border-slate-300">
                 <tbody>
-                  <tr><td class="border border-slate-300 p-2 font-semibold">Pendapatan / Omzet Usaha</td><td class="border border-slate-300 p-2 text-right font-mono">${formatRp(r.effectiveRevenue)}</td></tr>
-                  <tr><td class="border border-slate-300 p-2">Harga Pokok Penjualan (HPP)</td><td class="border border-slate-300 p-2 text-right font-mono text-rose-700">-${formatRp(r.totalHpp)}</td></tr>
-                  <tr class="bg-slate-100 font-bold"><td class="border border-slate-300 p-2">Laba / Rugi Kotor</td><td class="border border-slate-300 p-2 text-right font-mono ${r.grossProfit < 0 ? 'text-rose-700' : 'text-emerald-700'}">${formatSignedRp(r.grossProfit)}</td></tr>
-                  ${Object.entries(r.opexByCat).map(([cat, val]) => `<tr><td class="border border-slate-300 p-2 pl-5">Beban: ${escapeHtml(cat)}</td><td class="border border-slate-300 p-2 text-right font-mono text-rose-700">-${formatRp(val)}</td></tr>`).join('')}
-                  <tr><td class="border border-slate-300 p-2 font-semibold">Total Beban Operasional</td><td class="border border-slate-300 p-2 text-right font-mono text-rose-700">-${formatRp(r.totalOpex)}</td></tr>
-                  <tr><td class="border border-slate-300 p-2">Estimasi Pajak (${r.taxRate}%)</td><td class="border border-slate-300 p-2 text-right font-mono">-${formatRp(r.estimatedTax)}</td></tr>
+                  <tr><td class="border border-slate-300 p-2 font-semibold">${escapeHtml(dp.reportRevenueLabel)}</td><td class="border border-slate-300 p-2 text-right font-mono">${formatRp(r.effectiveRevenue)}</td></tr>
+                  ${
+                    dp.hideHppAndTax
+                      ? ''
+                      : `<tr><td class="border border-slate-300 p-2">Harga Pokok Penjualan (HPP)</td><td class="border border-slate-300 p-2 text-right font-mono text-rose-700">-${formatRp(r.totalHpp)}</td></tr>
+                         <tr class="bg-slate-100 font-bold"><td class="border border-slate-300 p-2">Laba / Rugi Kotor</td><td class="border border-slate-300 p-2 text-right font-mono ${r.grossProfit < 0 ? 'text-rose-700' : 'text-emerald-700'}">${formatSignedRp(r.grossProfit)}</td></tr>`
+                  }
+                  ${Object.entries(r.opexByCat).map(([cat, val]) => `<tr><td class="border border-slate-300 p-2 pl-5">${escapeHtml(dp.expenseRowPrefix)}: ${escapeHtml(cat)}</td><td class="border border-slate-300 p-2 text-right font-mono text-rose-700">-${formatRp(val)}</td></tr>`).join('')}
+                  <tr><td class="border border-slate-300 p-2 font-semibold">${escapeHtml(dp.reportOpexLabel)}</td><td class="border border-slate-300 p-2 text-right font-mono text-rose-700">-${formatRp(r.totalOpex)}</td></tr>
+                  ${dp.hideHppAndTax ? '' : `<tr><td class="border border-slate-300 p-2">Estimasi Pajak (${r.taxRate}%)</td><td class="border border-slate-300 p-2 text-right font-mono">-${formatRp(r.estimatedTax)}</td></tr>`}
                   <tr class="${isLoss ? 'bg-rose-50 text-rose-800' : 'bg-emerald-50 text-emerald-800'} font-bold text-sm">
-                    <td class="border border-slate-300 p-2.5">${isLoss ? 'RUGI BERSIH (MINUS)' : 'LABA BERSIH (NET PROFIT)'}</td>
+                    <td class="border border-slate-300 p-2.5">${escapeHtml(isLoss ? dp.reportNetNegative : dp.reportNetPositive)}</td>
                     <td class="border border-slate-300 p-2.5 text-right font-mono">${formatSignedRp(r.netProfit)}</td>
                   </tr>
                 </tbody>
               </table>
             </div>`;
+          const waSummaryLines = [
+            `${dp.reportTitle} ${tenant.name} (${selectedMonth === 'all' ? 'Semua Periode' : selectedMonth}):`,
+            `- ${dp.reportRevenueLabel}: ${formatRp(r.effectiveRevenue)}`,
+            !dp.hideHppAndTax ? `- HPP: ${formatRp(r.totalHpp)}` : '',
+            `- ${dp.reportOpexLabel}: ${formatRp(r.totalOpex)}`,
+            `- ${isLoss ? dp.reportNetNegative : dp.reportNetPositive}: ${formatSignedRp(r.netProfit)} (${r.netMarginPct}%)`,
+          ].filter(Boolean).join('\n');
           UI.openPrintModal({
-            title: 'Laporan Laba Rugi Bersih — ' + tenant.name,
+            title: `${dp.reportTitle} — ${tenant.name}`,
             paper: 'A4',
             htmlContent: htmlA4,
             waPhone: tenant.settings.admin_wa,
-            waName: 'Owner ' + tenant.name,
-            waSummary: `Laporan Laba Rugi Bersih ${tenant.name} (${selectedMonth === 'all' ? 'Semua Periode' : selectedMonth}):\n- Omzet: ${formatRp(r.effectiveRevenue)}\n- HPP: ${formatRp(r.totalHpp)}\n- Beban Ops: ${formatRp(r.totalOpex)}\n- ${isLoss ? 'RUGI BERSIH (MINUS)' : 'LABA BERSIH'}: ${formatSignedRp(r.netProfit)} (${r.netMarginPct}%)`,
+            waName: tenant.name,
+            waSummary: waSummaryLines,
           });
         });
       }
@@ -2247,31 +2618,12 @@
 
     renderOwnerAnalyticsDashboard(container, tenant) {
       if (!container || !tenant) return;
+      const dp = this.getDomainProfile(tenant.app_type);
       const state = {
         days: Number(container.dataset.ownerDays) || 14,
         topMetric: container.dataset.ownerTopMetric || 'revenue', // 'revenue' | 'qty'
         scenario: container.dataset.ownerScenario || 'realistic', // 'conservative' | 'realistic' | 'optimistic'
       };
-
-      const itemNounMap = {
-        toko: 'Produk',
-        apotek: 'Obat',
-        bengkel: 'Sparepart & Jasa',
-        percetakan: 'Bahan & Produk Cetak',
-        laundry: 'Layanan Laundry',
-        klinik: 'Tindakan & Layanan',
-        sekolah: 'Kategori Pembayaran',
-        bimbel: 'Paket Bimbel & Kursus',
-        pesantren: 'Kategori Pembayaran Santri',
-        paud: 'Program & Tagihan PAUD',
-        cucimobil: 'Paket Cuci & Add-On',
-        barbershop: 'Jasa & Produk Barber',
-        servishp: 'Perangkat & Jasa Servis',
-        rental: 'Unit Aset Sewa',
-        tokoonline: 'Produk Toko Online',
-        undangan: 'Amplop & Kas Acara',
-      };
-      const itemNoun = itemNounMap[tenant.app_type] || 'Produk';
 
       const draw = () => {
         container.dataset.ownerDays = String(state.days);
@@ -2296,15 +2648,15 @@
             : 'text-slate-600 hover:text-slate-900 font-medium';
 
         container.innerHTML = `
-          <section class="space-y-5" aria-label="Analitik Visual Owner">
+          <section class="space-y-5" aria-label="${escapeHtml(dp.analyticsTitle)}">
             <!-- Section Header + Segmented Period Control -->
             <div class="flex flex-wrap items-end justify-between gap-3 pt-1">
               <div class="min-w-0">
-                <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 tracking-tight">Analitik Visual Owner</h2>
-                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
-                  <span>Khusus Pemilik Usaha</span>
+                <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 tracking-tight">${escapeHtml(dp.analyticsTitle)}</h2>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
+                  <span>${escapeHtml(dp.leaderLabel)}</span>
                   <span aria-hidden="true">·</span>
-                  <span>Transaksi aktif non-void</span>
+                  <span>${escapeHtml(dp.analyticsSubtitle)}</span>
                   <span aria-hidden="true">·</span>
                   <span>Rentang ${state.days} hari terakhir</span>
                 </div>
@@ -2324,34 +2676,34 @@
             <!-- Executive Summary Strip (Single Elevation, Hairline Dividers, Tabular Figures) -->
             <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
               <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100">
-                <div class="p-4 sm:p-5">
-                  <div class="text-xs font-medium text-slate-500">Rata-rata Penjualan / Hari (${state.days} Hr)</div>
+                <div class="p-4 sm:p-5 min-w-0">
+                  <div class="text-xs font-medium text-slate-500">${escapeHtml(dp.avgLabel)} (${state.days} Hr)</div>
                   <div class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${formatRp(data.dailyAverage)}</div>
                   <div class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5 flex-wrap">
-                    <span>Total ${formatRp(data.totalPeriodRevenue)} (${data.totalPeriodTx} trx)</span>
+                    <span>Total ${formatRp(data.totalPeriodRevenue)} (${data.totalPeriodTx} ${escapeHtml(dp.txNoun)})</span>
                     <span aria-hidden="true">·</span>
                     ${trendBadgeHtml}
                   </div>
                 </div>
 
-                <div class="p-4 sm:p-5">
-                  <div class="text-xs font-medium text-slate-500">${escapeHtml(itemNoun)} Terlaris #1</div>
+                <div class="p-4 sm:p-5 min-w-0">
+                  <div class="text-xs font-medium text-slate-500">${escapeHtml(dp.topItemTitle)}</div>
                   <div class="font-display text-base sm:text-lg font-bold text-slate-900 truncate mt-1.5" title="${bestItem ? escapeHtml(bestItem.name) : ''}">
-                    ${bestItem ? escapeHtml(bestItem.name) : 'Belum ada data penjualan'}
+                    ${bestItem ? escapeHtml(bestItem.name) : escapeHtml(dp.topItemEmpty)}
                   </div>
                   <div class="text-xs text-slate-500 mt-1.5 font-mono tabular-nums">
                     ${
                       bestItem
-                        ? `<span class="text-emerald-700 font-semibold">${formatRp(bestItem.revenue)}</span> · ${bestItem.qty} unit · ${bestItem.sharePct}% omzet`
-                        : 'Catat transaksi pertama untuk melihat peringkat'
+                        ? `<span class="text-emerald-700 font-semibold">${formatRp(bestItem.revenue)}</span> · ${bestItem.qty} ${escapeHtml(dp.unitNoun)} · ${bestItem.sharePct}% ${escapeHtml(dp.shareNoun)}`
+                        : escapeHtml(dp.topItemEmptyHint)
                     }
                   </div>
                 </div>
 
-                <div class="p-4 sm:p-5">
+                <div class="p-4 sm:p-5 min-w-0">
                   <div class="flex items-center justify-between gap-2 text-xs font-medium text-slate-500">
-                    <span>Proyeksi Omzet Bulan Ini</span>
-                    <span class="font-mono text-slate-600 tabular-nums">Hari ${mp.dayOfMonth}/${mp.daysInMonth}</span>
+                    <span>${escapeHtml(dp.monthlyCardLabel)}</span>
+                    <span class="font-mono text-slate-600 tabular-nums shrink-0">Hari ${mp.dayOfMonth}/${mp.daysInMonth}</span>
                   </div>
                   <div class="font-mono text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-1.5">${formatRp(mp.projectedCurrentMonth)}</div>
                   <div class="text-xs text-slate-500 mt-1.5 font-mono tabular-nums">
@@ -2361,44 +2713,44 @@
               </div>
             </div>
 
-            <!-- Chart 1: Daily Sales Trend (Full Width Anchor) -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
+            <!-- Chart 1: Daily Trend (Full Width Anchor) -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
               <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-                <div>
-                  <h3 class="font-display font-bold text-sm text-slate-900">Tren Penjualan Harian</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Pergerakan omzet harian dibanding garis rata-rata (${formatRp(data.dailyAverage)}/hari)</p>
+                <div class="min-w-0">
+                  <h3 class="font-display font-bold text-sm text-slate-900">${escapeHtml(dp.dailyTrendTitle)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(dp.dailyTrendSubPrefix)} (${formatRp(data.dailyAverage)}/hari)</p>
                 </div>
-                <div class="flex items-center gap-4 text-xs text-slate-600">
-                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> Omzet Harian</span>
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span> ${escapeHtml(dp.dailySeriesLabel)}</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t border-dashed border-slate-500 inline-block"></span> Rata-rata</span>
                 </div>
               </div>
-              <div class="h-64 relative w-full">
+              <div class="h-60 sm:h-64 relative w-full">
                 <canvas id="owner-daily-trend-chart"></canvas>
               </div>
             </div>
 
-            <!-- Chart 2 & Chart 3: Top Products Comparison + Monthly Revenue Projection -->
+            <!-- Chart 2 & Chart 3: Top Categories + Monthly Estimate -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-              <!-- Chart 2: Perbandingan Produk Terlaris -->
-              <div class="xl:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
+              <!-- Chart 2: Komposisi / Perbandingan Item -->
+              <div class="xl:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col min-w-0">
                 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
                   <div class="min-w-0">
-                    <h3 class="font-display font-bold text-sm text-slate-900">Perbandingan ${escapeHtml(itemNoun)} Terlaris</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Top ${Math.min(6, topList.length)} dari ${data.uniqueItemsCount} item aktif terjual</p>
+                    <h3 class="font-display font-bold text-sm text-slate-900">${escapeHtml(dp.topChartTitle)}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Top ${Math.min(6, topList.length)} dari ${data.uniqueItemsCount} ${escapeHtml(dp.topChartSubPrefix)}</p>
                   </div>
-                  <div class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs shrink-0" role="group" aria-label="Metrik produk terlaris">
-                    <button type="button" data-owner-top-metric="revenue" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.topMetric === 'revenue')}">Omzet (Rp)</button>
-                    <button type="button" data-owner-top-metric="qty" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.topMetric === 'qty')}">Qty Terjual</button>
+                  <div class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs shrink-0" role="group" aria-label="Metrik peringkat">
+                    <button type="button" data-owner-top-metric="revenue" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.topMetric === 'revenue')}">${escapeHtml(dp.metricAmountLabel)}</button>
+                    <button type="button" data-owner-top-metric="qty" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.topMetric === 'qty')}">${escapeHtml(dp.metricQtyLabel)}</button>
                   </div>
                 </div>
                 ${
                   topList.length === 0
                     ? `<div class="flex-1 flex flex-col items-center justify-center py-10 text-center space-y-2">
-                        <p class="text-sm font-semibold text-slate-700">Belum ada data ${escapeHtml(itemNoun.toLowerCase())} terjual</p>
-                        <p class="text-xs text-slate-500 max-w-xs">Grafik perbandingan peringkat terlaris akan muncul otomatis setelah transaksi pertama tercatat.</p>
+                        <p class="text-sm font-semibold text-slate-700">${escapeHtml(dp.topChartEmptyTitle)}</p>
+                        <p class="text-xs text-slate-500 max-w-xs">${escapeHtml(dp.topChartEmptyDesc)}</p>
                       </div>`
-                    : `<div class="h-60 relative w-full">
+                    : `<div class="h-56 sm:h-60 relative w-full">
                         <canvas id="owner-top-products-chart"></canvas>
                       </div>
                       <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2 text-xs">
@@ -2422,33 +2774,33 @@
                 }
               </div>
 
-              <!-- Chart 3: Proyeksi Pendapatan Bulanan -->
-              <div class="xl:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
+              <!-- Chart 3: Rekap & Estimasi Bulanan -->
+              <div class="xl:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col min-w-0">
                 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
                   <div class="min-w-0">
-                    <h3 class="font-display font-bold text-sm text-slate-900">Proyeksi Pendapatan Bulanan</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Aktual vs estimasi sisa bulan &amp; proyeksi 3 bulan ke depan (${data.growthRatePct >= 0 ? '+' : ''}${data.growthRatePct}%/bln)</p>
+                    <h3 class="font-display font-bold text-sm text-slate-900">${escapeHtml(dp.monthlyChartTitle)}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(dp.monthlyChartSubPrefix)} (${data.growthRatePct >= 0 ? '+' : ''}${data.growthRatePct}%/bln)</p>
                   </div>
-                  <div class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs shrink-0" role="group" aria-label="Skenario proyeksi">
-                    <button type="button" data-owner-scenario="conservative" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.scenario === 'conservative')}">Konservatif</button>
-                    <button type="button" data-owner-scenario="realistic" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.scenario === 'realistic')}">Realistis</button>
-                    <button type="button" data-owner-scenario="optimistic" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.scenario === 'optimistic')}">Optimis</button>
+                  <div class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs shrink-0" role="group" aria-label="Skenario estimasi">
+                    <button type="button" data-owner-scenario="conservative" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.scenario === 'conservative')}">${escapeHtml(dp.scenarioLabels.conservative)}</button>
+                    <button type="button" data-owner-scenario="realistic" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.scenario === 'realistic')}">${escapeHtml(dp.scenarioLabels.realistic)}</button>
+                    <button type="button" data-owner-scenario="optimistic" class="px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${segBtn(state.scenario === 'optimistic')}">${escapeHtml(dp.scenarioLabels.optimistic)}</button>
                   </div>
                 </div>
-                <div class="h-60 relative w-full">
+                <div class="h-56 sm:h-60 relative w-full">
                   <canvas id="owner-monthly-proj-chart"></canvas>
                 </div>
-                <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-3 text-xs">
+                <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div>
-                    <div class="text-slate-500">Run-Rate Harian</div>
+                    <div class="text-slate-500">${escapeHtml(dp.monthlyStat1)}</div>
                     <div class="font-mono font-bold text-slate-900 tabular-nums mt-0.5">${formatRp(mp.dailyRunRate)}</div>
                   </div>
                   <div>
-                    <div class="text-slate-500">Est. Akhir Bulan</div>
+                    <div class="text-slate-500">${escapeHtml(dp.monthlyStat2)}</div>
                     <div class="font-mono font-bold text-cyan-700 tabular-nums mt-0.5">${formatRp(mp.projectedCurrentMonth)}</div>
                   </div>
                   <div>
-                    <div class="text-slate-500">Proyeksi 3 Bln</div>
+                    <div class="text-slate-500">${escapeHtml(dp.monthlyStat3)}</div>
                     <div class="font-mono font-bold text-emerald-700 tabular-nums mt-0.5">${formatRp(mp.next3MonthsTotal)}</div>
                   </div>
                 </div>
@@ -2457,7 +2809,7 @@
           </section>
         `;
 
-        // Register Chart 1: Daily Sales Trend
+        // Register Chart 1: Daily Trend
         const dailyLabels = data.dailySeries.map((d) => d.label);
         const dailyValues = data.dailySeries.map((d) => d.revenue);
         const avgLineValues = data.dailySeries.map(() => data.dailyAverage);
@@ -2467,7 +2819,7 @@
             labels: dailyLabels,
             datasets: [
               {
-                label: 'Omzet Harian',
+                label: dp.dailySeriesLabel,
                 data: dailyValues,
                 borderColor: '#059669',
                 backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -2503,7 +2855,7 @@
                   label: (ctx) => {
                     if (ctx.datasetIndex === 0) {
                       const pt = data.dailySeries[ctx.dataIndex];
-                      return ` Omzet: ${formatRp(ctx.parsed.y)} (${pt ? pt.txCount : 0} trx)`;
+                      return ` ${dp.dailyTooltipPrefix}: ${formatRp(ctx.parsed.y)} (${pt ? pt.txCount : 0} ${dp.txNoun})`;
                     }
                     return ` Rata-rata: ${formatRp(ctx.parsed.y)}`;
                   },
@@ -2524,7 +2876,7 @@
           },
         });
 
-        // Register Chart 2: Top Products Horizontal Bar
+        // Register Chart 2: Top Items Horizontal Bar
         if (topList.length > 0) {
           const palette = ['#0f172a', '#059669', '#0891b2', '#334155', '#64748b', '#94a3b8'];
           const truncLabel = (s) => (s.length > 22 ? s.slice(0, 21) + '…' : s);
@@ -2534,7 +2886,7 @@
               labels: topList.map((it) => truncLabel(it.name)),
               datasets: [
                 {
-                  label: state.topMetric === 'qty' ? 'Qty Terjual' : 'Omzet (Rp)',
+                  label: state.topMetric === 'qty' ? dp.metricQtyLabel : dp.metricAmountLabel,
                   data: topList.map((it) => (state.topMetric === 'qty' ? it.qty : it.revenue)),
                   backgroundColor: topList.map((_, i) => palette[i % palette.length]),
                   borderRadius: 6,
@@ -2558,8 +2910,8 @@
                       const it = topList[ctx.dataIndex];
                       if (!it) return '';
                       return state.topMetric === 'qty'
-                        ? ` Terjual: ${it.qty} unit (Omzet ${formatRp(it.revenue)})`
-                        : ` Omzet: ${formatRp(it.revenue)} (${it.qty} unit · ${it.sharePct}%)`;
+                        ? ` ${dp.metricQtyLabel}: ${it.qty} ${dp.unitNoun} (${formatRp(it.revenue)})`
+                        : ` ${dp.dailyTooltipPrefix}: ${formatRp(it.revenue)} (${it.qty} ${dp.unitNoun} · ${it.sharePct}%)`;
                     },
                   },
                 },
@@ -2583,28 +2935,28 @@
           });
         }
 
-        // Register Chart 3: Monthly Revenue Projection (Stacked Bar + Trend Line)
+        // Register Chart 3: Monthly Summary & Estimate (Stacked Bar + Trend Line)
         ChartRegistry.register('owner-monthly-proj-chart', {
           type: 'bar',
           data: {
             labels: mp.months.map((m) => m.label),
             datasets: [
               {
-                label: 'Pendapatan Aktual',
+                label: dp.monthlyActualLabel,
                 data: mp.months.map((m) => m.actual),
                 backgroundColor: '#0f172a',
                 borderRadius: 5,
                 stack: 'rev',
               },
               {
-                label: 'Estimasi Sisa Bulan Ini',
+                label: dp.monthlyRemainderLabel,
                 data: mp.months.map((m) => m.remainder),
                 backgroundColor: '#0891b2',
                 borderRadius: 5,
                 stack: 'rev',
               },
               {
-                label: 'Proyeksi Bulanan',
+                label: dp.monthlyForecastLabel,
                 data: mp.months.map((m) => m.forecast),
                 backgroundColor: 'rgba(16, 185, 129, 0.85)',
                 borderRadius: 5,

@@ -168,7 +168,7 @@
             tone: saldoKas < 0 ? 'rose' : 'neutral',
           },
           {
-            label: surplusBulanIni < 0 ? 'Defisit Bulan Ini' : 'Surplus / Laba Bln Ini',
+            label: surplusBulanIni < 0 ? 'Defisit Kas Bln Ini' : 'Surplus Kas Bln Ini',
             value: formatSignedRp(surplusBulanIni),
             sub: `Masuk ${formatRp(monthIn)} · Keluar ${formatRp(monthOut)}`,
             tone: surplusBulanIni >= 0 ? 'emerald' : 'rose',

@@ -10239,31 +10239,51 @@
       const netSaldo = totalIn - totalOut;
       const latestRunning = withBalance.length ? withBalance[withBalance.length - 1].running_balance : 0;
 
+      const nonProfitTypes = new Set(['gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi']);
+      const fallbackIsNonProfit = nonProfitTypes.has(tenant && tenant.app_type);
+      const dp =
+        global.EnterpriseSuite && typeof global.EnterpriseSuite.getDomainProfile === 'function'
+          ? global.EnterpriseSuite.getDomainProfile(tenant && tenant.app_type)
+          : {
+              isNonProfit: fallbackIsNonProfit,
+              hideHppAndTax: fallbackIsNonProfit,
+              bkuSubtitle: fallbackIsNonProfit
+                ? 'Mutasi kas tercatat otomatis dari penerimaan dana, iuran/persembahan & pengeluaran operasional.'
+                : 'Mutasi kas operasional tercatat otomatis dari transaksi kasir, pembayaran & pengeluaran.',
+              bkuSurplusTitle: fallbackIsNonProfit ? 'Surplus Kas Periode' : 'Laba / Untung Periode',
+              bkuDeficitTitle: fallbackIsNonProfit ? 'Defisit Kas Periode (Minus)' : 'Rugi / Defisit Periode (Minus)',
+              bkuSurplusStatus: fallbackIsNonProfit ? 'Status: SURPLUS (Pemasukan > Pengeluaran)' : 'Status: UNTUNG / SURPLUS',
+              bkuDeficitStatus: fallbackIsNonProfit ? 'Status: DEFISIT / MINUS (Pengeluaran > Pemasukan)' : 'Status: RUGI / MINUS (Pengeluaran > Pemasukan)',
+              bkuNeutralStatus: fallbackIsNonProfit ? 'Status: SEIMBANG' : 'Status: IMPAS (Break Even)',
+              bkuAlertTitle: fallbackIsNonProfit ? 'Catatan Defisit Kas Terdeteksi' : 'Catatan Keuangan Minus / Rugi Terdeteksi',
+              bkuAlertWord: fallbackIsNonProfit ? 'DEFISIT' : 'RUGI',
+            };
+
       container.innerHTML = `
         <div class="space-y-5">
           ${global.EnterpriseSuite ? global.EnterpriseSuite.renderEnterpriseTabsNav('bku', tenant) : ''}
 
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 class="font-display text-xl font-bold text-slate-900">Arus Kas &amp; Buku Kas Umum (BKU)</h2>
-              <p class="text-sm text-slate-500 mt-0.5">Mutasi kas operasional tercatat otomatis dari transaksi kasir, pembayaran &amp; pengeluaran.</p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">Arus Kas &amp; Buku Kas Umum (BKU)</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHtml(dp.bkuSubtitle)}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="cf-month-filter" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="all" ${selectedMonth === 'all' ? 'selected' : ''}>Semua Periode</option>
                 ${allMonths.map((m) => `<option value="${m}" ${selectedMonth === m ? 'selected' : ''}>Periode ${m}</option>`).join('')}
               </select>
-              <button type="button" id="cf-export-csv-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+              <button type="button" id="cf-export-csv-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                 Ekspor Excel / CSV
               </button>
-              <button type="button" id="cf-print-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
+              <button type="button" id="cf-print-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
                 <i data-lucide="printer" class="w-4 h-4"></i>
                 Cetak BKU (A4)
               </button>
               ${
                 !readOnly
-                  ? `<button type="button" id="cf-add-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
+                  ? `<button type="button" id="cf-add-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
                       <i data-lucide="plus" class="w-4 h-4"></i>
                       Catat Kas / Pengeluaran
                     </button>`
@@ -10272,27 +10292,27 @@
             </div>
           </div>
 
-          <!-- KPI 4 Kolom: Pemasukan, Pengeluaran, Laba/Rugi Periode, Saldo Berjalan -->
+          <!-- KPI 4 Kolom: Pemasukan, Pengeluaran, Surplus/Defisit (atau Laba/Rugi), Saldo Berjalan -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 min-w-0">
               <div class="text-xs font-medium text-slate-500">Total Pemasukan (${selectedMonth === 'all' ? 'Semua' : selectedMonth})</div>
-              <div class="font-mono text-2xl font-bold text-emerald-600 tabular-nums mt-2">${formatRp(totalIn)}</div>
-              <div class="text-xs text-slate-500 mt-1">${filtered.filter((r) => r.type === 'in').length} transaksi masuk</div>
+              <div class="font-mono text-xl sm:text-2xl font-bold text-emerald-600 tabular-nums mt-2">${formatRp(totalIn)}</div>
+              <div class="text-xs text-slate-500 mt-1">${filtered.filter((r) => r.type === 'in').length} catatan masuk</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 min-w-0">
               <div class="text-xs font-medium text-slate-500">Total Pengeluaran (${selectedMonth === 'all' ? 'Semua' : selectedMonth})</div>
-              <div class="font-mono text-2xl font-bold text-rose-600 tabular-nums mt-2">${formatRp(totalOut)}</div>
-              <div class="text-xs text-slate-500 mt-1">${filtered.filter((r) => r.type === 'out').length} transaksi keluar</div>
+              <div class="font-mono text-xl sm:text-2xl font-bold text-rose-600 tabular-nums mt-2">${formatRp(totalOut)}</div>
+              <div class="text-xs text-slate-500 mt-1">${filtered.filter((r) => r.type === 'out').length} catatan keluar</div>
             </div>
-            <div class="rounded-xl border p-5 ${netSaldo < 0 ? 'bg-rose-50/60 border-rose-300' : 'bg-white border-slate-200'}">
-              <div class="text-xs font-semibold ${netSaldo < 0 ? 'text-rose-700' : 'text-slate-500'}">${netSaldo < 0 ? 'Rugi / Defisit Periode (Minus)' : 'Laba / Untung Periode'}</div>
-              <div class="font-mono text-2xl font-bold ${netSaldo < 0 ? 'text-rose-600' : netSaldo > 0 ? 'text-emerald-600' : 'text-slate-900'} tabular-nums mt-2">${formatSignedRp(netSaldo)}</div>
-              <div class="text-xs ${netSaldo < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'} mt-1">${netSaldo < 0 ? 'Status: RUGI / MINUS (Pengeluaran > Pemasukan)' : netSaldo > 0 ? 'Status: UNTUNG / SURPLUS' : 'Status: IMPAS (Break Even)'}</div>
+            <div class="rounded-xl border p-4 sm:p-5 min-w-0 ${netSaldo < 0 ? 'bg-rose-50/60 border-rose-300' : 'bg-white border-slate-200'}">
+              <div class="text-xs font-semibold ${netSaldo < 0 ? 'text-rose-700' : 'text-slate-500'}">${escapeHtml(netSaldo < 0 ? dp.bkuDeficitTitle : dp.bkuSurplusTitle)}</div>
+              <div class="font-mono text-xl sm:text-2xl font-bold ${netSaldo < 0 ? 'text-rose-600' : netSaldo > 0 ? 'text-emerald-600' : 'text-slate-900'} tabular-nums mt-2">${formatSignedRp(netSaldo)}</div>
+              <div class="text-xs ${netSaldo < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'} mt-1">${escapeHtml(netSaldo < 0 ? dp.bkuDeficitStatus : netSaldo > 0 ? dp.bkuSurplusStatus : dp.bkuNeutralStatus)}</div>
             </div>
-            <div class="rounded-xl border p-5 ${latestRunning < 0 ? 'bg-rose-50/60 border-rose-300' : 'bg-white border-slate-200'}">
+            <div class="rounded-xl border p-4 sm:p-5 min-w-0 ${latestRunning < 0 ? 'bg-rose-50/60 border-rose-300' : 'bg-white border-slate-200'}">
               <div class="text-xs font-semibold ${latestRunning < 0 ? 'text-rose-700' : 'text-slate-500'}">Saldo Kas Berjalan ${latestRunning < 0 ? '(MINUS)' : ''}</div>
-              <div class="font-mono text-2xl font-bold ${latestRunning >= 0 ? 'text-slate-900' : 'text-rose-600'} tabular-nums mt-2">${formatRp(latestRunning)}</div>
-              <div class="text-xs ${latestRunning < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'} mt-1">${latestRunning < 0 ? 'Catatan keuangan minus — perlu evaluasi kas' : 'Akumulasi saldo buku kas umum'}</div>
+              <div class="font-mono text-xl sm:text-2xl font-bold ${latestRunning >= 0 ? 'text-slate-900' : 'text-rose-600'} tabular-nums mt-2">${formatRp(latestRunning)}</div>
+              <div class="text-xs ${latestRunning < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'} mt-1">${latestRunning < 0 ? 'Catatan saldo kas minus — perlu evaluasi kas' : 'Akumulasi saldo buku kas umum'}</div>
             </div>
           </div>
 
@@ -10301,9 +10321,9 @@
               ? `<div class="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3.5 flex items-start gap-3">
                   <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
                   <div class="text-xs sm:text-sm text-rose-900 space-y-0.5">
-                    <div class="font-bold">Catatan Keuangan Minus / Rugi Terdeteksi</div>
+                    <div class="font-bold">${escapeHtml(dp.bkuAlertTitle)}</div>
                     <div>
-                      ${netSaldo < 0 ? `Periode ${selectedMonth === 'all' ? 'keseluruhan' : selectedMonth} mengalami <strong>RUGI sebesar <span class="font-mono">${formatRp(netSaldo)}</span></strong> karena pengeluaran (${formatRp(totalOut)}) lebih besar dari pemasukan (${formatRp(totalIn)}).` : ''}
+                      ${netSaldo < 0 ? `Periode ${selectedMonth === 'all' ? 'keseluruhan' : selectedMonth} mengalami <strong>${escapeHtml(dp.bkuAlertWord)} sebesar <span class="font-mono">${formatRp(Math.abs(netSaldo))}</span></strong> karena pengeluaran (${formatRp(totalOut)}) lebih besar dari pemasukan (${formatRp(totalIn)}).` : ''}
                       ${latestRunning < 0 ? ` Saldo kas berjalan saat ini tercatat <strong>MINUS <span class="font-mono">${formatRp(latestRunning)}</span></strong>.` : ''}
                     </div>
                   </div>
@@ -10312,7 +10332,7 @@
           }
 
           <!-- Chart Arus Kas -->
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h3 class="font-display font-bold text-sm text-slate-900">Grafik Pemasukan vs Pengeluaran</h3>
@@ -10326,17 +10346,17 @@
 
           <!-- Tabel BKU Running Balance -->
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
               <h3 class="font-display font-bold text-sm text-slate-900">Rincian Mutasi Buku Kas Umum</h3>
-              <span class="text-xs text-slate-500 font-mono">${filtered.length} entri</span>
+              <span class="text-xs text-slate-500 font-mono shrink-0">${filtered.length} entri</span>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
+              <table class="w-full min-w-[640px] text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
                     <th class="py-3 px-4">Tanggal</th>
                     <th class="py-3 px-4">Ref</th>
-                    <th class="py-3 px-4">Kategori & Keterangan</th>
+                    <th class="py-3 px-4">Kategori &amp; Keterangan</th>
                     <th class="py-3 px-4 text-right">Masuk (Debit)</th>
                     <th class="py-3 px-4 text-right">Keluar (Kredit)</th>
                     <th class="py-3 px-4 text-right">Saldo Berjalan</th>
@@ -10471,7 +10491,7 @@
                   <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Mutasi</label>
                     <select name="type" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm">
-                      <option value="out">Pengeluaran / Rugi (Kas Keluar)</option>
+                      <option value="out">${dp.hideHppAndTax ? 'Pengeluaran (Kas Keluar)' : 'Pengeluaran / Rugi (Kas Keluar)'}</option>
                       <option value="in">Pemasukan (Kas Masuk)</option>
                     </select>
                   </div>
@@ -10482,11 +10502,11 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
-                  <input type="text" name="category" placeholder="Misal: Listrik, Bahan Baku, Kulakan, Kerugian Barang" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+                  <input type="text" name="category" placeholder="${dp.hideHppAndTax ? 'Misal: Listrik, Operasional, Konsumsi, Diakonia / Sosial' : 'Misal: Listrik, Bahan Baku, Kulakan, Operasional'}" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
-                  <input type="text" name="description" placeholder="Rincian transaksi kas..." required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+                  <input type="text" name="description" placeholder="Rincian mutasi kas..." required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                   <div>
@@ -10498,7 +10518,7 @@
                     <input type="text" name="ref" value="KAS-${Date.now().toString().slice(-4)}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
                   </div>
                 </div>
-                <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">Jika pengeluaran melebihi pemasukan, sistem otomatis mencatat status <strong>Rugi / Saldo Minus (-)</strong> berwarna merah di Buku Kas Umum.</p>
+                <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">Jika pengeluaran melebihi pemasukan, sistem otomatis menandai status <strong>${dp.hideHppAndTax ? 'Defisit / Saldo Minus (-)' : 'Rugi / Saldo Minus (-)'}</strong> berwarna merah di Buku Kas Umum.</p>
                 <div class="flex justify-end gap-2 pt-2">
                   <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
                   <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Simpan ke BKU</button>
@@ -10574,7 +10594,7 @@
                   <div class="font-mono font-bold text-rose-700 text-sm mt-0.5">${formatRp(totalOut)}</div>
                 </div>
                 <div class="border ${netSaldo < 0 ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} rounded p-2.5">
-                  <div class="${netSaldo < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'}">${netSaldo < 0 ? 'Rugi / Minus Periode' : 'Laba / Untung Periode'}</div>
+                  <div class="${netSaldo < 0 ? 'text-rose-700 font-semibold' : 'text-slate-500'}">${escapeHtml(netSaldo < 0 ? dp.bkuDeficitTitle : dp.bkuSurplusTitle)}</div>
                   <div class="font-mono font-bold ${netSaldo < 0 ? 'text-rose-700' : 'text-emerald-700'} text-sm mt-0.5">${formatSignedRp(netSaldo)}</div>
                 </div>
                 <div class="border ${latestRunning < 0 ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} rounded p-2.5">
@@ -10625,7 +10645,7 @@
             htmlContent: htmlA4,
             waPhone: tenant.settings.admin_wa,
             waName: 'Pimpinan / Admin ' + tenant.name,
-            waSummary: `Ringkasan BKU ${tenant.name} (${selectedMonth === 'all' ? 'Semua Periode' : selectedMonth}):\n- Pemasukan: ${formatRp(totalIn)}\n- Pengeluaran: ${formatRp(totalOut)}\n- Laba/Rugi Periode: ${formatSignedRp(netSaldo)} (${netSaldo < 0 ? 'RUGI / MINUS' : netSaldo > 0 ? 'UNTUNG' : 'IMPAS'})\n- Saldo Berjalan: ${formatRp(latestRunning)}${latestRunning < 0 ? ' (MINUS)' : ''}`,
+            waSummary: `Ringkasan BKU ${tenant.name} (${selectedMonth === 'all' ? 'Semua Periode' : selectedMonth}):\n- Pemasukan: ${formatRp(totalIn)}\n- Pengeluaran: ${formatRp(totalOut)}\n- ${netSaldo < 0 ? dp.bkuDeficitTitle : dp.bkuSurplusTitle}: ${formatSignedRp(netSaldo)} (${netSaldo < 0 ? dp.bkuAlertWord : netSaldo > 0 ? (dp.hideHppAndTax ? 'SURPLUS' : 'UNTUNG') : 'SEIMBANG'})\n- Saldo Berjalan: ${formatRp(latestRunning)}${latestRunning < 0 ? ' (MINUS)' : ''}`,
           });
         });
       }

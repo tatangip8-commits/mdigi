@@ -1013,7 +1013,8 @@
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <table class="w-full text-left border-collapse">
+            <div class="overflow-x-auto">
+            <table class="w-full min-w-[540px] text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
                   <th class="py-3 px-4">Nama Bahan Cetak</th>
@@ -1029,7 +1030,7 @@
                   <tr class="hover:bg-slate-50/70">
                     <td class="py-3.5 px-4 font-semibold text-slate-900">${escapeHtml(m.name)}</td>
                     <td class="py-3.5 px-4 text-slate-600">${m.mode === 'area' ? 'Per Meter Persegi (P × L)' : 'Per Lembar / Pcs'}</td>
-                    <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-900 tabular-nums">${formatRp(m.price)} / ${escapeHtml(m.unit)}</td>
+                    <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">${formatRp(m.price)} / ${escapeHtml(m.unit)}</td>
                     <td class="py-3.5 px-4 text-right">
                       <button type="button" data-del-mat="${m.id}" class="text-xs text-slate-400 hover:text-rose-600 p-1.5 rounded-md hover:bg-rose-50">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1040,6 +1041,7 @@
                   .join('')}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       `;

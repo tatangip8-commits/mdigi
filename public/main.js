@@ -2203,9 +2203,10 @@
       const navItems = mod.getNavItems(STATE.role, tenant);
       const proIds =
         window.AppPowerTools && typeof window.AppPowerTools.getProNavItems === 'function'
-          ? window.AppPowerTools.getProNavItems().map((n) => n.id)
+          ? window.AppPowerTools.getProNavItems(tenant).map((n) => n.id)
           : [];
-      const validTabs = [...navItems.map((n) => n.id), ...proIds];
+      const legacyProIds = window.AppPowerTools ? ['pro_hub', 'pro_shift', 'pro_debts', 'pro_loyalty', 'pro_tools'] : [];
+      const validTabs = [...navItems.map((n) => n.id), ...proIds, ...legacyProIds];
       if (!validTabs.includes(STATE.activeTab)) {
         STATE.activeTab = validTabs[0] || 'dashboard';
       }
@@ -6187,9 +6188,9 @@
       {
         label: 'Pengaturan Platform',
         items: [
-          { id: 'catalog', label: 'Harga & Katalog', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/18`, countTone: '' },
+          { id: 'catalog', label: 'Harga & Katalog', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/${Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28}`, countTone: '' },
           { id: 'platform', label: 'QRIS & Identitas', shortLabel: 'QRIS', icon: 'sliders-horizontal', count: '', countTone: '' },
-          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: '19', countTone: '' },
+          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: String((Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28) + 1), countTone: '' },
           { id: 'system', label: 'Backup, FAQ & Reset', shortLabel: 'Sistem', icon: 'database', count: '', countTone: '' },
         ],
       },
@@ -6214,6 +6215,7 @@
     const tab = allowedTabs.includes(STATE.superAdminTab) ? STATE.superAdminTab : allowedTabs[0];
     STATE.superAdminTab = tab;
 
+    const totalVerticalApps = Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28;
     const pageHeaderMeta = {
       overview: {
         title: 'Beranda Owner',
@@ -6237,7 +6239,7 @@
       },
       catalog: {
         title: 'Harga & Katalog',
-        desc: 'Atur harga bulanan/tahunan serta visibilitas 16 aplikasi vertikal',
+        desc: `Atur harga bulanan/tahunan serta visibilitas ${totalVerticalApps} aplikasi vertikal`,
       },
       platform: {
         title: 'QRIS & Identitas',
@@ -6245,7 +6247,7 @@
       },
       roles: {
         title: 'Role & Hak Akses',
-        desc: 'Atur izin menu tim platform (/admin) serta default 16 aplikasi tenant',
+        desc: `Atur izin menu tim platform (/admin) serta default ${totalVerticalApps} aplikasi tenant`,
       },
       system: {
         title: 'Backup, FAQ & Sistem',
@@ -8182,7 +8184,7 @@
     root.innerHTML = `
       <div class="flex-1 flex bg-[#F5F6F8] min-h-screen">
         <!-- DESKTOP OWNER CENTER SIDEBAR (Seller Center Style) -->
-        <aside class="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200/90 shrink-0 no-print">
+        <aside class="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen w-64 bg-white border-r border-slate-200/90 shrink-0 no-print">
           <div class="p-4 border-b border-slate-100 space-y-1">
             ${UI.renderBrandLogo({ dark: false, size: 'sm' })}
             <div class="text-[11px] font-semibold text-emerald-700 pt-0.5">Owner Center · ${escapeHtml(activePlatformRoleObj.label)}</div>
@@ -9966,10 +9968,19 @@
     PWA.syncManifestForTenant(tenant);
     PWA.cacheFinancialReportSnapshot(tenant);
     const navItems = mod && typeof mod.getNavItems === 'function' ? mod.getNavItems(STATE.role, tenant) : [];
-    const proNavItems = window.AppPowerTools && typeof window.AppPowerTools.getProNavItems === 'function' ? window.AppPowerTools.getProNavItems() : [];
+    const proNavItems = window.AppPowerTools && typeof window.AppPowerTools.getProNavItems === 'function' ? window.AppPowerTools.getProNavItems(tenant) : [];
     const allNavItems = [...navItems, ...proNavItems];
+    const domainProfile =
+      window.EnterpriseSuite && typeof window.EnterpriseSuite.getDomainProfile === 'function'
+        ? window.EnterpriseSuite.getDomainProfile(tenant.app_type)
+        : { showQuickScan: true, powerHubLabel: 'Alat & Ekspor' };
+    const isActiveProTab = Boolean(window.AppPowerTools && typeof window.AppPowerTools.isProTab === 'function' && window.AppPowerTools.isProTab(STATE.activeTab));
     const activeRoleObj = meta.roles.find((r) => r.id === STATE.role) || meta.roles[0];
-    const activeNavItem = allNavItems.find((n) => n.id === STATE.activeTab) || navItems[0] || { id: 'dashboard', label: 'Beranda' };
+    const activeNavItem =
+      allNavItems.find((n) => n.id === STATE.activeTab) ||
+      (isActiveProTab && proNavItems[0]) ||
+      navItems[0] ||
+      { id: 'dashboard', label: 'Beranda' };
     if (isWhiteLabelStandalone) {
       document.title = `${activeNavItem.label} — ${standaloneCfg.brand_name || tenant.name}`;
     } else {
@@ -9995,56 +10006,12 @@
         ? standaloneCfg.theme_color
         : '';
     const logoBlock = safeWorkspaceLogo
-      ? `<img src="${escapeHtml(safeWorkspaceLogo)}" alt="${escapeHtml(tenant.name)}" class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />`
-      : `<div class="w-10 h-10 rounded-xl bg-orange-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0"${
+      ? `<img src="${escapeHtml(safeWorkspaceLogo)}" alt="${escapeHtml(tenant.name)}" class="w-9 h-9 rounded-xl object-contain bg-white border border-slate-200 p-0.5 shrink-0" />`
+      : `<div class="w-9 h-9 rounded-xl bg-orange-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0"${
           wlAccent ? ` style="background:${wlAccent};"` : ''
         }>${escapeHtml(tenant.name.slice(0, 2).toUpperCase())}</div>`;
 
     const wlPayload = (STANDALONE_RUNTIME_CACHE.result && STANDALONE_RUNTIME_CACHE.result.payload) || {};
-    const subCardHtml = isWhiteLabelStandalone
-      ? `
-          <div class="rounded-xl border border-emerald-200/90 bg-emerald-50/70 p-3.5 space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-emerald-900">Lisensi Standalone</span>
-              <span class="font-mono font-bold text-emerald-700">${wlPayload.tier === 'annual' ? 'Tahunan' : 'Lifetime'}</span>
-            </div>
-            <div class="font-mono text-[11px] text-emerald-800 truncate">${escapeHtml(displayHostLabel)}</div>
-            <button type="button" data-open-wl-license class="text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 inline-flex items-center gap-1 pt-0.5">
-              Detail / Ganti Lisensi
-              <i data-lucide="key-round" class="w-3 h-3"></i>
-            </button>
-          </div>
-        `
-      : status.code === 'warning'
-        ? `
-          <div class="rounded-xl border border-amber-300 bg-amber-50 p-3.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-amber-800">Masa Tenggang</span>
-              <span class="font-mono text-xs font-bold text-amber-800 tabular-nums">Sisa ${status.days} hr</span>
-            </div>
-            <div class="text-xs text-amber-900 leading-snug">
-              Berakhir ${formatDateID(tenant.expired_date)}.
-            </div>
-            <button type="button" data-open-renew class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors">
-              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-              Perpanjang Sekarang
-            </button>
-          </div>
-        `
-        : `
-          <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-slate-700">Langganan Aktif</span>
-              <span class="font-mono font-bold text-emerald-700 tabular-nums">Sisa ${status.days} hr</span>
-            </div>
-            <div class="text-[11px] text-slate-500">s.d. ${formatDateID(tenant.expired_date)}</div>
-            <button type="button" data-open-renew class="text-[11px] font-semibold text-orange-700 hover:text-orange-800 inline-flex items-center gap-1 pt-0.5">
-              Perpanjang
-              <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-            </button>
-          </div>
-        `;
-
     const latestVerStr = API.getLatestVersion ? API.getLatestVersion() : (BUKAS_CONFIG.appVersion || 'v2.8.0');
     const hasUnreadUpdate = Boolean(
       !isWhiteLabelStandalone &&
@@ -10052,41 +10019,65 @@
       typeof window.AppPowerTools.hasUnreadRelease === 'function' &&
       window.AppPowerTools.hasUnreadRelease()
     );
-    const versionCardHtml = `
-      <button type="button" data-open-changelog class="w-full mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-left transition-colors">
-        <span class="min-w-0">
-          <span class="flex items-center gap-1.5 text-xs">
-            <span class="font-mono font-bold text-slate-900">${escapeHtml(latestVerStr)}</span>
-            ${hasUnreadUpdate ? '<span class="text-[11px] font-bold text-orange-600">· Update Baru</span>' : ''}
-          </span>
-          <span class="block text-[11px] text-slate-500 truncate">${isWhiteLabelStandalone ? 'Versi tetap · Info fitur &amp; bug' : 'Update bulanan · Info fitur &amp; bug'}</span>
-        </span>
-        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-      </button>
+
+    const sidebarFooterHtml = `
+      <div class="space-y-2">
+        ${
+          PWA.isInstalled()
+            ? ''
+            : `<button type="button" data-pwa-install class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/70 text-left transition-colors">
+                <span class="flex items-center gap-2 min-w-0">
+                  <i data-lucide="smartphone" class="w-3.5 h-3.5 text-orange-600 shrink-0"></i>
+                  <span class="text-xs font-bold text-orange-900 truncate">Pasang App (PWA)</span>
+                </span>
+                <i data-lucide="download" class="w-3.5 h-3.5 text-orange-700 shrink-0"></i>
+              </button>`
+        }
+        ${
+          isWhiteLabelStandalone
+            ? `<div class="rounded-xl border border-emerald-200/90 bg-emerald-50/70 px-3 py-2.5 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-emerald-900">Lisensi Standalone</span>
+                  <span class="font-mono font-bold text-emerald-700">${wlPayload.tier === 'annual' ? 'Tahunan' : 'Lifetime'}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                  <button type="button" data-open-wl-license class="text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 inline-flex items-center gap-1">
+                    Detail Lisensi <i data-lucide="key-round" class="w-3 h-3"></i>
+                  </button>
+                  <button type="button" data-open-changelog class="font-mono text-[11px] font-semibold text-slate-600 hover:text-slate-900">${escapeHtml(latestVerStr)}</button>
+                </div>
+              </div>`
+            : status.code === 'warning'
+              ? `<div class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-amber-800">Masa Tenggang</span>
+                    <span class="font-mono font-bold text-amber-800 tabular-nums">Sisa ${status.days} hr</span>
+                  </div>
+                  <button type="button" data-open-renew class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Perpanjang
+                  </button>
+                </div>`
+              : `<div class="rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 py-2.5 space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700">Aktif · Sisa ${status.days} hr</span>
+                    <button type="button" data-open-changelog class="font-mono text-[11px] font-bold text-slate-600 hover:text-orange-600">${escapeHtml(latestVerStr)}${hasUnreadUpdate ? ' •' : ''}</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-500 truncate">s.d. ${formatDateID(tenant.expired_date)}</span>
+                    <button type="button" data-open-renew class="font-semibold text-orange-700 hover:text-orange-800 shrink-0 inline-flex items-center gap-0.5">
+                      Perpanjang <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                    </button>
+                  </div>
+                </div>`
+        }
+      </div>
     `;
 
-    const pwaInstallCardHtml = PWA.isInstalled()
-      ? ''
-      : `
-        <button type="button" data-pwa-install class="w-full mb-2.5 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/70 text-left transition-colors group">
-          <span class="flex items-center gap-2.5 min-w-0">
-            <span class="w-7 h-7 rounded-lg bg-orange-600 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-            </span>
-            <span class="min-w-0">
-              <span class="block text-xs font-bold text-orange-900 truncate">Pasang Aplikasi (PWA)</span>
-              <span class="block text-[10px] text-orange-700 truncate">Buka 1-klik dari layar HP</span>
-            </span>
-          </span>
-          <i data-lucide="download" class="w-3.5 h-3.5 text-orange-700 shrink-0 group-hover:translate-y-0.5 transition-transform"></i>
-        </button>
-      `;
-
     const renderNavButton = (item) => {
-      const isActive = item.id === STATE.activeTab;
+      const isActive = item.id === STATE.activeTab || (item.id === 'pro_hub' && isActiveProTab);
       const cnt = navMeta.counts[item.id] || 0;
       return `
-            <button type="button" data-tenant-tab="${item.id}" class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors text-left ${
+            <button type="button" data-tenant-tab="${item.id}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] transition-colors text-left ${
               isActive
                 ? 'bg-orange-50 text-orange-800 font-semibold'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
@@ -10097,23 +10088,42 @@
               </span>
               ${
                 cnt > 0
-                  ? `<span class="font-mono text-xs font-bold tabular-nums shrink-0 ${isActive ? 'text-orange-700' : 'text-amber-600'}">${cnt}</span>`
+                  ? `<span class="font-mono text-[11px] font-bold tabular-nums shrink-0 ${isActive ? 'text-orange-700' : 'text-amber-600'}">${cnt}</span>`
                   : ''
               }
             </button>
           `;
     };
 
-    const renderNavList = () =>
-      navItems.map(renderNavButton).join('') +
-      (proNavItems.length > 0
-        ? `<div class="pt-3 mt-3 border-t border-slate-100">
-            <div class="px-3 pb-1.5 text-[11px] font-semibold text-slate-400">Fitur Pro &amp; Kasir</div>
-            <div class="space-y-1">${proNavItems.map(renderNavButton).join('')}</div>
-          </div>`
-        : '');
+    const adminTabIds = new Set(['bku', 'aruskas', 'keuangan', 'kas', 'laporan', 'portal', 'pengaturan', 'settings', 'toko_pub', 'katalog_pub', 'publik']);
+    const renderNavList = () => {
+      if (navItems.length < 6) {
+        return (
+          `<div class="space-y-0.5">${navItems.map(renderNavButton).join('')}</div>` +
+          (proNavItems.length > 0
+            ? `<div class="pt-2.5 mt-2.5 border-t border-slate-100 space-y-0.5">${proNavItems.map(renderNavButton).join('')}</div>`
+            : '')
+        );
+      }
+      const primaryItems = navItems.filter((n) => !adminTabIds.has(n.id));
+      const secondaryItems = [...navItems.filter((n) => adminTabIds.has(n.id)), ...proNavItems];
+      return `
+        <div>
+          <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menu Utama</div>
+          <div class="space-y-0.5">${primaryItems.map(renderNavButton).join('')}</div>
+        </div>
+        ${
+          secondaryItems.length > 0
+            ? `<div class="pt-3 mt-3 border-t border-slate-100">
+                <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Keuangan &amp; Pengaturan</div>
+                <div class="space-y-0.5">${secondaryItems.map(renderNavButton).join('')}</div>
+              </div>`
+            : ''
+        }
+      `;
+    };
 
-    // Mobile bottom bar items (up to 4 primary tabs + "Lainnya" drawer button for remaining & Pro tabs)
+    // Mobile bottom bar items (up to 4 primary tabs + "Lainnya" drawer button)
     const hasMoreMobileItems = allNavItems.length > 5;
     const mobileBarItems = navItems.slice(0, hasMoreMobileItems ? 4 : 5);
     const shortNavLabel = (label) => {
@@ -10123,9 +10133,9 @@
 
     root.innerHTML = `
       <div class="flex-1 flex bg-[#F5F6F8] min-h-screen">
-        <!-- DESKTOP SIDEBAR (Tokopedia / Shopee Seller Center Style) -->
-        <aside class="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200/90 shrink-0 no-print">
-          <div class="p-4 border-b border-slate-100 flex items-center gap-3">
+        <!-- DESKTOP SIDEBAR (Sticky Full-Height) -->
+        <aside class="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen w-64 bg-white border-r border-slate-200/90 shrink-0 no-print">
+          <div class="px-4 py-3.5 border-b border-slate-100 flex items-center gap-2.5">
             ${logoBlock}
             <div class="min-w-0">
               <div class="font-display font-bold text-sm text-slate-900 truncate">${escapeHtml(tenant.name)}</div>
@@ -10136,9 +10146,9 @@
           ${
             canQuickPrimary
               ? `
-            <div class="px-3 pt-3.5 pb-1">
-              <button type="button" data-tenant-tab="${navMeta.primaryTab}" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors shadow-sm whitespace-nowrap">
-                <i data-lucide="${navMeta.primaryIcon}" class="w-4 h-4"></i>
+            <div class="px-3 pt-3 pb-1">
+              <button type="button" data-tenant-tab="${navMeta.primaryTab}" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors shadow-sm whitespace-nowrap">
+                <i data-lucide="${navMeta.primaryIcon}" class="w-3.5 h-3.5"></i>
                 ${escapeHtml(navMeta.primaryLabel)}
               </button>
             </div>
@@ -10146,14 +10156,12 @@
               : ''
           }
 
-          <nav class="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
+          <nav class="flex-1 px-3 py-2.5 overflow-y-auto">
             ${renderNavList()}
           </nav>
 
           <div class="p-3 border-t border-slate-100">
-            ${pwaInstallCardHtml}
-            ${subCardHtml}
-            ${versionCardHtml}
+            ${sidebarFooterHtml}
           </div>
         </aside>
 
@@ -10172,17 +10180,15 @@
                     <div class="font-mono text-[11px] text-slate-500 truncate">${escapeHtml(displayHostLabel)}</div>
                   </div>
                 </div>
-                <button type="button" id="mobile-drawer-close" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup menu">
+                <button type="button" id="mobile-drawer-close" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 shrink-0" aria-label="Tutup menu">
                   <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
               </div>
-              <nav class="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
+              <nav class="flex-1 px-3 py-3 overflow-y-auto">
                 ${renderNavList()}
               </nav>
               <div class="p-3 border-t border-slate-100">
-                ${pwaInstallCardHtml}
-                ${subCardHtml}
-                ${versionCardHtml}
+                ${sidebarFooterHtml}
               </div>
             </div>
           </div>
@@ -10192,40 +10198,32 @@
 
         <!-- MAIN WORKSPACE COLUMN -->
         <div class="flex-1 min-w-0 flex flex-col">
-          <!-- Sticky Seller-Center Header -->
-          <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 no-print">
-            <div class="flex items-center gap-3 min-w-0">
+          <!-- Sticky Contextual Header (Compact, Uncluttered) -->
+          <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3 no-print">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <button type="button" id="mobile-nav-open-btn" class="lg:hidden p-2 -ml-1 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0" aria-label="Buka navigasi">
                 <i data-lucide="menu" class="w-4 h-4"></i>
               </button>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 text-sm min-w-0">
-                  <span class="font-display font-bold text-slate-900 truncate">${escapeHtml(tenant.name)}</span>
-                  <span class="text-slate-300 shrink-0">/</span>
-                  <span class="font-semibold text-orange-700 truncate">${escapeHtml(activeNavItem.label)}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 text-xs sm:text-sm min-w-0">
+                  <span class="font-display font-bold text-slate-900 truncate hidden sm:inline">${escapeHtml(tenant.name)}</span>
+                  <span class="text-slate-300 shrink-0 hidden sm:inline">/</span>
+                  <span class="font-display sm:font-sans font-bold sm:font-semibold text-orange-700 truncate">${escapeHtml(activeNavItem.label)}</span>
                 </div>
                 <div class="text-[11px] text-slate-500 truncate">
                   ${
                     SESSION.tenantUsers[tenant.id] && !SESSION.tenantUsers[tenant.id].isDemo
                       ? `${escapeHtml(SESSION.tenantUsers[tenant.id].name)} · `
                       : ''
-                  }${escapeHtml(activeRoleObj.label)} · ${escapeHtml(displayHostLabel)}
+                  }${escapeHtml(activeRoleObj.label)}
                 </div>
               </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-              ${
-                !PWA.isInstalled()
-                  ? `<button type="button" data-pwa-install class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-orange-200 bg-orange-50 text-orange-800 text-xs font-bold hover:bg-orange-100 transition-colors whitespace-nowrap shrink-0" title="Pasang aplikasi ke layar utama HP/laptop">
-                      <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                      <span class="hidden sm:inline">Pasang App</span>
-                    </button>`
-                  : ''
-              }
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               ${
                 canQuickPrimary && STATE.activeTab !== navMeta.primaryTab
-                  ? `<button type="button" data-tenant-tab="${navMeta.primaryTab}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors whitespace-nowrap shrink-0">
+                  ? `<button type="button" data-tenant-tab="${navMeta.primaryTab}" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors whitespace-nowrap shrink-0">
                       <i data-lucide="${navMeta.primaryIcon}" class="w-3.5 h-3.5"></i>
                       ${escapeHtml(navMeta.primaryLabel)}
                     </button>`
@@ -10233,23 +10231,23 @@
               }
               ${
                 isTenantPublicPageEnabled(tenant)
-                  ? `<button type="button" id="tenant-open-public-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-colors whitespace-nowrap shrink-0" title="Pratinjau halaman publik ${escapeHtml(displayHostLabel)}">
+                  ? `<button type="button" id="tenant-open-public-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-colors whitespace-nowrap shrink-0" title="Pratinjau halaman publik ${escapeHtml(displayHostLabel)}">
                       <i data-lucide="globe" class="w-3.5 h-3.5 text-orange-600"></i>
                       <span class="hidden md:inline">Halaman Publik</span>
                     </button>`
                   : ''
               }
               ${
-                window.AppPowerTools
-                  ? `<button type="button" id="tenant-quick-scan-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0" title="Scan Barcode &amp; QR via Kamera HP atau Scanner USB">
+                window.AppPowerTools && domainProfile.showQuickScan !== false
+                  ? `<button type="button" id="tenant-quick-scan-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0" title="Scan Barcode &amp; QR via Kamera HP atau Scanner USB">
                       <i data-lucide="scan-line" class="w-3.5 h-3.5 text-orange-600"></i>
-                      <span class="hidden sm:inline">Scan</span>
+                      <span class="hidden md:inline">Scan</span>
                     </button>`
                   : ''
               }
               ${window.AppNotifications ? window.AppNotifications.renderBellButton(tenant) : ''}
               ${ThemeManager.renderToggleButton()}
-              <button type="button" id="tenant-logout-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 hover:text-rose-700 transition-colors whitespace-nowrap shrink-0">
+              <button type="button" id="tenant-logout-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 hover:text-rose-700 transition-colors whitespace-nowrap shrink-0" title="Keluar akun">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline">Keluar</span>
               </button>

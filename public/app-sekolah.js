@@ -166,9 +166,9 @@
           },
           { label: 'Dana Tabungan Siswa', value: formatRp(totalTabungan), sub: `Terpisah (${students.length} siswa)`, tone: 'cyan' },
           {
-            label: surplusBulanIni < 0 ? 'Defisit / Rugi Bln Ini (Minus)' : 'Surplus / Defisit Bln Ini',
+            label: surplusBulanIni < 0 ? 'Defisit Kas Bln Ini (Minus)' : 'Surplus / Defisit Bln Ini',
             value: formatSignedRp(surplusBulanIni),
-            sub: surplusBulanIni >= 0 ? 'Kas surplus (untung)' : 'Pengeluaran lebih besar (minus)',
+            sub: surplusBulanIni >= 0 ? 'Kas bulan ini surplus' : 'Pengeluaran lebih besar dari penerimaan',
             tone: surplusBulanIni >= 0 ? 'emerald' : 'rose',
           },
           { label: 'Total Tunggakan SPP', value: formatRp(totalTunggakan), metaRight: `${pctLunas}% Lunas`, progressPct: pctLunas, sub: `${unpaidBills.length} tagihan aktif`, tone: totalTunggakan > 0 ? 'rose' : 'emerald' },

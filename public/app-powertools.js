@@ -828,7 +828,7 @@
 
   function openScannerModal(tenant, opts) {
     const o = opts || {};
-    const freshTenant = (global.API && global.API.getTenantById(tenant.id)) || tenant;
+    const freshTenant = (global.API && typeof global.API.getTenant === 'function' && global.API.getTenant(tenant.id)) || tenant;
     let stream = null;
     let rafId = null;
     let active = true;
@@ -921,7 +921,7 @@
       const clean = String(code || '').trim();
       if (!clean) return;
       if (inputEl) inputEl.value = clean;
-      const latest = (global.API && global.API.getTenantById(freshTenant.id)) || freshTenant;
+      const latest = (global.API && typeof global.API.getTenant === 'function' && global.API.getTenant(freshTenant.id)) || freshTenant;
       const matches = searchTenantByCode(latest, clean);
 
       if (global.API && typeof global.API.updateTenant === 'function') {
@@ -1120,6 +1120,7 @@
      7. VIEW RENDERERS FOR THE 4 PRO WORKSPACE TABS (COVERING ALL 7 FEATURES)
      ========================================================================== */
   const TAB_STATE = {
+    hubSub: 'pro_tools',
     debtFilter: 'all',
     debtSearch: '',
     loyaltySub: 'members',
@@ -1130,35 +1131,97 @@
     importPreview: null,
   };
 
-  function getProNavItems() {
+  function getPowerDomainProfile(tenant) {
+    if (global.EnterpriseSuite && typeof global.EnterpriseSuite.getDomainProfile === 'function') {
+      return global.EnterpriseSuite.getDomainProfile(tenant && tenant.app_type);
+    }
+    const nonProfitSet = new Set(['gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi']);
+    const isNonProfit = nonProfitSet.has(tenant && tenant.app_type);
+    return {
+      isNonProfit,
+      hideHppAndTax: isNonProfit,
+      powerHubLabel: isNonProfit ? 'Alat & Ekspor' : 'Alat & Kasir',
+      powerSubTabs: isNonProfit ? ['pro_tools', 'pro_shift'] : ['pro_tools', 'pro_shift', 'pro_debts', 'pro_loyalty'],
+      kasbonTabLabel: isNonProfit ? 'Piutang & Kewajiban' : 'Hutang & Piutang',
+    };
+  }
+
+  function getProNavItems(tenant) {
+    const dp = getPowerDomainProfile(tenant);
     return [
-      { id: 'pro_shift', label: 'Shift & Printer BT', icon: 'printer' },
-      { id: 'pro_debts', label: 'Hutang & Piutang', icon: 'book-open-check' },
-      { id: 'pro_loyalty', label: 'Member & Voucher', icon: 'gift' },
-      { id: 'pro_tools', label: 'Excel, Scan & Audit', icon: 'sliders-horizontal' },
+      { id: 'pro_hub', label: dp.powerHubLabel || 'Alat & Ekspor', icon: 'sliders-horizontal' },
     ];
   }
 
   function isProTab(tabId) {
-    return ['pro_shift', 'pro_debts', 'pro_loyalty', 'pro_tools'].includes(tabId);
+    return ['pro_hub', 'pro_shift', 'pro_debts', 'pro_loyalty', 'pro_tools'].includes(tabId);
   }
 
   function renderProView(container, tenant, ctx) {
-    const activeTab = ctx.activeTab;
     const readOnly = Boolean(ctx.readOnly);
     const onMutate = ctx.onMutate || function () {};
     const onNavigate = ctx.onNavigate || function () {};
-    const freshTenant = (global.API && global.API.getTenantById(tenant.id)) || tenant;
+    const freshTenant = (global.API && typeof global.API.getTenant === 'function' && global.API.getTenant(tenant.id)) || tenant;
     ensurePowerToolsData(freshTenant);
 
-    if (activeTab === 'pro_shift') {
-      renderShiftAndPrinterView(container, freshTenant, { readOnly, onMutate });
-    } else if (activeTab === 'pro_debts') {
-      renderDebtsView(container, freshTenant, { readOnly, onMutate });
-    } else if (activeTab === 'pro_loyalty') {
-      renderLoyaltyView(container, freshTenant, { readOnly, onMutate });
-    } else if (activeTab === 'pro_tools') {
-      renderExcelScanAuditView(container, freshTenant, { readOnly, onMutate, onNavigate });
+    const dp = getPowerDomainProfile(freshTenant);
+    const allowedSubs = Array.isArray(dp.powerSubTabs) && dp.powerSubTabs.length ? dp.powerSubTabs : ['pro_tools', 'pro_shift'];
+    const subMeta = {
+      pro_tools: { id: 'pro_tools', label: dp.isNonProfit ? 'Excel, Impor & Audit' : 'Excel, Scan & Audit', icon: 'file-spreadsheet' },
+      pro_shift: { id: 'pro_shift', label: dp.isNonProfit ? 'Printer Thermal & Kas' : 'Shift & Printer BT', icon: 'printer' },
+      pro_debts: { id: 'pro_debts', label: dp.kasbonTabLabel || 'Hutang & Piutang', icon: 'book-open-check' },
+      pro_loyalty: { id: 'pro_loyalty', label: 'Member & Voucher', icon: 'gift' },
+    };
+
+    let activeSub = ctx.activeTab === 'pro_hub' ? TAB_STATE.hubSub : ctx.activeTab;
+    if (!allowedSubs.includes(activeSub)) {
+      activeSub = allowedSubs[0];
+    }
+    TAB_STATE.hubSub = activeSub;
+
+    container.innerHTML = `
+      <div class="space-y-5">
+        <div class="w-full overflow-x-auto no-scrollbar">
+          <div class="inline-flex sm:flex flex-nowrap items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-xs min-w-max sm:min-w-0">
+            ${allowedSubs
+              .map((id) => subMeta[id])
+              .filter(Boolean)
+              .map(
+                (tb) => `
+              <button type="button" data-pro-hub-sub="${tb.id}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  activeSub === tb.id
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }">
+                <i data-lucide="${tb.icon}" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>${tb.label}</span>
+              </button>`
+              )
+              .join('')}
+          </div>
+        </div>
+        <div id="pro-hub-body"></div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-pro-hub-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        TAB_STATE.hubSub = btn.getAttribute('data-pro-hub-sub') || allowedSubs[0];
+        renderProView(container, freshTenant, Object.assign({}, ctx, { activeTab: 'pro_hub' }));
+      });
+    });
+
+    const bodyEl = container.querySelector('#pro-hub-body');
+    if (bodyEl) {
+      if (activeSub === 'pro_shift') {
+        renderShiftAndPrinterView(bodyEl, freshTenant, { readOnly, onMutate });
+      } else if (activeSub === 'pro_debts') {
+        renderDebtsView(bodyEl, freshTenant, { readOnly, onMutate });
+      } else if (activeSub === 'pro_loyalty') {
+        renderLoyaltyView(bodyEl, freshTenant, { readOnly, onMutate });
+      } else {
+        renderExcelScanAuditView(bodyEl, freshTenant, { readOnly, onMutate, onNavigate });
+      }
     }
     if (typeof global.refreshIcons === 'function') global.refreshIcons();
   }
@@ -1223,33 +1286,36 @@
         .join('\n');
     };
 
+    const dp = getPowerDomainProfile(tenant);
+    const isNonProfit = Boolean(dp.isNonProfit || dp.hideHppAndTax);
+
     container.innerHTML = `
       <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="font-display font-bold text-xl text-slate-900">Shift Kasir &amp; Printer Thermal Bluetooth</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Rekonsiliasi laci uang harian dan cetak struk langsung ke printer thermal 58mm / 80mm tanpa dialog print</p>
+          <div class="min-w-0">
+            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900">${isNonProfit ? 'Rekap Kas Harian &amp; Printer Thermal Bluetooth' : 'Shift Kasir &amp; Printer Thermal Bluetooth'}</h1>
+            <p class="text-xs text-slate-500 mt-0.5">${isNonProfit ? 'Rekonsiliasi kas harian dan cetak bukti terima langsung ke printer thermal 58mm / 80mm' : 'Rekonsiliasi laci uang harian dan cetak struk langsung ke printer thermal 58mm / 80mm tanpa dialog print'}</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" id="pt-export-shifts-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
               <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
-              Export Excel Shift
+              ${isNonProfit ? 'Export Excel Rekap Kas' : 'Export Excel Shift'}
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          <!-- LEFT: SHIFT KASIR & REKONSILIASI LACI -->
+          <!-- LEFT: REKONSILIASI KAS / SHIFT -->
           <section class="xl:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-              <div>
-                <h2 class="font-display font-bold text-sm text-slate-900">Rekonsiliasi Shift Kasir</h2>
+              <div class="min-w-0">
+                <h2 class="font-display font-bold text-sm text-slate-900">${isNonProfit ? 'Rekonsiliasi Kas Harian' : 'Rekonsiliasi Shift Kasir'}</h2>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  ${activeShift ? `Shift Aktif · Kasir ${esc(activeShift.cashier_name)} · Buka ${esc(fmtDateTime(activeShift.opened_at))}` : 'Belum ada shift aktif saat ini'}
+                  ${activeShift ? `Sesi Aktif · Petugas ${esc(activeShift.cashier_name)} · Buka ${esc(fmtDateTime(activeShift.opened_at))}` : 'Belum ada sesi kas aktif saat ini'}
                 </p>
               </div>
-              <span class="text-xs font-semibold ${activeShift ? 'text-emerald-700' : 'text-slate-500'}">
-                ${activeShift ? 'Shift Berjalan' : 'Kasir Tutup'}
+              <span class="text-xs font-semibold shrink-0 ${activeShift ? 'text-emerald-700' : 'text-slate-500'}">
+                ${activeShift ? 'Sesi Berjalan' : 'Belum Dibuka'}
               </span>
             </div>
 
@@ -1259,7 +1325,7 @@
                   ? `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-5 border-b border-slate-200">
                   <div>
-                    <div class="text-[11px] text-slate-500">Modal Awal</div>
+                    <div class="text-[11px] text-slate-500">${isNonProfit ? 'Saldo Awal Kas' : 'Modal Awal'}</div>
                     <div class="font-mono font-bold text-sm text-slate-900 tabular-nums mt-0.5">${rp(live.openingCash)}</div>
                   </div>
                   <div>
@@ -1278,11 +1344,11 @@
 
                 <div class="py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
                   <div>
-                    <div class="text-xs text-slate-500">Ekspektasi Uang Fisik di Laci</div>
+                    <div class="text-xs text-slate-500">${isNonProfit ? 'Ekspektasi Uang Tunai Fisik' : 'Ekspektasi Uang Fisik di Laci'}</div>
                     <div class="font-mono font-extrabold text-2xl text-slate-900 tabular-nums mt-0.5">${rp(live.expectedCash)}</div>
                   </div>
                   <div class="text-right">
-                    <div class="text-xs text-slate-500">Total Omzet Shift (${live.txCount} transaksi)</div>
+                    <div class="text-xs text-slate-500">${isNonProfit ? `Total Penerimaan Sesi (${live.txCount} catatan)` : `Total Omzet Shift (${live.txCount} transaksi)`}</div>
                     <div class="font-mono font-bold text-base text-emerald-700 tabular-nums mt-0.5">${rp(live.totalRevenue)}</div>
                   </div>
                 </div>

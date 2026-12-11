@@ -490,7 +490,8 @@
 
                   <!-- Daftar Item di Keranjang Nota -->
                   <div class="border border-slate-200 rounded-xl overflow-hidden">
-                    <table class="w-full text-left text-xs">
+                    <div class="overflow-x-auto">
+                    <table class="w-full min-w-[420px] text-left text-xs">
                       <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
                         <tr>
                           <th class="py-2.5 px-3">Layanan</th>
@@ -522,6 +523,7 @@
                         }
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 </div>
               </div>
