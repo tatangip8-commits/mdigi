@@ -3162,11 +3162,12 @@
     return (global.BUKAS_CONFIG && global.BUKAS_CONFIG.appVersion) || 'v2.8.0';
   }
 
+  let lastReadReleaseVersion = '';
+
   function hasUnreadRelease() {
     try {
       const latest = getLatestVersionSafe();
-      const read = localStorage.getItem(LAST_READ_RELEASE_KEY);
-      return Boolean(latest && read !== latest);
+      return Boolean(latest && lastReadReleaseVersion !== latest);
     } catch (e) {
       return false;
     }
@@ -3174,7 +3175,7 @@
 
   function markReleaseAsRead() {
     try {
-      localStorage.setItem(LAST_READ_RELEASE_KEY, getLatestVersionSafe());
+      lastReadReleaseVersion = getLatestVersionSafe();
     } catch (e) {}
   }
 

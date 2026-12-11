@@ -23,19 +23,15 @@
     push_subscribed: false,
   };
 
+  const MEMORY_NOTIF_STORE = {};
+
   /* ---------------- UTILITAS ---------------- */
   function safeStorageGet(key) {
-    try {
-      return global.localStorage ? global.localStorage.getItem(key) : null;
-    } catch (e) {
-      return null;
-    }
+    return Object.prototype.hasOwnProperty.call(MEMORY_NOTIF_STORE, key) ? MEMORY_NOTIF_STORE[key] : null;
   }
 
   function safeStorageSet(key, val) {
-    try {
-      if (global.localStorage) global.localStorage.setItem(key, val);
-    } catch (e) {}
+    MEMORY_NOTIF_STORE[key] = String(val);
   }
 
   function getTodayISO() {

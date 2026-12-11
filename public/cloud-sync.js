@@ -17,6 +17,7 @@
 
   // Token autentikasi disimpan hanya di memori runtime (aman dari pencurian XSS storage)
   let MODE = 'local'; // 'local' | 'mysql'
+  let OWNER_INITIALIZED = false;
   let PLATFORM_TOKEN = '';
   const TENANT_TOKENS = {};
   let ACTIVE_TENANT_ID = '';
@@ -79,7 +80,7 @@
           localDb.platform_config = Object.assign({}, localDb.platform_config || {}, serverState.platform_config);
           changed = true;
         }
-        if (Array.isArray(serverState.tenants) && serverState.tenants.length > 0) {
+        if (Array.isArray(serverState.tenants)) {
           localDb.tenants = serverState.tenants;
           changed = true;
         }
@@ -99,6 +100,10 @@
           localDb.standalone_licenses = serverState.standalone_licenses;
           changed = true;
         }
+        if (serverState.web_analytics && typeof serverState.web_analytics === 'object') {
+          localDb.web_analytics = serverState.web_analytics;
+          changed = true;
+        }
       }
 
       if (meta && meta.platform_settings && typeof meta.platform_settings === 'object') {
@@ -116,11 +121,16 @@
         if (Number(ps.yearly_months) > 0) pc.yearly_months = Number(ps.yearly_months);
         if (Number(ps.warning_days) > 0) pc.warning_days = Number(ps.warning_days);
         if (ps.app_version) pc.app_version = ps.app_version;
-        if (meta.owner_initialized !== undefined) {
-          pc.auth = Object.assign({}, pc.auth || { users: [] }, {
-            initialized: Boolean(meta.owner_initialized),
-          });
-        }
+        localDb.platform_config = pc;
+        changed = true;
+      }
+
+      if (meta && meta.owner_initialized !== undefined) {
+        OWNER_INITIALIZED = Boolean(meta.owner_initialized);
+        const pc = localDb.platform_config || {};
+        pc.auth = Object.assign({}, pc.auth || { users: [] }, {
+          initialized: OWNER_INITIALIZED,
+        });
         localDb.platform_config = pc;
         changed = true;
       }
@@ -230,14 +240,23 @@
           body: { username, name, password },
         });
         if (!res || !res.ok) {
+          if (res && res.status === 409) {
+            OWNER_INITIALIZED = true;
+            const db = API._read();
+            if (!db.platform_config) db.platform_config = {};
+            db.platform_config.auth = Object.assign({}, db.platform_config.auth || { users: [] }, { initialized: true });
+            API._writeRaw(db);
+            return { error: res.error || 'Akun Owner sudah diaktifkan. Silakan masuk di halaman Login.', alreadyInitialized: true };
+          }
           return { error: (res && res.error) || 'Gagal mengaktifkan akun Owner di server.' };
         }
         PLATFORM_TOKEN = res.token || '';
+        OWNER_INITIALIZED = true;
         const db = API._read();
         if (!db.platform_config) db.platform_config = {};
         db.platform_config.auth = { initialized: true, users: [res.user] };
         API._writeRaw(db);
-        // Push initial seed state ke MySQL agar langsung tersedia untuk pengunjung
+        // Push initial clean state ke MySQL agar tersinkronisasi
         scheduleServerSync(db);
         await CloudSync.fetchAdminInbox();
         return { ok: true, user: res.user };
@@ -260,10 +279,13 @@
           return { error: (res && res.error) || 'Username atau kata sandi tidak sesuai.' };
         }
         PLATFORM_TOKEN = res.token || '';
+        OWNER_INITIALIZED = true;
         const st = await apiRequest('platform_state', { method: 'GET', token: PLATFORM_TOKEN });
         if (st && st.ok) {
           if (st.state) {
             applyServerStateToLocalCache(st.state, { owner_initialized: true });
+          } else {
+            applyServerStateToLocalCache(null, { owner_initialized: true });
           }
           INBOX_CACHE = {
             orders: Array.isArray(st.orders) ? st.orders : [],
@@ -357,6 +379,10 @@
       return MODE === 'mysql';
     },
 
+    isOwnerInitialized() {
+      return OWNER_INITIALIZED;
+    },
+
     setActiveTenant(tenantId) {
       ACTIVE_TENANT_ID = tenantId || '';
     },
@@ -367,6 +393,18 @@
 
     async bootstrap() {
       patchApiLayer();
+      // Pastikan tidak ada sisa data lama di localStorage
+      try {
+        if (global.localStorage) {
+          const keep = new Set(['mdigi_theme_v1']);
+          const toDelete = [];
+          for (let i = 0; i < global.localStorage.length; i += 1) {
+            const k = global.localStorage.key(i);
+            if (k && !keep.has(k) && /^(bukas_|mdigi_)/i.test(k)) toDelete.push(k);
+          }
+          toDelete.forEach((k) => global.localStorage.removeItem(k));
+        }
+      } catch (e) {}
       try {
         const health = await apiRequest('health', { method: 'GET' });
         if (!health || health.nonJson || !health.ok || health.mode !== 'mysql') {
@@ -376,12 +414,32 @@
         MODE = 'mysql';
         const boot = await apiRequest('bootstrap', { method: 'GET' });
         if (boot && boot.ok) {
+          OWNER_INITIALIZED = Boolean(boot.owner_initialized);
           applyServerStateToLocalCache(boot.state, boot);
         }
-        return { mode: 'mysql', ownerInitialized: Boolean(boot && boot.owner_initialized) };
+        return { mode: 'mysql', ownerInitialized: OWNER_INITIALIZED };
       } catch (e) {
         MODE = 'local';
         return { mode: 'local' };
+      }
+    },
+
+    async resetCleanServer() {
+      if (MODE !== 'mysql' || !PLATFORM_TOKEN) {
+        return { ok: true, mode: 'local' };
+      }
+      try {
+        const res = await apiRequest('platform_reset_clean', {
+          method: 'POST',
+          token: PLATFORM_TOKEN,
+        });
+        if (res && res.ok) {
+          INBOX_CACHE = { orders: [], custom_requests: [], loadedAt: Date.now() };
+          return { ok: true, mode: 'mysql' };
+        }
+        return { ok: false, error: (res && res.error) || 'Gagal mengosongkan database server.' };
+      } catch (e) {
+        return { ok: false, error: 'Koneksi ke server database gagal.' };
       }
     },
 

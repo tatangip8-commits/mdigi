@@ -2196,27 +2196,34 @@
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 class="font-display font-bold text-base text-slate-900">Reset Data Demo mdigi.my.id?</h3>
+          <h3 class="font-display font-bold text-base text-slate-900">Kosongkan Semua Data Transaksi?</h3>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <div class="p-6 space-y-4">
-          <p class="text-sm text-slate-600 leading-relaxed">Seluruh perubahan di <span class="font-mono text-xs">localStorage</span> akan dikembalikan ke 5 tenant awal (SDIT Al-Hikmah, Bintang Digital Printing, Toko Sembako Berkah, Bersih Kilat Laundry, PAUD Ceria Expired) beserta 3 mitra affiliate &amp; riwayat komisi awal.</p>
+          <p class="text-sm text-slate-600 leading-relaxed">Seluruh data tenant, pesanan masuk, mitra affiliate, komisi, lisensi white-label, dan statistik kunjungan akan dikosongkan menjadi <strong>0 / Rp 0</strong>. Akun Owner Super Admin tetap aktif dan aman.</p>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
-            <button type="button" id="confirm-reset-demo-btn" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Reset Data</button>
+            <button type="button" id="confirm-reset-demo-btn" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Kosongkan Data</button>
           </div>
         </div>
       </div>
     `);
     const confirmBtn = document.getElementById('confirm-reset-demo-btn');
     if (confirmBtn) {
-      confirmBtn.addEventListener('click', () => {
+      confirmBtn.addEventListener('click', async () => {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Mengosongkan...';
+        if (window.CloudSync && typeof window.CloudSync.resetCleanServer === 'function' && window.CloudSync.isMySQLActive()) {
+          const srvRes = await window.CloudSync.resetCleanServer();
+          if (srvRes && !srvRes.ok) {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Ya, Kosongkan Data';
+            UI.toast(srvRes.error || 'Gagal mengosongkan database server.', 'error');
+            return;
+          }
+        }
         API.resetDemo();
-        SESSION.platformUser = null;
-        SESSION.tenantUsers = {};
-        STATE.tenantId = 'tenant-sdit-alhikmah';
-        STATE.role = 'bendahara';
-        STATE.platformRole = 'owner';
+        STATE.tenantId = '';
         STATE.activeTab = 'dashboard';
         STATE.activeRefCode = '';
         STATE.superAdminSearch = '';
@@ -2224,12 +2231,9 @@
         STATE.affiliateFilter = 'all';
         STATE.commissionFilter = 'all';
         STATE.commissionSourceFilter = 'all';
-        if (STATE.mode === 'superadmin') {
-          STATE.mode = 'platform-login';
-        }
         syncUrlForState(true);
         UI.closeModal();
-        UI.toast('Data demo berhasil dikembalikan ke kondisi awal.', 'success');
+        UI.toast('Seluruh data transaksi & tenant berhasil dikosongkan ke 0.', 'success');
         renderAll();
       });
     }
@@ -10282,6 +10286,11 @@
         }
 
         if (res.error) {
+          if (res.alreadyInitialized) {
+            UI.toast(res.error, 'info');
+            renderAll();
+            return;
+          }
           if (errBox) {
             errBox.textContent = res.error;
             errBox.classList.remove('hidden');
@@ -11649,7 +11658,7 @@
   }
 
   let HAS_BOOTSTRAPPED = false;
-  function bootstrapApp() {
+  async function bootstrapApp() {
     if (HAS_BOOTSTRAPPED) return;
     HAS_BOOTSTRAPPED = true;
     try {
@@ -11676,17 +11685,46 @@
           STATE.pricingAnnual = modeParam === 'annual';
         }
       } catch (e) {}
-      resolveRouteFromLocation();
-      renderAll();
-      // Hydrate dari MySQL cPanel secara non-blocking agar halaman pertama tetap instan
-      if (window.CloudSync && typeof window.CloudSync.bootstrap === 'function') {
-        window.CloudSync.bootstrap().then((info) => {
-          if (info && info.mode === 'mysql') {
-            resolveRouteFromLocation();
-            renderAll();
-          }
-        });
+
+      const currentPath = String(window.location.pathname || '/').toLowerCase();
+      const currentSearch = String(window.location.search || '').toLowerCase();
+      const isAuthPortalRoute =
+        /^\/(admin|login)(\/|$)/.test(currentPath) ||
+        /^\/s\/[^/]+/.test(currentPath) ||
+        /[?&](view=(admin|superadmin|login)|s=)/.test(currentSearch);
+
+      if (isAuthPortalRoute && window.CloudSync && typeof window.CloudSync.bootstrap === 'function') {
+        const root = document.getElementById('app-root');
+        if (root) {
+          root.innerHTML = `
+            <div class="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+              <div class="flex flex-col items-center gap-3 text-slate-600">
+                <div class="w-8 h-8 rounded-full border-2 border-slate-200 border-t-cyan-600 animate-spin"></div>
+                <p class="text-xs font-semibold">Memeriksa status akun di server...</p>
+              </div>
+            </div>
+          `;
+        }
+        await Promise.race([
+          window.CloudSync.bootstrap(),
+          new Promise((resolve) => setTimeout(() => resolve({ mode: 'timeout' }), 3000)),
+        ]);
+        resolveRouteFromLocation();
+        renderAll();
+      } else {
+        resolveRouteFromLocation();
+        renderAll();
+        // Hydrate dari MySQL cPanel secara non-blocking agar landing page tetap instan
+        if (window.CloudSync && typeof window.CloudSync.bootstrap === 'function') {
+          window.CloudSync.bootstrap().then((info) => {
+            if (info && info.mode === 'mysql') {
+              resolveRouteFromLocation();
+              renderAll();
+            }
+          });
+        }
       }
+
       // Gently pre-warm shared analytics suite during browser idle time without blocking first paint
       if (STATE.mode === 'landing' && !window.EnterpriseSuite) {
         const prewarm = () => {

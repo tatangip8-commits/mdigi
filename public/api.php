@@ -505,8 +505,148 @@ function stripSensitiveAuthFromState(array $state): array
     return $state;
 }
 
+function getEmptyWebAnalytics(): array
+{
+    return [
+        'total_visits' => 0,
+        'total_unique' => 0,
+        'daily' => [],
+        'sources' => [
+            'direct' => 0,
+            'search' => 0,
+            'social' => 0,
+            'referral' => 0,
+        ],
+        'devices' => [
+            'mobile' => 0,
+            'desktop' => 0,
+            'tablet' => 0,
+        ],
+        'pages' => [],
+        'recent_visits' => [],
+    ];
+}
+
+function stripLegacySeedRecords(array $state, PDO $pdo): array
+{
+    $legacyTenantIds = [
+        'tenant-sdit-alhikmah', 'tenant-sd-alhikmah', 'tenant-bintang-printing',
+        'tenant-toko-berkah', 'tenant-sembako-berkah', 'tenant-paud-ceria',
+        'tenant-bersih-kilat', 'tenant-apotek-sehat', 'tenant-klinik-bunda',
+        'tenant-bengkel-maju', 'tenant-bimbel-cerdas', 'tenant-pondok-tahfidz',
+        'tenant-kilat-doorsmeer', 'tenant-barber-raja', 'tenant-dokter-gadget',
+        'tenant-nusantara-rental', 'tenant-kopi-nusantara', 'tenant-undangan-raya',
+        'tenant-nusantara-corp', 'tenant-sinergi-office', 'tenant-kopi-senja',
+        'tenant-kost-harmoni', 'tenant-wifi-nusantara', 'tenant-arena-olahraga',
+        'tenant-ksp-sejahtera', 'tenant-pulse-gym', 'tenant-rt05-harmoni',
+        'tenant-pawshouse', 'tenant-alharamain', 'tenant-gki-kasihkarunia',
+        'tenant-gereja-anugerah', 'tenant-gki-anugerah',
+    ];
+    $legacyAffiliateIds = ['aff-rizky', 'aff-sari', 'aff-dedi', 'aff-1', 'aff-2', 'aff-3'];
+    $legacyCommissionIds = ['comm-1', 'comm-2', 'comm-3', 'comm-4', 'comm-5', 'comm-6', 'comm-7', 'comm-8', 'comm-9', 'comm-10'];
+    $legacyLicenseIds = ['wl-apotek-sumber-sehat', 'wl-klinik-harapan', 'wl-kopi-nusantara'];
+
+    $legacyTenantMap = array_flip($legacyTenantIds);
+    $legacyAffMap = array_flip($legacyAffiliateIds);
+    $legacyCommMap = array_flip($legacyCommissionIds);
+    $legacyLicMap = array_flip($legacyLicenseIds);
+
+    $cleaned = false;
+    $removedTenantIds = [];
+
+    if (isset($state['tenants']) && is_array($state['tenants'])) {
+        $keptTenants = [];
+        foreach ($state['tenants'] as $t) {
+            $tid = is_array($t) ? (string) ($t['id'] ?? '') : '';
+            if ($tid !== '' && isset($legacyTenantMap[$tid])) {
+                $removedTenantIds[] = $tid;
+                $cleaned = true;
+                continue;
+            }
+            $keptTenants[] = $t;
+        }
+        $state['tenants'] = $keptTenants;
+    }
+
+    if (isset($state['affiliates']) && is_array($state['affiliates'])) {
+        $before = count($state['affiliates']);
+        $state['affiliates'] = array_values(array_filter($state['affiliates'], static function ($a) use ($legacyAffMap) {
+            $aid = is_array($a) ? (string) ($a['id'] ?? '') : '';
+            return $aid === '' || !isset($legacyAffMap[$aid]);
+        }));
+        if (count($state['affiliates']) !== $before) {
+            $cleaned = true;
+        }
+    }
+
+    if (isset($state['affiliate_commissions']) && is_array($state['affiliate_commissions'])) {
+        $before = count($state['affiliate_commissions']);
+        $state['affiliate_commissions'] = array_values(array_filter($state['affiliate_commissions'], static function ($c) use ($legacyCommMap, $legacyTenantMap) {
+            if (!is_array($c)) {
+                return false;
+            }
+            $cid = (string) ($c['id'] ?? '');
+            $ctid = (string) ($c['tenant_id'] ?? '');
+            return ($cid === '' || !isset($legacyCommMap[$cid])) && ($ctid === '' || !isset($legacyTenantMap[$ctid]));
+        }));
+        if (count($state['affiliate_commissions']) !== $before) {
+            $cleaned = true;
+        }
+    }
+
+    if (isset($state['standalone_licenses']) && is_array($state['standalone_licenses'])) {
+        $before = count($state['standalone_licenses']);
+        $state['standalone_licenses'] = array_values(array_filter($state['standalone_licenses'], static function ($l) use ($legacyLicMap) {
+            $lid = is_array($l) ? (string) ($l['id'] ?? '') : '';
+            return $lid === '' || !isset($legacyLicMap[$lid]);
+        }));
+        if (count($state['standalone_licenses']) !== $before) {
+            $cleaned = true;
+        }
+    }
+
+    if (isset($state['web_analytics']) && is_array($state['web_analytics'])) {
+        $hasSeedVisit = false;
+        if (isset($state['web_analytics']['recent_visits']) && is_array($state['web_analytics']['recent_visits'])) {
+            foreach ($state['web_analytics']['recent_visits'] as $v) {
+                if (is_array($v) && startsWith((string) ($v['id'] ?? ''), 'vis-seed-')) {
+                    $hasSeedVisit = true;
+                    break;
+                }
+            }
+        }
+        if ($hasSeedVisit) {
+            $state['web_analytics'] = getEmptyWebAnalytics();
+            $cleaned = true;
+        }
+    }
+
+    if ($cleaned) {
+        try {
+            if (!empty($removedTenantIds)) {
+                $placeholders = implode(',', array_fill(0, count($removedTenantIds), '?'));
+                $pdo->prepare("DELETE FROM `tenant_state_blobs` WHERE `tenant_id` IN ($placeholders)")->execute($removedTenantIds);
+                $pdo->prepare("DELETE FROM `tenants` WHERE `id` IN ($placeholders)")->execute($removedTenantIds);
+            }
+            $cleanJson = json_encode(stripSensitiveAuthFromState($state), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($cleanJson !== false) {
+                $pdo->prepare("
+                    INSERT INTO `platform_state_blobs` (`id`, `payload_json`, `version`)
+                    VALUES (1, ?, 1)
+                    ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
+                ")->execute([$cleanJson]);
+            }
+        } catch (Throwable $e) {
+            // Abaikan error pembersihan sekunder agar respons utama tetap berhasil
+        }
+    }
+
+    return $state;
+}
+
 function stripPublicBootstrapState(array $state, PDO $pdo): array
 {
+    $state = stripLegacySeedRecords($state, $pdo);
     $clean = stripSensitiveAuthFromState($state);
     // Cek status inisialisasi Owner dari tabel platform_users nyata
     $ownerCount = (int) $pdo->query('SELECT COUNT(*) FROM `platform_users` WHERE `is_active` = 1')->fetchColumn();
@@ -528,8 +668,15 @@ function stripPublicBootstrapState(array $state, PDO $pdo): array
         }
         foreach ($clean['tenants'] as $idx => $t) {
             $tid = (string) ($t['id'] ?? '');
-            $isInit = $initMap[$tid] ?? !empty($t['auth']['initialized']);
+            $isInit = $initMap[$tid] ?? (!empty($t['auth']['initialized']) || !empty($t['settings']['auth']['initialized']));
             $clean['tenants'][$idx]['auth'] = [
+                'initialized' => $isInit,
+                'users' => [],
+            ];
+            if (!isset($clean['tenants'][$idx]['settings']) || !is_array($clean['tenants'][$idx]['settings'])) {
+                $clean['tenants'][$idx]['settings'] = [];
+            }
+            $clean['tenants'][$idx]['settings']['auth'] = [
                 'initialized' => $isInit,
                 'users' => [],
             ];
@@ -824,10 +971,18 @@ switch ($action) {
         }
         $admin = requirePlatformSession($pdo);
         $blobRow = $pdo->query('SELECT `payload_json`, `version`, `updated_at` FROM `platform_state_blobs` WHERE `id` = 1 LIMIT 1')->fetch();
-        $state = null;
+        $state = [
+            'platform_config' => [],
+            'tenants' => [],
+            'affiliates' => [],
+            'affiliate_commissions' => [],
+            'standalone_licenses' => [],
+            'web_analytics' => getEmptyWebAnalytics(),
+        ];
         if ($blobRow && !empty($blobRow['payload_json'])) {
             $decoded = json_decode((string) $blobRow['payload_json'], true);
             if (is_array($decoded)) {
+                $decoded = stripLegacySeedRecords($decoded, $pdo);
                 // Gabungkan blob terbaru masing-masing tenant jika ada update dari perangkat kasir/staf
                 if (isset($decoded['tenants']) && is_array($decoded['tenants'])) {
                     $tStmt = $pdo->query('SELECT `tenant_id`, `payload_json` FROM `tenant_state_blobs`');
@@ -848,6 +1003,16 @@ switch ($action) {
                 $state = stripSensitiveAuthFromState($decoded);
             }
         }
+        // Hydrate daftar user SuperAdmin nyata dari tabel platform_users (tanpa hash/salt password)
+        $platformUsers = $pdo->query('SELECT `id`, `username`, `name`, `role`, `created_at` FROM `platform_users` WHERE `is_active` = 1 ORDER BY `created_at` ASC')->fetchAll();
+        if (!isset($state['platform_config']) || !is_array($state['platform_config'])) {
+            $state['platform_config'] = [];
+        }
+        $state['platform_config']['auth'] = [
+            'initialized' => count($platformUsers) > 0,
+            'users' => $platformUsers,
+        ];
+
         $orders = $pdo->query('SELECT * FROM `platform_orders` ORDER BY `created_at` DESC LIMIT 200')->fetchAll();
         $customRequests = $pdo->query('SELECT * FROM `platform_custom_app_requests` ORDER BY `created_at` DESC LIMIT 200')->fetchAll();
 
@@ -970,6 +1135,41 @@ switch ($action) {
                 $pdo->rollBack();
             }
             sendJson(500, ['ok' => false, 'error' => 'Gagal menyimpan sinkronisasi platform ke MySQL.']);
+        }
+
+    case 'platform_reset_clean':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        requirePlatformSession($pdo);
+        $pdo->beginTransaction();
+        try {
+            $tablesToClear = [
+                'platform_state_blobs',
+                'tenant_state_blobs',
+                'tenant_sessions',
+                'tenant_users',
+                'affiliate_commissions',
+                'affiliates',
+                'standalone_licenses',
+                'platform_orders',
+                'platform_custom_app_requests',
+                'tenants',
+            ];
+            foreach ($tablesToClear as $tbl) {
+                try {
+                    $pdo->exec("DELETE FROM `$tbl`");
+                } catch (Throwable $ignore) {
+                    // Lewati jika tabel opsional belum ada
+                }
+            }
+            $pdo->commit();
+            sendJson(200, ['ok' => true]);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            sendJson(500, ['ok' => false, 'error' => 'Gagal mengosongkan data transaksi di MySQL.']);
         }
 
     // ------------------------------------------------------------------------

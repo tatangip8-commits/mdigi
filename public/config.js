@@ -6925,501 +6925,119 @@
   }
 
   /* ========================================================================
-     5. API DATA LAYER (Clean localStorage CRUD ready to swap with fetch())
+     5. API DATA LAYER (Clean In-Memory State synced to MySQL via CloudSync)
      ======================================================================== */
   let MEMORY_FALLBACK_DB = null;
+  let DEMO_SANDBOX_TENANTS = null;
 
-  function safeStorageGet(key) {
-    try {
-      return localStorage.getItem(key);
-    } catch (e) {
-      return null;
-    }
+  function createEmptyWebAnalytics() {
+    return {
+      daily: [],
+      pages: [],
+      regions: [],
+      browsers: [],
+      recent_visits: [],
+      updated_at: new Date().toISOString(),
+    };
   }
 
-  function safeStorageSet(key, value) {
-    try {
-      localStorage.setItem(key, value);
-      return true;
-    } catch (e) {
-      return false;
+  function createEmptyProductionDatabase() {
+    const template = createSeedDatabase();
+    return {
+      platform_config: template.platform_config,
+      affiliate_settings: template.affiliate_settings,
+      affiliates: [],
+      affiliate_commissions: [],
+      tenants: [],
+      standalone_licenses: [],
+      web_analytics: createEmptyWebAnalytics(),
+    };
+  }
+
+  function getDemoSandboxTenants() {
+    if (!Array.isArray(DEMO_SANDBOX_TENANTS)) {
+      const seed = createSeedDatabase();
+      DEMO_SANDBOX_TENANTS = (seed.tenants || []).map((t) => {
+        t._isDemoSandbox = true;
+        return t;
+      });
     }
+    return DEMO_SANDBOX_TENANTS;
+  }
+
+  // Bersihkan seluruh data localStorage lama agar tidak ada sisa data dummy/transaksi lokal
+  function purgeLegacyLocalStorage() {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      const keepKeys = new Set(['mdigi_theme_v1']);
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (!k || keepKeys.has(k)) continue;
+        if (k === STORAGE_KEY || /^(bukas_|mdigi_)/i.test(k)) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach((k) => {
+        try {
+          localStorage.removeItem(k);
+        } catch (e) {}
+      });
+    } catch (e) {}
+  }
+  purgeLegacyLocalStorage();
+
+  function safeStorageGet() {
+    return null;
+  }
+
+  function safeStorageSet() {
+    return false;
   }
 
   const API = {
     _read() {
-      try {
-        const raw = safeStorageGet(STORAGE_KEY);
-        if (!raw) {
-          if (MEMORY_FALLBACK_DB) return MEMORY_FALLBACK_DB;
-          const seed = createSeedDatabase();
-          MEMORY_FALLBACK_DB = seed;
-          safeStorageSet(STORAGE_KEY, JSON.stringify(seed));
-          return seed;
-        }
-        const parsed = JSON.parse(raw);
-        let dirty = false;
-        // Auto-migrate: ensure demo tenants for laundry, apotek, klinik & bengkel exist in legacy localStorage sessions
-        if (parsed && Array.isArray(parsed.tenants)) {
-          const demoIdsToEnsure = [
-            'tenant-bersih-kilat',
-            'tenant-apotek-sehat',
-            'tenant-klinik-bunda',
-            'tenant-bengkel-maju',
-            'tenant-bimbel-cerdas',
-            'tenant-pondok-tahfidz',
-            'tenant-paud-ceria',
-            'tenant-kilat-doorsmeer',
-            'tenant-barber-raja',
-            'tenant-dokter-gadget',
-            'tenant-nusantara-rental',
-            'tenant-kopi-nusantara',
-            'tenant-undangan-raya',
-            'tenant-nusantara-corp',
-            'tenant-sinergi-office',
-            'tenant-kopi-senja',
-            'tenant-kost-harmoni',
-            'tenant-wifi-nusantara',
-            'tenant-arena-olahraga',
-            'tenant-ksp-sejahtera',
-            'tenant-pulse-gym',
-            'tenant-rt05-harmoni',
-            'tenant-pawshouse',
-            'tenant-alharamain',
-          ];
-          const missingIds = demoIdsToEnsure.filter((id) => !parsed.tenants.some((t) => t.id === id));
-          if (missingIds.length > 0) {
-            const seed = createSeedDatabase();
-            missingIds.forEach((id) => {
-              const found = seed.tenants.find((t) => t.id === id);
-              if (found) {
-                parsed.tenants.push(found);
-                dirty = true;
-              }
-            });
-          }
-        }
-        // Auto-migrate: normalize legacy Starter/Pro tenants to single flat plan without overriding custom Super Admin pricing
-        if (parsed && Array.isArray(parsed.tenants)) {
-          const defaultMonthly = Number((parsed.platform_config || {}).price_monthly) || 29000;
-          parsed.tenants.forEach((t) => {
-            const singlePricing = BUKAS_CONFIG.pricing[t.app_type] || BUKAS_CONFIG.pricing.sekolah;
-            if (t.plan !== singlePricing.plan) {
-              t.plan = singlePricing.plan;
-              t.price_monthly = defaultMonthly;
-              dirty = true;
-            }
-          });
-        }
-        // Auto-migrate: sync legacy brand platform_config to mdigi.my.id & backfill new Super Admin platform settings
-        if (parsed) {
-          if (!parsed.platform_config) {
-            parsed.platform_config = createSeedDatabase().platform_config;
-            dirty = true;
-          } else {
-            const pc = parsed.platform_config;
-            if (typeof pc.owner_name === 'string' && pc.owner_name.toLowerCase().includes('bukas')) {
-              pc.owner_name = BUKAS_CONFIG.ownerName;
-              pc.owner_bank = BUKAS_CONFIG.ownerBank;
-              pc.owner_qris_static = BUKAS_CONFIG.ownerQrisStatic;
-              dirty = true;
-            }
-            if (!pc.owner_wa || pc.owner_wa === '6281234567890') {
-              pc.owner_wa = BUKAS_CONFIG.ownerWa;
-              dirty = true;
-            }
-            if (Array.isArray(parsed.standalone_licenses)) {
-              parsed.standalone_licenses.forEach((lic) => {
-                if (lic && (!lic.support_wa || lic.support_wa === '6281234567890')) {
-                  lic.support_wa = BUKAS_CONFIG.ownerWa;
-                  dirty = true;
-                }
-              });
-            }
-            const defaults = createSeedDatabase().platform_config;
-            const hadAppPrices = Boolean(pc.app_prices && typeof pc.app_prices === 'object');
-            const keysToBackfill = [
-              'brand_name',
-              'owner_email',
-              'price_monthly',
-              'app_prices',
-              'app_buyout_prices',
-              'yearly_months',
-              'tax_enabled',
-              'tax_rate',
-              'warning_days',
-              'demo_public_enabled',
-              'announcement_enabled',
-              'announcement_text',
-              'announcement_tone',
-              'enabled_apps',
-              'app_taglines',
-              'faqs',
-              'app_version',
-              'release_notes',
-              'role_permissions',
-              'auth',
-            ];
-            keysToBackfill.forEach((k) => {
-              if (pc[k] === undefined) {
-                pc[k] = defaults[k];
-                dirty = true;
-              }
-            });
-            if (!Array.isArray(pc.release_notes) || pc.release_notes.length === 0) {
-              pc.release_notes = defaults.release_notes;
-              pc.app_version = defaults.app_version;
-              dirty = true;
-            }
-            // Ensure all 28 app_prices and app_buyout_prices keys exist
-            const all18AppKeys = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'];
-            all18AppKeys.forEach((appKey) => {
-              if (pc.app_prices && !(Number(pc.app_prices[appKey]) > 0)) {
-                pc.app_prices[appKey] = defaults.app_prices[appKey];
-                dirty = true;
-              }
-              if (pc.app_buyout_prices && !(Number(pc.app_buyout_prices[appKey]) > 0)) {
-                pc.app_buyout_prices[appKey] = defaults.app_buyout_prices[appKey];
-                dirty = true;
-              }
-            });
-            // One-time migration: sync flat Rp 199.000 buyout price across all 17 apps
-            if (!pc._buyout_199k_synced) {
-              pc.app_buyout_prices = Object.assign({}, defaults.app_buyout_prices);
-              if (Array.isArray(pc.faqs)) {
-                pc.faqs.forEach((item) => {
-                  if (item && typeof item.a === 'string' && item.a.includes('Rp 950.000')) {
-                    item.a = item.a.replace('mulai Rp 950.000 per lisensi aplikasi', 'Rp 199.000 per lisensi untuk semua aplikasi');
-                  }
-                });
-              }
-              if (Array.isArray(parsed.standalone_licenses)) {
-                parsed.standalone_licenses.forEach((lic) => {
-                  if (['wl-apotek-sumber-sehat', 'wl-klinik-harapan', 'wl-kopi-nusantara'].includes(lic.id)) {
-                    lic.buyout_price = 199000;
-                  }
-                });
-              }
-              pc._buyout_199k_synced = true;
-              dirty = true;
-            }
-            if (!hadAppPrices && Array.isArray(parsed.tenants)) {
-              parsed.tenants.forEach((t) => {
-                const tiered = defaults.app_prices[t.app_type];
-                if (tiered && Number(t.price_monthly) === 29000 && tiered !== 29000) {
-                  t.price_monthly = tiered;
-                  dirty = true;
-                }
-              });
-            }
-            // Backfill newly added verticals into enabled_apps, app_taglines & role_permissions
-            ['apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'].forEach((appKey) => {
-              if (pc.enabled_apps && pc.enabled_apps[appKey] === undefined) {
-                pc.enabled_apps[appKey] = true;
-                dirty = true;
-              }
-              if (pc.app_taglines && !pc.app_taglines[appKey]) {
-                pc.app_taglines[appKey] = BUKAS_CONFIG.appMeta[appKey].tagline;
-                dirty = true;
-              }
-              if (pc.role_permissions && !pc.role_permissions[appKey]) {
-                pc.role_permissions[appKey] = JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultRolePermissions[appKey]));
-                dirty = true;
-              }
-            });
-            if (Array.isArray(pc.faqs)) {
-              pc.faqs.forEach((item) => {
-                if (item && typeof item.a === 'string') {
-                  if (item.a.includes('untuk semua aplikasi')) {
-                    item.a = item.a.replace('untuk semua aplikasi', 'per aplikasi');
-                    dirty = true;
-                  }
-                  if (item.a.includes('(cukup Rp 29.000/bulan per aplikasi)')) {
-                    item.a = item.a.replace('(cukup Rp 29.000/bulan per aplikasi)', '(mulai Rp 29.000/bulan per aplikasi)');
-                    dirty = true;
-                  }
-                }
-              });
-              const hasWlFaq = pc.faqs.some((item) => item && typeof item.q === 'string' && /white.?label|beli putus/i.test(item.q));
-              if (!hasWlFaq) {
-                const wlFaqDefault = BUKAS_CONFIG.faqs.find((item) => /white.?label|beli putus/i.test(item.q));
-                if (wlFaqDefault) {
-                  pc.faqs.push({ q: wlFaqDefault.q, a: wlFaqDefault.a });
-                  dirty = true;
-                }
-              }
-            }
-          }
-        }
-        // Auto-migrate: add Affiliate module structures for existing localStorage sessions
-        if (parsed && (!parsed.affiliate_settings || !Array.isArray(parsed.affiliates) || !Array.isArray(parsed.affiliate_commissions))) {
-          const seed = createSeedDatabase();
-          if (!parsed.affiliate_settings) parsed.affiliate_settings = seed.affiliate_settings;
-          if (!Array.isArray(parsed.affiliates)) parsed.affiliates = seed.affiliates;
-          if (!Array.isArray(parsed.affiliate_commissions)) parsed.affiliate_commissions = seed.affiliate_commissions;
-          if (Array.isArray(parsed.tenants)) {
-            const refMap = {
-              'tenant-sdit-alhikmah': { referred_by: 'aff-rizky', referred_code: 'RIZKYPRO' },
-              'tenant-bintang-printing': { referred_by: 'aff-sari', referred_code: 'SARIUMKM' },
-              'tenant-toko-berkah': { referred_by: 'aff-sari', referred_code: 'SARIUMKM' },
-              'tenant-paud-ceria': { referred_by: 'aff-dedi', referred_code: 'DEDISALES' },
-              'tenant-bersih-kilat': { referred_by: 'aff-rizky', referred_code: 'RIZKYPRO' },
-            };
-            parsed.tenants.forEach((t) => {
-              if (t.referred_by === undefined && refMap[t.id]) {
-                t.referred_by = refMap[t.id].referred_by;
-                t.referred_code = refMap[t.id].referred_code;
-              }
-            });
-          }
-          dirty = true;
-        }
-        // Auto-migrate: ensure affiliate registration_open, closed_message & separated subscription vs white-label commission keys exist
-        if (parsed && parsed.affiliate_settings && typeof parsed.affiliate_settings === 'object') {
-          const aset = parsed.affiliate_settings;
-          if (typeof aset.registration_open !== 'boolean') {
-            aset.registration_open = true;
-            dirty = true;
-          }
-          if (typeof aset.closed_message !== 'string') {
-            aset.closed_message = '';
-            dirty = true;
-          }
-          if (!aset.commission_flat_10k_v1) {
-            aset.subscription_commission_enabled = true;
-            aset.subscription_commission_type = 'flat';
-            aset.default_commission_pct = 20;
-            aset.subscription_commission_flat = 10000;
-            aset.whitelabel_commission_enabled = true;
-            aset.whitelabel_commission_type = 'flat';
-            aset.whitelabel_commission_flat = 10000;
-            aset.whitelabel_commission_pct = 10;
-            aset.commission_flat_10k_v1 = true;
-            if (Array.isArray(parsed.affiliates)) {
-              parsed.affiliates.forEach((a) => {
-                if (a && typeof a === 'object') {
-                  a.subscription_commission_type = 'flat';
-                  a.subscription_commission_flat = 10000;
-                  a.commission_pct = 20;
-                  a.whitelabel_commission_type = 'flat';
-                  a.whitelabel_commission_flat = 10000;
-                  a.whitelabel_commission_pct = 10;
-                }
-              });
-            }
-            if (Array.isArray(parsed.affiliate_commissions)) {
-              const seedCommIds = new Set(['comm-1', 'comm-2', 'comm-3', 'comm-4', 'comm-5', 'comm-6', 'comm-7']);
-              parsed.affiliate_commissions.forEach((c) => {
-                if (c && seedCommIds.has(c.id)) {
-                  c.commission_source = 'subscription';
-                  c.commission_type = 'flat';
-                  c.commission_pct = 0;
-                  c.commission_amount = 10000;
-                }
-              });
-            }
-            dirty = true;
-          }
-          if (typeof aset.subscription_commission_enabled !== 'boolean') {
-            aset.subscription_commission_enabled = true;
-            dirty = true;
-          }
-          if (aset.subscription_commission_type !== 'flat' && aset.subscription_commission_type !== 'percent') {
-            aset.subscription_commission_type = 'flat';
-            dirty = true;
-          }
-          if (!Number.isFinite(Number(aset.subscription_commission_flat)) || Number(aset.subscription_commission_flat) < 0) {
-            aset.subscription_commission_flat = 10000;
-            dirty = true;
-          }
-          if (!Number.isFinite(Number(aset.default_commission_pct)) || Number(aset.default_commission_pct) <= 0) {
-            aset.default_commission_pct = 20;
-            dirty = true;
-          }
-          if (typeof aset.whitelabel_commission_enabled !== 'boolean') {
-            aset.whitelabel_commission_enabled = true;
-            dirty = true;
-          }
-          if (aset.whitelabel_commission_type !== 'flat' && aset.whitelabel_commission_type !== 'percent') {
-            aset.whitelabel_commission_type = 'flat';
-            dirty = true;
-          }
-          if (!Number.isFinite(Number(aset.whitelabel_commission_flat)) || Number(aset.whitelabel_commission_flat) < 0) {
-            aset.whitelabel_commission_flat = 10000;
-            dirty = true;
-          }
-          if (!Number.isFinite(Number(aset.whitelabel_commission_pct)) || Number(aset.whitelabel_commission_pct) <= 0) {
-            aset.whitelabel_commission_pct = 10;
-            dirty = true;
-          }
-        }
-        if (parsed && Array.isArray(parsed.affiliates)) {
-          const aset = parsed.affiliate_settings || {};
-          const fallbackSubType = aset.subscription_commission_type === 'percent' ? 'percent' : 'flat';
-          const fallbackSubFlat = Number.isFinite(Number(aset.subscription_commission_flat))
-            ? Math.max(0, Math.round(Number(aset.subscription_commission_flat)))
-            : 10000;
-          const fallbackSubPct = Number.isFinite(Number(aset.default_commission_pct)) && Number(aset.default_commission_pct) > 0
-            ? Math.min(80, Math.max(1, Math.round(Number(aset.default_commission_pct))))
-            : 20;
-          const fallbackWlType = aset.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
-          const fallbackWlFlat = Number.isFinite(Number(aset.whitelabel_commission_flat))
-            ? Math.max(0, Math.round(Number(aset.whitelabel_commission_flat)))
-            : 10000;
-          const fallbackWlPct = Number.isFinite(Number(aset.whitelabel_commission_pct)) && Number(aset.whitelabel_commission_pct) > 0
-            ? Math.min(80, Math.max(1, Math.round(Number(aset.whitelabel_commission_pct))))
-            : 10;
-          parsed.affiliates.forEach((a) => {
-            if (a && typeof a === 'object') {
-              if (a.subscription_commission_type !== 'flat' && a.subscription_commission_type !== 'percent') {
-                a.subscription_commission_type = fallbackSubType;
-                dirty = true;
-              }
-              if (!Number.isFinite(Number(a.subscription_commission_flat)) || Number(a.subscription_commission_flat) < 0) {
-                a.subscription_commission_flat = fallbackSubFlat;
-                dirty = true;
-              }
-              if (!Number.isFinite(Number(a.commission_pct)) || Number(a.commission_pct) <= 0) {
-                a.commission_pct = fallbackSubPct;
-                dirty = true;
-              }
-              if (a.whitelabel_commission_type !== 'flat' && a.whitelabel_commission_type !== 'percent') {
-                a.whitelabel_commission_type = fallbackWlType;
-                dirty = true;
-              }
-              if (!Number.isFinite(Number(a.whitelabel_commission_flat)) || Number(a.whitelabel_commission_flat) < 0) {
-                a.whitelabel_commission_flat = fallbackWlFlat;
-                dirty = true;
-              }
-              if (!Number.isFinite(Number(a.whitelabel_commission_pct)) || Number(a.whitelabel_commission_pct) <= 0) {
-                a.whitelabel_commission_pct = fallbackWlPct;
-                dirty = true;
-              }
-            }
-          });
-        }
-        // Auto-migrate: backfill standalone_licenses and platform licenses permission
-        if (parsed && !Array.isArray(parsed.standalone_licenses)) {
-          parsed.standalone_licenses = createSeedDatabase().standalone_licenses;
-          dirty = true;
-        }
-        if (parsed && parsed.platform_config && parsed.platform_config.role_permissions && parsed.platform_config.role_permissions.platform) {
-          const platPerms = parsed.platform_config.role_permissions.platform;
-          if (platPerms.owner && platPerms.owner.licenses === undefined) {
-            platPerms.owner.licenses = true;
-            dirty = true;
-          }
-          if (platPerms.admin_ops && platPerms.admin_ops.licenses === undefined) {
-            platPerms.admin_ops.licenses = false;
-            dirty = true;
-          }
-          if (platPerms.finance && platPerms.finance.licenses === undefined) {
-            platPerms.finance.licenses = false;
-            dirty = true;
-          }
-          ['owner', 'admin_ops', 'finance'].forEach((rKey) => {
-            if (platPerms[rKey] && platPerms[rKey].visitors === undefined) {
-              platPerms[rKey].visitors = true;
-              dirty = true;
-            }
-          });
-        }
-        // Auto-migrate: backfill modern web_analytics visitor dataset & roll dates forward to today
-        if (parsed && (!parsed.web_analytics || !Array.isArray(parsed.web_analytics.daily) || parsed.web_analytics.daily.length === 0)) {
-          parsed.web_analytics = createSeedWebAnalytics();
-          dirty = true;
-        }
-        // Auto-migrate: fix legacy 5919BERSIH KILAT LAUNDRY length -> 5920, normalize expired_date/suspended, and finalize static QRIS
-        if (parsed && Array.isArray(parsed.tenants)) {
-          parsed.tenants.forEach((t) => {
-            if (!t || typeof t !== 'object') return;
-            if (!t.expired_date) {
-              const fallbackExp = t.expiry_date || t.expires_at;
-              t.expired_date =
-                typeof fallbackExp === 'string' && /^\d{4}-\d{2}-\d{2}/.test(fallbackExp)
-                  ? fallbackExp.slice(0, 10)
-                  : offsetDateISO(60);
-              dirty = true;
-            }
-            if (typeof t.suspended !== 'boolean') {
-              t.suspended = Boolean(t.is_locked);
-              dirty = true;
-            }
-            if (!t.admin_wa && t.settings && t.settings.admin_wa) {
-              t.admin_wa = t.settings.admin_wa;
-              dirty = true;
-            }
-            if (t.settings && typeof t.settings === 'object') {
-              if (!t.settings.qris_static) {
-                t.settings.qris_static = BUKAS_CONFIG.ownerQrisStatic;
-                dirty = true;
-              } else if (typeof t.settings.qris_static === 'string') {
-                if (t.settings.qris_static.includes('5919BERSIH KILAT LAUNDRY')) {
-                  const fixedRaw = t.settings.qris_static.replace('5919BERSIH KILAT LAUNDRY', '5920BERSIH KILAT LAUNDRY');
-                  const idx63 = fixedRaw.lastIndexOf('6304');
-                  const base = idx63 !== -1 ? fixedRaw.slice(0, idx63 + 4) : fixedRaw;
-                  t.settings.qris_static = QRISUtil.finalizeStatic(base);
-                  dirty = true;
-                } else if (t.settings.qris_static.endsWith('6304')) {
-                  t.settings.qris_static = QRISUtil.finalizeStatic(t.settings.qris_static);
-                  dirty = true;
-                }
-              }
-            }
-          });
-        }
-        // Auto-migrate: sanitize any unsafe tenant logo strings
-        if (parsed && Array.isArray(parsed.tenants)) {
-          parsed.tenants.forEach((t) => {
-            if (t.settings && typeof t.settings.logo === 'string' && t.settings.logo) {
-              const safe = sanitizeLogoUrl(t.settings.logo);
-              if (safe !== t.settings.logo) {
-                t.settings.logo = safe;
-                dirty = true;
-              }
-            }
-          });
-        }
-        // Auto-migrate: upgrade legacy FAQ copy to highlight PWA Android/iPhone & active background push notifications
-        if (parsed && parsed.platform_config && Array.isArray(parsed.platform_config.faqs)) {
-          const faqs = parsed.platform_config.faqs;
-          const legacyInstallIdx = faqs.findIndex((f) => f && /menginstal aplikasi berat/i.test(String(f.q || '')));
-          if (legacyInstallIdx !== -1) {
-            faqs[legacyInstallIdx] = { q: BUKAS_CONFIG.faqs[0].q, a: BUKAS_CONFIG.faqs[0].a };
-            dirty = true;
-          }
-          const hasPushFaq = faqs.some((f) => f && /notifikasi.*ditutup|notifikasi operasional/i.test(String(f.q || '')));
-          if (!hasPushFaq) {
-            faqs.splice(1, 0, { q: BUKAS_CONFIG.faqs[1].q, a: BUKAS_CONFIG.faqs[1].a });
-            dirty = true;
-          }
-        }
-        if (dirty) {
-          safeStorageSet(STORAGE_KEY, JSON.stringify(parsed));
-        }
-        MEMORY_FALLBACK_DB = parsed;
-        return parsed;
-      } catch (e) {
-        const seed = MEMORY_FALLBACK_DB || createSeedDatabase();
-        MEMORY_FALLBACK_DB = seed;
-        safeStorageSet(STORAGE_KEY, JSON.stringify(seed));
-        return seed;
+      if (!MEMORY_FALLBACK_DB || typeof MEMORY_FALLBACK_DB !== 'object') {
+        MEMORY_FALLBACK_DB = createEmptyProductionDatabase();
       }
+      const parsed = MEMORY_FALLBACK_DB;
+      if (!Array.isArray(parsed.tenants)) parsed.tenants = [];
+      if (!Array.isArray(parsed.affiliates)) parsed.affiliates = [];
+      if (!Array.isArray(parsed.affiliate_commissions)) parsed.affiliate_commissions = [];
+      if (!Array.isArray(parsed.standalone_licenses)) parsed.standalone_licenses = [];
+      if (!parsed.web_analytics || !Array.isArray(parsed.web_analytics.daily)) {
+        parsed.web_analytics = createEmptyWebAnalytics();
+      }
+      if (!parsed.platform_config) {
+        parsed.platform_config = createEmptyProductionDatabase().platform_config;
+      }
+      return parsed;
     },
 
     _write(db) {
       MEMORY_FALLBACK_DB = db;
-      safeStorageSet(STORAGE_KEY, JSON.stringify(db));
       return db;
     },
 
     init() {
+      purgeLegacyLocalStorage();
       return this._read();
     },
 
     resetDemo() {
-      const seed = createSeedDatabase();
-      return this._write(seed);
+      const prevAuth =
+        MEMORY_FALLBACK_DB &&
+        MEMORY_FALLBACK_DB.platform_config &&
+        MEMORY_FALLBACK_DB.platform_config.auth
+          ? MEMORY_FALLBACK_DB.platform_config.auth
+          : null;
+      const clean = createEmptyProductionDatabase();
+      if (prevAuth) {
+        clean.platform_config.auth = prevAuth;
+      }
+      DEMO_SANDBOX_TENANTS = null;
+      purgeLegacyLocalStorage();
+      return this._write(clean);
     },
 
     getPlatformConfig() {
@@ -7622,15 +7240,19 @@
     getTenantBySubdomain(subdomainRaw) {
       const slug = AuthUtil.validateSubdomainSlug(subdomainRaw);
       if (!slug) return null;
-      return this.getTenants().find((t) => String(t.subdomain || '').trim().toLowerCase() === slug) || null;
+      const real = this.getTenants().find((t) => String(t.subdomain || '').trim().toLowerCase() === slug);
+      if (real) return real;
+      return getDemoSandboxTenants().find((t) => String(t.subdomain || '').trim().toLowerCase() === slug) || null;
     },
 
     getPlatformAuth() {
       const pc = this.getPlatformConfig() || {};
       const auth = pc.auth && typeof pc.auth === 'object' ? pc.auth : { initialized: false, users: [] };
       const users = Array.isArray(auth.users) ? auth.users : [];
+      const isServerMode = Boolean(global.CloudSync && typeof global.CloudSync.isMySQLActive === 'function' && global.CloudSync.isMySQLActive());
+      const serverOwnerInit = Boolean(global.CloudSync && typeof global.CloudSync.isOwnerInitialized === 'function' && global.CloudSync.isOwnerInitialized());
       return {
-        initialized: Boolean(auth.initialized && users.length > 0),
+        initialized: isServerMode ? Boolean(auth.initialized || serverOwnerInit) : Boolean(auth.initialized && users.length > 0),
         users: users.map((u) => ({
           id: u.id,
           username: u.username,
@@ -7748,10 +7370,15 @@
 
     getTenantAuth(tenantId) {
       const t = this.getTenant(tenantId);
-      const auth = t && t.settings && t.settings.auth && typeof t.settings.auth === 'object' ? t.settings.auth : { initialized: false, users: [] };
+      const auth = t && t.settings && t.settings.auth && typeof t.settings.auth === 'object'
+        ? t.settings.auth
+        : t && t.auth && typeof t.auth === 'object'
+          ? t.auth
+          : { initialized: false, users: [] };
       const users = Array.isArray(auth.users) ? auth.users : [];
+      const isServerMode = Boolean(global.CloudSync && typeof global.CloudSync.isMySQLActive === 'function' && global.CloudSync.isMySQLActive());
       return {
-        initialized: Boolean(auth.initialized && users.length > 0),
+        initialized: isServerMode ? Boolean(auth.initialized) : Boolean(auth.initialized && users.length > 0),
         users: users.map((u) => ({
           id: u.id,
           username: u.username,
@@ -8115,13 +7742,22 @@
     },
 
     getTenant(id) {
-      return this._read().tenants.find((t) => t.id === id) || null;
+      const real = this._read().tenants.find((t) => t.id === id);
+      if (real) return real;
+      return getDemoSandboxTenants().find((t) => t.id === id) || null;
     },
 
     updateTenant(id, updaterFn) {
       const db = this._read();
       const idx = db.tenants.findIndex((t) => t.id === id);
-      if (idx === -1) return null;
+      if (idx === -1) {
+        // Izinkan mutasi sementara hanya pada sandbox Demo di memori (tidak pernah disimpan ke DB / MySQL)
+        const demos = getDemoSandboxTenants();
+        const dIdx = demos.findIndex((t) => t.id === id);
+        if (dIdx === -1) return null;
+        updaterFn(demos[dIdx]);
+        return demos[dIdx];
+      }
       let beforeTenant = null;
       try {
         beforeTenant = JSON.parse(JSON.stringify(db.tenants[idx]));
@@ -9375,57 +9011,13 @@
       return false;
     },
 
-    /* ---- Modern Web Visitor Analytics Store & Live Auto-Tracker ---- */
+    /* ---- Modern Web Visitor Analytics Store & Live Auto-Tracker (starts clean at 0) ---- */
     getWebAnalytics() {
       const db = this._read();
       if (!db.web_analytics || !Array.isArray(db.web_analytics.daily)) {
-        db.web_analytics = createSeedWebAnalytics();
-        this._write(db);
+        db.web_analytics = createEmptyWebAnalytics();
       }
-      // Ensure today's bucket exists even if cached data is from an earlier day
-      const today = todayISO();
-      const wa = db.web_analytics;
-      if (!wa.daily.some((d) => d && d.date === today)) {
-        const last = wa.daily[wa.daily.length - 1] || {
-          visitors: 195,
-          sessions: 235,
-          pageviews: 740,
-          demo_clicks: 44,
-          conversions: 6,
-          bounces: 74,
-          avg_duration_sec: 168,
-        };
-        const v = Math.max(40, Math.round(last.visitors * 0.45));
-        const s = Math.max(45, Math.round(v * 1.18));
-        const p = Math.max(120, Math.round(s * 3.1));
-        wa.daily.push({
-          date: today,
-          visitors: v,
-          sessions: s,
-          pageviews: p,
-          demo_clicks: Math.max(5, Math.round(v * 0.22)),
-          conversions: Math.max(1, Math.round(v * 0.03)),
-          bounces: Math.round(s * 0.32),
-          avg_duration_sec: last.avg_duration_sec || 168,
-          sources: {
-            organic: Math.round(v * 0.41),
-            whatsapp: Math.round(v * 0.23),
-            direct: Math.round(v * 0.17),
-            social: Math.round(v * 0.12),
-            referral: Math.max(0, v - Math.round(v * 0.41) - Math.round(v * 0.23) - Math.round(v * 0.17) - Math.round(v * 0.12)),
-          },
-          devices: {
-            mobile: Math.round(v * 0.69),
-            desktop: Math.round(v * 0.27),
-            tablet: Math.max(0, v - Math.round(v * 0.69) - Math.round(v * 0.27)),
-          },
-        });
-        if (wa.daily.length > 60) {
-          wa.daily = wa.daily.slice(-60);
-        }
-        this._write(db);
-      }
-      return wa;
+      return db.web_analytics;
     },
 
     trackPageVisit(opts) {
@@ -9433,7 +9025,7 @@
         const info = opts || {};
         const db = this._read();
         if (!db.web_analytics || !Array.isArray(db.web_analytics.daily)) {
-          db.web_analytics = createSeedWebAnalytics();
+          db.web_analytics = createEmptyWebAnalytics();
         }
         const wa = db.web_analytics;
         const today = todayISO();
@@ -9482,22 +9074,14 @@
           else if (utm.includes('google') || /google\.|bing\.|yahoo\.|duckduckgo\./i.test(docRef)) source = 'organic';
         } catch (e) {}
 
-        // Persistent visitor & session detection
+        // Deteksi kunjungan sesi hanya di memori/sessionStorage (tanpa menulis localStorage)
         let isNewVisitor = false;
         let isNewSession = false;
         try {
-          if (!localStorage.getItem('mdigi_vid_v1')) {
-            localStorage.setItem('mdigi_vid_v1', 'v-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
-            isNewVisitor = true;
-          }
-          const lastVisitDay = localStorage.getItem('mdigi_vday_v1');
-          if (lastVisitDay !== today) {
-            localStorage.setItem('mdigi_vday_v1', today);
-            isNewVisitor = true;
-          }
           if (typeof sessionStorage !== 'undefined' && !sessionStorage.getItem('mdigi_sid_v1')) {
             sessionStorage.setItem('mdigi_sid_v1', 's-' + Date.now());
             isNewSession = true;
+            isNewVisitor = true;
           }
         } catch (e) {}
 
