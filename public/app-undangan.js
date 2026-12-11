@@ -1748,8 +1748,8 @@
                   </button>
                 </div>
                 <button type="button" id="ks-copy-safe-wa" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors">
-                  <i data-lucide="copy" class="w-4 h-4"></i>
-                  Salin Teks Pengantar WA (Aman Tanpa Link)
+                  <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
+                  <span>Salin Teks Pengantar WA</span>
                 </button>
               </div>
 
@@ -2229,7 +2229,7 @@
           <form id="und-bulk-form" class="p-6 space-y-4">
             <p class="text-xs text-slate-600">Tempel daftar nama tamu (1 nama per baris). Opsional format: <span class="font-mono">Nama | Instansi | Kategori</span>.</p>
             <textarea name="lines" rows="7" required placeholder="Bpk. Ir. Budi Santoso &amp; Ibu | Bappeda | VIP&#10;Ibu Dr. Ratna Sari | Universitas Padjadjaran | Instansi&#10;Sdr. Dimas Pratama &amp; Partner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono"></textarea>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">Impor &amp; Generate Kode Tiket QR</button>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">Impor &amp; Buat Tiket QR</button>
           </form>
         </div>
       `);

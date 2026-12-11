@@ -1351,7 +1351,7 @@
               <div class="flex flex-wrap gap-2 pt-2">
                 ${
                   rem > 0
-                    ? `<button type="button" id="btn-portal-pay-qris" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Bayar Cicilan / Pelunasan QRIS 0%</button>`
+                    ? `<button type="button" id="btn-portal-pay-qris" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Bayar via QRIS 0%</button>`
                     : ''
                 }
                 <button type="button" id="btn-portal-wa-cs" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Hubungi CS Travel via WA</button>

@@ -7596,14 +7596,14 @@
             </label>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-            <button type="button" id="sa-sync-price-tenants-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              Sinkronkan Harga per Aplikasi ke ${tenants.length} Tenant
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" id="sa-sync-price-tenants-btn" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
+              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
+              <span>Sinkronkan ke ${tenants.length} Tenant</span>
             </button>
-            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors">
-              <i data-lucide="save" class="w-4 h-4"></i>
-              Simpan Kebijakan PPN &amp; Demo
+            <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors">
+              <i data-lucide="save" class="w-4 h-4 shrink-0"></i>
+              <span>Simpan Kebijakan</span>
             </button>
           </div>
         </form>
@@ -9659,12 +9659,12 @@
 
               <div class="space-y-2.5 pt-1">
                 <button type="button" id="paywall-wa-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors">
-                  <i data-lucide="message-circle" class="w-4 h-4"></i>
-                  Konfirmasi Perpanjangan via WA
+                  <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+                  <span>Konfirmasi via WhatsApp</span>
                 </button>
                 <button type="button" id="paywall-goto-sa-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors">
-                  <i data-lucide="shield" class="w-3.5 h-3.5 text-cyan-600"></i>
-                  Simulasi: Buka Super Admin untuk Perpanjang (+30 Hari)
+                  <i data-lucide="shield" class="w-3.5 h-3.5 text-cyan-600 shrink-0"></i>
+                  <span>Simulasi Perpanjang (+30 Hr)</span>
                 </button>
               </div>
             </div>

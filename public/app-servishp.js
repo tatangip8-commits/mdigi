@@ -142,7 +142,7 @@
         title: `Beranda Servis Center — ${tenant.name}`,
         subtitle: `${activeTickets.length} unit di meja teknisi · ${data.technicians.length} teknisi · ${data.parts.length} SKU sparepart`,
         primaryAction: !readOnly ? { id: 'sh-go-terima', label: 'Terima Unit Servis', icon: 'plus', tab: 'terima' } : null,
-        secondaryAction: { id: 'sh-go-progres', label: 'Papan Progres & Garansi', icon: 'wrench', tab: 'progres' },
+        secondaryAction: { id: 'sh-go-progres', label: 'Progres & Garansi', icon: 'wrench', tab: 'progres' },
         todoTitle: 'Meja Kerja Teknisi Hari Ini',
         todos: [
           { label: 'Unit Aktif', value: activeTickets.length, tone: 'cyan', tab: 'progres', hint: `${readyPickup.length} siap diambil` },
@@ -607,7 +607,7 @@
               Garansi servis <strong>${Number(tk.warranty_days || 0)} hari</strong> akan aktif otomatis mulai hari ini.
             </div>
             <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">
-              Konfirmasi Selesai & Cetak Nota Garansi
+              Selesai &amp; Cetak Garansi
             </button>
           </form>
         </div>

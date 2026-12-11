@@ -9285,6 +9285,15 @@
     return '';
   }
 
+  function sanitizeExternalUrl(raw) {
+    if (typeof raw !== 'string') return '';
+    const trimmed = raw.trim();
+    if (!trimmed || /[\u0000-\u001f\u007f]/.test(trimmed)) return '';
+    if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
+    if (/^(\/|#|\?)/.test(trimmed) && !/^\/\//.test(trimmed)) return trimmed;
+    return '';
+  }
+
   function sanitizePlainObject(value, depth) {
     const level = typeof depth === 'number' ? depth : 0;
     if (level > 12 || value === null || typeof value !== 'object') return value;
@@ -9670,11 +9679,16 @@
       const iconColor = type === 'error' ? 'text-rose-400' : type === 'warning' ? 'text-amber-400' : 'text-emerald-400';
 
       const el = document.createElement('div');
+      el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+      el.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
       el.className = `toast-anim pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-lg text-sm ${tone}`;
       el.innerHTML = `
         <i data-lucide="${iconName}" class="w-4 h-4 mt-0.5 shrink-0 ${iconColor}"></i>
         <div class="flex-1 leading-snug">${escapeHtml(message)}</div>
       `;
+      while (root.children.length >= 4) {
+        root.removeChild(root.firstElementChild);
+      }
       root.appendChild(el);
       refreshIcons();
       setTimeout(() => {
@@ -9685,14 +9699,34 @@
       }, 3400);
     },
 
+    _prevModalFocus: null,
+    _modalKeyHandler: null,
+
     closeModal() {
       const root = document.getElementById('modal-root');
       if (root) root.innerHTML = '';
+      if (typeof document !== 'undefined') {
+        document.body.style.overflow = '';
+        if (this._modalKeyHandler) {
+          document.removeEventListener('keydown', this._modalKeyHandler);
+          this._modalKeyHandler = null;
+        }
+        const prev = this._prevModalFocus;
+        this._prevModalFocus = null;
+        if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+          try { prev.focus(); } catch (e) {}
+        }
+      }
     },
 
     openModal(htmlOrOpts) {
       const root = document.getElementById('modal-root');
       if (!root) return;
+      if (typeof document !== 'undefined') {
+        if (!this._prevModalFocus && document.activeElement && document.activeElement !== document.body) {
+          this._prevModalFocus = document.activeElement;
+        }
+      }
       let innerHtml = '';
       if (htmlOrOpts && typeof htmlOrOpts === 'object') {
         const title = htmlOrOpts.title || '';
@@ -9723,11 +9757,28 @@
         innerHtml = String(htmlOrOpts || '');
       }
       root.innerHTML = `
-        <div class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) UI.closeModal()">
+        <div role="dialog" aria-modal="true" class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) UI.closeModal()">
           ${innerHtml}
         </div>
       `;
       refreshIcons();
+      if (typeof document !== 'undefined') {
+        document.body.style.overflow = 'hidden';
+        if (this._modalKeyHandler) {
+          document.removeEventListener('keydown', this._modalKeyHandler);
+        }
+        this._modalKeyHandler = (ev) => {
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            this.closeModal();
+          }
+        };
+        document.addEventListener('keydown', this._modalKeyHandler);
+        const focusTarget = root.querySelector('[autofocus], input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])');
+        if (focusTarget && typeof focusTarget.focus === 'function') {
+          try { focusTarget.focus({ preventScroll: true }); } catch (e) {}
+        }
+      }
     },
 
     /**
@@ -10273,19 +10324,19 @@
                 <option value="all" ${selectedMonth === 'all' ? 'selected' : ''}>Semua Periode</option>
                 ${allMonths.map((m) => `<option value="${m}" ${selectedMonth === m ? 'selected' : ''}>Periode ${m}</option>`).join('')}
               </select>
-              <button type="button" id="cf-export-csv-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                Ekspor Excel / CSV
+              <button type="button" id="cf-export-csv-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+                <span>Ekspor Excel</span>
               </button>
-              <button type="button" id="cf-print-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
-                <i data-lucide="printer" class="w-4 h-4"></i>
-                Cetak BKU (A4)
+              <button type="button" id="cf-print-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors">
+                <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+                <span>Cetak BKU</span>
               </button>
               ${
                 !readOnly
-                  ? `<button type="button" id="cf-add-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
-                      <i data-lucide="plus" class="w-4 h-4"></i>
-                      Catat Kas / Pengeluaran
+                  ? `<button type="button" id="cf-add-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors">
+                      <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+                      <span>Catat Kas</span>
                     </button>`
                   : ''
               }
@@ -10842,20 +10893,20 @@
 
               ${
                 !readOnly
-                  ? `<div class="flex flex-wrap items-center gap-2.5">
-                      <label class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-600 text-white text-xs font-semibold hover:bg-cyan-700 cursor-pointer transition-colors">
-                        <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
-                        Baca Gambar QRIS Statis (jsQR)
+                  ? `<div class="flex flex-wrap items-center gap-2">
+                      <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-cyan-600 text-white text-xs font-semibold hover:bg-cyan-700 cursor-pointer transition-colors">
+                        <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Upload QRIS Statis</span>
                         <input type="file" id="qris-file-input" accept="image/*" class="hidden" />
                       </label>
-                      <button type="button" id="qris-test-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors">
-                        <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
-                        Uji Generate QRIS Dinamis (Rp 50.000)
+                      <button type="button" id="qris-test-btn" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors">
+                        <i data-lucide="scan-line" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Uji QRIS (Rp 50 rb)</span>
                       </button>
                     </div>`
-                  : `<button type="button" id="qris-test-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors">
-                      <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
-                      Uji Pratinjau QRIS Dinamis (Rp 50.000)
+                  : `<button type="button" id="qris-test-btn" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition-colors">
+                      <i data-lucide="scan-line" class="w-3.5 h-3.5 shrink-0"></i>
+                      <span>Pratinjau QRIS (Rp 50 rb)</span>
                     </button>`
               }
 
@@ -10882,9 +10933,9 @@
                   </div>
                   ${
                     !readOnly && hasCustomTenantRoles
-                      ? `<button type="button" id="tenant-reset-roles-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0">
-                          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                          Ikuti Standar Platform
+                      ? `<button type="button" id="tenant-reset-roles-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 shrink-0"></i>
+                          <span>Reset Standar</span>
                         </button>`
                       : ''
                   }
@@ -10904,9 +10955,9 @@
             ${
               !readOnly
                 ? `<div class="flex justify-end">
-                    <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors">
-                      <i data-lucide="save" class="w-4 h-4"></i>
-                      Simpan Pengaturan Tenant
+                    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors">
+                      <i data-lucide="save" class="w-4 h-4 shrink-0"></i>
+                      <span>Simpan Pengaturan</span>
                     </button>
                   </div>`
                 : ''
@@ -10914,20 +10965,20 @@
           </form>
 
           <!-- 5. Akun Login Subdomain -->
-          <div class="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h3 class="font-display font-bold text-base text-slate-900">5. Akun Login Subdomain (<span class="font-mono text-cyan-700">${escapeHtml(tenant.subdomain)}.mdigi.my.id</span>)</h3>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base text-slate-900">5. Akun Login Subdomain (<span class="font-mono text-cyan-700 break-all">${escapeHtml(tenant.subdomain)}.mdigi.my.id</span>)</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Kelola akun login staf sesuai peran pada halaman login khusus subdomain Anda. Kata sandi tersimpan aman dalam bentuk hash PBKDF2.</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" id="tenant-open-public-page-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 whitespace-nowrap shrink-0">
-                  <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-700"></i>
-                  Lihat Halaman Publik
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button type="button" id="tenant-open-public-page-btn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">
+                  <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
+                  <span>Halaman Publik</span>
                 </button>
-                <button type="button" id="tenant-open-login-page-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0">
-                  <i data-lucide="log-in" class="w-3.5 h-3.5 text-cyan-700"></i>
-                  Buka Halaman Login (/login)
+                <button type="button" id="tenant-open-login-page-btn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  <i data-lucide="log-in" class="w-3.5 h-3.5 text-cyan-700 shrink-0"></i>
+                  <span>Halaman Login</span>
                 </button>
               </div>
             </div>
@@ -11243,33 +11294,37 @@
           ${noticeBannerHtml}
 
           <!-- Compact Storefront-Style Header -->
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="min-w-0">
-              <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight truncate">${escapeHtml(title || 'Beranda')}</h1>
-              ${subtitle ? `<p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">${escapeHtml(subtitle)}</p>` : ''}
+              <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight break-words">${escapeHtml(title || 'Beranda')}</h1>
+              ${subtitle ? `<p class="text-xs sm:text-sm text-slate-500 mt-0.5 break-words">${escapeHtml(subtitle)}</p>` : ''}
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              ${
-                secondaryAction
-                  ? `<button type="button" id="${escapeHtml(secondaryAction.id || 'seller-dash-sec-btn')}" ${
-                      secondaryAction.tab ? `data-seller-nav="${escapeHtml(secondaryAction.tab)}"` : ''
-                    } class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
-                      ${secondaryAction.icon ? `<i data-lucide="${escapeHtml(secondaryAction.icon)}" class="w-4 h-4 text-slate-500"></i>` : ''}
-                      ${escapeHtml(secondaryAction.label)}
-                    </button>`
-                  : ''
-              }
-              ${
-                primaryAction
-                  ? `<button type="button" id="${escapeHtml(primaryAction.id || 'seller-dash-pri-btn')}" ${
-                      primaryAction.tab ? `data-seller-nav="${escapeHtml(primaryAction.tab)}"` : ''
-                    } class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
-                      ${primaryAction.icon ? `<i data-lucide="${escapeHtml(primaryAction.icon)}" class="w-4 h-4"></i>` : ''}
-                      ${escapeHtml(primaryAction.label)}
-                    </button>`
-                  : ''
-              }
-            </div>
+            ${
+              secondaryAction || primaryAction
+                ? `<div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
+                    ${
+                      secondaryAction
+                        ? `<button type="button" id="${escapeHtml(secondaryAction.id || 'seller-dash-sec-btn')}" ${
+                            secondaryAction.tab ? `data-seller-nav="${escapeHtml(secondaryAction.tab)}"` : ''
+                          } class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors text-center leading-snug">
+                            ${secondaryAction.icon ? `<i data-lucide="${escapeHtml(secondaryAction.icon)}" class="w-4 h-4 text-slate-500 shrink-0"></i>` : ''}
+                            <span>${escapeHtml(secondaryAction.label)}</span>
+                          </button>`
+                        : ''
+                    }
+                    ${
+                      primaryAction
+                        ? `<button type="button" id="${escapeHtml(primaryAction.id || 'seller-dash-pri-btn')}" ${
+                            primaryAction.tab ? `data-seller-nav="${escapeHtml(primaryAction.tab)}"` : ''
+                          } class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 transition-colors shadow-sm text-center leading-snug">
+                            ${primaryAction.icon ? `<i data-lucide="${escapeHtml(primaryAction.icon)}" class="w-4 h-4 shrink-0"></i>` : ''}
+                            <span>${escapeHtml(primaryAction.label)}</span>
+                          </button>`
+                        : ''
+                    }
+                  </div>`
+                : ''
+            }
           </div>
 
           <!-- 1. YANG PERLU DILAKUKAN (Seller Center Action Strip) -->
@@ -11277,7 +11332,7 @@
             todos.length > 0
               ? `
             <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-              <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <h2 class="font-display font-bold text-sm text-slate-900">${escapeHtml(todoTitle)}</h2>
                 <span class="text-[11px] text-slate-400">Klik item untuk langsung proses</span>
               </div>
@@ -11287,8 +11342,8 @@
                     (t) => `
                   <button type="button" ${
                     t.tab ? `data-seller-nav="${escapeHtml(t.tab)}"` : ''
-                  } class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group focus:outline-none">
-                    <div class="font-mono text-2xl font-extrabold tabular-nums ${toneValClass(t.tone)} group-hover:translate-x-0.5 transition-transform">${escapeHtml(String(t.value))}</div>
+                  } class="min-w-0 w-full p-3.5 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group focus:outline-none">
+                    <div class="font-mono text-xl sm:text-2xl font-extrabold tabular-nums truncate ${toneValClass(t.tone)} group-hover:translate-x-0.5 transition-transform">${escapeHtml(String(t.value))}</div>
                     <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
                       <span class="truncate">${escapeHtml(t.label)}</span>
                       ${t.tab ? `<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-orange-600 shrink-0 transition-colors"></i>` : ''}
@@ -11306,15 +11361,15 @@
           ${
             shortcuts.length > 0
               ? `
-            <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
               ${shortcuts
                 .map(
                   (sc) => `
-                <button type="button" data-seller-nav="${escapeHtml(sc.tab)}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
-                  <div class="w-9 h-9 rounded-lg ${sc.accent || 'bg-emerald-50 text-emerald-700'} flex items-center justify-center shrink-0">
+                <button type="button" data-seller-nav="${escapeHtml(sc.tab)}" class="min-w-0 w-full flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+                  <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg ${sc.accent || 'bg-emerald-50 text-emerald-700'} flex items-center justify-center shrink-0">
                     <i data-lucide="${escapeHtml(sc.icon)}" class="w-4 h-4"></i>
                   </div>
-                  <div class="min-w-0">
+                  <div class="min-w-0 flex-1">
                     <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">${escapeHtml(sc.label)}</div>
                     ${sc.sub ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(sc.sub)}</div>` : ''}
                   </div>
@@ -11469,6 +11524,7 @@
   global.buildWaUrl = buildWaUrl;
   global.escapeHtml = escapeHtml;
   global.sanitizeLogoUrl = sanitizeLogoUrl;
+  global.sanitizeExternalUrl = sanitizeExternalUrl;
   global.refreshIcons = refreshIcons;
   global.todayISO = todayISO;
   global.offsetDateISO = offsetDateISO;

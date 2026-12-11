@@ -1467,7 +1467,7 @@
                   </div>
                   <div class="text-xs text-slate-600 mt-1">Pemilik: <strong>${Utils.escapeHtml(matchedPet.owner_name)}</strong> • Jadwal Vaksin Berikutnya: <strong>${Utils.formatDate(matchedPet.next_vaccine_date)}</strong></div>
                 </div>
-                <button type="button" id="btn-portal-wa-book" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">Booking Grooming / Hotel via WA</button>
+                <button type="button" id="btn-portal-wa-book" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Booking via WA</button>
               </div>
 
               <div class="grid md:grid-cols-2 gap-5">

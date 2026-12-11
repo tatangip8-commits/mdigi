@@ -382,7 +382,7 @@
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
-              <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Proses Retur &amp; Kembalikan Stok</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Proses Retur</button>
             </div>
           </form>
         </div>
@@ -1165,11 +1165,11 @@
                       <option value="11" ${taxRate === 11 ? 'selected' : ''}>PPN 11%</option>
                     </select>`
               }
-              <button type="button" id="pl-export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Ekspor Excel / CSV
+              <button type="button" id="pl-export-csv" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i> <span>Ekspor Excel</span>
               </button>
-              <button type="button" id="pl-print-a4" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
-                <i data-lucide="printer" class="w-4 h-4"></i> Cetak A4
+              <button type="button" id="pl-print-a4" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50">
+                <i data-lucide="printer" class="w-4 h-4 shrink-0"></i> <span>Cetak A4</span>
               </button>
             </div>
           </div>
@@ -1531,8 +1531,8 @@
             </div>
             ${
               !readOnly
-                ? `<button type="button" id="dbt-add-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Catat Kasbon / Hutang Baru
+                ? `<button type="button" id="dbt-add-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                    <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> <span>Catat Hutang</span>
                   </button>`
                 : ''
             }

@@ -1388,7 +1388,7 @@
                     <div class="flex flex-wrap items-center justify-end gap-2">
                       <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
                         <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                        Tutup Shift &amp; Simpan Berita Acara
+                        Tutup Shift &amp; Simpan
                       </button>
                     </div>
                   </form>

@@ -717,11 +717,11 @@
 
           <div class="space-y-2 pt-1">
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="cr-pay-cash" ${!VIEW_STATE.cart.length || readOnly ? 'disabled' : ''} class="px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-40 whitespace-nowrap">Bayar Tunai / Lunas</button>
-              <button type="button" id="cr-pay-qris" ${!VIEW_STATE.cart.length || readOnly ? 'disabled' : ''} class="px-3 py-2.5 rounded-lg bg-slate-900 dark:bg-cyan-600 hover:bg-slate-800 dark:hover:bg-cyan-700 text-white text-xs font-bold disabled:opacity-40 whitespace-nowrap">QRIS Dinamis 0%</button>
+              <button type="button" id="cr-pay-cash" ${!VIEW_STATE.cart.length || readOnly ? 'disabled' : ''} class="px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-40">Bayar Tunai</button>
+              <button type="button" id="cr-pay-qris" ${!VIEW_STATE.cart.length || readOnly ? 'disabled' : ''} class="px-3 py-2.5 rounded-lg bg-slate-900 dark:bg-cyan-600 hover:bg-slate-800 dark:hover:bg-cyan-700 text-white text-xs font-bold disabled:opacity-40">QRIS 0%</button>
             </div>
             <button type="button" id="cr-save-openbill" ${!VIEW_STATE.cart.length || readOnly ? 'disabled' : ''} class="w-full px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 text-xs font-bold disabled:opacity-40">
-              Simpan Open Bill &amp; Kirim ke Dapur (Bayar Nanti)
+              Simpan Open Bill (Kirim Dapur)
             </button>
           </div>
         </div>
@@ -1265,7 +1265,7 @@
             <div class="text-[11px] font-mono text-slate-500 break-all">${esc(tableUrl)}</div>
           </div>
 
-          <button type="button" id="cr-print-qr-card" class="w-full px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-emerald-600 text-white text-xs font-bold hover:opacity-90">Cetak Kartu QR Meja (A5 / Akrilik)</button>
+          <button type="button" id="cr-print-qr-card" class="w-full px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-emerald-600 text-white text-xs font-bold hover:opacity-90">Cetak Kartu QR Meja</button>
         </div>
 
         <!-- Simulasi Live Pemesanan Mandiri Pelanggan -->
@@ -1313,7 +1313,7 @@
             ` : '<div class="text-xs text-slate-400">Pilih minimal 1 menu di atas untuk mengirim pesanan ke dapur.</div>'}
 
             <button type="button" id="cr-qr-submit" ${!VIEW_STATE.qrCart.length || readOnly ? 'disabled' : ''} class="w-full px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-40">
-              Kirim Pesanan Meja ke Layar Dapur (KDS)
+              Kirim Pesanan ke Dapur
             </button>
           </div>
         </div>

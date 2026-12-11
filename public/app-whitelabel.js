@@ -3642,7 +3642,7 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
       '          <input type="hidden" name="csrf_token" value="<?= h($csrfToken) ?>" />',
       '          <input type="hidden" name="action" value="cleanup" />',
       '          <div class="actions">',
-      '            <button type="submit" class="btn btn-danger">Hapus File Installer &amp; File Sensitif Sekarang</button>',
+      '            <button type="submit" class="btn btn-danger">Hapus File Installer Sekarang</button>',
       '            <a class="btn btn-sec" href="./">Buka Aplikasi</a>',
       '          </div>',
       '        </form>',

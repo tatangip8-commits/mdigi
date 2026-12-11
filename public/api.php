@@ -16,13 +16,42 @@
  */
 declare(strict_types=1);
 
-// Header keamanan standar API JSON
+// Nonaktifkan output error HTML mentah di hosting cPanel agar respons JSON selalu valid & tidak membocorkan path server
+@ini_set('display_errors', '0');
+@ini_set('log_errors', '1');
+error_reporting(E_ALL);
+
+// Header keamanan standar API JSON (tidak pernah di-embed di iframe)
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
-const API_VERSION = 'v2.8.0';
+set_exception_handler(static function (Throwable $e): void {
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    error_log('[mdigi api.php uncaught] ' . $e->getMessage());
+    echo json_encode(['ok' => false, 'error' => 'Terjadi gangguan internal server. Silakan coba beberapa saat lagi.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+});
+
+register_shutdown_function(static function (): void {
+    $err = error_get_last();
+    if ($err && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+        }
+        error_log('[mdigi api.php fatal] ' . ($err['message'] ?? 'unknown'));
+        echo json_encode(['ok' => false, 'error' => 'Layanan server mengalami gangguan sementara. Silakan muat ulang.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+});
+
+const API_VERSION = 'v2.8.1';
 const MAX_BODY_BYTES = 4194304; // 4 MB max JSON payload
 const SESSION_TTL_HOURS = 24;
 const ALLOWED_APPS = [
@@ -64,6 +93,15 @@ function verifySameOriginForMutation(): void
         $originHost = strtolower((string) ($parsed['host'] ?? ''));
         if ($originHost === '' || ($expectedHost !== '' && $originHost !== $expectedHost)) {
             sendJson(403, ['ok' => false, 'error' => 'Asal permintaan tidak diizinkan.']);
+        }
+        return;
+    }
+    $referer = trim((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+    if ($referer !== '') {
+        $parsedRef = parse_url($referer);
+        $refHost = strtolower((string) ($parsedRef['host'] ?? ''));
+        if ($refHost === '' || ($expectedHost !== '' && $refHost !== $expectedHost)) {
+            sendJson(403, ['ok' => false, 'error' => 'Referrer permintaan tidak diizinkan.']);
         }
     }
 }
@@ -1378,7 +1416,7 @@ switch ($action) {
             }
 
             $pdo->commit();
-            sendJson(200, ['ok' => true]);
+            sendJson(200, ['ok' => true, 'updated_at' => date('c')]);
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -1791,7 +1829,7 @@ switch ($action) {
             ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
         ");
         $stmt->execute([$tenantId, $json]);
-        sendJson(200, ['ok' => true]);
+        sendJson(200, ['ok' => true, 'updated_at' => date('c')]);
 
     // ------------------------------------------------------------------------
     // 9B. KELOLA AKUN STAF / KASIR TENANT (SYNC KE TABEL tenant_users)

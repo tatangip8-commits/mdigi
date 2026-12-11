@@ -43,9 +43,25 @@ DirectoryIndex index.html
   RewriteRule ^ index.html [L]
 </IfModule>
 
+# Kompresi Gzip untuk mempercepat muat aplikasi hingga 70% di jaringan mobile
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript application/x-javascript application/json application/xml image/svg+xml application/manifest+json
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 7 days"
+</IfModule>
+
 <IfModule mod_headers.c>
-  # Pastikan index.html selalu segar agar update terbaru langsung tampil
-  <FilesMatch "^index\.html$">
+  # Pastikan index.html, service worker & api.php selalu segar agar update terbaru langsung tampil
+  <FilesMatch "^(index\.html|sw\.js|registerSW\.js|manifest\.webmanifest|api\.php)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"
@@ -56,4 +72,5 @@ DirectoryIndex index.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=(self)"
   Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  Header always set Content-Security-Policy "object-src 'none'; base-uri 'self'; form-action 'self'"
 </IfModule>

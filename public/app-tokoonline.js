@@ -2384,7 +2384,7 @@
                   ? `<div class="flex justify-end pt-2 border-t border-slate-100">
                       <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700">
                         <i data-lucide="save" class="w-4 h-4"></i>
-                        Simpan Pengaturan Media &amp; Ongkir
+                        Simpan Media &amp; Ongkir
                       </button>
                     </div>`
                   : ''

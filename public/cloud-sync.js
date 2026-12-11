@@ -23,6 +23,11 @@
   let ACTIVE_TENANT_ID = '';
   let IS_HYDRATING = false;
   let SYNC_TIMER = null;
+  let PENDING_SYNC_SNAPSHOT = null;
+  let SYNC_IN_FLIGHT = false;
+  let LAST_SYNC_AT = 0;
+  let LAST_SYNC_ERROR = '';
+  let AUTH_EXPIRED_NOTIFIED = false;
   let INBOX_CACHE = { orders: [], custom_requests: [], loadedAt: 0 };
 
   function buildUrl(action, params) {
@@ -51,22 +56,34 @@
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(opts.body);
     }
-    const resp = await fetch(buildUrl(action, opts.params), {
+    const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 15000;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    const fetchOpts = {
       method,
       headers,
       body,
       credentials: 'same-origin',
       cache: 'no-store',
-    });
-    const ct = resp.headers.get('content-type') || '';
-    if (!/application\/json/i.test(ct)) {
-      return { ok: false, status: resp.status, nonJson: true };
+    };
+    if (controller) fetchOpts.signal = controller.signal;
+    if (opts.keepalive && (!body || body.length < 60000)) {
+      fetchOpts.keepalive = true;
     }
-    const json = await resp.json();
-    if (json && typeof json === 'object') {
-      json.status = resp.status;
+    try {
+      const resp = await fetch(buildUrl(action, opts.params), fetchOpts);
+      const ct = resp.headers.get('content-type') || '';
+      if (!/application\/json/i.test(ct)) {
+        return { ok: false, status: resp.status, nonJson: true };
+      }
+      const json = await resp.json();
+      if (json && typeof json === 'object') {
+        json.status = resp.status;
+      }
+      return json;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
-    return json;
   }
 
   function applyServerStateToLocalCache(serverState, meta) {
@@ -185,6 +202,76 @@
     }
   }
 
+  async function flushPendingSync(useKeepalive) {
+    if (MODE !== 'mysql' || IS_HYDRATING || !PENDING_SYNC_SNAPSHOT) return { ok: true, skipped: true };
+    if (SYNC_IN_FLIGHT && !useKeepalive) return { ok: true, queued: true };
+
+    const activeTid = ACTIVE_TENANT_ID;
+    const hasPlatform = Boolean(PLATFORM_TOKEN);
+    const tenantToken = activeTid ? TENANT_TOKENS[activeTid] : '';
+    if (!hasPlatform && !tenantToken) {
+      PENDING_SYNC_SNAPSHOT = null;
+      return { ok: false, reason: 'no_session' };
+    }
+
+    const snapshot = PENDING_SYNC_SNAPSHOT;
+    PENDING_SYNC_SNAPSHOT = null;
+    SYNC_IN_FLIGHT = true;
+    try {
+      let res = null;
+      if (hasPlatform) {
+        res = await apiRequest('platform_sync', {
+          method: 'POST',
+          token: PLATFORM_TOKEN,
+          body: { state: snapshot },
+          keepalive: Boolean(useKeepalive),
+        });
+      } else if (activeTid && tenantToken) {
+        const tenant = (snapshot.tenants || []).find((t) => t.id === activeTid);
+        if (tenant && tenant.data) {
+          res = await apiRequest('tenant_sync', {
+            method: 'POST',
+            token: tenantToken,
+            body: { tenant_id: activeTid, tenant_data: tenant.data },
+            keepalive: Boolean(useKeepalive),
+          });
+        }
+      }
+      if (res && res.ok) {
+        LAST_SYNC_AT = Date.now();
+        LAST_SYNC_ERROR = '';
+        AUTH_EXPIRED_NOTIFIED = false;
+        return { ok: true };
+      }
+      if (res && res.status === 401) {
+        LAST_SYNC_ERROR = 'Sesi login berakhir';
+        if (hasPlatform) PLATFORM_TOKEN = '';
+        else if (activeTid) delete TENANT_TOKENS[activeTid];
+        if (!AUTH_EXPIRED_NOTIFIED && global.UI && typeof global.UI.toast === 'function') {
+          AUTH_EXPIRED_NOTIFIED = true;
+          global.UI.toast('Sesi login berakhir. Silakan login ulang agar perubahan tersimpan ke server.', 'warning');
+        }
+        return { ok: false, status: 401 };
+      }
+      // Simpan kembali ke antrean untuk dicoba ulang saat jaringan pulih
+      if (!PENDING_SYNC_SNAPSHOT) PENDING_SYNC_SNAPSHOT = snapshot;
+      LAST_SYNC_ERROR = (res && res.error) || 'Sinkronisasi tertunda';
+      return { ok: false, error: LAST_SYNC_ERROR };
+    } catch (e) {
+      if (!PENDING_SYNC_SNAPSHOT) PENDING_SYNC_SNAPSHOT = snapshot;
+      LAST_SYNC_ERROR = 'Offline / koneksi lambat (otomatis dicoba ulang saat online)';
+      return { ok: false, error: LAST_SYNC_ERROR };
+    } finally {
+      SYNC_IN_FLIGHT = false;
+      if (PENDING_SYNC_SNAPSHOT && typeof navigator !== 'undefined' && navigator.onLine !== false && !useKeepalive) {
+        if (SYNC_TIMER) clearTimeout(SYNC_TIMER);
+        SYNC_TIMER = setTimeout(() => {
+          flushPendingSync(false);
+        }, 4000);
+      }
+    }
+  }
+
   function scheduleServerSync(dbSnapshot) {
     if (MODE !== 'mysql' || IS_HYDRATING) return;
     const hasPlatform = Boolean(PLATFORM_TOKEN);
@@ -192,29 +279,41 @@
     const tenantToken = activeTid ? TENANT_TOKENS[activeTid] : '';
     if (!hasPlatform && !tenantToken) return;
 
+    PENDING_SYNC_SNAPSHOT = dbSnapshot;
     if (SYNC_TIMER) clearTimeout(SYNC_TIMER);
-    SYNC_TIMER = setTimeout(async () => {
-      try {
-        if (PLATFORM_TOKEN) {
-          await apiRequest('platform_sync', {
-            method: 'POST',
-            token: PLATFORM_TOKEN,
-            body: { state: dbSnapshot },
-          });
-        } else if (activeTid && TENANT_TOKENS[activeTid]) {
-          const tenant = (dbSnapshot.tenants || []).find((t) => t.id === activeTid);
-          if (tenant && tenant.data) {
-            await apiRequest('tenant_sync', {
-              method: 'POST',
-              token: TENANT_TOKENS[activeTid],
-              body: { tenant_id: activeTid, tenant_data: tenant.data },
-            });
-          }
-        }
-      } catch (e) {
-        // Offline / network transient error: data tetap aman tersimpan di cache lokal
-      }
+    SYNC_TIMER = setTimeout(() => {
+      SYNC_TIMER = null;
+      flushPendingSync(false);
     }, 650);
+  }
+
+  // Jamin perubahan terakhir tidak hilang saat koneksi kembali online atau tab ditutup/beralih
+  if (typeof global.addEventListener === 'function') {
+    global.addEventListener('online', () => {
+      if (PENDING_SYNC_SNAPSHOT) {
+        flushPendingSync(false);
+      }
+    });
+    global.addEventListener('pagehide', () => {
+      if (PENDING_SYNC_SNAPSHOT) {
+        if (SYNC_TIMER) {
+          clearTimeout(SYNC_TIMER);
+          SYNC_TIMER = null;
+        }
+        flushPendingSync(true);
+      }
+    });
+  }
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && PENDING_SYNC_SNAPSHOT) {
+        if (SYNC_TIMER) {
+          clearTimeout(SYNC_TIMER);
+          SYNC_TIMER = null;
+        }
+        flushPendingSync(true);
+      }
+    });
   }
 
   function patchApiLayer() {
@@ -541,6 +640,24 @@
 
     getInboxCache() {
       return INBOX_CACHE;
+    },
+
+    getSyncStatus() {
+      return {
+        mode: MODE,
+        pending: Boolean(PENDING_SYNC_SNAPSHOT),
+        inFlight: SYNC_IN_FLIGHT,
+        lastSyncedAt: LAST_SYNC_AT,
+        lastError: LAST_SYNC_ERROR,
+      };
+    },
+
+    async flushNow() {
+      if (SYNC_TIMER) {
+        clearTimeout(SYNC_TIMER);
+        SYNC_TIMER = null;
+      }
+      return flushPendingSync(false);
     },
 
     async bootstrap() {

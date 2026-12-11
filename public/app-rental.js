@@ -165,7 +165,7 @@
         title: `Beranda Rental & Sewa — ${tenant.name}`,
         subtitle: `${data.units.length} total unit aset · ${availableUnits.length} unit tersedia hari ini · Anti Double-Booking aktif`,
         primaryAction: !readOnly ? { id: 'rt-go-sewa', label: 'Buat Transaksi Sewa', icon: 'plus', tab: 'sewa' } : null,
-        secondaryAction: { id: 'rt-go-trans', label: 'Unit Keluar & Kembali', icon: 'calendar-range', tab: 'transaksi' },
+        secondaryAction: { id: 'rt-go-trans', label: 'Unit Sewa', icon: 'calendar-range', tab: 'transaksi' },
         todoTitle: 'Pantauan Armada & Unit Hari Ini',
         todos: [
           { label: 'Unit Telat Kembali', value: overdueRentals.length, tone: overdueRentals.length > 0 ? 'rose' : 'emerald', tab: 'transaksi', hint: overdueRentals.length > 0 ? 'Segera tagih & hitung denda' : 'Semua tepat waktu' },
@@ -606,7 +606,7 @@
             <div id="rt-settlement-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-xs"></div>
 
             <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">
-              Selesaikan Pengembalian & Bebaskan Unit
+              Selesaikan Pengembalian
             </button>
           </form>
         </div>

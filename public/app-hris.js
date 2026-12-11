@@ -2382,7 +2382,7 @@
             </div>
             <div class="flex items-end">
               <button type="button" id="hr-pol-get-gps" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">
-                Ambil Koordinat Lokasi Saya Sekarang
+                Ambil Lokasi GPS Saya
               </button>
             </div>
           </div>
