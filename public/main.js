@@ -31,6 +31,7 @@
     saRoleScope: 'platform', // 'platform' | 'sekolah' | 'percetakan' | 'toko' | 'laundry' | 'apotek' | 'klinik' | 'bengkel'
     superAdminFilter: 'all',
     superAdminSearch: '',
+    inboxSearch: '',
     superAdminMobileNavOpen: false,
     affiliateFilter: 'all', // 'all' | 'active' | 'inactive'
     affiliateSearch: '',
@@ -40,6 +41,23 @@
     mobileNavOpen: false,
     landingMobileMenuOpen: false,
   };
+
+  function computeRenewalUniqueCode(tenant) {
+    const seed =
+      String((tenant && (tenant.id || tenant.subdomain)) || 'tenant') +
+      '|' +
+      new Date().toISOString().slice(0, 7);
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i += 1) {
+      h ^= seed.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 101 + (Math.abs(h >>> 0) % 899);
+  }
+
+  function generateFallbackUniqueCode() {
+    return 101 + Math.floor(Math.random() * 899);
+  }
 
   let landingBannerTimer = null;
   function clearLandingBannerTimer() {
@@ -2807,10 +2825,12 @@
             <div class="flex justify-between"><span class="text-slate-500">Aplikasi</span><span class="font-semibold text-slate-900">${escapeHtml(appLabel)}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Akses Fitur</span><span class="font-semibold text-slate-900">${escapeHtml(planObj.limit)}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Periode</span><span class="font-semibold text-slate-900">${escapeHtml(periodLabel)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Kode Unik Identifikasi</span><span class="font-mono font-semibold text-amber-700">Otomatis (+Rp 101–999)</span></div>
             <div class="border-t border-slate-200 pt-2 mt-1.5 flex justify-between items-baseline">
-              <span class="text-slate-800 font-bold">Total Pembayaran</span>
+              <span class="text-slate-800 font-bold">Harga Paket</span>
               <span class="font-mono text-base font-extrabold text-orange-600 tabular-nums">${escapeHtml(totalPriceText)}</span>
             </div>
+            <div class="text-[11px] text-slate-500 leading-snug">3 digit kode unik ditambahkan otomatis saat pesanan dibuat agar transfer/QRIS Anda langsung dikenali Admin.</div>
           </div>
 
           <div>
@@ -2879,21 +2899,27 @@
       });
     }
 
-    const buildOrderWaMessage = (biz, wa, refCode, note) => {
+    const buildOrderWaMessage = (biz, wa, refCode, note, pricing) => {
       const refAff = refCode ? API.getAffiliateByCode(refCode) : null;
+      const uCode = pricing && Number(pricing.uniqueCode) > 0 ? Number(pricing.uniqueCode) : 0;
+      const exactTotal = pricing && Number(pricing.finalAmount) > 0 ? Number(pricing.finalAmount) : totalAmount + uCode;
       return [
         'Halo Admin *mdigi.my.id*, saya ingin mendaftar langganan:',
         '',
         biz ? `• Nama Usaha/Sekolah: *${biz}*` : '',
         `• Aplikasi: *${appLabel}* (${planObj.limit})`,
         `• Periode: ${periodLabel}`,
-        `• Total Pembayaran: *${totalPriceText}*`,
+        `• Harga Paket: ${totalPriceText}`,
+        uCode > 0 ? `• Kode Unik Pembayaran: *+${uCode}*` : '',
+        `• Total Bayar Exact: *${formatRp(exactTotal)}*`,
         wa ? `• No. WA PIC: ${wa}` : '',
         refCode ? `• Kode Affiliate: *${refCode}*${refAff ? ' (' + refAff.name + ')' : ''}` : '',
         note ? `• Catatan: ${note}` : '',
         '• Persetujuan: Menyetujui Syarat & Ketentuan Layanan serta Kebijakan Privasi mdigi.my.id',
         '',
-        'Mohon dibantu aktivasi subdomain mdigi.my.id. Terima kasih!',
+        uCode > 0
+          ? `Mohon dibantu aktivasi subdomain mdigi.my.id (nominal transfer/QRIS sesuai kode unik *+${uCode}*). Terima kasih!`
+          : 'Mohon dibantu aktivasi subdomain mdigi.my.id. Terima kasih!',
       ]
         .filter(Boolean)
         .join('\n');
@@ -2932,12 +2958,15 @@
         const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const note = String(fd.get('note') || '').trim();
         let orderCode = '';
+        let uniqueCode = totalAmount > 0 ? generateFallbackUniqueCode() : 0;
+        let finalAmount = totalAmount + uniqueCode;
         if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function') {
           const saved = await window.CloudSync.submitOrder({
             order_type: 'subscription',
             app_type: appType,
             plan_period: isAnnual ? 'annual' : 'monthly',
             license_qty: 1,
+            base_amount: totalAmount,
             amount: totalAmount,
             business_name: biz,
             customer_name: biz,
@@ -2947,16 +2976,21 @@
             payment_method: 'qris',
           });
           if (saved && saved.order_code) orderCode = saved.order_code;
+          if (saved && Number(saved.unique_code) > 0) uniqueCode = Number(saved.unique_code);
+          if (saved && Number(saved.total_amount) > 0) finalAmount = Number(saved.total_amount);
+          else finalAmount = totalAmount + uniqueCode;
         }
-        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, refCode, note);
+        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, refCode, note, { uniqueCode, finalAmount });
         UI.closeModal();
-        if (orderCode) UI.toast(`Pesanan ${orderCode} tercatat. Silakan selesaikan pembayaran QRIS.`, 'success');
+        if (orderCode) UI.toast(`Pesanan ${orderCode} tercatat (Kode Unik +${uniqueCode}). Silakan bayar via QRIS.`, 'success');
         UI.openQrisModal({
           title: `QRIS Langganan — ${appLabel}`,
           subtitle: `${orderCode ? orderCode + ' · ' : ''}${periodLabel}${biz ? ' · ' + biz : ''}`,
           merchantName: platform.owner_name || BUKAS_CONFIG.ownerName,
           staticQris: platform.owner_qris_static,
-          amount: totalAmount,
+          baseAmount: totalAmount,
+          uniqueCode,
+          amount: finalAmount,
           taxBreakdown: null,
           waPhone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           waName: platform.owner_name || BUKAS_CONFIG.ownerName,
@@ -2979,12 +3013,15 @@
         const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const note = String(fd.get('note') || '').trim();
         let orderCode = '';
+        let uniqueCode = totalAmount > 0 ? generateFallbackUniqueCode() : 0;
+        let finalAmount = totalAmount + uniqueCode;
         if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function' && biz && wa) {
           const saved = await window.CloudSync.submitOrder({
             order_type: 'subscription',
             app_type: appType,
             plan_period: isAnnual ? 'annual' : 'monthly',
             license_qty: 1,
+            base_amount: totalAmount,
             amount: totalAmount,
             business_name: biz,
             customer_name: biz,
@@ -2994,10 +3031,13 @@
             payment_method: 'wa_manual',
           });
           if (saved && saved.order_code) orderCode = saved.order_code;
+          if (saved && Number(saved.unique_code) > 0) uniqueCode = Number(saved.unique_code);
+          if (saved && Number(saved.total_amount) > 0) finalAmount = Number(saved.total_amount);
+          else finalAmount = totalAmount + uniqueCode;
         }
-        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, refCode, note);
+        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, refCode, note, { uniqueCode, finalAmount });
         UI.closeModal();
-        if (orderCode) UI.toast(`Pesanan ${orderCode} berhasil dicatat.`, 'success');
+        if (orderCode) UI.toast(`Pesanan ${orderCode} berhasil dicatat (Kode Unik +${uniqueCode}).`, 'success');
         UI.openWaModal({
           phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
@@ -3085,10 +3125,15 @@
               <span>Jumlah (<span id="buyout-qty-label">1</span> lisensi · ${escapeHtml(plan.limit)})</span>
               <span id="buyout-subtotal-val" class="font-mono font-semibold text-slate-900 tabular-nums">${formatRp(unitPrice)}</span>
             </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Kode Unik Identifikasi</span>
+              <span class="font-mono font-semibold text-amber-700">Otomatis (+Rp 101–999)</span>
+            </div>
             <div class="pt-2.5 border-t border-slate-200 flex items-baseline justify-between">
-              <span class="font-bold text-slate-900 text-sm">Total Sekali Bayar</span>
+              <span class="font-bold text-slate-900 text-sm">Subtotal Lisensi</span>
               <span id="buyout-total-val" class="font-mono text-2xl font-extrabold text-orange-600 tabular-nums">${formatRp(unitPrice)}</span>
             </div>
+            <div class="text-[11px] text-slate-500 leading-snug">3 digit kode unik ditambahkan otomatis saat pemesanan agar pembayaran langsung dikenali Admin.</div>
           </div>
 
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
@@ -3129,25 +3174,31 @@
     };
     if (qtyInput) qtyInput.addEventListener('input', updateTotals);
 
-    const buildBuyoutWaMessage = (orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode) =>
-      [
+    const buildBuyoutWaMessage = (orderCode, brandName, targetDomain, buyerName, buyerWa, qty, baseTotal, refCode, uniqueCode, finalTotal) => {
+      const uCode = Number(uniqueCode) > 0 ? Number(uniqueCode) : 0;
+      const exactTotal = Number(finalTotal) > 0 ? Number(finalTotal) : baseTotal + uCode;
+      return [
         'Halo Admin *mdigi.my.id*, saya ingin memesan *Paket Beli Aplikasi / White-Label (Tanpa Langganan)*:',
         orderCode ? `• Kode Pesanan: *${orderCode}*` : '',
         '',
         `• Aplikasi: *${meta.label}*`,
         `• Tipe Paket: *Standalone White-Label (Beli Aplikasi / Lifetime)*`,
-        `• Harga per Lisensi: ${formatRp(unitPrice)} × ${qty} lisensi`,
-        `• Total Sekali Bayar: *${formatRp(total)}*`,
+        `• Harga per Lisensi: ${formatRp(unitPrice)} × ${qty} lisensi = ${formatRp(baseTotal)}`,
+        uCode > 0 ? `• Kode Unik Pembayaran: *+${uCode}*` : '',
+        `• Total Sekali Bayar Exact: *${formatRp(exactTotal)}*`,
         `• Nama Merek / Usaha: *${brandName}*`,
         `• Domain Tujuan: *${targetDomain}*`,
         `• Pemesan: ${buyerName} (${buyerWa})`,
         refCode ? `• Kode Referral: ${refCode}` : '',
         '• Persetujuan: Menyetujui Syarat & Ketentuan Lisensi White-Label mdigi.my.id (Hukum RI)',
         '',
-        'Mohon info pembayaran & penerbitan paket ZIP + kunci lisensi resminya. Terima kasih!',
+        uCode > 0
+          ? `Mohon info pembayaran & penerbitan paket ZIP + kunci lisensi resminya (kode unik transfer/QRIS *+${uCode}*). Terima kasih!`
+          : 'Mohon info pembayaran & penerbitan paket ZIP + kunci lisensi resminya. Terima kasih!',
       ]
         .filter(Boolean)
         .join('\n');
+    };
 
     const form = document.getElementById('buyout-order-form');
     if (form) {
@@ -3185,12 +3236,15 @@
           const total = unitPrice * qty;
 
           let orderCode = '';
+          let uniqueCode = total > 0 ? generateFallbackUniqueCode() : 0;
+          let finalTotal = total + uniqueCode;
           if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function') {
             const saved = await window.CloudSync.submitOrder({
               order_type: 'buyout',
               app_type: appType,
               plan_period: 'lifetime',
               license_qty: qty,
+              base_amount: total,
               amount: total,
               business_name: brandName,
               target_domain: targetDomain,
@@ -3200,17 +3254,22 @@
               payment_method: 'qris',
             });
             if (saved && saved.order_code) orderCode = saved.order_code;
+            if (saved && Number(saved.unique_code) > 0) uniqueCode = Number(saved.unique_code);
+            if (saved && Number(saved.total_amount) > 0) finalTotal = Number(saved.total_amount);
+            else finalTotal = total + uniqueCode;
           }
 
-          const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode);
+          const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode, uniqueCode, finalTotal);
           UI.closeModal();
-          if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} tercatat. Silakan selesaikan pembayaran QRIS.`, 'success');
+          if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} tercatat (Kode Unik +${uniqueCode}). Silakan bayar via QRIS.`, 'success');
           UI.openQrisModal({
             title: `QRIS Lisensi White-Label — ${meta.short}`,
             subtitle: `${orderCode ? orderCode + ' · ' : ''}${qty} lisensi · ${targetDomain}`,
             merchantName: platform.owner_name || BUKAS_CONFIG.ownerName,
             staticQris: platform.owner_qris_static,
-            amount: total,
+            baseAmount: total,
+            uniqueCode,
+            amount: finalTotal,
             taxBreakdown: null,
             waPhone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
             waName: platform.owner_name || BUKAS_CONFIG.ownerName,
@@ -3236,12 +3295,15 @@
         const total = unitPrice * qty;
 
         let orderCode = '';
+        let uniqueCode = total > 0 ? generateFallbackUniqueCode() : 0;
+        let finalTotal = total + uniqueCode;
         if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function' && brandName && buyerWa) {
           const saved = await window.CloudSync.submitOrder({
             order_type: 'buyout',
             app_type: appType,
             plan_period: 'lifetime',
             license_qty: qty,
+            base_amount: total,
             amount: total,
             business_name: brandName,
             target_domain: targetDomain,
@@ -3251,11 +3313,14 @@
             payment_method: 'wa_manual',
           });
           if (saved && saved.order_code) orderCode = saved.order_code;
+          if (saved && Number(saved.unique_code) > 0) uniqueCode = Number(saved.unique_code);
+          if (saved && Number(saved.total_amount) > 0) finalTotal = Number(saved.total_amount);
+          else finalTotal = total + uniqueCode;
         }
 
-        const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode);
+        const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode, uniqueCode, finalTotal);
         UI.closeModal();
-        if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} berhasil dicatat.`, 'success');
+        if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} berhasil dicatat (Kode Unik +${uniqueCode}).`, 'success');
         UI.openWaModal({
           phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
@@ -6032,11 +6097,13 @@
     });
 
     const tenantSearchQ = (STATE.superAdminSearch || '').trim().toLowerCase();
+    const tenantSearchDigits = tenantSearchQ.replace(/[^0-9]/g, '');
     const filteredTenants = enriched.filter((x) => {
       if (STATE.superAdminFilter !== 'all' && x.tenant.app_type !== STATE.superAdminFilter) return false;
       if (tenantSearchQ) {
-        const hay = `${x.tenant.name} ${x.tenant.subdomain} ${x.tenant.referred_code || ''}`.toLowerCase();
-        if (!hay.includes(tenantSearchQ)) return false;
+        const renewCode = String(computeRenewalUniqueCode(x.tenant));
+        const hay = `${x.tenant.name} ${x.tenant.subdomain} ${x.tenant.referred_code || ''} +${renewCode} ${renewCode}`.toLowerCase();
+        if (!hay.includes(tenantSearchQ) && !(tenantSearchDigits && renewCode === tenantSearchDigits)) return false;
       }
       return true;
     });
@@ -6354,6 +6421,29 @@
           const incomingOrders = Array.isArray(inbox.orders) ? inbox.orders : [];
           const incomingCustom = Array.isArray(inbox.custom_requests) ? inbox.custom_requests : [];
           const newOrderCount = incomingOrders.filter((o) => o.status === 'baru' || o.status === 'menunggu_bayar').length;
+          const inboxQuery = String(STATE.inboxSearch || '').trim().toLowerCase();
+          const cleanQueryDigits = inboxQuery.replace(/[^0-9]/g, '');
+          const filteredOrders = inboxQuery
+            ? incomingOrders.filter((ord) => {
+                const uCode = String(ord.unique_code || '');
+                const amtStr = String(ord.amount || '');
+                const hay = [
+                  ord.order_code,
+                  ord.business_name,
+                  ord.customer_name,
+                  ord.customer_wa,
+                  ord.target_domain,
+                  ord.app_type,
+                  uCode ? '+' + uCode : '',
+                  uCode,
+                  amtStr,
+                ]
+                  .filter(Boolean)
+                  .join(' ')
+                  .toLowerCase();
+                return hay.includes(inboxQuery) || (cleanQueryDigits && (uCode === cleanQueryDigits || amtStr.includes(cleanQueryDigits)));
+              })
+            : incomingOrders;
           return `
             <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
               <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
@@ -6368,24 +6458,38 @@
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
                 <div class="p-4 sm:p-5 space-y-2.5">
-                  <div class="text-xs font-bold text-slate-700">Pesanan Langganan &amp; Beli Putus</div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-bold text-slate-700">Pesanan Langganan &amp; Beli Putus</div>
+                    <div class="relative w-full sm:w-56">
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                      <input type="text" id="sa-inbox-search" value="${escapeHtml(STATE.inboxSearch || '')}" placeholder="Cari kode unik / nominal / usaha..." class="w-full pl-8 pr-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] bg-white focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                    </div>
+                  </div>
                   ${
-                    incomingOrders.length === 0
-                      ? '<div class="text-xs text-slate-400 py-4">Belum ada pesanan pengunjung yang tercatat.</div>'
-                      : incomingOrders
-                          .slice(0, 8)
+                    filteredOrders.length === 0
+                      ? `<div class="text-xs text-slate-400 py-4">${inboxQuery ? 'Tidak ada pesanan yang cocok dengan pencarian "' + escapeHtml(STATE.inboxSearch) + '".' : 'Belum ada pesanan pengunjung yang tercatat.'}</div>`
+                      : filteredOrders
+                          .slice(0, 10)
                           .map((ord) => {
                             const appName = (BUKAS_CONFIG.appMeta[ord.app_type] && BUKAS_CONFIG.appMeta[ord.app_type].short) || ord.app_type || '-';
                             const typeLabel = ord.order_type === 'buyout' ? 'Beli Putus' : ord.plan_period === 'annual' ? 'Tahunan' : 'Bulanan';
+                            const uCode = Math.max(0, Math.round(Number(ord.unique_code) || 0));
+                            const totalAmt = Number(ord.amount) || 0;
+                            const baseAmt = Number(ord.base_amount) > 0 ? Number(ord.base_amount) : Math.max(0, totalAmt - uCode);
                             return `
                               <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2">
                                 <div class="min-w-0">
                                   <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="font-mono text-[11px] font-bold text-orange-600">${escapeHtml(ord.order_code || ord.id)}</span>
+                                    ${
+                                      uCode > 0
+                                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 border border-amber-200 font-mono text-[10px] font-extrabold text-amber-900" title="Kode unik identifikasi mutasi pembayaran">Kode +${escapeHtml(String(uCode))}</span>`
+                                        : ''
+                                    }
                                     <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(ord.business_name || '-')}</span>
                                   </div>
                                   <div class="text-[11px] text-slate-500 mt-0.5">
-                                    ${escapeHtml(appName)} · ${escapeHtml(typeLabel)} · <span class="font-mono font-semibold text-slate-800">${formatRp(Number(ord.amount) || 0)}</span> · WA ${escapeHtml(ord.customer_wa || '-')}
+                                    ${escapeHtml(appName)} · ${escapeHtml(typeLabel)} · <span class="font-mono font-bold text-slate-900">${formatRp(totalAmt)}</span>${uCode > 0 ? ` <span class="text-[10px] text-slate-400">(${formatRp(baseAmt)} + ${uCode})</span>` : ''} · WA ${escapeHtml(ord.customer_wa || '-')}
                                   </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -6797,7 +6901,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <div class="relative">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="sa-tenant-search" value="${escapeHtml(STATE.superAdminSearch)}" placeholder="Cari tenant / subdomain..." class="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input type="text" id="sa-tenant-search" value="${escapeHtml(STATE.superAdminSearch)}" placeholder="Cari tenant / kode unik..." class="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
                 ${[
@@ -6893,6 +6997,7 @@
                           <td class="py-4 px-4 whitespace-nowrap">
                             <div class="font-semibold text-slate-900 text-xs">${escapeHtml(t.plan)}</div>
                             <div class="font-mono text-xs text-slate-500 tabular-nums">${formatRp(t.price_monthly)}/bln</div>
+                            <div class="text-[10px] font-mono font-bold text-amber-800 mt-0.5" title="Kode unik perpanjangan bulan ini untuk identifikasi mutasi">Kode Unik +${escapeHtml(String(computeRenewalUniqueCode(t)))}</div>
                           </td>
                           <td class="py-4 px-4 whitespace-nowrap">
                             <div class="font-mono text-xs font-medium text-slate-800">${formatDateID(t.expired_date)}</div>
@@ -8226,6 +8331,24 @@
           });
         }
       }
+      const inboxSearchInput = document.getElementById('sa-inbox-search');
+      if (inboxSearchInput) {
+        inboxSearchInput.addEventListener('input', () => {
+          const caret = inboxSearchInput.selectionStart;
+          STATE.inboxSearch = inboxSearchInput.value;
+          renderSuperAdmin(root);
+          refreshIcons();
+          const nextEl = document.getElementById('sa-inbox-search');
+          if (nextEl) {
+            nextEl.focus();
+            if (typeof caret === 'number') {
+              try {
+                nextEl.setSelectionRange(caret, caret);
+              } catch (e) {}
+            }
+          }
+        });
+      }
       const refreshInboxBtn = document.getElementById('sa-refresh-inbox-btn');
       if (refreshInboxBtn) {
         refreshInboxBtn.addEventListener('click', async () => {
@@ -8291,6 +8414,8 @@
             const matchedAff = ord.ref_code
               ? API.getAffiliates().find((a) => a.status === 'active' && String(a.code || '').toUpperCase() === String(ord.ref_code).toUpperCase())
               : null;
+            const uCode = Math.max(0, Math.round(Number(ord.unique_code) || 0));
+            const cleanBasePrice = Number(ord.base_amount) > 0 ? Number(ord.base_amount) : Math.max(0, (Number(ord.amount) || 0) - uCode);
             global.AppWhiteLabel.openLicenseEditorModal(null, {
               prefill: {
                 app_type: ord.app_type || 'toko',
@@ -8298,7 +8423,7 @@
                 domain: ord.target_domain || '',
                 buyer_name: ord.customer_name || ord.business_name || '',
                 buyer_wa: ord.customer_wa || '',
-                buyout_price: Number(ord.amount) || undefined,
+                buyout_price: cleanBasePrice || undefined,
                 referred_by: matchedAff ? matchedAff.id : null,
                 license_tier: 'lifetime',
                 status: 'active',
@@ -8322,6 +8447,7 @@
           const ord = (cachedInbox.orders || []).find((o) => o.id === ordId);
           if (!ord) return;
           const appName = (BUKAS_CONFIG.appMeta[ord.app_type] && BUKAS_CONFIG.appMeta[ord.app_type].label) || ord.app_type || 'mdigi';
+          const uCode = Math.max(0, Math.round(Number(ord.unique_code) || 0));
           UI.openWaModal({
             phone: ord.customer_wa,
             recipientName: ord.business_name || ord.customer_name || 'Calon Pelanggan',
@@ -8330,9 +8456,9 @@
               `Halo Kak *${ord.business_name || ord.customer_name || ''}*,`,
               '',
               `Terima kasih sudah memesan *${appName}* di *${platform.brand_name || 'mdigi.my.id'}* (Kode: *${ord.order_code || ord.id}*).`,
-              `Nominal: *${formatRp(Number(ord.amount) || 0)}*.`,
+              `Nominal Bayar Exact: *${formatRp(Number(ord.amount) || 0)}*${uCode > 0 ? ` (termasuk kode unik *+${uCode}*)` : ''}.`,
               '',
-              'Apakah ada yang bisa kami bantu untuk proses pembayaran atau aktivasi subdomain Anda?',
+              'Apakah ada yang bisa kami bantu untuk proses pembayaran atau aktivasi layanan Anda?',
             ].join('\n'),
           });
         });
@@ -9424,6 +9550,8 @@
     const platform = API.getPlatformConfig();
     const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : getAppPrice(tenant.app_type, platform);
     const taxInfo = calculateTax(renewalNominal, platform);
+    const uniqueCode = computeRenewalUniqueCode(tenant);
+    const exactTotal = taxInfo.total + uniqueCode;
     const appLabel = (BUKAS_CONFIG.appMeta[tenant.app_type] || {}).label || tenant.app_type;
 
     UI.openQrisModal({
@@ -9431,7 +9559,9 @@
       subtitle: `${appLabel} · Langganan Penuh (+30 Hari)`,
       merchantName: 'mdigi.my.id Subscription',
       staticQris: platform.owner_qris_static,
-      amount: taxInfo.total,
+      baseAmount: taxInfo.total,
+      uniqueCode,
+      amount: exactTotal,
       taxBreakdown: taxInfo,
       waPhone: platform.owner_wa,
       waName: platform.owner_name,
@@ -9442,7 +9572,8 @@
         `• Aplikasi: ${appLabel} (Langganan Penuh)`,
         `• Subtotal (+30 Hari): ${formatRp(taxInfo.subtotal)}`,
         taxInfo.enabled ? `• PPN (${taxInfo.rate}%): ${formatRp(taxInfo.taxAmount)}` : '',
-        `• Total Transfer/QRIS: *${formatRp(taxInfo.total)}*`,
+        `• Kode Unik Pembayaran: *+${uniqueCode}*`,
+        `• Total Transfer/QRIS Exact: *${formatRp(exactTotal)}*`,
         '',
         'Mohon segera diperpanjang masa aktifnya. Terima kasih!',
       ]
@@ -9457,8 +9588,10 @@
     const platform = API.getPlatformConfig();
     const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : getAppPrice(tenant.app_type, platform);
     const taxInfo = calculateTax(renewalNominal, platform);
+    const uniqueCode = computeRenewalUniqueCode(tenant);
+    const exactTotal = taxInfo.total + uniqueCode;
     const appLabel = (BUKAS_CONFIG.appMeta[tenant.app_type] || {}).label || tenant.app_type;
-    const qrisRes = QRISUtil.generateDynamicQRIS(platform.owner_qris_static, taxInfo.total);
+    const qrisRes = QRISUtil.generateDynamicQRIS(platform.owner_qris_static, exactTotal);
 
     root.innerHTML = `
       <div class="flex-1 bg-slate-100 flex items-center justify-center p-4 sm:p-8">
@@ -9508,9 +9641,13 @@
                 </div>`
                     : ''
                 }
+                <div class="flex justify-between py-1.5 border-b border-slate-100">
+                  <span class="text-amber-800 font-medium">Kode Unik Identifikasi</span>
+                  <span class="font-mono font-bold text-orange-600 tabular-nums">+${formatRp(uniqueCode)}</span>
+                </div>
                 <div class="flex justify-between py-2 border-b border-slate-200">
-                  <span class="font-bold text-slate-900">Total Pembayaran</span>
-                  <span class="font-mono font-extrabold text-emerald-700 tabular-nums">${formatRp(taxInfo.total)}</span>
+                  <span class="font-bold text-slate-900">Total Bayar Exact</span>
+                  <span class="font-mono font-extrabold text-emerald-700 tabular-nums">${formatRp(exactTotal)}</span>
                 </div>
                 <div class="py-2 border-b border-slate-100">
                   <div class="text-xs text-slate-500">Transfer Bank Owner mdigi.my.id</div>
@@ -9532,13 +9669,18 @@
 
             <div class="md:col-span-6 flex flex-col items-center text-center bg-slate-50 border border-slate-200 rounded-xl p-5">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500">QRIS Dinamis Perpanjangan</div>
-              <div class="font-mono text-xl font-extrabold text-slate-900 tabular-nums mt-1">${formatRp(taxInfo.total)}</div>
+              <div class="font-mono text-xl font-extrabold text-slate-900 tabular-nums mt-1">${formatRp(exactTotal)}</div>
+              <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-900">
+                <span>Kode Unik:</span>
+                <span class="font-mono text-orange-700">+${escapeHtml(String(uniqueCode))}</span>
+              </div>
               ${taxInfo.enabled ? `<div class="text-[11px] font-semibold text-emerald-700 mt-0.5">Termasuk PPN ${escapeHtml(String(taxInfo.rate))}% (${formatRp(taxInfo.taxAmount)})</div>` : ''}
               <div id="paywall-qris-box" class="mt-3 p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
               ${
                 !qrisRes.error
                   ? `<div class="mt-3 text-[11px] text-slate-500 leading-snug">
                       Scan via BCA, Mandiri, BRI, GoPay, OVO, DANA, atau ShopeePay.<br />
+                      Pastikan nominal sesuai 3 digit terakhir (<span class="font-mono font-bold text-orange-700">+${escapeHtml(String(uniqueCode))}</span>).<br />
                       Checksum CRC16: <span class="font-mono font-bold text-emerald-700">${escapeHtml(qrisRes.checksum)}</span>
                     </div>`
                   : `<div class="mt-3 text-xs text-rose-600">${escapeHtml(qrisRes.error)}</div>`
@@ -9569,7 +9711,8 @@
             `• Aplikasi: ${appLabel} (Langganan Penuh)`,
             `• Subtotal (+30 Hari): ${formatRp(taxInfo.subtotal)}`,
             taxInfo.enabled ? `• PPN (${taxInfo.rate}%): ${formatRp(taxInfo.taxAmount)}` : '',
-            `• Total Pembayaran: *${formatRp(taxInfo.total)}*`,
+            `• Kode Unik Pembayaran: *+${uniqueCode}*`,
+            `• Total Pembayaran Exact: *${formatRp(exactTotal)}*`,
             '',
             'Saya sudah melakukan transfer / scan QRIS Dinamis. Mohon dibantu buka akses aplikasi. Terima kasih!',
           ]

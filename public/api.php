@@ -283,6 +283,8 @@ function ensureAuxiliaryTables(PDO $pdo): void
           `app_type` VARCHAR(40) NOT NULL,
           `plan_period` VARCHAR(40) NOT NULL DEFAULT 'monthly',
           `license_qty` INT UNSIGNED NOT NULL DEFAULT 1,
+          `base_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+          `unique_code` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
           `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
           `business_name` VARCHAR(180) NOT NULL,
           `target_domain` VARCHAR(180) NULL,
@@ -296,9 +298,29 @@ function ensureAuxiliaryTables(PDO $pdo): void
           `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           PRIMARY KEY (`id`),
           UNIQUE KEY `uq_platform_order_code` (`order_code`),
-          KEY `idx_platform_orders_status` (`status`, `created_at`)
+          KEY `idx_platform_orders_status` (`status`, `created_at`),
+          KEY `idx_platform_orders_amount_code` (`amount`, `unique_code`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
+
+    // Auto-migrasi aman untuk database lama yang sudah memiliki tabel platform_orders
+    try {
+        $colStmt = $pdo->query("
+            SELECT `COLUMN_NAME`
+            FROM `INFORMATION_SCHEMA`.`COLUMNS`
+            WHERE `TABLE_SCHEMA` = DATABASE()
+              AND `TABLE_NAME` = 'platform_orders'
+              AND `COLUMN_NAME` IN ('base_amount', 'unique_code')
+        ");
+        $existingCols = $colStmt ? $colStmt->fetchAll(PDO::FETCH_COLUMN) : [];
+        if (!in_array('base_amount', $existingCols, true)) {
+            $pdo->exec('ALTER TABLE `platform_orders` ADD COLUMN `base_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER `license_qty`');
+            $pdo->exec('UPDATE `platform_orders` SET `base_amount` = `amount` WHERE `base_amount` = 0 AND `amount` > 0');
+        }
+        if (!in_array('unique_code', $existingCols, true)) {
+            $pdo->exec('ALTER TABLE `platform_orders` ADD COLUMN `unique_code` SMALLINT UNSIGNED NOT NULL DEFAULT 0 AFTER `base_amount`');
+        }
+    } catch (Throwable $ignore) {}
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS `platform_state_blobs` (
@@ -799,7 +821,52 @@ switch ($action) {
         $targetDomain = mb_substr(strtolower(trim((string) ($body['target_domain'] ?? ''))), 0, 180);
         $planPeriod = mb_substr(trim((string) ($body['plan_period'] ?? ($orderType === 'buyout' ? 'lifetime' : 'monthly'))), 0, 40);
         $qty = max(1, min(50, (int) ($body['license_qty'] ?? 1)));
-        $amount = max(0, (int) ($body['amount'] ?? 0));
+        $baseAmount = max(0, (int) ($body['base_amount'] ?? ($body['amount'] ?? 0)));
+        $preferredCode = (int) ($body['unique_code'] ?? 0);
+        $uniqueCode = 0;
+        if ($baseAmount > 0) {
+            $usedTotals = [];
+            try {
+                $recentStmt = $pdo->query("
+                    SELECT `amount`
+                    FROM `platform_orders`
+                    WHERE `status` IN ('baru', 'menunggu_bayar')
+                      AND `created_at` >= DATE_SUB(NOW(), INTERVAL 48 HOUR)
+                ");
+                if ($recentStmt) {
+                    foreach ($recentStmt->fetchAll(PDO::FETCH_COLUMN) as $amtVal) {
+                        $usedTotals[(int) $amtVal] = true;
+                    }
+                }
+            } catch (Throwable $ignore) {}
+
+            if ($preferredCode >= 101 && $preferredCode <= 999 && !isset($usedTotals[$baseAmount + $preferredCode])) {
+                $uniqueCode = $preferredCode;
+            } else {
+                for ($attempt = 0; $attempt < 40; $attempt++) {
+                    $cand = random_int(101, 999);
+                    if (!isset($usedTotals[$baseAmount + $cand])) {
+                        $uniqueCode = $cand;
+                        break;
+                    }
+                }
+                if ($uniqueCode === 0) {
+                    $offset = random_int(0, 898);
+                    for ($i = 0; $i < 899; $i++) {
+                        $cand = 101 + (($offset + $i) % 899);
+                        if (!isset($usedTotals[$baseAmount + $cand])) {
+                            $uniqueCode = $cand;
+                            break;
+                        }
+                    }
+                }
+                if ($uniqueCode === 0) {
+                    $uniqueCode = random_int(101, 999);
+                }
+            }
+        }
+        $totalAmount = $baseAmount + $uniqueCode;
+
         $refCode = mb_substr(strtoupper(trim((string) ($body['ref_code'] ?? ''))), 0, 40);
         $note = mb_substr(trim((string) ($body['note'] ?? '')), 0, 1000);
         $payMethod = in_array((string) ($body['payment_method'] ?? ''), ['qris', 'wa_manual', 'transfer'], true)
@@ -812,13 +879,13 @@ switch ($action) {
         $stmt = $pdo->prepare("
             INSERT INTO `platform_orders` (
               `id`, `order_code`, `order_type`, `app_type`, `plan_period`, `license_qty`,
-              `amount`, `business_name`, `target_domain`, `customer_name`, `customer_wa`,
+              `base_amount`, `unique_code`, `amount`, `business_name`, `target_domain`, `customer_name`, `customer_wa`,
               `ref_code`, `note`, `payment_method`, `status`
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'baru')
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'baru')
         ");
         $stmt->execute([
             $id, $orderCode, $orderType, $appType, $planPeriod, $qty,
-            $amount, $businessName, $targetDomain ?: null, $customerName, $customerWa,
+            $baseAmount, $uniqueCode, $totalAmount, $businessName, $targetDomain ?: null, $customerName, $customerWa,
             $refCode ?: null, $note ?: null, $payMethod,
         ]);
 
@@ -826,6 +893,9 @@ switch ($action) {
             'ok' => true,
             'id' => $id,
             'order_code' => $orderCode,
+            'base_amount' => $baseAmount,
+            'unique_code' => $uniqueCode,
+            'total_amount' => $totalAmount,
         ]);
 
     // ------------------------------------------------------------------------

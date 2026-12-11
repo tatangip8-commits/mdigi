@@ -640,22 +640,89 @@
 
     async submitOrder(payload) {
       const localCode = 'ORD-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const baseAmount = Math.max(0, Math.round(Number(payload && (payload.base_amount != null ? payload.base_amount : payload.amount)) || 0));
+      const pickLocalUniqueCode = (base, preferred) => {
+        if (base <= 0) return 0;
+        const usedTotals = new Set();
+        const cutoff = Date.now() - 48 * 3600 * 1000;
+        (INBOX_CACHE.orders || []).forEach((o) => {
+          if (!o || (o.status !== 'baru' && o.status !== 'menunggu_bayar')) return;
+          const ts = o.created_at ? Date.parse(o.created_at) : Date.now();
+          if (!Number.isNaN(ts) && ts < cutoff) return;
+          const amt = Number(o.amount) || 0;
+          if (amt > 0) usedTotals.add(amt);
+        });
+        const pref = Math.round(Number(preferred) || 0);
+        if (pref >= 101 && pref <= 999 && !usedTotals.has(base + pref)) return pref;
+        for (let i = 0; i < 40; i += 1) {
+          const cand = 101 + Math.floor(Math.random() * 899);
+          if (!usedTotals.has(base + cand)) return cand;
+        }
+        const offset = Math.floor(Math.random() * 899);
+        for (let i = 0; i < 899; i += 1) {
+          const cand = 101 + ((offset + i) % 899);
+          if (!usedTotals.has(base + cand)) return cand;
+        }
+        return 101 + Math.floor(Math.random() * 899);
+      };
+
       if (MODE !== 'mysql') {
-        const rec = Object.assign({ id: 'ord-' + Date.now(), order_code: localCode, status: 'baru', created_at: new Date().toISOString() }, payload);
+        const uniqueCode = pickLocalUniqueCode(baseAmount, payload && payload.unique_code);
+        const totalAmount = baseAmount + uniqueCode;
+        const rec = Object.assign(
+          { id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), order_code: localCode, status: 'baru', created_at: new Date().toISOString() },
+          payload,
+          { base_amount: baseAmount, unique_code: uniqueCode, amount: totalAmount }
+        );
         INBOX_CACHE.orders = [rec].concat(INBOX_CACHE.orders || []);
-        return { ok: true, order_code: localCode, mode: 'local' };
+        return {
+          ok: true,
+          id: rec.id,
+          order_code: localCode,
+          base_amount: baseAmount,
+          unique_code: uniqueCode,
+          total_amount: totalAmount,
+          mode: 'local',
+        };
       }
       try {
         const res = await apiRequest('submit_order', {
           method: 'POST',
-          body: payload,
+          body: Object.assign({}, payload, { base_amount: baseAmount, amount: baseAmount }),
         });
         if (res && res.ok) {
-          return { ok: true, id: res.id, order_code: res.order_code, mode: 'mysql' };
+          const uniqueCode = Math.max(0, Math.round(Number(res.unique_code) || 0));
+          const respBase = Math.max(0, Math.round(Number(res.base_amount != null ? res.base_amount : baseAmount) || 0));
+          const totalAmount = Math.max(0, Math.round(Number(res.total_amount != null ? res.total_amount : respBase + uniqueCode) || 0));
+          return {
+            ok: true,
+            id: res.id,
+            order_code: res.order_code,
+            base_amount: respBase,
+            unique_code: uniqueCode,
+            total_amount: totalAmount,
+            mode: 'mysql',
+          };
         }
-        return { ok: false, order_code: localCode, error: (res && res.error) || 'Gagal menyimpan pesanan.' };
+        const fallbackCode = pickLocalUniqueCode(baseAmount, payload && payload.unique_code);
+        return {
+          ok: false,
+          order_code: localCode,
+          base_amount: baseAmount,
+          unique_code: fallbackCode,
+          total_amount: baseAmount + fallbackCode,
+          error: (res && res.error) || 'Gagal menyimpan pesanan.',
+        };
       } catch (e) {
-        return { ok: false, order_code: localCode, error: 'Koneksi bermasalah.' };
+        const fallbackCode = pickLocalUniqueCode(baseAmount, payload && payload.unique_code);
+        return {
+          ok: false,
+          order_code: localCode,
+          base_amount: baseAmount,
+          unique_code: fallbackCode,
+          total_amount: baseAmount + fallbackCode,
+          error: 'Koneksi bermasalah.',
+        };
       }
     },
 

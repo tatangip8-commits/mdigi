@@ -10032,16 +10032,26 @@
           : null;
 
       const hasTax = Boolean(taxBreakdown && taxBreakdown.enabled && Number(taxBreakdown.rate) > 0);
-      const effectiveAmount = hasTax && Number(taxBreakdown.total) > 0 ? Number(taxBreakdown.total) : amount;
+      const uniqueCode = Math.max(0, Math.round(Number(o.uniqueCode) || 0));
+      const hasUniqueCode = uniqueCode > 0;
+      const baseBeforeUnique = hasTax && Number(taxBreakdown.total) > 0
+        ? Math.round(Number(taxBreakdown.total))
+        : Math.max(0, Math.round(Number(o.baseAmount != null ? o.baseAmount : (hasUniqueCode ? Number(amount) - uniqueCode : amount)) || 0));
+      const effectiveAmount = hasUniqueCode
+        ? (Number(amount) === baseBeforeUnique + uniqueCode ? Number(amount) : baseBeforeUnique + uniqueCode)
+        : (hasTax && Number(taxBreakdown.total) > 0 ? Number(taxBreakdown.total) : amount);
       const result = QRISUtil.generateDynamicQRIS(staticQris, effectiveAmount);
       if (result.error) {
         UI.toast(result.error, 'error');
         return;
       }
 
-      const taxRowsHtml = hasTax
+      const breakdownRowsHtml = hasTax || hasUniqueCode
         ? `
           <div class="w-full mt-3 pt-2.5 border-t border-slate-200/80 text-xs space-y-1 text-left">
+            ${
+              hasTax
+                ? `
             <div class="flex items-center justify-between text-slate-500">
               <span>Subtotal</span>
               <span class="font-mono font-semibold text-slate-700 tabular-nums">${formatRp(taxBreakdown.subtotal)}</span>
@@ -10049,9 +10059,24 @@
             <div class="flex items-center justify-between text-slate-500">
               <span>PPN (${escapeHtml(String(taxBreakdown.rate))}%)</span>
               <span class="font-mono font-semibold text-slate-700 tabular-nums">${formatRp(taxBreakdown.taxAmount)}</span>
-            </div>
-            <div class="flex items-center justify-between pt-1 border-t border-slate-200/80 text-slate-900 font-bold">
-              <span>Total Bayar</span>
+            </div>`
+                : `
+            <div class="flex items-center justify-between text-slate-500">
+              <span>Nominal Paket</span>
+              <span class="font-mono font-semibold text-slate-700 tabular-nums">${formatRp(baseBeforeUnique)}</span>
+            </div>`
+            }
+            ${
+              hasUniqueCode
+                ? `
+            <div class="flex items-center justify-between text-amber-800">
+              <span class="font-medium">Kode Unik Pembayaran</span>
+              <span class="font-mono font-bold text-orange-600 tabular-nums">+${formatRp(uniqueCode)}</span>
+            </div>`
+                : ''
+            }
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/80 text-slate-900 font-bold">
+              <span>Total Bayar Exact</span>
               <span class="font-mono text-emerald-700 tabular-nums">${formatRp(result.nominal)}</span>
             </div>
           </div>
@@ -10073,6 +10098,14 @@
             <div class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center">
               <div class="text-xs font-semibold text-slate-500">${escapeHtml(merchantName)}</div>
               <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-1">${formatRp(result.nominal)}</div>
+              ${
+                hasUniqueCode
+                  ? `<div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-100/90 border border-amber-200 text-[11px] font-bold text-amber-900">
+                      <span>Kode Unik Identifikasi:</span>
+                      <span class="font-mono text-orange-700">+${escapeHtml(String(uniqueCode))}</span>
+                    </div>`
+                  : ''
+              }
               ${hasTax ? `<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">Termasuk PPN ${escapeHtml(String(taxBreakdown.rate))}%</div>` : ''}
               <div id="dynamic-qris-canvas" class="mt-4 p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
               <div class="mt-3 text-xs text-slate-500 flex items-center gap-2">
@@ -10080,11 +10113,11 @@
                 <span aria-hidden="true">·</span>
                 <span class="font-mono text-slate-700">CRC16: ${result.checksum}</span>
               </div>
-              ${taxRowsHtml}
+              ${breakdownRowsHtml}
             </div>
 
             <div class="w-full text-left bg-cyan-50/70 border border-cyan-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
-              Nominal <strong class="font-mono">${formatRp(result.nominal)}</strong>${hasTax ? ` (sudah termasuk PPN ${escapeHtml(String(taxBreakdown.rate))}%)` : ''} otomatis terkunci saat dipindai aplikasi bank atau e-wallet. Uang masuk 100% langsung ke rekening merchant tanpa potongan platform.
+              Nominal <strong class="font-mono">${formatRp(result.nominal)}</strong>${hasUniqueCode ? ` sudah termasuk kode unik <strong class="font-mono text-orange-700">+${escapeHtml(String(uniqueCode))}</strong>` : ''}${hasTax ? ` (termasuk PPN ${escapeHtml(String(taxBreakdown.rate))}%)` : ''} otomatis terkunci saat dipindai aplikasi bank atau e-wallet.${hasUniqueCode ? ' Pastikan nominal sesuai hingga 3 digit terakhir agar transaksi dikenali otomatis oleh Admin.' : ' Uang masuk 100% langsung ke rekening merchant tanpa potongan platform.'}
             </div>
 
             <div class="w-full flex flex-col gap-2">
