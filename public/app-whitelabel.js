@@ -3798,6 +3798,18 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
       }
     }
     if (!seedTenant) {
+      let cleanEmptyData = { cashflows: [] };
+      if (typeof API.getDemoSandboxTenantByApp === 'function') {
+        const tpl = API.getDemoSandboxTenantByApp(appType);
+        if (tpl && tpl.data && typeof tpl.data === 'object') {
+          cleanEmptyData = {};
+          Object.keys(tpl.data).forEach((k) => {
+            const v = tpl.data[k];
+            cleanEmptyData[k] = Array.isArray(v) ? [] : v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;
+          });
+          if (!Array.isArray(cleanEmptyData.cashflows)) cleanEmptyData.cashflows = [];
+        }
+      }
       seedTenant = {
         id: 'standalone-' + makeSlug(license.license_id),
         app_type: appType,
@@ -3807,7 +3819,7 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
         suspended: false,
         price_monthly: 0,
         settings: {},
-        data: { cashflows: [] },
+        data: cleanEmptyData,
       };
     }
 
@@ -4539,9 +4551,12 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
     refreshIcons();
   }
 
-  function openLicenseEditorModal(existingLicense, { onSaved }) {
+  function openLicenseEditorModal(existingLicense, opts) {
+    const modalOpts = opts || {};
+    const onSaved = modalOpts.onSaved;
+    const prefill = modalOpts.prefill && typeof modalOpts.prefill === 'object' ? modalOpts.prefill : null;
     const isEdit = Boolean(existingLicense);
-    const lic = existingLicense || {};
+    const lic = existingLicense || prefill || {};
     const tenants = API.getTenants();
     const platform = API.getPlatformConfig();
     const affiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
@@ -4563,7 +4578,7 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
     const defaultFormat = String(lic.key_format || 'alphanumeric').toLowerCase() === 'uuid' ? 'uuid' : 'alphanumeric';
     const defaultSerial = String(lic.serial_key || '').trim() || generateLicenseKeyCode(defaultFormat, defaultApp);
     const defaultPrice = lic.buyout_price !== undefined ? Number(lic.buyout_price) : getDefaultBuyoutPrice(defaultApp);
-    const defaultPreset = isEdit ? resolveDurationPreset(lic) : '365';
+    const defaultPreset = isEdit ? resolveDurationPreset(lic) : lic.license_tier === 'lifetime' ? 'lifetime' : '365';
     const defaultDays = Number(lic.duration_days) || (defaultPreset !== 'lifetime' && defaultPreset !== 'custom' ? Number(defaultPreset) : 365);
     const defaultExp = lic.expires_at || offsetDateISO(defaultDays);
     const initDurMeta = computeDurationConfig(defaultPreset, defaultDays, defaultPreset === 'custom' ? defaultExp : '');

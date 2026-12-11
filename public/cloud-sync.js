@@ -548,11 +548,11 @@
       // Pastikan tidak ada sisa data lama di localStorage
       try {
         if (global.localStorage) {
-          const keep = new Set(['mdigi_theme_v1']);
+          const keep = new Set(['mdigi_theme_v1', 'mdigi_sa_wl_ecdsa_vault_v1']);
           const toDelete = [];
           for (let i = 0; i < global.localStorage.length; i += 1) {
             const k = global.localStorage.key(i);
-            if (k && !keep.has(k) && /^(bukas_|mdigi_)/i.test(k)) toDelete.push(k);
+            if (k && !keep.has(k) && !k.startsWith('mdigi_standalone_active_key_') && /^(bukas_|mdigi_)/i.test(k)) toDelete.push(k);
           }
           toDelete.forEach((k) => global.localStorage.removeItem(k));
         }

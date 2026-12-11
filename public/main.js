@@ -2913,6 +2913,9 @@
     const qrisBtn = document.getElementById('order-pay-qris-btn');
     if (qrisBtn && form) {
       qrisBtn.addEventListener('click', async () => {
+        if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
+          return;
+        }
         const agreeBox = document.getElementById('order-agree-terms');
         if (agreeBox && !agreeBox.checked) {
           UI.toast('Harap centang persetujuan Syarat & Ketentuan terlebih dahulu.', 'warning');
@@ -2922,10 +2925,14 @@
         const fd = new FormData(form);
         const biz = String(fd.get('business_name') || '').trim();
         const wa = String(fd.get('customer_wa') || '').trim();
+        if (!biz || !wa) {
+          UI.toast('Isi nama usaha dan nomor WhatsApp aktif terlebih dahulu sebelum bayar QRIS.', 'warning');
+          return;
+        }
         const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const note = String(fd.get('note') || '').trim();
         let orderCode = '';
-        if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function' && biz && wa) {
+        if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function') {
           const saved = await window.CloudSync.submitOrder({
             order_type: 'subscription',
             app_type: appType,
@@ -3093,8 +3100,12 @@
             </span>
           </label>
 
-          <div class="flex items-center justify-end gap-2 pt-1">
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
             <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+            <button type="button" id="buyout-pay-qris-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 transition-colors">
+              <i data-lucide="qr-code" class="w-4 h-4 text-orange-600"></i>
+              Bayar QRIS
+            </button>
             <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm">
               <i data-lucide="message-circle" class="w-4 h-4"></i>
               Pesan Lisensi via WhatsApp
@@ -3118,6 +3129,26 @@
     };
     if (qtyInput) qtyInput.addEventListener('input', updateTotals);
 
+    const buildBuyoutWaMessage = (orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode) =>
+      [
+        'Halo Admin *mdigi.my.id*, saya ingin memesan *Paket Beli Aplikasi / White-Label (Tanpa Langganan)*:',
+        orderCode ? `• Kode Pesanan: *${orderCode}*` : '',
+        '',
+        `• Aplikasi: *${meta.label}*`,
+        `• Tipe Paket: *Standalone White-Label (Beli Aplikasi / Lifetime)*`,
+        `• Harga per Lisensi: ${formatRp(unitPrice)} × ${qty} lisensi`,
+        `• Total Sekali Bayar: *${formatRp(total)}*`,
+        `• Nama Merek / Usaha: *${brandName}*`,
+        `• Domain Tujuan: *${targetDomain}*`,
+        `• Pemesan: ${buyerName} (${buyerWa})`,
+        refCode ? `• Kode Referral: ${refCode}` : '',
+        '• Persetujuan: Menyetujui Syarat & Ketentuan Lisensi White-Label mdigi.my.id (Hukum RI)',
+        '',
+        'Mohon info pembayaran & penerbitan paket ZIP + kunci lisensi resminya. Terima kasih!',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
     const form = document.getElementById('buyout-order-form');
     if (form) {
       form.querySelectorAll('[data-open-legal]').forEach((btn) => {
@@ -3127,6 +3158,66 @@
           openLegalModal(btn.getAttribute('data-open-legal') || 'terms');
         });
       });
+
+      const buyoutQrisBtn = document.getElementById('buyout-pay-qris-btn');
+      if (buyoutQrisBtn) {
+        buyoutQrisBtn.addEventListener('click', async () => {
+          if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
+            return;
+          }
+          const agreeBox = document.getElementById('buyout-agree-terms');
+          if (agreeBox && !agreeBox.checked) {
+            UI.toast('Harap centang persetujuan Syarat & Ketentuan Lisensi terlebih dahulu.', 'warning');
+            agreeBox.focus();
+            return;
+          }
+          const fd = new FormData(form);
+          const brandName = String(fd.get('brand_name') || '').trim();
+          const targetDomain = String(fd.get('target_domain') || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+          const buyerName = String(fd.get('buyer_name') || '').trim();
+          const buyerWa = String(fd.get('buyer_wa') || '').trim();
+          if (!brandName || !targetDomain || !buyerWa) {
+            UI.toast('Lengkapi nama brand, domain tujuan, dan nomor WhatsApp terlebih dahulu.', 'warning');
+            return;
+          }
+          const qty = Math.min(50, Math.max(1, Math.round(Number(fd.get('license_qty')) || 1)));
+          const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
+          const total = unitPrice * qty;
+
+          let orderCode = '';
+          if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function') {
+            const saved = await window.CloudSync.submitOrder({
+              order_type: 'buyout',
+              app_type: appType,
+              plan_period: 'lifetime',
+              license_qty: qty,
+              amount: total,
+              business_name: brandName,
+              target_domain: targetDomain,
+              customer_name: buyerName || brandName,
+              customer_wa: buyerWa,
+              ref_code: refCode,
+              payment_method: 'qris',
+            });
+            if (saved && saved.order_code) orderCode = saved.order_code;
+          }
+
+          const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode);
+          UI.closeModal();
+          if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} tercatat. Silakan selesaikan pembayaran QRIS.`, 'success');
+          UI.openQrisModal({
+            title: `QRIS Lisensi White-Label — ${meta.short}`,
+            subtitle: `${orderCode ? orderCode + ' · ' : ''}${qty} lisensi · ${targetDomain}`,
+            merchantName: platform.owner_name || BUKAS_CONFIG.ownerName,
+            staticQris: platform.owner_qris_static,
+            amount: total,
+            taxBreakdown: null,
+            waPhone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
+            waName: platform.owner_name || BUKAS_CONFIG.ownerName,
+            waMessage: msg,
+          });
+        });
+      }
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -3162,25 +3253,7 @@
           if (saved && saved.order_code) orderCode = saved.order_code;
         }
 
-        const msg = [
-          'Halo Admin *mdigi.my.id*, saya ingin memesan *Paket Beli Aplikasi / White-Label (Tanpa Langganan)*:',
-          orderCode ? `• Kode Pesanan: *${orderCode}*` : '',
-          '',
-          `• Aplikasi: *${meta.label}*`,
-          `• Tipe Paket: *Standalone White-Label (Beli Aplikasi / Lifetime)*`,
-          `• Harga per Lisensi: ${formatRp(unitPrice)} × ${qty} lisensi`,
-          `• Total Sekali Bayar: *${formatRp(total)}*`,
-          `• Nama Merek / Usaha: *${brandName}*`,
-          `• Domain Tujuan: *${targetDomain}*`,
-          `• Pemesan: ${buyerName} (${buyerWa})`,
-          refCode ? `• Kode Referral: ${refCode}` : '',
-          '• Persetujuan: Menyetujui Syarat & Ketentuan Lisensi White-Label mdigi.my.id (Hukum RI)',
-          '',
-          'Mohon info pembayaran & penerbitan paket ZIP + kunci lisensi resminya. Terima kasih!',
-        ]
-          .filter(Boolean)
-          .join('\n');
-
+        const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode);
         UI.closeModal();
         if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} berhasil dicatat.`, 'success');
         UI.openWaModal({
@@ -8205,11 +8278,42 @@
         });
       });
       root.querySelectorAll('[data-sa-activate-buyout]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
+          const ordId = btn.getAttribute('data-sa-activate-buyout');
+          const ord = (cachedInbox.orders || []).find((o) => o.id === ordId);
           STATE.superAdminTab = 'licenses';
           renderSuperAdmin(root);
           refreshIcons();
-          UI.toast('Silakan terbitkan lisensi White-Label pada tab Lisensi di bawah.', 'info');
+          if (!global.AppWhiteLabel) {
+            await ensureScriptLoaded('app-whitelabel.js');
+          }
+          if (ord && global.AppWhiteLabel && typeof global.AppWhiteLabel.openLicenseEditorModal === 'function') {
+            const matchedAff = ord.ref_code
+              ? API.getAffiliates().find((a) => a.status === 'active' && String(a.code || '').toUpperCase() === String(ord.ref_code).toUpperCase())
+              : null;
+            global.AppWhiteLabel.openLicenseEditorModal(null, {
+              prefill: {
+                app_type: ord.app_type || 'toko',
+                brand_name: ord.business_name || '',
+                domain: ord.target_domain || '',
+                buyer_name: ord.customer_name || ord.business_name || '',
+                buyer_wa: ord.customer_wa || '',
+                buyout_price: Number(ord.amount) || undefined,
+                referred_by: matchedAff ? matchedAff.id : null,
+                license_tier: 'lifetime',
+                status: 'active',
+              },
+              onSaved: async () => {
+                if (window.CloudSync && typeof window.CloudSync.updateOrderStatus === 'function') {
+                  await window.CloudSync.updateOrderStatus('order', ord.id, 'aktif');
+                }
+                renderSuperAdmin(root);
+                refreshIcons();
+              },
+            });
+          } else {
+            UI.toast('Silakan terbitkan lisensi White-Label pada tab Lisensi di bawah.', 'info');
+          }
         });
       });
       root.querySelectorAll('[data-sa-wa-order]').forEach((btn) => {

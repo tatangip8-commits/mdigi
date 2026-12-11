@@ -6969,11 +6969,11 @@
   function purgeLegacyLocalStorage() {
     try {
       if (typeof localStorage === 'undefined') return;
-      const keepKeys = new Set(['mdigi_theme_v1']);
+      const keepKeys = new Set(['mdigi_theme_v1', 'mdigi_sa_wl_ecdsa_vault_v1']);
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i += 1) {
         const k = localStorage.key(i);
-        if (!k || keepKeys.has(k)) continue;
+        if (!k || keepKeys.has(k) || k.startsWith('mdigi_standalone_active_key_')) continue;
         if (k === STORAGE_KEY || /^(bukas_|mdigi_)/i.test(k)) {
           keysToRemove.push(k);
         }
