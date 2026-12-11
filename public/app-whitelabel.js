@@ -41,6 +41,7 @@
     petshop: 'app-petshop.js',
     umroh: 'app-umroh.js',
     gereja: 'app-gereja.js',
+    ziswaf: 'app-ziswaf.js',
   };
 
   const APP_KEY_PREFIX = {
@@ -65,6 +66,7 @@
     petshop: 'PETS',
     umroh: 'UMRH',
     gereja: 'GRJA',
+    ziswaf: 'ZISW',
     bimbel: 'BMBL',
     pesantren: 'PSNT',
     paud: 'PAUD',
@@ -3049,6 +3051,138 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
   UNIQUE KEY \`uq_st_gereja_pst_no\` (\`ticket_no\`),
   KEY \`idx_st_gereja_pst_status\` (\`status\`, \`request_date\`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    ziswaf: `CREATE TABLE IF NOT EXISTS \`ziswaf_config\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`institution_type\` VARCHAR(150) NULL,
+  \`sk_number\` VARCHAR(150) NULL,
+  \`chairman_name\` VARCHAR(150) NULL,
+  \`treasurer_name\` VARCHAR(150) NULL,
+  \`gold_price_gram\` BIGINT NOT NULL DEFAULT 1450000,
+  \`fitrah_nominal\` BIGINT NOT NULL DEFAULT 45000,
+  \`amil_pct_zakat\` DECIMAL(5,2) NOT NULL DEFAULT 12.50,
+  \`amil_pct_infaq\` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
+  \`wa_footer\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ziswaf_muzakki\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`npwz\` VARCHAR(50) NOT NULL,
+  \`full_name\` VARCHAR(150) NOT NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`muzakki_type\` VARCHAR(60) NOT NULL DEFAULT 'Perorangan',
+  \`region\` VARCHAR(120) NULL,
+  \`join_date\` DATE NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ziswaf_npwz\` (\`npwz\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ziswaf_mustahik\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`mustahik_no\` VARCHAR(40) NOT NULL,
+  \`full_name\` VARCHAR(150) NOT NULL,
+  \`nik\` VARCHAR(32) NULL,
+  \`region\` VARCHAR(120) NULL,
+  \`asnaf\` VARCHAR(40) NOT NULL DEFAULT 'Fakir',
+  \`dependents\` INT NOT NULL DEFAULT 1,
+  \`monthly_income\` BIGINT NOT NULL DEFAULT 0,
+  \`survey_status\` VARCHAR(40) NOT NULL DEFAULT 'Terverifikasi',
+  \`survey_notes\` TEXT NULL,
+  \`created_at\` DATE NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ziswaf_mst_no\` (\`mustahik_no\`),
+  KEY \`idx_st_ziswaf_asnaf\` (\`asnaf\`, \`survey_status\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ziswaf_collections\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`bsz_no\` VARCHAR(40) NOT NULL,
+  \`trans_date\` DATE NOT NULL,
+  \`muzakki_id\` VARCHAR(64) NULL,
+  \`muzakki_name\` VARCHAR(150) NOT NULL,
+  \`muzakki_npwz\` VARCHAR(50) NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`fund_pool\` VARCHAR(50) NOT NULL DEFAULT 'Dana Zakat',
+  \`sub_type\` VARCHAR(100) NOT NULL,
+  \`amount\` BIGINT NOT NULL DEFAULT 0,
+  \`amil_share\` BIGINT NOT NULL DEFAULT 0,
+  \`net_fund\` BIGINT NOT NULL DEFAULT 0,
+  \`method\` VARCHAR(60) NOT NULL DEFAULT 'QRIS Dinamis 0%',
+  \`program_note\` VARCHAR(255) NULL,
+  \`collector\` VARCHAR(120) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ziswaf_bsz\` (\`bsz_no\`),
+  KEY \`idx_st_ziswaf_col_date\` (\`trans_date\`, \`fund_pool\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ziswaf_koin_boxes\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`box_code\` VARCHAR(40) NOT NULL,
+  \`holder_name\` VARCHAR(150) NOT NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`region\` VARCHAR(120) NULL,
+  \`collector_name\` VARCHAR(120) NULL,
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Aktif',
+  \`installed_date\` DATE NULL,
+  \`total_collected\` BIGINT NOT NULL DEFAULT 0,
+  \`last_pickup_date\` DATE NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ziswaf_box_code\` (\`box_code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ziswaf_koin_pickups\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`receipt_no\` VARCHAR(40) NOT NULL,
+  \`box_id\` VARCHAR(64) NOT NULL,
+  \`box_code\` VARCHAR(40) NOT NULL,
+  \`holder_name\` VARCHAR(150) NOT NULL,
+  \`region\` VARCHAR(120) NULL,
+  \`collector_name\` VARCHAR(120) NULL,
+  \`pickup_date\` DATE NOT NULL,
+  \`period_month\` CHAR(7) NOT NULL,
+  \`amount\` BIGINT NOT NULL DEFAULT 0,
+  \`notes\` VARCHAR(255) NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ziswaf_knp\` (\`receipt_no\`),
+  KEY \`idx_st_ziswaf_knp_period\` (\`period_month\`, \`box_id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ziswaf_distributions\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`bast_no\` VARCHAR(40) NOT NULL,
+  \`dist_date\` DATE NOT NULL,
+  \`fund_pool\` VARCHAR(50) NOT NULL DEFAULT 'Dana Zakat',
+  \`pillar\` VARCHAR(80) NOT NULL,
+  \`dist_type\` VARCHAR(60) NOT NULL DEFAULT 'Konsumtif',
+  \`asnaf\` VARCHAR(40) NOT NULL DEFAULT 'Fakir',
+  \`mustahik_id\` VARCHAR(64) NULL,
+  \`recipient_name\` VARCHAR(150) NOT NULL,
+  \`beneficiaries_count\` INT NOT NULL DEFAULT 1,
+  \`amount\` BIGINT NOT NULL DEFAULT 0,
+  \`program_name\` VARCHAR(180) NOT NULL,
+  \`officer_name\` VARCHAR(120) NULL,
+  \`notes\` TEXT NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ziswaf_bast\` (\`bast_no\`),
+  KEY \`idx_st_ziswaf_dist_date\` (\`dist_date\`, \`pillar\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`ziswaf_wakaf\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`cert_no\` VARCHAR(40) NOT NULL,
+  \`wakaf_date\` DATE NOT NULL,
+  \`wakif_name\` VARCHAR(150) NOT NULL,
+  \`wakif_phone\` VARCHAR(30) NULL,
+  \`wakaf_type\` VARCHAR(100) NOT NULL,
+  \`nazhir_name\` VARCHAR(150) NOT NULL,
+  \`asset_desc\` VARCHAR(255) NOT NULL,
+  \`nominal_value\` BIGINT NOT NULL DEFAULT 0,
+  \`annual_yield\` BIGINT NOT NULL DEFAULT 0,
+  \`mauquf_alaih\` VARCHAR(255) NULL,
+  \`status\` VARCHAR(40) NOT NULL DEFAULT 'Aktif Produktif',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_ziswaf_cert\` (\`cert_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
   };
 
   function buildStandaloneSqlScript(license, ctx) {
@@ -3098,7 +3232,7 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
       '',
       'CREATE TABLE IF NOT EXISTS `app_settings` (',
       '  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,',
-      "  `app_type` ENUM('sekolah','percetakan','toko','laundry','apotek','klinik','bengkel','bimbel','pesantren','paud','cucimobil','barbershop','servishp','rental','tokoonline','undangan','hris','eoffice','caferesto','kost','rtrwnet','olahraga','koperasi','gym','warga','petshop','umroh','gereja') NOT NULL DEFAULT 'toko',",
+      "  `app_type` ENUM('sekolah','percetakan','toko','laundry','apotek','klinik','bengkel','bimbel','pesantren','paud','cucimobil','barbershop','servishp','rental','tokoonline','undangan','hris','eoffice','caferesto','kost','rtrwnet','olahraga','koperasi','gym','warga','petshop','umroh','gereja','ziswaf') NOT NULL DEFAULT 'toko',",
       "  `brand_name` VARCHAR(180) NOT NULL DEFAULT 'Aplikasi Bisnis Mandiri',",
       "  `domain` VARCHAR(180) NOT NULL DEFAULT 'app.domainanda.com',",
       "  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#059669',",
@@ -4559,20 +4693,6 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
     const lic = existingLicense || prefill || {};
     const tenants = API.getTenants();
     const platform = API.getPlatformConfig();
-    const affiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
-    const affSettings =
-      typeof API.getAffiliateSettings === 'function'
-        ? API.getAffiliateSettings()
-        : { whitelabel_commission_enabled: true, whitelabel_commission_type: 'flat', whitelabel_commission_flat: 10000, whitelabel_commission_pct: 10 };
-    const defaultWlCommFlat = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
-      ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-      : 10000;
-    const wlCommEnabled = affSettings.whitelabel_commission_enabled !== false;
-    const defaultWlRuleLabel = !wlCommEnabled
-      ? 'Nonaktif'
-      : affSettings.whitelabel_commission_type === 'percent'
-        ? `${Number(affSettings.whitelabel_commission_pct) || 10}% dari harga lisensi`
-        : `${formatRp(defaultWlCommFlat)}/lisensi`;
     const appKeys = Object.keys(BUKAS_CONFIG.appMeta || {});
     const defaultApp = lic.app_type || 'toko';
     const defaultFormat = String(lic.key_format || 'alphanumeric').toLowerCase() === 'uuid' ? 'uuid' : 'alphanumeric';
@@ -4730,31 +4850,9 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
             </label>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Mitra Affiliate / Referral (Opsional)</label>
-              <select name="referred_by" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="">-- Penjualan Langsung (Tanpa Affiliate) --</option>
-                ${affiliates
-                  .map((a) => {
-                    const wlCalc =
-                      typeof API.calculateAffiliateCommission === 'function'
-                        ? API.calculateAffiliateCommission('whitelabel', a, defaultPrice, affSettings)
-                        : { enabled: wlCommEnabled, label: `${formatRp(defaultWlCommFlat)} / lisensi` };
-                    return `<option value="${escapeHtml(a.id)}" ${lic.referred_by === a.id ? 'selected' : ''}>${escapeHtml(a.name)} · ${escapeHtml(a.code)} (Komisi ${escapeHtml(wlCalc.label)})</option>`;
-                  })
-                  .join('')}
-              </select>
-              <p class="text-[11px] text-slate-500 mt-1">${
-                wlCommEnabled
-                  ? `Saat status <strong>Aktif</strong>, komisi jual lisensi (${escapeHtml(defaultWlRuleLabel)}) otomatis masuk saldo mitra.`
-                  : 'Komisi jual lisensi White-Label saat ini <strong>Nonaktif</strong> di Pengaturan Affiliate.'
-              }</p>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">WA Support pada Layar Aktivasi</label>
-              <input type="tel" name="support_wa" value="${escapeHtml(lic.support_wa || platform.owner_wa || '')}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">WA Support pada Layar Aktivasi</label>
+            <input type="tel" name="support_wa" value="${escapeHtml(lic.support_wa || platform.owner_wa || '')}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -4900,7 +4998,6 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
           logo_url: sanitizeLogoUrl(String(fd.get('logo_url') || '').trim()),
           white_label: fd.get('white_label') === 'on',
           allow_localhost: fd.get('allow_localhost') === 'on',
-          referred_by: String(fd.get('referred_by') || '').trim() || null,
           status: nextStatus,
           revision: isEdit ? (Number(lic.revision) || 1) + 1 : 1,
           issued_at: isEdit ? lic.issued_at || todayISO() : todayISO(),
@@ -4909,7 +5006,6 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
         };
 
         try {
-          const hadRecordedBefore = Boolean(lic.affiliate_commission_recorded);
           const signed = await signLicenseRecord(record);
           record.license_key = signed.key;
           record.serial_key = signed.serial_key;
@@ -4919,14 +5015,10 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
           const savedRec = API.saveStandaloneLicense(record);
           UI_STATE.lastGeneratedId = record.id;
           UI.closeModal();
-          const commAddedNote =
-            !hadRecordedBefore && savedRec && savedRec.affiliate_commission_recorded && savedRec.referred_code
-              ? ` · Komisi affiliate ${savedRec.referred_code} (${formatRp(savedRec.affiliate_commission_amount || defaultWlCommFlat)}) otomatis dicatat!`
-              : '';
           UI.toast(
-            (isEdit
+            isEdit
               ? `Lisensi ${record.license_id} diperbarui (Rev #${record.revision}) · Kode: ${record.serial_key}`
-              : `Kunci lisensi ${formatKeyFormatLabel(record.key_format)} berhasil di-generate!`) + commAddedNote,
+              : `Kunci lisensi ${formatKeyFormatLabel(record.key_format)} berhasil di-generate!`,
             'success'
           );
           if (typeof onSaved === 'function') onSaved(savedRec || record);
@@ -5055,14 +5147,6 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
     const licenses = API.getStandaloneLicenses();
     const appKeys = Object.keys(BUKAS_CONFIG.appMeta || {});
     const platform = API.getPlatformConfig();
-    const activeAffiliates = typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [];
-    const affSettings =
-      typeof API.getAffiliateSettings === 'function'
-        ? API.getAffiliateSettings()
-        : { whitelabel_commission_enabled: true, whitelabel_commission_type: 'flat', whitelabel_commission_flat: 10000, whitelabel_commission_pct: 10 };
-    const defaultWlCommFlat = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
-      ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-      : 10000;
 
     // Auto-backfill serial_key & ECDSA signature on any seeded/legacy license records
     const needsSignOrSerial = licenses.filter(
@@ -5160,11 +5244,6 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
                           ${lic.allow_localhost ? '<span class="text-[11px] text-slate-400">(+localhost)</span>' : ''}
                           <span aria-hidden="true" class="text-slate-300">·</span>
                           <span class="text-slate-500 truncate">${escapeHtml(lic.buyer_name || '-')}</span>
-                          ${
-                            lic.referred_code
-                              ? `<span aria-hidden="true" class="text-slate-300">·</span><span class="font-mono text-[11px] font-semibold text-cyan-700">Ref: ${escapeHtml(lic.referred_code)}</span>`
-                              : ''
-                          }
                         </div>
                       </div>
                     </div>
@@ -5284,20 +5363,15 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
         sel.addEventListener('change', () => {
           const lic = API.getStandaloneLicense(sel.getAttribute('data-wl-status-select'));
           if (!lic) return;
-          const hadRecordedBefore = Boolean(lic.affiliate_commission_recorded);
           const nextStatus = sel.value;
           lic.status = nextStatus;
           if (nextStatus === 'active' && !lic.activated_at) {
             lic.activated_at = todayISO();
           }
           lic.updated_at = todayISO();
-          const savedLic = API.saveStandaloneLicense(lic);
-          const commNote =
-            !hadRecordedBefore && savedLic && savedLic.affiliate_commission_recorded && savedLic.referred_code
-              ? ` Komisi affiliate ${savedLic.referred_code} (${formatRp(savedLic.affiliate_commission_amount || defaultWlCommFlat)}) otomatis dicatat.`
-              : '';
+          API.saveStandaloneLicense(lic);
           const msgMap = {
-            active: `Lisensi ${lic.license_id} berhasil DIAKTIFKAN.${commNote}`,
+            active: `Lisensi ${lic.license_id} berhasil DIAKTIFKAN.`,
             pending: `Lisensi ${lic.license_id} diubah ke status Menunggu Aktivasi.`,
             revoked: `Lisensi ${lic.license_id} telah DITANGGUHKAN.`,
           };
@@ -5503,35 +5577,20 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
                 </div>
               </div>
 
-              <!-- Baris 3: WhatsApp, Mitra Affiliate, Status, Harga & Tombol Generate -->
+              <!-- Baris 3: WhatsApp, Status, Harga Lisensi Tetap & Tombol Generate -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 pt-1">
-                <div class="lg:col-span-2">
+                <div class="lg:col-span-3">
                   <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Pembeli</label>
                   <input type="tel" name="buyer_wa" placeholder="62812xxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div class="lg:col-span-3">
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Mitra Affiliate (Opsional)</label>
-                  <select name="referred_by" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="">-- Penjualan Langsung --</option>
-                    ${activeAffiliates
-                      .map((a) => {
-                        const wlCalc =
-                          typeof API.calculateAffiliateCommission === 'function'
-                            ? API.calculateAffiliateCommission('whitelabel', a, defaultGenPrice, affSettings)
-                            : { label: `${formatRp(defaultWlCommFlat)} / lisensi` };
-                        return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · ${escapeHtml(a.code)} (${escapeHtml(wlCalc.label)})</option>`;
-                      })
-                      .join('')}
-                  </select>
-                </div>
-                <div class="lg:col-span-2">
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Status Awal</label>
                   <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <option value="active">Aktif Langsung</option>
                     <option value="pending">Pending</option>
                   </select>
                 </div>
-                <div class="lg:col-span-2">
+                <div class="lg:col-span-3">
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Lisensi (Rp)</label>
                   <input type="number" name="buyout_price" id="sa-wl-qgen-price" min="0" step="1000" value="${defaultGenPrice}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
@@ -5744,7 +5803,6 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
           logo_url: '',
           white_label: true,
           allow_localhost: true,
-          referred_by: String(fd.get('referred_by') || '').trim() || null,
           status: statusVal,
           revision: 1,
           issued_at: todayISO(),
@@ -5759,13 +5817,9 @@ CREATE TABLE IF NOT EXISTS \`gereja_pastoral\` (
           record.key_format = signed.key_format;
           record.public_jwk = signed.publicJwk;
           record.key_id = signed.key_id;
-          const savedRec = API.saveStandaloneLicense(record);
+          API.saveStandaloneLicense(record);
           UI_STATE.lastGeneratedId = record.id;
-          const commNote =
-            savedRec && savedRec.affiliate_commission_recorded && savedRec.referred_code
-              ? ` · Komisi affiliate ${savedRec.referred_code} (${formatRp(savedRec.affiliate_commission_amount || defaultWlCommFlat)}) otomatis dicatat!`
-              : '';
-          UI.toast(`Kunci ${formatKeyFormatLabel(record.key_format)} (${record.serial_key}) berhasil di-generate!${commNote}`, 'success');
+          UI.toast(`Kunci ${formatKeyFormatLabel(record.key_format)} (${record.serial_key}) berhasil di-generate!`, 'success');
           if (typeof onMutate === 'function') onMutate();
           else renderSuperAdminLicensesTab(container, { onMutate, onPreviewStandalone });
         } catch (err) {

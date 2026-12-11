@@ -245,10 +245,187 @@
     pilgrimPkgFilter: 'Semua',
     pilgrimVisaFilter: 'Semua',
     pilgrimSearch: '',
+    jamaahSubTab: 'daftar',
+    qrTagMode: 'koper',
     payFilter: 'Semua',
     paySearch: '',
     portalQuery: 'REG-001',
   };
+
+  function generateQrDataUrl(text, size) {
+    const px = size || 128;
+    try {
+      if (typeof global.QRCode === 'function') {
+        const tmp = document.createElement('div');
+        tmp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:' + px + 'px;height:' + px + 'px;opacity:0;pointer-events:none;';
+        document.body.appendChild(tmp);
+        new global.QRCode(tmp, {
+          text: String(text || 'MDIGI-UMROH'),
+          width: px,
+          height: px,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: global.QRCode.CorrectLevel ? global.QRCode.CorrectLevel.M : 0,
+        });
+        const canvas = tmp.querySelector('canvas');
+        const img = tmp.querySelector('img');
+        let dataUrl = '';
+        if (canvas && typeof canvas.toDataURL === 'function') {
+          dataUrl = canvas.toDataURL('image/png');
+        } else if (img && img.src) {
+          dataUrl = img.src;
+        }
+        tmp.remove();
+        if (dataUrl) return dataUrl;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function buildPilgrimQrPayload(tenant, pkg, p) {
+    const adminWa = (tenant.settings && tenant.settings.admin_wa) || tenant.admin_wa || '';
+    return [
+      `TRAVEL:${tenant.name || 'Umroh'}`,
+      `REG:${p.reg_no || '-'}`,
+      `NAMA:${p.full_name || '-'}`,
+      `KLOTER:${p.package_code || (pkg && pkg.code) || '-'}`,
+      `KAMAR:${p.room_group || '-'} (${p.room_type || 'Quad'})`,
+      `MAKKAH:${p.room_makkah || '-'} | MADINAH:${p.room_madinah || '-'}`,
+      `BUS:${p.bus_no || 'Bus 1'}`,
+      adminWa ? `DARURAT:${adminWa}` : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  function openRoomingListPrint(tenant, pkg, pilgrims) {
+    const ppiu = (tenant.data && tenant.data.umroh_config && tenant.data.umroh_config.ppiu_license) || '';
+    const groupsMap = {};
+    pilgrims.forEach((p) => {
+      const key = `${p.room_group || 'BELUM-ATUR'} (${p.room_type || 'Quad'})`;
+      if (!groupsMap[key]) groupsMap[key] = [];
+      groupsMap[key].push(p);
+    });
+    const roomKeys = Object.keys(groupsMap).sort();
+    const rowsHtml = roomKeys
+      .map((rk) => {
+        const members = groupsMap[rk];
+        return members
+          .map(
+            (p, mIdx) => `
+          <tr>
+            ${mIdx === 0 ? `<td rowspan="${members.length}" style="padding:6px 8px;border:1px solid #cbd5e1;font-weight:700;background:#f8fafc;vertical-align:top;">${Utils.escapeHtml(rk)}<div style="font-size:10px;color:#047857;font-weight:600;margin-top:2px;">${members.length} Jamaah</div></td>` : ''}
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;font-family:monospace;">${Utils.escapeHtml(p.reg_no)}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;font-weight:600;">${Utils.escapeHtml(p.full_name)}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">${Utils.escapeHtml(p.gender || '-')}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;font-family:monospace;text-align:center;">${Utils.escapeHtml(p.room_makkah || '-')}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;font-family:monospace;text-align:center;">${Utils.escapeHtml(p.room_madinah || '-')}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">${Utils.escapeHtml(p.bus_no || 'Bus 1')}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;font-family:monospace;">${Utils.escapeHtml(p.phone_wa || '-')}</td>
+          </tr>`
+          )
+          .join('');
+      })
+      .join('');
+
+    const htmlA4 = `
+      <div style="font-family:system-ui,sans-serif;font-size:11px;color:#0f172a;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #059669;padding-bottom:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;">ROOMING LIST HOTEL JAMAAH</div>
+            <div style="font-size:12px;font-weight:700;color:#334155;">${Utils.escapeHtml(tenant.name || 'Travel Umroh')}</div>
+            ${ppiu ? `<div style="font-size:10px;color:#047857;">${Utils.escapeHtml(ppiu)}</div>` : ''}
+          </div>
+          <div style="text-align:right;font-size:11px;">
+            <div style="font-weight:700;color:#059669;">${Utils.escapeHtml(pkg ? pkg.code + ' — ' + pkg.name : 'Semua Kloter')}</div>
+            ${pkg ? `<div>Makkah: <strong>${Utils.escapeHtml(pkg.hotel_makkah || '-')}</strong></div><div>Madinah: <strong>${Utils.escapeHtml(pkg.hotel_madinah || '-')}</strong></div>` : ''}
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">Grup Kamar</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">No. Reg</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">Nama Jamaah</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">L/P</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">Kmr Makkah</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">Kmr Madinah</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">Bus</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">No. WA</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml || '<tr><td colspan="8" style="padding:14px;text-align:center;color:#64748b;">Belum ada jamaah pada kloter ini.</td></tr>'}</tbody>
+        </table>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;font-size:10.5px;color:#475569;">
+          <div>Total: <strong>${pilgrims.length} Jamaah</strong> · <strong>${roomKeys.length} Grup Kamar</strong></div>
+          <div>Dicetak: ${Utils.formatDate(Utils.todayISO())}</div>
+        </div>
+      </div>`;
+
+    if (global.UI && typeof global.UI.openPrintModal === 'function') {
+      global.UI.openPrintModal({
+        title: `Rooming List Hotel — ${pkg ? pkg.code : 'Semua Kloter'}`,
+        paper: 'A4',
+        htmlContent: htmlA4,
+      });
+    }
+  }
+
+  function openQrLuggageSheetPrint(tenant, packages, pilgrims, mode) {
+    const ppiu = (tenant.data && tenant.data.umroh_config && tenant.data.umroh_config.ppiu_license) || '';
+    const adminWa = (tenant.settings && tenant.settings.admin_wa) || tenant.admin_wa || '-';
+    const isIdCard = mode === 'idcard';
+    const cardsHtml = pilgrims
+      .map((p) => {
+        const pkg = packages.find((k) => k.id === p.package_id) || null;
+        const qrImg = generateQrDataUrl(buildPilgrimQrPayload(tenant, pkg, p), 120);
+        return `
+          <div style="border:2px dashed #0f172a;border-radius:10px;padding:10px;background:#ffffff;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:6px;margin-bottom:8px;">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:#059669;text-transform:uppercase;">${isIdCard ? 'ID CARD JAMAAH UMROH' : 'LABEL KOPER / BAGASI JAMAAH'}</div>
+                <div style="font-size:12px;font-weight:800;color:#0f172a;">${Utils.escapeHtml(tenant.name || 'Travel Umroh')}</div>
+                ${ppiu ? `<div style="font-size:9px;color:#475569;">${Utils.escapeHtml(ppiu)}</div>` : ''}
+              </div>
+              <div style="font-family:monospace;font-size:11px;font-weight:800;background:#0f172a;color:#fff;padding:3px 7px;border-radius:5px;">${Utils.escapeHtml(p.package_code || (pkg && pkg.code) || 'KLOTER')}</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div style="width:94px;height:94px;flex-shrink:0;border:1px solid #cbd5e1;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:4px;background:#fff;">
+                ${qrImg ? `<img src="${qrImg}" alt="QR ${Utils.escapeHtml(p.reg_no)}" style="width:86px;height:86px;display:block;" />` : `<div style="font-family:monospace;font-size:10px;text-align:center;">${Utils.escapeHtml(p.reg_no)}</div>`}
+              </div>
+              <div style="flex:1;min-width:0;font-size:10.5px;line-height:1.4;">
+                <div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:2px;">${Utils.escapeHtml(p.full_name)}</div>
+                <div><strong>No. Reg:</strong> <span style="font-family:monospace;">${Utils.escapeHtml(p.reg_no)}</span></div>
+                <div><strong>Kamar / Bus:</strong> ${Utils.escapeHtml(p.room_group || '-')} (${Utils.escapeHtml(p.room_type || 'Quad')}) · ${Utils.escapeHtml(p.bus_no || 'Bus 1')}</div>
+                ${p.room_makkah || p.room_madinah ? `<div><strong>Makkah/Madinah:</strong> ${Utils.escapeHtml(p.room_makkah || '-')} / ${Utils.escapeHtml(p.room_madinah || '-')}</div>` : ''}
+                ${pkg ? `<div style="font-size:9.5px;color:#334155;"><strong>Hotel:</strong> ${Utils.escapeHtml(pkg.hotel_makkah || '-')}</div>` : ''}
+              </div>
+            </div>
+            <div style="margin-top:8px;padding-top:5px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:9.5px;color:#334155;">
+              <span><strong>Kontak Darurat TL/Kantor:</strong> ${Utils.escapeHtml(adminWa)}</span>
+              <span><strong>WA Jamaah:</strong> ${Utils.escapeHtml(p.phone_wa || '-')}</span>
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    const htmlA4 = `
+      <div style="font-family:system-ui,sans-serif;color:#0f172a;">
+        <div style="margin-bottom:10px;font-size:11px;color:#475569;display:flex;justify-content:space-between;">
+          <span><strong>${isIdCard ? 'Lembar Cetak ID Card Jamaah QR' : 'Lembar Cetak Label Koper / Bagasi QR'}</strong> — ${Utils.escapeHtml(tenant.name)} (${pilgrims.length} jamaah)</span>
+          <span>Gunting mengikuti garis putus-putus &amp; laminating</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+          ${cardsHtml || '<div style="grid-column:span 2;padding:24px;text-align:center;color:#64748b;">Belum ada data jamaah untuk dicetak.</div>'}
+        </div>
+      </div>`;
+
+    if (global.UI && typeof global.UI.openPrintModal === 'function') {
+      global.UI.openPrintModal({
+        title: `${isIdCard ? 'ID Card QR Jamaah' : 'Label Koper QR Jamaah'} (${pilgrims.length})`,
+        paper: 'A4',
+        htmlContent: htmlA4,
+      });
+    }
+  }
 
   function ensureData(tenant) {
     if (!tenant.data) tenant.data = {};
@@ -764,20 +941,68 @@
       return matchPkg && matchVisa && matchQ;
     });
 
+    const subTab = uiState.jamaahSubTab || 'daftar';
+    const selectedPkg = uiState.pilgrimPkgFilter !== 'Semua' ? d.umroh_packages.find((k) => k.id === uiState.pilgrimPkgFilter) : null;
+
+    const roomGroupsMap = {};
+    filtered.forEach((p) => {
+      const k = p.room_group ? `${p.room_group} (${p.room_type || 'Quad'})` : 'Belum Masuk Kamar';
+      if (!roomGroupsMap[k]) roomGroupsMap[k] = [];
+      roomGroupsMap[k].push(p);
+    });
+    const assignedCount = filtered.filter((p) => Boolean(p.room_group && String(p.room_group).trim())).length;
+
     container.innerHTML = `
       <div class="space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Jamaah, Manifest &amp; Dokumen</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Klik badge KTP/KK/Paspor/Vaksin/Visa/Koper untuk memperbarui kelengkapan berkas secara cepat</p>
+            <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Jamaah, Rooming List &amp; Label Koper QR</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kelola berkas jamaah, bagi kamar hotel Makkah/Madinah (Quad/Triple/Double), dan cetak Label Koper &amp; ID Card QR.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="btn-print-all-manifest" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold">
-              <i data-lucide="printer" class="w-4 h-4"></i> Cetak Manifest A4
-            </button>
-            <button type="button" id="btn-add-pilgrim" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
-              <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Jamaah Baru
-            </button>
+            ${
+              subTab === 'rooming'
+                ? `
+              <button type="button" id="btn-auto-rooming" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                <i data-lucide="wand-sparkles" class="w-4 h-4 text-emerald-400"></i> Auto-Bagi Kamar
+              </button>
+              <button type="button" id="btn-print-rooming" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rooming List A4
+              </button>`
+                : subTab === 'koper_qr'
+                ? `
+              <button type="button" id="btn-print-qr-sheet" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                <i data-lucide="qr-code" class="w-4 h-4"></i> Cetak ${uiState.qrTagMode === 'idcard' ? 'ID Card QR' : 'Label Koper QR'} (A4)
+              </button>`
+                : `
+              <button type="button" id="btn-print-all-manifest" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold">
+                <i data-lucide="printer" class="w-4 h-4"></i> Cetak Manifest A4
+              </button>
+              <button type="button" id="btn-add-pilgrim" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Jamaah Baru
+              </button>`
+            }
+          </div>
+        </div>
+
+        <!-- Sub-Tab Switcher -->
+        <div class="w-full overflow-x-auto no-scrollbar">
+          <div class="inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-xs min-w-max">
+            ${[
+              { id: 'daftar', label: 'Manifest & Berkas', icon: 'users' },
+              { id: 'rooming', label: 'Rooming List Hotel', icon: 'bed-double' },
+              { id: 'koper_qr', label: 'Label Koper & ID QR', icon: 'qr-code' },
+            ]
+              .map(
+                (tb) => `
+              <button type="button" data-jamaah-sub="${tb.id}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                  subTab === tb.id ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }">
+                <i data-lucide="${tb.icon}" class="w-3.5 h-3.5"></i>
+                <span>${tb.label}</span>
+              </button>`
+              )
+              .join('')}
           </div>
         </div>
 
@@ -789,93 +1014,253 @@
               .map((k) => `<option value="${Utils.escapeHtml(k.id)}"${uiState.pilgrimPkgFilter === k.id ? ' selected' : ''}>${Utils.escapeHtml(k.code)} — ${Utils.escapeHtml(k.name)}</option>`)
               .join('')}
           </select>
-          <select id="umroh-plg-visa" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
-            <option value="Semua">Semua Status Visa</option>
-            ${VISA_STATUSES.map((v) => `<option value="${v}"${uiState.pilgrimVisaFilter === v ? ' selected' : ''}>Visa: ${v}</option>`).join('')}
-          </select>
+          ${
+            subTab === 'koper_qr'
+              ? `
+            <select id="umroh-qr-mode" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+              <option value="koper"${uiState.qrTagMode === 'koper' ? ' selected' : ''}>Format: Label Koper / Bagasi</option>
+              <option value="idcard"${uiState.qrTagMode === 'idcard' ? ' selected' : ''}>Format: ID Card Kalung Jamaah</option>
+            </select>`
+              : `
+            <select id="umroh-plg-visa" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+              <option value="Semua">Semua Status Visa</option>
+              ${VISA_STATUSES.map((v) => `<option value="${v}"${uiState.pilgrimVisaFilter === v ? ' selected' : ''}>Visa: ${v}</option>`).join('')}
+            </select>`
+          }
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                <tr>
-                  <th class="px-4 py-3">Jamaah &amp; Kloter</th>
-                  <th class="px-4 py-3">Paspor &amp; Masa Berlaku</th>
-                  <th class="px-4 py-3">Checklist Berkas (Klik Toggle)</th>
-                  <th class="px-4 py-3">Visa &amp; Koper</th>
-                  <th class="px-4 py-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${
-                  filtered.length === 0
-                    ? '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada data jamaah yang cocok.</td></tr>'
-                    : filtered
-                        .map((p) => {
-                          const ps = passportStatus(p, cfg.passport_min_months);
-                          const visaCls =
-                            p.doc_visa === 'Terbit'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : p.doc_visa === 'Proses'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-slate-100 text-slate-600';
-                          return `
-                            <tr class="hover:bg-slate-50/70">
-                              <td class="px-4 py-3">
-                                <div class="flex items-center gap-1.5">
-                                  <span class="font-mono text-[10px] font-bold text-emerald-700">${Utils.escapeHtml(p.reg_no)}</span>
-                                  <span class="font-bold text-slate-900">${Utils.escapeHtml(p.full_name)}</span>
-                                </div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">${Utils.escapeHtml(p.package_code)} • ${Utils.escapeHtml(p.room_type)} (${Utils.escapeHtml(p.room_group || '-')}) • Agen: ${Utils.escapeHtml(p.agent_name || 'Kantor Pusat')}</div>
-                              </td>
-                              <td class="px-4 py-3">
-                                <div class="font-mono font-bold text-slate-800">${Utils.escapeHtml(p.passport_no || 'Belum diinput')}</div>
-                                <div class="text-[11px] text-slate-500">Exp: ${p.passport_expiry ? Utils.formatDate(p.passport_expiry) : '-'}</div>
-                                <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full font-bold ${ps.cls}">${Utils.escapeHtml(ps.label)}</span>
-                              </td>
-                              <td class="px-4 py-3">
-                                <div class="flex flex-wrap gap-1">
-                                  ${[
-                                    { field: 'doc_ktp', label: 'KTP', val: p.doc_ktp },
-                                    { field: 'doc_kk', label: 'KK', val: p.doc_kk },
-                                    { field: 'doc_passport', label: 'Paspor', val: p.doc_passport },
-                                    { field: 'doc_vaccine', label: 'Vaksin', val: p.doc_vaccine },
-                                  ]
-                                    .map(
-                                      (b) => `
-                                      <button type="button" data-toggle-doc="${Utils.escapeHtml(p.id)}" data-doc-field="${b.field}" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
-                                        b.val
-                                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                                          : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700'
-                                      }">${b.val ? '✓ ' : ''}${b.label}</button>`
-                                    )
-                                    .join('')}
-                                </div>
-                              </td>
-                              <td class="px-4 py-3">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                  <button type="button" data-cycle-visa="${Utils.escapeHtml(p.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold ${visaCls}" title="Klik ubah status visa">Visa: ${Utils.escapeHtml(p.doc_visa || 'Belum')}</button>
-                                  <button type="button" data-toggle-kit="${Utils.escapeHtml(p.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold ${
-                                    p.kit_status === 'Sudah Ambil' ? 'bg-cyan-50 text-cyan-700' : 'bg-slate-100 text-slate-500'
-                                  }" title="Klik ubah status koper/perlengkapan">${p.kit_status === 'Sudah Ambil' ? '✓ Koper' : 'Koper Belum'}</button>
-                                </div>
-                              </td>
-                              <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <button type="button" data-wa-plg="${Utils.escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold">WA</button>
-                                <button type="button" data-pay-from-plg="${Utils.escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold ml-1">Bayar</button>
-                              </td>
-                            </tr>
-                          `;
-                        })
-                        .join('')
-                }
-              </tbody>
-            </table>
+        ${
+          subTab === 'rooming'
+            ? `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Total Jamaah</div>
+              <div class="font-mono text-lg font-extrabold text-slate-900 mt-0.5 tabular-nums">${filtered.length}</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Sudah Dapat Kamar</div>
+              <div class="font-mono text-lg font-extrabold text-emerald-700 mt-0.5 tabular-nums">${assignedCount} / ${filtered.length}</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Grup Kamar Terbentuk</div>
+              <div class="font-mono text-lg font-extrabold text-slate-900 mt-0.5 tabular-nums">${Object.keys(roomGroupsMap).filter((k) => k !== 'Belum Masuk Kamar').length}</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Hotel Kloter</div>
+              <div class="text-xs font-bold text-slate-800 mt-1 truncate">${Utils.escapeHtml(selectedPkg ? selectedPkg.hotel_makkah || '-' : 'Pilih kloter di atas')}</div>
+            </div>
           </div>
-        </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <tr>
+                    <th class="px-4 py-3">Jamaah &amp; Gender</th>
+                    <th class="px-3 py-3">Tipe Kamar</th>
+                    <th class="px-3 py-3">Kode Grup Kamar</th>
+                    <th class="px-3 py-3">No. Kmr Makkah</th>
+                    <th class="px-3 py-3">No. Kmr Madinah</th>
+                    <th class="px-3 py-3">Rombongan / Bus</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${
+                    filtered.length === 0
+                      ? '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada jamaah yang cocok.</td></tr>'
+                      : filtered
+                          .map(
+                            (p) => `
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="px-4 py-2.5">
+                            <div class="font-bold text-slate-900">${Utils.escapeHtml(p.full_name)}</div>
+                            <div class="text-[11px] text-slate-500 font-mono">${Utils.escapeHtml(p.reg_no)} · ${Utils.escapeHtml(p.gender || '-')} · ${Utils.escapeHtml(p.package_code || '-')}</div>
+                          </td>
+                          <td class="px-3 py-2.5">
+                            <select data-rm-field="room_type" data-rm-id="${Utils.escapeHtml(p.id)}" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-semibold">
+                              ${ROOM_TYPES.map((rt) => `<option value="${rt}"${(p.room_type || 'Quad') === rt ? ' selected' : ''}>${rt}</option>`).join('')}
+                            </select>
+                          </td>
+                          <td class="px-3 py-2.5">
+                            <input type="text" data-rm-field="room_group" data-rm-id="${Utils.escapeHtml(p.id)}" value="${Utils.escapeHtml(p.room_group || '')}" placeholder="Q-01" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono font-bold" />
+                          </td>
+                          <td class="px-3 py-2.5">
+                            <input type="text" data-rm-field="room_makkah" data-rm-id="${Utils.escapeHtml(p.id)}" value="${Utils.escapeHtml(p.room_makkah || '')}" placeholder="402" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+                          </td>
+                          <td class="px-3 py-2.5">
+                            <input type="text" data-rm-field="room_madinah" data-rm-id="${Utils.escapeHtml(p.id)}" value="${Utils.escapeHtml(p.room_madinah || '')}" placeholder="315" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+                          </td>
+                          <td class="px-3 py-2.5">
+                            <input type="text" data-rm-field="bus_no" data-rm-id="${Utils.escapeHtml(p.id)}" value="${Utils.escapeHtml(p.bus_no || 'Bus 1')}" placeholder="Bus 1" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+                          </td>
+                        </tr>`
+                          )
+                          .join('')
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${
+            Object.keys(roomGroupsMap).length > 0
+              ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${Object.keys(roomGroupsMap)
+                .sort()
+                .map((rk) => {
+                  const mems = roomGroupsMap[rk];
+                  const first = mems[0] || {};
+                  const cap = first.room_type === 'Double' ? 2 : first.room_type === 'Triple' ? 3 : 4;
+                  return `
+                    <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
+                      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <div class="font-bold text-xs text-slate-900">${Utils.escapeHtml(rk)}</div>
+                        <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${mems.length > cap ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${mems.length}/${cap} bed</span>
+                      </div>
+                      <ul class="space-y-1 text-xs text-slate-700">
+                        ${mems
+                          .map((m) => `<li class="flex items-center justify-between gap-2"><span class="truncate font-medium">${Utils.escapeHtml(m.full_name)}</span><span class="font-mono text-[10px] text-slate-400 shrink-0">${Utils.escapeHtml(m.gender || '-')}</span></li>`)
+                          .join('')}
+                      </ul>
+                    </div>`;
+                })
+                .join('')}
+            </div>`
+              : ''
+          }
+        `
+            : subTab === 'koper_qr'
+            ? `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${
+              filtered.length === 0
+                ? '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">Tidak ada data jamaah pada filter ini.</div>'
+                : filtered
+                    .map((p) => {
+                      const pkg = d.umroh_packages.find((k) => k.id === p.package_id) || null;
+                      const qrImg = generateQrDataUrl(buildPilgrimQrPayload(tenant, pkg, p), 112);
+                      return `
+                        <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-4 flex flex-col justify-between gap-3">
+                          <div class="flex items-start justify-between gap-2 border-b-2 border-emerald-600 pb-2">
+                            <div class="min-w-0">
+                              <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">${uiState.qrTagMode === 'idcard' ? 'ID Card Jamaah Umroh' : 'Label Koper / Bagasi Jamaah'}</div>
+                              <div class="font-display font-bold text-sm text-slate-900 truncate">${Utils.escapeHtml(tenant.name)}</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold shrink-0">${Utils.escapeHtml(p.package_code || (pkg && pkg.code) || 'KLOTER')}</span>
+                          </div>
+                          <div class="flex items-center gap-3.5">
+                            <div class="w-24 h-24 shrink-0 rounded-xl border border-slate-200 bg-white p-1.5 flex items-center justify-center">
+                              ${qrImg ? `<img src="${qrImg}" alt="QR ${Utils.escapeHtml(p.reg_no)}" class="w-full h-full object-contain" />` : `<span class="font-mono text-[10px] text-slate-400">${Utils.escapeHtml(p.reg_no)}</span>`}
+                            </div>
+                            <div class="min-w-0 space-y-1 text-xs">
+                              <div class="font-display font-extrabold text-sm text-slate-900 truncate">${Utils.escapeHtml(p.full_name)}</div>
+                              <div class="font-mono text-[11px] text-emerald-700 font-bold">No. Reg: ${Utils.escapeHtml(p.reg_no)}</div>
+                              <div class="text-[11px] text-slate-600">Kamar: <strong>${Utils.escapeHtml(p.room_group || '-')}</strong> (${Utils.escapeHtml(p.room_type || 'Quad')}) · ${Utils.escapeHtml(p.bus_no || 'Bus 1')}</div>
+                              ${p.room_makkah || p.room_madinah ? `<div class="text-[11px] text-slate-500 font-mono">Makkah: ${Utils.escapeHtml(p.room_makkah || '-')} · Madinah: ${Utils.escapeHtml(p.room_madinah || '-')}</div>` : ''}
+                            </div>
+                          </div>
+                          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+                            <span>Darurat TL: <strong class="text-slate-800 font-mono">${Utils.escapeHtml((tenant.settings && tenant.settings.admin_wa) || '-')}</strong></span>
+                            <button type="button" data-print-single-qr="${Utils.escapeHtml(p.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Cetak 1 Kartu</button>
+                          </div>
+                        </div>`;
+                    })
+                    .join('')
+            }
+          </div>
+        `
+            : `
+          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <tr>
+                    <th class="px-4 py-3">Jamaah &amp; Kloter</th>
+                    <th class="px-4 py-3">Paspor &amp; Masa Berlaku</th>
+                    <th class="px-4 py-3">Checklist Berkas (Klik Toggle)</th>
+                    <th class="px-4 py-3">Visa &amp; Koper</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${
+                    filtered.length === 0
+                      ? '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada data jamaah yang cocok.</td></tr>'
+                      : filtered
+                          .map((p) => {
+                            const ps = passportStatus(p, cfg.passport_min_months);
+                            const visaCls =
+                              p.doc_visa === 'Terbit'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : p.doc_visa === 'Proses'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-slate-100 text-slate-600';
+                            return `
+                              <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3">
+                                  <div class="flex items-center gap-1.5">
+                                    <span class="font-mono text-[10px] font-bold text-emerald-700">${Utils.escapeHtml(p.reg_no)}</span>
+                                    <span class="font-bold text-slate-900">${Utils.escapeHtml(p.full_name)}</span>
+                                  </div>
+                                  <div class="text-[11px] text-slate-500 mt-0.5">${Utils.escapeHtml(p.package_code)} • ${Utils.escapeHtml(p.room_type)} (${Utils.escapeHtml(p.room_group || '-')}) • Agen: ${Utils.escapeHtml(p.agent_name || 'Kantor Pusat')}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                  <div class="font-mono font-bold text-slate-800">${Utils.escapeHtml(p.passport_no || 'Belum diinput')}</div>
+                                  <div class="text-[11px] text-slate-500">Exp: ${p.passport_expiry ? Utils.formatDate(p.passport_expiry) : '-'}</div>
+                                  <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full font-bold ${ps.cls}">${Utils.escapeHtml(ps.label)}</span>
+                                </td>
+                                <td class="px-4 py-3">
+                                  <div class="flex flex-wrap gap-1">
+                                    ${[
+                                      { field: 'doc_ktp', label: 'KTP', val: p.doc_ktp },
+                                      { field: 'doc_kk', label: 'KK', val: p.doc_kk },
+                                      { field: 'doc_passport', label: 'Paspor', val: p.doc_passport },
+                                      { field: 'doc_vaccine', label: 'Vaksin', val: p.doc_vaccine },
+                                    ]
+                                      .map(
+                                        (b) => `
+                                        <button type="button" data-toggle-doc="${Utils.escapeHtml(p.id)}" data-doc-field="${b.field}" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
+                                          b.val
+                                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                            : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700'
+                                        }">${b.val ? '✓ ' : ''}${b.label}</button>`
+                                      )
+                                      .join('')}
+                                  </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                  <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" data-cycle-visa="${Utils.escapeHtml(p.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold ${visaCls}" title="Klik ubah status visa">Visa: ${Utils.escapeHtml(p.doc_visa || 'Belum')}</button>
+                                    <button type="button" data-toggle-kit="${Utils.escapeHtml(p.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold ${
+                                      p.kit_status === 'Sudah Ambil' ? 'bg-cyan-50 text-cyan-700' : 'bg-slate-100 text-slate-500'
+                                    }" title="Klik ubah status koper/perlengkapan">${p.kit_status === 'Sudah Ambil' ? '✓ Koper' : 'Koper Belum'}</button>
+                                  </div>
+                                </td>
+                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                  <button type="button" data-wa-plg="${Utils.escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold">WA</button>
+                                  <button type="button" data-pay-from-plg="${Utils.escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold ml-1">Bayar</button>
+                                </td>
+                              </tr>
+                            `;
+                          })
+                          .join('')
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+        }
       </div>
     `;
+
+    container.querySelectorAll('[data-jamaah-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        uiState.jamaahSubTab = btn.getAttribute('data-jamaah-sub') || 'daftar';
+        renderJamaah(container, tenant, d, rerender);
+      });
+    });
 
     const searchEl = container.querySelector('#umroh-plg-search');
     if (searchEl) {
@@ -898,6 +1283,13 @@
         renderJamaah(container, tenant, d, rerender);
       });
     }
+    const qrModeEl = container.querySelector('#umroh-qr-mode');
+    if (qrModeEl) {
+      qrModeEl.addEventListener('change', () => {
+        uiState.qrTagMode = qrModeEl.value;
+        renderJamaah(container, tenant, d, rerender);
+      });
+    }
 
     const addBtn = container.querySelector('#btn-add-pilgrim');
     if (addBtn) addBtn.addEventListener('click', () => openAddPilgrimModal(tenant, d, rerender));
@@ -905,10 +1297,80 @@
     const printBtn = container.querySelector('#btn-print-all-manifest');
     if (printBtn) {
       printBtn.addEventListener('click', () => {
-        const pkg = uiState.pilgrimPkgFilter !== 'Semua' ? d.umroh_packages.find((k) => k.id === uiState.pilgrimPkgFilter) : null;
-        openManifestPrint(tenant, pkg, filtered);
+        openManifestPrint(tenant, selectedPkg, filtered);
       });
     }
+
+    const autoRoomBtn = container.querySelector('#btn-auto-rooming');
+    if (autoRoomBtn) {
+      autoRoomBtn.addEventListener('click', () => {
+        if (!filtered.length) {
+          UI.toast('Tidak ada jamaah pada filter ini untuk dibagi kamar.', 'warning');
+          return;
+        }
+        const buckets = {};
+        filtered.forEach((p) => {
+          const rt = p.room_type || 'Quad';
+          const gd = (p.gender || 'L').toUpperCase().startsWith('P') ? 'P' : 'L';
+          const key = `${rt}_${gd}`;
+          if (!buckets[key]) buckets[key] = [];
+          buckets[key].push(p);
+        });
+        const counters = { Quad: 0, Triple: 0, Double: 0 };
+        Object.keys(buckets).forEach((k) => {
+          const [rt, gd] = k.split('_');
+          const cap = rt === 'Double' ? 2 : rt === 'Triple' ? 3 : 4;
+          const pref = rt === 'Double' ? 'D' : rt === 'Triple' ? 'T' : 'Q';
+          const list = buckets[k];
+          for (let i = 0; i < list.length; i += cap) {
+            counters[rt] = (counters[rt] || 0) + 1;
+            const code = `${pref}-${String(counters[rt]).padStart(2, '0')}-${gd}`;
+            list.slice(i, i + cap).forEach((p) => {
+              p.room_group = code;
+              if (!p.bus_no) p.bus_no = 'Bus 1';
+            });
+          }
+        });
+        saveData(tenant.id, d);
+        UI.toast(`Rooming otomatis selesai untuk ${filtered.length} jamaah (dipisah sesuai tipe kamar & gender).`, 'success');
+        renderJamaah(container, tenant, d, rerender);
+      });
+    }
+
+    const printRoomBtn = container.querySelector('#btn-print-rooming');
+    if (printRoomBtn) {
+      printRoomBtn.addEventListener('click', () => {
+        openRoomingListPrint(tenant, selectedPkg, filtered);
+      });
+    }
+
+    container.querySelectorAll('[data-rm-field]').forEach((el) => {
+      el.addEventListener('change', () => {
+        const pid = el.getAttribute('data-rm-id');
+        const field = el.getAttribute('data-rm-field');
+        const p = d.umroh_pilgrims.find((x) => x.id === pid);
+        if (!p || !field) return;
+        p[field] = el.value.trim();
+        saveData(tenant.id, d);
+        if (field === 'room_type' || field === 'room_group') {
+          renderJamaah(container, tenant, d, rerender);
+        }
+      });
+    });
+
+    const printQrSheetBtn = container.querySelector('#btn-print-qr-sheet');
+    if (printQrSheetBtn) {
+      printQrSheetBtn.addEventListener('click', () => {
+        openQrLuggageSheetPrint(tenant, d.umroh_packages, filtered, uiState.qrTagMode);
+      });
+    }
+
+    container.querySelectorAll('[data-print-single-qr]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = d.umroh_pilgrims.find((x) => x.id === btn.getAttribute('data-print-single-qr'));
+        if (p) openQrLuggageSheetPrint(tenant, d.umroh_packages, [p], uiState.qrTagMode);
+      });
+    });
 
     container.querySelectorAll('[data-toggle-doc]').forEach((btn) => {
       btn.addEventListener('click', () => {

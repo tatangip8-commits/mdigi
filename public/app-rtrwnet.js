@@ -21,6 +21,8 @@
     voucherFilter: 'Tersedia',
     ticketStatus: 'Semua',
     portalQuery: '',
+    onlinePppoeMap: {},
+    onlineSyncedAt: '',
   };
 
   function esc(v) {
@@ -100,6 +102,12 @@
         psb_fee: 150000,
         isolir_profile: 'isolir-tagihan',
         mikrotik_host: '192.168.88.1',
+        mikrotik_api_enabled: false,
+        mikrotik_api_url: '',
+        mikrotik_user: '',
+        mikrotik_pass: '',
+        mikrotik_verify_tls: false,
+        mikrotik_last_info: '',
         cs_hours: '07:00 - 21:00 WIB',
         wa_footer: 'Pembayaran bisa lewat QRIS 0% atau transfer rekening resmi kami. Terima kasih telah berlangganan.',
       };
@@ -121,6 +129,100 @@
       return `/ppp secret set [find name="${user}"] profile="${isolirProf}" comment="ISOLIR-${today()}"\n/ppp active remove [find name="${user}"]`;
     }
     return `/ppp secret set [find name="${user}"] profile="${normalProf}" comment="AKTIF-${today()}"\n/ppp active remove [find name="${user}"]`;
+  }
+
+  function isMikrotikApiReady(cfg) {
+    return Boolean(
+      cfg &&
+      cfg.mikrotik_api_enabled &&
+      String(cfg.mikrotik_api_url || '').trim() &&
+      String(cfg.mikrotik_user || '').trim() &&
+      global.CloudSync &&
+      typeof global.CloudSync.callMikrotik === 'function'
+    );
+  }
+
+  async function execMikrotikIsolirOrFallback(tenant, cust, cfg, action, modalTitle, modalSubtitle) {
+    const script = getMikrotikIsolirScript(cust, cfg, action);
+    if (!isMikrotikApiReady(cfg)) {
+      openMikrotikScriptModal(modalTitle, modalSubtitle, script);
+      return;
+    }
+    const targetProfile = action === 'isolir'
+      ? String((cfg && cfg.isolir_profile) || 'isolir-tagihan').trim()
+      : String(cust.mikrotik_profile || cust.package_name || 'default').trim();
+    const pppUser = String(cust.pppoe_user || cust.customer_code || '').trim();
+    if (!pppUser) {
+      openMikrotikScriptModal(modalTitle, modalSubtitle, script);
+      return;
+    }
+
+    global.UI.toast(`Mengirim perintah ${action === 'isolir' ? 'ISOLIR' : 'BUKA ISOLIR'} ke RouterOS untuk ${pppUser}...`, 'info');
+    const res = await global.CloudSync.callMikrotik(tenant.id, {
+      op: 'ppp_set_profile',
+      router_url: cfg.mikrotik_api_url,
+      username: cfg.mikrotik_user,
+      password: cfg.mikrotik_pass || '',
+      verify_tls: Boolean(cfg.mikrotik_verify_tls),
+      pppoe_user: pppUser,
+      profile: targetProfile,
+      comment: `${action === 'isolir' ? 'ISOLIR' : 'AKTIF'}-${today()}`,
+    });
+
+    if (res && res.ok) {
+      global.UI.toast(
+        `MikroTik REST API sukses: PPPoE "${pppUser}" dipindah ke profile "${targetProfile}" (${res.disconnected_sessions || 0} sesi aktif di-reset).`,
+        'success'
+      );
+      return;
+    }
+    global.UI.toast(`Koneksi langsung MikroTik gagal (${(res && res.error) || 'offline'}). Menampilkan Script Winbox sebagai cadangan.`, 'warning');
+    openMikrotikScriptModal(modalTitle, `${modalSubtitle} (Fallback karena: ${(res && res.error) || 'router tidak terjangkau'})`, script);
+  }
+
+  async function execMikrotikBatchIsolirOrFallback(tenant, newlyIsolated, cfg, grace) {
+    const batchScript = newlyIsolated.map((c) => getMikrotikIsolirScript(c, cfg, 'isolir')).join('\n');
+    if (!isMikrotikApiReady(cfg)) {
+      openMikrotikScriptModal(
+        `Auto-Isolir Batch (${newlyIsolated.length} Pelanggan)`,
+        `Semua pelanggan lewat H+${grace} jatuh tempo telah diubah ke status Isolir.`,
+        batchScript
+      );
+      return;
+    }
+
+    let okCount = 0;
+    const failedCusts = [];
+    global.UI.toast(`Mengeksekusi Auto-Isolir langsung ke RouterOS untuk ${newlyIsolated.length} pelanggan...`, 'info');
+    for (const c of newlyIsolated) {
+      const pppUser = String(c.pppoe_user || c.customer_code || '').trim();
+      const res = await global.CloudSync.callMikrotik(tenant.id, {
+        op: 'ppp_set_profile',
+        router_url: cfg.mikrotik_api_url,
+        username: cfg.mikrotik_user,
+        password: cfg.mikrotik_pass || '',
+        verify_tls: Boolean(cfg.mikrotik_verify_tls),
+        pppoe_user: pppUser,
+        profile: String(cfg.isolir_profile || 'isolir-tagihan').trim(),
+        comment: `ISOLIR-${today()}`,
+      });
+      if (res && res.ok) {
+        okCount += 1;
+      } else {
+        failedCusts.push(c);
+      }
+    }
+
+    if (failedCusts.length === 0) {
+      global.UI.toast(`Auto-Isolir langsung sukses! ${okCount} pelanggan langsung terisolir di MikroTik.`, 'success');
+    } else {
+      global.UI.toast(`${okCount} berhasil via API, ${failedCusts.length} gagal (tampilkan script cadangan).`, 'warning');
+      openMikrotikScriptModal(
+        `Sisa Auto-Isolir (${failedCusts.length} Pelanggan)`,
+        `${okCount} pelanggan sudah diisolir otomatis via RouterOS REST API. Jalankan script berikut untuk sisanya:`,
+        failedCusts.map((c) => getMikrotikIsolirScript(c, cfg, 'isolir')).join('\n')
+      );
+    }
   }
 
   function buildInvoiceWaText(tenant, inv, isIsolir) {
@@ -341,11 +443,14 @@
       );
       rerender();
       if (unisolatedCust) {
-        const script = getMikrotikIsolirScript(unisolatedCust, cfgSnap, 'aktifkan');
-        openMikrotikScriptModal(
+        const freshTenant = (global.API && global.API.getTenant && global.API.getTenant(tenantId)) || { id: tenantId };
+        execMikrotikIsolirOrFallback(
+          freshTenant,
+          unisolatedCust,
+          cfgSnap,
+          'aktifkan',
           `Buka Isolir — ${unisolatedCust.name}`,
-          `Tagihan sudah lunas. Jalankan script ini di MikroTik untuk mengaktifkan kembali PPPoE.`,
-          script
+          `Tagihan sudah lunas. Jalankan script ini di MikroTik untuk mengaktifkan kembali PPPoE.`
         );
       }
     }
@@ -635,13 +740,8 @@
     }
 
     rerender();
-    const batchScript = newlyIsolated.map((c) => getMikrotikIsolirScript(c, cfg, 'isolir')).join('\n');
     global.UI.toast(`${newlyIsolated.length} pelanggan telat ditandai ISOLIR.`, 'warning');
-    openMikrotikScriptModal(
-      `Auto-Isolir Batch (${newlyIsolated.length} Pelanggan)`,
-      `Semua pelanggan lewat H+${grace} jatuh tempo telah diubah ke status Isolir.`,
-      batchScript
-    );
+    execMikrotikBatchIsolirOrFallback(tenant, newlyIsolated, cfg, grace);
   }
 
   function openPackageModal(tenant, rerender) {
@@ -936,6 +1036,58 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Footer Pesan WA Tagihan</label>
                 <textarea name="wa_footer" rows="2" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm">${esc(cfg.wa_footer || '')}</textarea>
               </div>
+
+              <!-- KONEKSI LANGSUNG MIKROTIK ROUTEROS v7+ REST API -->
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-display font-bold text-sm text-slate-900">Koneksi Langsung MikroTik REST API (RouterOS v7+)</h3>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold ${cfg.mikrotik_api_enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${cfg.mikrotik_api_enabled ? 'AKTIF' : 'OPSIONAL'}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Eksekusi Isolir, Buka Isolir otomatis saat lunas, dan pantau PPPoE Online langsung dari browser tanpa copy-paste Winbox.</p>
+                  </div>
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800">
+                    <input type="checkbox" name="mikrotik_api_enabled" ${cfg.mikrotik_api_enabled ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-emerald-600" />
+                    <span>Aktifkan REST API</span>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="sm:col-span-1">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">URL REST API MikroTik (IP Publik / DDNS)</label>
+                    <input type="url" name="mikrotik_api_url" id="wifi-mt-url" value="${esc(cfg.mikrotik_api_url || '')}" placeholder="https://xxxx.sn.mynetname.net:443" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username API RouterOS</label>
+                    <input type="text" name="mikrotik_user" id="wifi-mt-user" value="${esc(cfg.mikrotik_user || '')}" placeholder="api-billing" autocomplete="off" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password API RouterOS</label>
+                    <input type="password" name="mikrotik_pass" id="wifi-mt-pass" value="${esc(cfg.mikrotik_pass || '')}" placeholder="••••••••" autocomplete="new-password" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                    <input type="checkbox" name="mikrotik_verify_tls" id="wifi-mt-tls" ${cfg.mikrotik_verify_tls ? 'checked' : ''} class="rounded border-slate-300 text-emerald-600" />
+                    <span>Verifikasi SSL ketat (matikan jika memakai sertifikat self-signed RouterOS)</span>
+                  </label>
+                  <button type="button" id="wifi-mt-test-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">
+                    <i data-lucide="plug-zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    Uji Koneksi RouterOS
+                  </button>
+                </div>
+
+                <div id="wifi-mt-test-result" class="${cfg.mikrotik_last_info ? '' : 'hidden '}text-xs rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 px-3 py-2 font-mono">
+                  ${esc(cfg.mikrotik_last_info || '')}
+                </div>
+
+                <div class="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg p-3 leading-relaxed">
+                  <strong>Syarat Koneksi Langsung (Rp 0 biaya tambahan):</strong> Router menggunakan <strong>RouterOS v7+</strong> dengan layanan <code>www-ssl</code> aktif + <strong>IP Publik / IP Cloud DDNS MikroTik</strong> (atau VPN tunnel). Untuk router yang hanya berada di LAN lokal (<code>192.168.x.x</code>), sistem otomatis menyediakan <strong>Script Winbox 1-klik</strong>.
+                </div>
+              </div>
+
               ${canEdit ? `
               <div class="flex justify-end pt-2 border-t border-slate-100">
                 <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700">
@@ -951,23 +1103,80 @@
         if (sharedBox && global.UI && typeof global.UI.renderSettingsView === 'function') {
           global.UI.renderSettingsView(sharedBox, tenant, { readOnly, onMutate: rerender });
         }
+
+        const testMtBtn = document.getElementById('wifi-mt-test-btn');
+        const testMtRes = document.getElementById('wifi-mt-test-result');
+        if (testMtBtn) {
+          testMtBtn.addEventListener('click', async () => {
+            const urlVal = (document.getElementById('wifi-mt-url') && document.getElementById('wifi-mt-url').value.trim()) || '';
+            const userVal = (document.getElementById('wifi-mt-user') && document.getElementById('wifi-mt-user').value.trim()) || '';
+            const passVal = (document.getElementById('wifi-mt-pass') && document.getElementById('wifi-mt-pass').value) || '';
+            const tlsVal = Boolean(document.getElementById('wifi-mt-tls') && document.getElementById('wifi-mt-tls').checked);
+            if (!urlVal || !userVal) {
+              global.UI.toast('Isi URL REST API dan Username RouterOS terlebih dahulu.', 'warning');
+              return;
+            }
+            testMtBtn.disabled = true;
+            if (testMtRes) {
+              testMtRes.className = 'text-xs rounded-lg border border-slate-200 bg-white text-slate-700 px-3 py-2 font-mono';
+              testMtRes.textContent = 'Menghubungi RouterOS REST API...';
+            }
+            const res = global.CloudSync && typeof global.CloudSync.callMikrotik === 'function'
+              ? await global.CloudSync.callMikrotik(tenant.id, {
+                  op: 'test',
+                  router_url: urlVal,
+                  username: userVal,
+                  password: passVal,
+                  verify_tls: tlsVal,
+                })
+              : { ok: false, error: 'Modul CloudSync tidak tersedia.' };
+            testMtBtn.disabled = false;
+            if (res && res.ok) {
+              const infoStr = `TERHUBUNG: ${res.identity} · RouterOS ${res.version} (${res.board_name}) · Uptime ${res.uptime} · CPU ${res.cpu_load}% · PPPoE Online: ${res.active_pppoe_count}`;
+              if (testMtRes) {
+                testMtRes.className = 'text-xs rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 px-3 py-2 font-mono';
+                testMtRes.textContent = infoStr;
+              }
+              if (canEdit) {
+                global.API.mutateTenant(tenant.id, (t) => {
+                  ensureData(t).wifi_config.mikrotik_last_info = infoStr;
+                });
+              }
+              global.UI.toast(`Berhasil terhubung ke MikroTik ${res.identity}!`, 'success');
+            } else {
+              if (testMtRes) {
+                testMtRes.className = 'text-xs rounded-lg border border-rose-200 bg-rose-50 text-rose-800 px-3 py-2';
+                testMtRes.textContent = (res && res.error) || 'Gagal terhubung ke MikroTik.';
+              }
+              global.UI.toast((res && res.error) || 'Gagal terhubung ke MikroTik.', 'warning');
+            }
+          });
+        }
+
         const cfgForm = document.getElementById('wifi-cfg-form');
         if (cfgForm && canEdit) {
           cfgForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const fd = new FormData(cfgForm);
             global.API.mutateTenant(tenant.id, (t) => {
+              const prevCfg = ensureData(t).wifi_config;
               ensureData(t).wifi_config = {
                 due_day: Math.min(28, Math.max(1, safeNum(fd.get('due_day'), 10))),
                 grace_days: Math.max(0, safeNum(fd.get('grace_days'), 3)),
                 psb_fee: Math.max(0, safeNum(fd.get('psb_fee'), 150000)),
                 isolir_profile: String(fd.get('isolir_profile') || 'isolir-tagihan').trim(),
                 mikrotik_host: String(fd.get('mikrotik_host') || '192.168.88.1').trim(),
+                mikrotik_api_enabled: fd.get('mikrotik_api_enabled') === 'on',
+                mikrotik_api_url: String(fd.get('mikrotik_api_url') || '').trim(),
+                mikrotik_user: String(fd.get('mikrotik_user') || '').trim(),
+                mikrotik_pass: String(fd.get('mikrotik_pass') || ''),
+                mikrotik_verify_tls: fd.get('mikrotik_verify_tls') === 'on',
+                mikrotik_last_info: prevCfg.mikrotik_last_info || '',
                 cs_hours: String(fd.get('cs_hours') || '07:00 - 21:00 WIB').trim(),
                 wa_footer: String(fd.get('wa_footer') || '').trim(),
               };
             });
-            global.UI.toast('Pengaturan billing WiFi & isolir berhasil disimpan.', 'success');
+            global.UI.toast('Pengaturan billing WiFi & MikroTik REST API berhasil disimpan.', 'success');
             rerender();
           });
         }
@@ -1197,11 +1406,17 @@
               <h1 class="font-display font-bold text-xl text-slate-900">Pelanggan &amp; PPPoE</h1>
               <p class="text-xs text-slate-500 mt-0.5">Kelola akun PPPoE, paket bandwidth, ODP, serta isolir/aktifkan koneksi dengan script MikroTik.</p>
             </div>
-            ${canEdit ? `
-            <button type="button" id="wifi-add-cust-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">
-              <i data-lucide="user-plus" class="w-4 h-4"></i>
-              Pasang Baru
-            </button>` : ''}
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="wifi-sync-pppoe-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
+                <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Cek PPPoE Online${VIEW_STATE.onlineSyncedAt ? ` (${Object.keys(VIEW_STATE.onlinePppoeMap).length})` : ''}
+              </button>
+              ${canEdit ? `
+              <button type="button" id="wifi-add-cust-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                Pasang Baru
+              </button>` : ''}
+            </div>
           </div>
 
           <!-- Filter Toolbar -->
@@ -1241,7 +1456,10 @@
                             ${c.address ? `<div class="text-[11px] text-slate-400 truncate max-w-xs">${esc(c.address)}</div>` : ''}
                           </td>
                           <td class="px-4 py-3">
-                            <div class="font-mono text-slate-800">${esc(c.pppoe_user || '-')}</div>
+                            <div class="flex items-center gap-1.5 font-mono text-slate-800">
+                              <span>${esc(c.pppoe_user || '-')}</span>
+                              ${VIEW_STATE.onlinePppoeMap[String(c.pppoe_user || '').trim()] ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold" title="Uptime: ${esc(VIEW_STATE.onlinePppoeMap[String(c.pppoe_user || '').trim()].uptime || '-')}">ONLINE</span>` : ''}
+                            </div>
                             <div class="text-[11px] text-slate-500 font-mono">${esc(c.odp_code || 'Tanpa ODP')} · JT tgl ${safeNum(c.due_day, 10)}</div>
                           </td>
                           <td class="px-4 py-3">
@@ -1272,6 +1490,37 @@
 
       const addBtn = container.querySelector('#wifi-add-cust-btn');
       if (addBtn) addBtn.addEventListener('click', () => openCustomerModal(tenant, null, rerender));
+      const syncPppBtn = container.querySelector('#wifi-sync-pppoe-btn');
+      if (syncPppBtn) {
+        syncPppBtn.addEventListener('click', async () => {
+          const cfg = d.wifi_config || {};
+          if (!isMikrotikApiReady(cfg)) {
+            global.UI.toast('Aktifkan & isi konfigurasi MikroTik REST API di menu Tarif & Isolir terlebih dahulu.', 'info');
+            return;
+          }
+          syncPppBtn.disabled = true;
+          const res = await global.CloudSync.callMikrotik(tenant.id, {
+            op: 'ppp_active',
+            router_url: cfg.mikrotik_api_url,
+            username: cfg.mikrotik_user,
+            password: cfg.mikrotik_pass || '',
+            verify_tls: Boolean(cfg.mikrotik_verify_tls),
+          });
+          syncPppBtn.disabled = false;
+          if (res && res.ok) {
+            const map = {};
+            (res.active || []).forEach((s) => {
+              if (s && s.name) map[String(s.name).trim()] = s;
+            });
+            VIEW_STATE.onlinePppoeMap = map;
+            VIEW_STATE.onlineSyncedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            global.UI.toast(`Sinkron MikroTik sukses: ${Object.keys(map).length} sesi PPPoE sedang online.`, 'success');
+            rerender();
+          } else {
+            global.UI.toast((res && res.error) || 'Gagal membaca sesi PPPoE aktif dari MikroTik.', 'warning');
+          }
+        });
+      }
       container.querySelectorAll('[data-cust-status]').forEach((b) => {
         b.addEventListener('click', () => { VIEW_STATE.custStatus = b.getAttribute('data-cust-status'); rerender(); });
       });
@@ -1304,11 +1553,13 @@
           });
           if (updatedCust) {
             rerender();
-            const script = getMikrotikIsolirScript(updatedCust, d.wifi_config, action);
-            openMikrotikScriptModal(
+            execMikrotikIsolirOrFallback(
+              tenant,
+              updatedCust,
+              d.wifi_config,
+              action,
               action === 'isolir' ? `Isolir Pelanggan — ${updatedCust.name}` : `Buka Isolir — ${updatedCust.name}`,
-              `Status berhasil diubah menjadi ${updatedCust.status}. Jalankan script ini di MikroTik:`,
-              script
+              `Status berhasil diubah menjadi ${updatedCust.status}. Jalankan script ini di MikroTik:`
             );
           }
         });

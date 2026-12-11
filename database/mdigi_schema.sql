@@ -1,7 +1,8 @@
 -- ============================================================================
--- mdigi.my.id — Platform Multi-Tenant Database Schema v2.8.0 (MySQL 8.0+ / MariaDB 10.4+)
--- Mencakup: SuperAdmin, Analitik Visitor Web, Multi-Tenant (28 Modul Aplikasi), 7 Fitur Pro Lintas Aplikasi,
---           Catatan Rilis Bulanan, Request Aplikasi Custom, Affiliate & Lisensi White-Label
+-- mdigi.my.id — Platform Multi-Tenant Database Schema v2.10.0 (MySQL 8.0+ / MariaDB 10.4+)
+-- Mencakup: SuperAdmin, Analitik Visitor Web, Multi-Tenant (29 Modul Aplikasi),
+--           Kontribusi Sukarela 1 Bulan (Pengabdian Masyarakat), Catatan Rilis,
+--           Request Aplikasi Custom & Lisensi White-Label Beli Putus
 -- Siap di-import langsung melalui phpMyAdmin di Hosting cPanel atau MySQL CLI
 -- Charset: utf8mb4_unicode_ci | Engine: InnoDB
 -- ============================================================================
@@ -23,10 +24,11 @@ CREATE TABLE IF NOT EXISTS `platform_settings` (
   `owner_bank` VARCHAR(255) NOT NULL DEFAULT '',
   `owner_qris_static` TEXT NULL,
   `theme_color` VARCHAR(20) NOT NULL DEFAULT '#ea580c',
-  `app_version` VARCHAR(32) NOT NULL DEFAULT 'v2.8.0',
-  `price_monthly` INT UNSIGNED NOT NULL DEFAULT 29000,
-  `price_buyout` INT UNSIGNED NOT NULL DEFAULT 199000,
-  `yearly_months` TINYINT UNSIGNED NOT NULL DEFAULT 10,
+  `app_version` VARCHAR(32) NOT NULL DEFAULT 'v2.10.0',
+  `subscription_mode` ENUM('voluntary', 'fixed') NOT NULL DEFAULT 'voluntary' COMMENT 'Mode iuran langganan: voluntary (sukarela/seikhlasnya) atau fixed',
+  `subscription_duration_days` SMALLINT UNSIGNED NOT NULL DEFAULT 30 COMMENT 'Durasi perpanjangan sukarela (tetap 30 hari / 1 bulan)',
+  `price_monthly` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 = Sukarela / Seikhlasnya untuk perawatan web & server',
+  `price_buyout` INT UNSIGNED NOT NULL DEFAULT 199000 COMMENT 'Biaya lisensi Beli Putus White-Label tetap',
   `warning_days` TINYINT UNSIGNED NOT NULL DEFAULT 5,
   `demo_public_enabled` TINYINT(1) NOT NULL DEFAULT 1,
   `announcement_enabled` TINYINT(1) NOT NULL DEFAULT 0,
@@ -78,50 +80,7 @@ CREATE TABLE IF NOT EXISTS `platform_sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- 2. PROGRAM MITRA AFFILIATE & KOMISI
--- ============================================================================
-
-CREATE TABLE IF NOT EXISTS `affiliate_settings` (
-  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
-  `subscription_commission_enabled` TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'Aktifkan komisi affiliate langganan SaaS',
-  `subscription_commission_type` ENUM('flat', 'percent') NOT NULL DEFAULT 'flat' COMMENT 'Tipe komisi langganan (flat Rp atau persen)',
-  `subscription_commission_flat` INT UNSIGNED NOT NULL DEFAULT 10000 COMMENT 'Komisi flat per penjualan aplikasi langganan (Rp)',
-  `default_commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 20.00 COMMENT 'Komisi persen langganan jika mode percent',
-  `commission_mode` ENUM('recurring', 'first_only') NOT NULL DEFAULT 'recurring',
-  `whitelabel_commission_enabled` TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'Aktifkan komisi affiliate jual lisensi white-label',
-  `whitelabel_commission_type` ENUM('flat', 'percent') NOT NULL DEFAULT 'flat' COMMENT 'Tipe komisi jual lisensi (flat Rp atau persen)',
-  `whitelabel_commission_flat` INT UNSIGNED NOT NULL DEFAULT 10000 COMMENT 'Komisi flat per lisensi white-label terjual (Rp)',
-  `whitelabel_commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 10.00 COMMENT 'Komisi persen jual lisensi jika mode percent',
-  `min_payout` INT UNSIGNED NOT NULL DEFAULT 50000,
-  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `affiliates` (
-  `id` VARCHAR(64) NOT NULL,
-  `name` VARCHAR(150) NOT NULL,
-  `code` VARCHAR(40) NOT NULL,
-  `wa` VARCHAR(30) NOT NULL,
-  `bank` VARCHAR(255) NOT NULL DEFAULT '',
-  `subscription_commission_type` ENUM('flat', 'percent') NOT NULL DEFAULT 'flat',
-  `subscription_commission_flat` INT UNSIGNED NOT NULL DEFAULT 10000 COMMENT 'Komisi flat per penjualan langganan untuk mitra ini (Rp)',
-  `commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 20.00 COMMENT 'Komisi persen langganan untuk mitra ini',
-  `whitelabel_commission_type` ENUM('flat', 'percent') NOT NULL DEFAULT 'flat',
-  `whitelabel_commission_flat` INT UNSIGNED NOT NULL DEFAULT 10000 COMMENT 'Komisi flat per lisensi white-label untuk mitra ini (Rp)',
-  `whitelabel_commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 10.00 COMMENT 'Komisi persen jual lisensi untuk mitra ini',
-  `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
-  `clicks` INT UNSIGNED NOT NULL DEFAULT 0,
-  `note` TEXT NULL,
-  `joined_at` DATE NOT NULL,
-  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_affiliates_code` (`code`),
-  KEY `idx_affiliates_status` (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ============================================================================
--- 3. MULTI-TENANT PELANGGAN, SUBDOMAIN AUTH & BUKU KAS UMUM
+-- 2. MULTI-TENANT PELANGGAN, SUBDOMAIN AUTH & BUKU KAS UMUM
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS `tenants` (
@@ -131,12 +90,10 @@ CREATE TABLE IF NOT EXISTS `tenants` (
   `app_type` ENUM(
     'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'
+    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf'
   ) NOT NULL,
-  `plan` VARCHAR(80) NOT NULL DEFAULT 'Langganan Penuh',
-  `price_monthly` INT UNSIGNED NOT NULL DEFAULT 29000,
-  `referred_by` VARCHAR(64) NULL,
-  `referred_code` VARCHAR(40) NULL,
+  `plan` VARCHAR(80) NOT NULL DEFAULT 'Kontribusi Sukarela (1 Bulan)',
+  `price_monthly` INT UNSIGNED NOT NULL DEFAULT 0,
   `expired_date` DATE NOT NULL,
   `suspended` TINYINT(1) NOT NULL DEFAULT 0,
   `address` TEXT NULL,
@@ -157,45 +114,7 @@ CREATE TABLE IF NOT EXISTS `tenants` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_tenants_subdomain` (`subdomain`),
   KEY `idx_tenants_app_type` (`app_type`),
-  KEY `idx_tenants_expired` (`expired_date`),
-  KEY `idx_tenants_referred_by` (`referred_by`),
-  CONSTRAINT `fk_tenants_affiliate`
-    FOREIGN KEY (`referred_by`) REFERENCES `affiliates` (`id`)
-    ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `affiliate_commissions` (
-  `id` VARCHAR(64) NOT NULL,
-  `affiliate_id` VARCHAR(64) NOT NULL,
-  `tenant_id` VARCHAR(64) NULL,
-  `license_id` VARCHAR(64) NULL,
-  `tenant_name` VARCHAR(180) NOT NULL,
-  `app_type` ENUM(
-    'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
-    'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'
-  ) NOT NULL,
-  `event_type` VARCHAR(120) NOT NULL,
-  `commission_source` ENUM('subscription', 'whitelabel') NOT NULL DEFAULT 'subscription',
-  `commission_type` ENUM('percent', 'flat') NOT NULL DEFAULT 'flat',
-  `sale_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
-  `commission_pct` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
-  `commission_amount` BIGINT UNSIGNED NOT NULL DEFAULT 10000,
-  `status` ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
-  `payout_ref` VARCHAR(100) NULL,
-  `paid_at` DATE NULL,
-  `created_at` DATE NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_comm_affiliate` (`affiliate_id`),
-  KEY `idx_comm_tenant` (`tenant_id`),
-  KEY `idx_comm_license` (`license_id`),
-  KEY `idx_comm_status` (`status`),
-  CONSTRAINT `fk_comm_affiliate`
-    FOREIGN KEY (`affiliate_id`) REFERENCES `affiliates` (`id`)
-    ON DELETE CASCADE,
-  CONSTRAINT `fk_comm_tenant`
-    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
-    ON DELETE SET NULL
+  KEY `idx_tenants_expired` (`expired_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `tenant_users` (
@@ -303,7 +222,7 @@ CREATE TABLE IF NOT EXISTS `standalone_licenses` (
   `app_type` ENUM(
     'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'
+    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf'
   ) NOT NULL,
   `domain` VARCHAR(180) NOT NULL,
   `buyer_name` VARCHAR(180) NOT NULL,
@@ -317,9 +236,6 @@ CREATE TABLE IF NOT EXISTS `standalone_licenses` (
   `logo_url` TEXT NULL,
   `white_label` TINYINT(1) NOT NULL DEFAULT 1,
   `allow_localhost` TINYINT(1) NOT NULL DEFAULT 1,
-  `referred_by` VARCHAR(64) NULL,
-  `referred_code` VARCHAR(40) NULL,
-  `affiliate_commission_recorded` TINYINT(1) NOT NULL DEFAULT 0,
   `status` ENUM('active', 'pending', 'revoked') NOT NULL DEFAULT 'active',
   `revision` INT UNSIGNED NOT NULL DEFAULT 1,
   `license_key` TEXT NOT NULL COMMENT 'Token kriptografi ECDSA P-256 (MDIGI1.<payload>.<sig>)',
@@ -335,12 +251,8 @@ CREATE TABLE IF NOT EXISTS `standalone_licenses` (
   KEY `idx_wl_domain` (`domain`),
   KEY `idx_wl_app_status` (`app_type`, `status`),
   KEY `idx_wl_expires` (`expires_at`),
-  KEY `idx_wl_referred_by` (`referred_by`),
   CONSTRAINT `fk_wl_source_tenant`
     FOREIGN KEY (`source_tenant_id`) REFERENCES `tenants` (`id`)
-    ON DELETE SET NULL,
-  CONSTRAINT `fk_wl_affiliate`
-    FOREIGN KEY (`referred_by`) REFERENCES `affiliates` (`id`)
     ON DELETE SET NULL,
   CONSTRAINT `fk_wl_signing_key`
     FOREIGN KEY (`key_id`) REFERENCES `standalone_signing_keys` (`key_id`)
@@ -3359,6 +3271,177 @@ CREATE TABLE IF NOT EXISTS `gereja_pastoral` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
+-- 22L. MODUL ZISWAF & LAZ — ZAKAT, INFAQ, SHADAQAH & WAKAF PSAK 109 (app_type = 'ziswaf')
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `ziswaf_config` (
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `institution_type` VARCHAR(150) NULL,
+  `sk_number` VARCHAR(150) NULL,
+  `chairman_name` VARCHAR(150) NULL,
+  `treasurer_name` VARCHAR(150) NULL,
+  `gold_price_gram` BIGINT NOT NULL DEFAULT 1450000,
+  `fitrah_nominal` BIGINT NOT NULL DEFAULT 45000,
+  `amil_pct_zakat` DECIMAL(5,2) NOT NULL DEFAULT 12.50,
+  `amil_pct_infaq` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
+  `wa_footer` VARCHAR(255) NULL,
+  PRIMARY KEY (`tenant_id`),
+  CONSTRAINT `fk_ziswaf_config_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_muzakki` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `npwz` VARCHAR(50) NOT NULL,
+  `full_name` VARCHAR(150) NOT NULL,
+  `phone_wa` VARCHAR(30) NULL,
+  `muzakki_type` VARCHAR(60) NOT NULL DEFAULT 'Perorangan',
+  `region` VARCHAR(120) NULL,
+  `join_date` DATE NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ziswaf_npwz` (`tenant_id`, `npwz`),
+  KEY `idx_ziswaf_muzakki_region` (`tenant_id`, `region`),
+  CONSTRAINT `fk_ziswaf_muzakki_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_mustahik` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `mustahik_no` VARCHAR(40) NOT NULL,
+  `full_name` VARCHAR(150) NOT NULL,
+  `nik` VARCHAR(32) NULL,
+  `region` VARCHAR(120) NULL,
+  `asnaf` VARCHAR(40) NOT NULL DEFAULT 'Fakir',
+  `dependents` INT NOT NULL DEFAULT 1,
+  `monthly_income` BIGINT NOT NULL DEFAULT 0,
+  `survey_status` VARCHAR(40) NOT NULL DEFAULT 'Terverifikasi',
+  `survey_notes` TEXT NULL,
+  `created_at` DATE NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ziswaf_mst_no` (`tenant_id`, `mustahik_no`),
+  KEY `idx_ziswaf_asnaf` (`tenant_id`, `asnaf`, `survey_status`),
+  CONSTRAINT `fk_ziswaf_mustahik_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_collections` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `bsz_no` VARCHAR(40) NOT NULL,
+  `trans_date` DATE NOT NULL,
+  `muzakki_id` VARCHAR(64) NULL,
+  `muzakki_name` VARCHAR(150) NOT NULL,
+  `muzakki_npwz` VARCHAR(50) NULL,
+  `phone_wa` VARCHAR(30) NULL,
+  `fund_pool` VARCHAR(50) NOT NULL DEFAULT 'Dana Zakat',
+  `sub_type` VARCHAR(100) NOT NULL,
+  `amount` BIGINT NOT NULL DEFAULT 0,
+  `amil_share` BIGINT NOT NULL DEFAULT 0,
+  `net_fund` BIGINT NOT NULL DEFAULT 0,
+  `method` VARCHAR(60) NOT NULL DEFAULT 'QRIS Dinamis 0%',
+  `program_note` VARCHAR(255) NULL,
+  `collector` VARCHAR(120) NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ziswaf_bsz` (`tenant_id`, `bsz_no`),
+  KEY `idx_ziswaf_col_date` (`tenant_id`, `trans_date`, `fund_pool`),
+  CONSTRAINT `fk_ziswaf_collections_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_koin_boxes` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `box_code` VARCHAR(40) NOT NULL,
+  `holder_name` VARCHAR(150) NOT NULL,
+  `phone_wa` VARCHAR(30) NULL,
+  `region` VARCHAR(120) NULL,
+  `collector_name` VARCHAR(120) NULL,
+  `status` VARCHAR(30) NOT NULL DEFAULT 'Aktif',
+  `installed_date` DATE NULL,
+  `total_collected` BIGINT NOT NULL DEFAULT 0,
+  `last_pickup_date` DATE NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ziswaf_box_code` (`tenant_id`, `box_code`),
+  KEY `idx_ziswaf_box_status` (`tenant_id`, `status`, `region`),
+  CONSTRAINT `fk_ziswaf_koin_boxes_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_koin_pickups` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `receipt_no` VARCHAR(40) NOT NULL,
+  `box_id` VARCHAR(64) NOT NULL,
+  `box_code` VARCHAR(40) NOT NULL,
+  `holder_name` VARCHAR(150) NOT NULL,
+  `region` VARCHAR(120) NULL,
+  `collector_name` VARCHAR(120) NULL,
+  `pickup_date` DATE NOT NULL,
+  `period_month` CHAR(7) NOT NULL,
+  `amount` BIGINT NOT NULL DEFAULT 0,
+  `notes` VARCHAR(255) NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ziswaf_knp` (`tenant_id`, `receipt_no`),
+  KEY `idx_ziswaf_knp_period` (`tenant_id`, `period_month`, `box_id`),
+  CONSTRAINT `fk_ziswaf_koin_pickups_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_distributions` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `bast_no` VARCHAR(40) NOT NULL,
+  `dist_date` DATE NOT NULL,
+  `fund_pool` VARCHAR(50) NOT NULL DEFAULT 'Dana Zakat',
+  `pillar` VARCHAR(80) NOT NULL,
+  `dist_type` VARCHAR(60) NOT NULL DEFAULT 'Konsumtif',
+  `asnaf` VARCHAR(40) NOT NULL DEFAULT 'Fakir',
+  `mustahik_id` VARCHAR(64) NULL,
+  `recipient_name` VARCHAR(150) NOT NULL,
+  `beneficiaries_count` INT NOT NULL DEFAULT 1,
+  `amount` BIGINT NOT NULL DEFAULT 0,
+  `program_name` VARCHAR(180) NOT NULL,
+  `officer_name` VARCHAR(120) NULL,
+  `notes` TEXT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ziswaf_bast` (`tenant_id`, `bast_no`),
+  KEY `idx_ziswaf_dist_date` (`tenant_id`, `dist_date`, `pillar`),
+  CONSTRAINT `fk_ziswaf_distributions_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_wakaf` (
+  `id` VARCHAR(64) NOT NULL,
+  `tenant_id` VARCHAR(64) NOT NULL,
+  `cert_no` VARCHAR(40) NOT NULL,
+  `wakaf_date` DATE NOT NULL,
+  `wakif_name` VARCHAR(150) NOT NULL,
+  `wakif_phone` VARCHAR(30) NULL,
+  `wakaf_type` VARCHAR(100) NOT NULL,
+  `nazhir_name` VARCHAR(150) NOT NULL,
+  `asset_desc` VARCHAR(255) NOT NULL,
+  `nominal_value` BIGINT NOT NULL DEFAULT 0,
+  `annual_yield` BIGINT NOT NULL DEFAULT 0,
+  `mauquf_alaih` VARCHAR(255) NULL,
+  `status` VARCHAR(40) NOT NULL DEFAULT 'Aktif Produktif',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ziswaf_cert` (`tenant_id`, `cert_no`),
+  KEY `idx_ziswaf_wakaf_type` (`tenant_id`, `wakaf_type`, `status`),
+  CONSTRAINT `fk_ziswaf_wakaf_tenant`
+    FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
 -- 23. ANALITIK PENGUNJUNG WEB PLATFORM (VISITOR WEB DASHBOARD /admin)
 -- ============================================================================
 
@@ -3621,12 +3704,14 @@ CREATE TABLE IF NOT EXISTS `platform_orders` (
   `app_type` VARCHAR(40) NOT NULL,
   `plan_period` VARCHAR(40) NOT NULL DEFAULT 'monthly',
   `license_qty` INT UNSIGNED NOT NULL DEFAULT 1,
+  `is_voluntary` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = Kontribusi sukarela perawatan web/server (1 bulan)',
+  `base_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `unique_code` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
   `business_name` VARCHAR(180) NOT NULL,
   `target_domain` VARCHAR(180) NULL,
   `customer_name` VARCHAR(160) NULL,
   `customer_wa` VARCHAR(30) NOT NULL,
-  `ref_code` VARCHAR(40) NULL,
   `note` TEXT NULL,
   `payment_method` VARCHAR(40) NOT NULL DEFAULT 'wa_manual',
   `status` ENUM('baru', 'menunggu_bayar', 'lunas', 'aktif', 'batal') NOT NULL DEFAULT 'baru',
@@ -3634,7 +3719,8 @@ CREATE TABLE IF NOT EXISTS `platform_orders` (
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_platform_order_code` (`order_code`),
-  KEY `idx_platform_orders_status` (`status`, `created_at`)
+  KEY `idx_platform_orders_status` (`status`, `created_at`),
+  KEY `idx_platform_orders_amount_code` (`amount`, `unique_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `platform_state_blobs` (
@@ -3661,32 +3747,32 @@ CREATE TABLE IF NOT EXISTS `api_rate_limits` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- 24. DATA AWAL PLATFORM (28 APLIKASI AKTIF v2.8.0, TANPA KATA SANDI HARDCODED)
+-- 24. DATA AWAL PLATFORM (29 APLIKASI AKTIF v2.10.0, TANPA KATA SANDI HARDCODED)
 -- ============================================================================
 
 INSERT INTO `platform_settings` (
   `id`, `brand_name`, `owner_name`, `owner_email`, `owner_wa`, `office_address`,
-  `theme_color`, `app_version`,
-  `price_monthly`, `price_buyout`, `yearly_months`, `warning_days`, `demo_public_enabled`,
+  `theme_color`, `app_version`, `subscription_mode`, `subscription_duration_days`,
+  `price_monthly`, `price_buyout`, `warning_days`, `demo_public_enabled`,
   `enabled_apps_json`, `app_buyout_prices_json`, `owner_initialized`
 ) VALUES (
   1, 'mdigi.my.id', 'Admin mdigi.my.id', 'halo@mdigi.my.id', '6285946000019',
   'Jl. Sumberkepuh Ds.Butuh Kec.Kras Kab.Kediri Jawa Timur 64172',
-  '#ea580c', 'v2.8.0',
-  29000, 199000, 10, 5, 1,
+  '#ea580c', 'v2.10.0', 'voluntary', 30,
+  0, 199000, 5, 1,
   JSON_OBJECT(
     'sekolah', TRUE, 'percetakan', TRUE, 'toko', TRUE, 'laundry', TRUE,
     'apotek', TRUE, 'klinik', TRUE, 'bengkel', TRUE, 'bimbel', TRUE,
     'pesantren', TRUE, 'paud', TRUE, 'cucimobil', TRUE, 'barbershop', TRUE,
     'servishp', TRUE, 'rental', TRUE, 'tokoonline', TRUE, 'undangan', TRUE,
-    'hris', TRUE, 'eoffice', TRUE, 'caferesto', TRUE, 'kost', TRUE, 'rtrwnet', TRUE, 'olahraga', TRUE, 'koperasi', TRUE, 'gym', TRUE, 'warga', TRUE, 'petshop', TRUE, 'umroh', TRUE, 'gereja', TRUE
+    'hris', TRUE, 'eoffice', TRUE, 'caferesto', TRUE, 'kost', TRUE, 'rtrwnet', TRUE, 'olahraga', TRUE, 'koperasi', TRUE, 'gym', TRUE, 'warga', TRUE, 'petshop', TRUE, 'umroh', TRUE, 'gereja', TRUE, 'ziswaf', TRUE
   ),
   JSON_OBJECT(
     'sekolah', 199000, 'percetakan', 199000, 'toko', 199000, 'laundry', 199000,
     'apotek', 199000, 'klinik', 199000, 'bengkel', 199000, 'bimbel', 199000,
     'pesantren', 199000, 'paud', 199000, 'cucimobil', 199000, 'barbershop', 199000,
     'servishp', 199000, 'rental', 199000, 'tokoonline', 199000, 'undangan', 199000,
-    'hris', 199000, 'eoffice', 199000, 'caferesto', 199000, 'kost', 199000, 'rtrwnet', 199000, 'olahraga', 199000, 'koperasi', 199000, 'gym', 199000, 'warga', 199000, 'petshop', 199000, 'umroh', 199000, 'gereja', 199000
+    'hris', 199000, 'eoffice', 199000, 'caferesto', 199000, 'kost', 199000, 'rtrwnet', 199000, 'olahraga', 199000, 'koperasi', 199000, 'gym', 199000, 'warga', 199000, 'petshop', 199000, 'umroh', 199000, 'gereja', 199000, 'ziswaf', 199000
   ),
   0
 ) ON DUPLICATE KEY UPDATE
@@ -3694,6 +3780,9 @@ INSERT INTO `platform_settings` (
   `office_address` = VALUES(`office_address`),
   `theme_color` = VALUES(`theme_color`),
   `app_version` = VALUES(`app_version`),
+  `subscription_mode` = VALUES(`subscription_mode`),
+  `subscription_duration_days` = VALUES(`subscription_duration_days`),
+  `price_monthly` = VALUES(`price_monthly`),
   `enabled_apps_json` = VALUES(`enabled_apps_json`),
   `price_buyout` = VALUES(`price_buyout`),
   `app_buyout_prices_json` = VALUES(`app_buyout_prices_json`);
@@ -3701,11 +3790,45 @@ INSERT INTO `platform_settings` (
 INSERT INTO `platform_releases` (
   `id`, `version`, `release_date`, `title`, `summary`, `new_features_json`, `bug_fixes_json`, `is_published`
 ) VALUES (
+  'rel-v2-10-0',
+  'v2.10.0',
+  '2026-12-12',
+  'Aplikasi Baru #29: mdigi ZISWAF & LAZ (Standar PSAK 109)',
+  'Hadir sistem manajemen Zakat, Infaq, Shadaqah & Wakaf ala SIMBA BAZNAS, LAZISNU & LAZISMU lengkap pemisahan dana PSAK 109, Bukti Setor Zakat (BSZ), Gerakan Koin Infaq UPZIS, 8 Asnaf Mustahik, 5 Pilar Penyaluran & Kalkulator Zakat.',
+  JSON_ARRAY(
+    'Akuntansi Pemisahan Dana PSAK 109 otomatis (Dana Zakat, Infaq/Sedekah, Wakaf, DSKL & Hak Amil maks 12,5% Zakat / 20% Infaq)',
+    'Penghimpunan QRIS Dinamis 0% + cetak Bukti Setor Zakat (BSZ) pengurang PPh A5/58mm & kirim WA Muzakki',
+    'Modul Gerakan Kotak Infaq / KOIN UPZIS per ranting/kolektor dengan rekap penarikan bulanan',
+    'Database Mustahik 8 Asnaf + Survei Kelayakan, 5 Pilar Penyaluran + BAST A4, Register Wakaf + Sertifikat A4 & Portal Kalkulator Zakat'
+  ),
+  JSON_ARRAY(
+    'Pembaruan skema MySQL multi-tenant & standalone dengan 8 tabel modul ZISWAF',
+    'Penyelarasan tombol mobile ergonomis dan tombol Fitur Aplikasi di katalog utama'
+  ),
+  1
+), (
+  'rel-v2-9-0',
+  'v2.9.0',
+  '2026-12-11',
+  'Program Pengabdian Masyarakat — Kontribusi Sukarela 1 Bulan',
+  'Seluruh aplikasi cloud mdigi.my.id dapat digunakan dengan kontribusi sukarela seikhlasnya setiap 1 bulan (30 hari) demi perawatan website & server. Biaya lisensi Beli Putus White-Label tetap.',
+  JSON_ARRAY(
+    'Langganan cloud berubah menjadi Kontribusi Sukarela / Seikhlasnya tiap 1 bulan (30 hari)',
+    'Pesan pengabdian masyarakat untuk mendukung UMKM, sekolah, pesantren, klinik, tempat ibadah & komunitas',
+    'Modul Stok Opname fisik, MikroTik REST API langsung, ICD-10 & SOAP Klinik, Rooming List & QR Koper Umroh, serta PPDB/PSB Online',
+    'Penghapusan program affiliate dan penyederhanaan masa aktif menjadi 1 periode bulanan (30 hari)'
+  ),
+  JSON_ARRAY(
+    'Optimalisasi pemesanan kontribusi sukarela bulanan dengan pilihan cepat mulai Rp 10.000',
+    'Pembaruan skema database MySQL agar lebih ringan tanpa tabel komisi affiliate'
+  ),
+  1
+), (
   'rel-v2-8-0',
   'v2.8.0',
   '2026-12-01',
   '7 Fitur Pro Lintas 28 Aplikasi & Tampilan Konversi Baru',
-  'Pembaruan bulanan gratis khusus member langganan aktif untuk seluruh 28 aplikasi mdigi.my.id.',
+  'Pembaruan bulanan gratis khusus member aktif untuk seluruh 28 aplikasi mdigi.my.id.',
   JSON_ARRAY(
     'Cetak langsung ke Printer Thermal Bluetooth ESC/POS 58mm & 80mm tanpa aplikasi tambahan',
     'Shift Kasir & Rekonsiliasi Laci Harian otomatis dengan deteksi selisih kas',
@@ -3726,25 +3849,5 @@ INSERT INTO `platform_releases` (
   `summary` = VALUES(`summary`),
   `new_features_json` = VALUES(`new_features_json`),
   `bug_fixes_json` = VALUES(`bug_fixes_json`);
-
-INSERT INTO `affiliate_settings` (
-  `id`,
-  `subscription_commission_enabled`, `subscription_commission_type`, `subscription_commission_flat`, `default_commission_pct`, `commission_mode`,
-  `whitelabel_commission_enabled`, `whitelabel_commission_type`, `whitelabel_commission_flat`, `whitelabel_commission_pct`,
-  `min_payout`
-) VALUES (
-  1,
-  1, 'flat', 10000, 20.00, 'recurring',
-  1, 'flat', 10000, 10.00,
-  50000
-) ON DUPLICATE KEY UPDATE
-  `subscription_commission_enabled` = VALUES(`subscription_commission_enabled`),
-  `subscription_commission_type` = VALUES(`subscription_commission_type`),
-  `subscription_commission_flat` = VALUES(`subscription_commission_flat`),
-  `default_commission_pct` = VALUES(`default_commission_pct`),
-  `whitelabel_commission_enabled` = VALUES(`whitelabel_commission_enabled`),
-  `whitelabel_commission_type` = VALUES(`whitelabel_commission_type`),
-  `whitelabel_commission_flat` = VALUES(`whitelabel_commission_flat`),
-  `whitelabel_commission_pct` = VALUES(`whitelabel_commission_pct`);
 
 SET FOREIGN_KEY_CHECKS = 1;

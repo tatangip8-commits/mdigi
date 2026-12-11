@@ -778,6 +778,7 @@
         koperasi: 'Pos Simpanan & Jasa',
         warga: 'Pos Iuran & Infaq',
         gereja: 'Pos Persembahan',
+        ziswaf: 'Pos Dana ZISWAF',
         eoffice: 'Pos Anggaran & Kas',
         hris: 'Pos Kas & Payroll',
       };
@@ -931,6 +932,30 @@
           reportOpexLabel: 'Pengeluaran Pelayanan & Operasional',
           reportPrintHeading: 'LAPORAN SURPLUS & DEFISIT KAS GEREJA',
           reportCsvPrefix: 'LaporanKasGereja',
+        });
+      }
+
+      if (t === 'ziswaf') {
+        return makeNonProfit({
+          leaderLabel: 'Khusus Ketua LAZ, Amil & Bendahara',
+          analyticsTitle: 'Ringkasan Visual Penghimpunan ZISWAF',
+          analyticsSubtitle: 'Rekap penghimpunan Zakat, Infaq, Koin & Wakaf (PSAK 109)',
+          avgLabel: 'Rata-rata Penghimpunan / Hari',
+          dailyTrendTitle: 'Tren Penghimpunan ZISWAF Harian',
+          dailyTrendSubPrefix: 'Pergerakan penghimpunan BSZ & Koin Infaq dibanding rata-rata',
+          dailySeriesLabel: 'Penghimpunan Harian',
+          dailyTooltipPrefix: 'Penghimpunan',
+          monthlyCardLabel: 'Estimasi Penghimpunan Bulan Ini',
+          monthlyChartTitle: 'Rekap & Estimasi Penghimpunan Bulanan',
+          monthlyActualLabel: 'Penghimpunan Aktual',
+          bkuSubtitle: 'Mutasi kas lembaga tercatat otomatis dari penghimpunan BSZ, setoran Koin Infaq & penyaluran 5 Pilar (BAST).',
+          bkuAlertTitle: 'Catatan Defisit Kas Lembaga Terdeteksi',
+          reportTitle: 'Laporan Surplus & Defisit Kas ZISWAF',
+          reportSubtitle: 'Rekap transparansi penerimaan ZISWAF & realisasi penyaluran 8 Asnaf pada periode terpilih.',
+          reportRevenueLabel: 'Total Penghimpunan ZISWAF',
+          reportOpexLabel: 'Total Penyaluran & Operasional Amil',
+          reportPrintHeading: 'LAPORAN SURPLUS & DEFISIT KAS ZISWAF',
+          reportCsvPrefix: 'LaporanKasZiswaf',
         });
       }
 
@@ -2112,6 +2137,7 @@
         petshop: ['owner'],
         umroh: ['owner'],
         gereja: ['majelis', 'owner'],
+        ziswaf: ['amil', 'owner'],
       };
       const allowed = map[appType] || ['owner', 'admin'];
       return allowed.includes(r);
@@ -2402,6 +2428,12 @@
           const rev = safeNonNeg(off.amount);
           sales.push({ date: String(off.offering_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
           addItem(off.category || 'Persembahan Gereja', 1, rev);
+        });
+      } else if (appType === 'ziswaf') {
+        (data.ziswaf_collections || []).forEach((col) => {
+          const rev = safeNonNeg(col.amount);
+          sales.push({ date: String(col.trans_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+          addItem(col.fund_pool || 'Penghimpunan ZISWAF', 1, rev);
         });
       } else {
         // Sekolah & generic fallback from cashflow pemasukan
@@ -3396,7 +3428,7 @@
         whatsapp: 'WhatsApp',
         direct: 'Langsung (Direct)',
         social: 'Media Sosial',
-        referral: 'Link Affiliate',
+        referral: 'Link Referensi',
       };
       const sourceColorMap = {
         organic: '#059669',
@@ -3698,7 +3730,7 @@
               <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
                 <div class="mb-4">
                   <h3 class="font-display font-bold text-sm text-slate-900">Sumber Trafik (Akuisisi)</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Asal pengunjung dari pencarian, WhatsApp, media sosial &amp; affiliate</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Asal pengunjung dari pencarian, WhatsApp, media sosial &amp; rujukan</p>
                 </div>
                 <div class="space-y-3.5 flex-1">
                   ${sourceRows

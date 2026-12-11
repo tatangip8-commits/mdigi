@@ -51,14 +51,14 @@ register_shutdown_function(static function (): void {
     }
 });
 
-const API_VERSION = 'v2.8.1';
+const API_VERSION = 'v2.10.0';
 const MAX_BODY_BYTES = 4194304; // 4 MB max JSON payload
 const SESSION_TTL_HOURS = 24;
 const ALLOWED_APPS = [
     'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
     'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost',
-    'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja',
+    'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf',
 ];
 
 function sendJson(int $status, array $payload): void
@@ -321,6 +321,7 @@ function ensureAuxiliaryTables(PDO $pdo): void
           `app_type` VARCHAR(40) NOT NULL,
           `plan_period` VARCHAR(40) NOT NULL DEFAULT 'monthly',
           `license_qty` INT UNSIGNED NOT NULL DEFAULT 1,
+          `is_voluntary` TINYINT(1) NOT NULL DEFAULT 1,
           `base_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
           `unique_code` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
           `amount` BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -328,7 +329,6 @@ function ensureAuxiliaryTables(PDO $pdo): void
           `target_domain` VARCHAR(180) NULL,
           `customer_name` VARCHAR(160) NULL,
           `customer_wa` VARCHAR(30) NOT NULL,
-          `ref_code` VARCHAR(40) NULL,
           `note` TEXT NULL,
           `payment_method` VARCHAR(40) NOT NULL DEFAULT 'wa_manual',
           `status` ENUM('baru', 'menunggu_bayar', 'lunas', 'aktif', 'batal') NOT NULL DEFAULT 'baru',
@@ -341,22 +341,42 @@ function ensureAuxiliaryTables(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 
-    // Auto-migrasi aman untuk database lama yang sudah memiliki tabel platform_orders
+    // Auto-migrasi aman untuk database lama (platform_orders & platform_settings v2.9.0)
     try {
         $colStmt = $pdo->query("
             SELECT `COLUMN_NAME`
             FROM `INFORMATION_SCHEMA`.`COLUMNS`
             WHERE `TABLE_SCHEMA` = DATABASE()
               AND `TABLE_NAME` = 'platform_orders'
-              AND `COLUMN_NAME` IN ('base_amount', 'unique_code')
+              AND `COLUMN_NAME` IN ('is_voluntary', 'base_amount', 'unique_code')
         ");
         $existingCols = $colStmt ? $colStmt->fetchAll(PDO::FETCH_COLUMN) : [];
+        if (!in_array('is_voluntary', $existingCols, true)) {
+            $pdo->exec('ALTER TABLE `platform_orders` ADD COLUMN `is_voluntary` TINYINT(1) NOT NULL DEFAULT 1 AFTER `license_qty`');
+        }
         if (!in_array('base_amount', $existingCols, true)) {
-            $pdo->exec('ALTER TABLE `platform_orders` ADD COLUMN `base_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER `license_qty`');
+            $pdo->exec('ALTER TABLE `platform_orders` ADD COLUMN `base_amount` BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER `is_voluntary`');
             $pdo->exec('UPDATE `platform_orders` SET `base_amount` = `amount` WHERE `base_amount` = 0 AND `amount` > 0');
         }
         if (!in_array('unique_code', $existingCols, true)) {
             $pdo->exec('ALTER TABLE `platform_orders` ADD COLUMN `unique_code` SMALLINT UNSIGNED NOT NULL DEFAULT 0 AFTER `base_amount`');
+        }
+    } catch (Throwable $ignore) {}
+
+    try {
+        $psStmt = $pdo->query("
+            SELECT `COLUMN_NAME`
+            FROM `INFORMATION_SCHEMA`.`COLUMNS`
+            WHERE `TABLE_SCHEMA` = DATABASE()
+              AND `TABLE_NAME` = 'platform_settings'
+              AND `COLUMN_NAME` IN ('subscription_mode', 'subscription_duration_days')
+        ");
+        $psCols = $psStmt ? $psStmt->fetchAll(PDO::FETCH_COLUMN) : [];
+        if (!in_array('subscription_mode', $psCols, true)) {
+            $pdo->exec("ALTER TABLE `platform_settings` ADD COLUMN `subscription_mode` ENUM('voluntary', 'fixed') NOT NULL DEFAULT 'voluntary' AFTER `app_version`");
+        }
+        if (!in_array('subscription_duration_days', $psCols, true)) {
+            $pdo->exec('ALTER TABLE `platform_settings` ADD COLUMN `subscription_duration_days` SMALLINT UNSIGNED NOT NULL DEFAULT 30 AFTER `subscription_mode`');
         }
     } catch (Throwable $ignore) {}
 
@@ -628,7 +648,7 @@ function stripLegacySeedRecords(array $state, PDO $pdo): array
         'tenant-kost-harmoni', 'tenant-wifi-nusantara', 'tenant-arena-olahraga',
         'tenant-ksp-sejahtera', 'tenant-pulse-gym', 'tenant-rt05-harmoni',
         'tenant-pawshouse', 'tenant-alharamain', 'tenant-gki-kasihkarunia',
-        'tenant-gereja-anugerah', 'tenant-gki-anugerah',
+        'tenant-gereja-anugerah', 'tenant-gki-anugerah', 'tenant-laz-amanah',
     ];
     $legacyAffiliateIds = ['aff-rizky', 'aff-sari', 'aff-dedi', 'aff-1', 'aff-2', 'aff-3'];
     $legacyCommissionIds = ['comm-1', 'comm-2', 'comm-3', 'comm-4', 'comm-5', 'comm-6', 'comm-7', 'comm-8', 'comm-9', 'comm-10'];
@@ -768,6 +788,13 @@ function stripPublicBootstrapState(array $state, PDO $pdo): array
                 'initialized' => $isInit,
                 'users' => [],
             ];
+            if (
+                isset($clean['tenants'][$idx]['data']['wifi_config']) &&
+                is_array($clean['tenants'][$idx]['data']['wifi_config']) &&
+                isset($clean['tenants'][$idx]['data']['wifi_config']['mikrotik_pass'])
+            ) {
+                $clean['tenants'][$idx]['data']['wifi_config']['mikrotik_pass'] = '';
+            }
         }
     }
     return $clean;
@@ -821,7 +848,7 @@ switch ($action) {
         }
         $ownerCount = (int) $pdo->query('SELECT COUNT(*) FROM `platform_users` WHERE `is_active` = 1')->fetchColumn();
         $releases = $pdo->query('SELECT `id`, `version`, `release_date`, `title`, `summary`, `new_features_json`, `bug_fixes_json` FROM `platform_releases` WHERE `is_published` = 1 ORDER BY `release_date` DESC LIMIT 12')->fetchAll();
-        $settingsRow = $pdo->query('SELECT `brand_name`, `owner_name`, `owner_email`, `owner_wa`, `office_address`, `owner_bank`, `owner_qris_static`, `theme_color`, `app_version`, `price_monthly`, `price_buyout`, `yearly_months`, `warning_days`, `demo_public_enabled` FROM `platform_settings` WHERE `id` = 1 LIMIT 1')->fetch();
+        $settingsRow = $pdo->query('SELECT `brand_name`, `owner_name`, `owner_email`, `owner_wa`, `office_address`, `owner_bank`, `owner_qris_static`, `theme_color`, `app_version`, `subscription_mode`, `subscription_duration_days`, `price_monthly`, `price_buyout`, `warning_days`, `demo_public_enabled` FROM `platform_settings` WHERE `id` = 1 LIMIT 1')->fetch();
 
         sendJson(200, [
             'ok' => true,
@@ -857,9 +884,16 @@ switch ($action) {
         }
         $customerName = mb_substr(trim((string) ($body['customer_name'] ?? $businessName)), 0, 160);
         $targetDomain = mb_substr(strtolower(trim((string) ($body['target_domain'] ?? ''))), 0, 180);
-        $planPeriod = mb_substr(trim((string) ($body['plan_period'] ?? ($orderType === 'buyout' ? 'lifetime' : 'monthly'))), 0, 40);
+        // Langganan sukarela hanya memiliki 1 periode: 1 bulan (30 hari)
+        $planPeriod = $orderType === 'buyout'
+            ? mb_substr(trim((string) ($body['plan_period'] ?? 'lifetime')), 0, 40)
+            : 'monthly';
+        $isVoluntary = $orderType === 'subscription' ? 1 : 0;
         $qty = max(1, min(50, (int) ($body['license_qty'] ?? 1)));
-        $baseAmount = max(0, (int) ($body['base_amount'] ?? ($body['amount'] ?? 0)));
+        $baseAmount = max(0, min(100000000, (int) ($body['base_amount'] ?? ($body['amount'] ?? 0))));
+        if ($orderType === 'subscription' && $baseAmount < 10000) {
+            sendJson(400, ['ok' => false, 'error' => 'Nominal kontribusi sukarela minimal Rp 10.000.']);
+        }
         $preferredCode = (int) ($body['unique_code'] ?? 0);
         $uniqueCode = 0;
         if ($baseAmount > 0) {
@@ -905,7 +939,6 @@ switch ($action) {
         }
         $totalAmount = $baseAmount + $uniqueCode;
 
-        $refCode = mb_substr(strtoupper(trim((string) ($body['ref_code'] ?? ''))), 0, 40);
         $note = mb_substr(trim((string) ($body['note'] ?? '')), 0, 1000);
         $payMethod = in_array((string) ($body['payment_method'] ?? ''), ['qris', 'wa_manual', 'transfer'], true)
             ? (string) $body['payment_method']
@@ -917,20 +950,21 @@ switch ($action) {
         $stmt = $pdo->prepare("
             INSERT INTO `platform_orders` (
               `id`, `order_code`, `order_type`, `app_type`, `plan_period`, `license_qty`,
-              `base_amount`, `unique_code`, `amount`, `business_name`, `target_domain`, `customer_name`, `customer_wa`,
-              `ref_code`, `note`, `payment_method`, `status`
+              `is_voluntary`, `base_amount`, `unique_code`, `amount`, `business_name`, `target_domain`, `customer_name`, `customer_wa`,
+              `note`, `payment_method`, `status`
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'baru')
         ");
         $stmt->execute([
             $id, $orderCode, $orderType, $appType, $planPeriod, $qty,
-            $baseAmount, $uniqueCode, $totalAmount, $businessName, $targetDomain ?: null, $customerName, $customerWa,
-            $refCode ?: null, $note ?: null, $payMethod,
+            $isVoluntary, $baseAmount, $uniqueCode, $totalAmount, $businessName, $targetDomain ?: null, $customerName, $customerWa,
+            $note ?: null, $payMethod,
         ]);
 
         sendJson(201, [
             'ok' => true,
             'id' => $id,
             'order_code' => $orderCode,
+            'is_voluntary' => (bool) $isVoluntary,
             'base_amount' => $baseAmount,
             'unique_code' => $uniqueCode,
             'total_amount' => $totalAmount,
@@ -968,123 +1002,10 @@ switch ($action) {
         sendJson(201, ['ok' => true, 'id' => $id]);
 
     // ------------------------------------------------------------------------
-    // 3B. PENDAFTARAN MITRA AFFILIATE DARI LANDING PAGE (STATUS PENDING REVIEW)
+    // 3B. PROGRAM AFFILIATE DITIADAKAN (v2.9.0 — PENGABDIAN MASYARAKAT)
     // ------------------------------------------------------------------------
     case 'submit_affiliate':
-        if ($method !== 'POST') {
-            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
-        }
-        if (!checkRateLimit($pdo, 'aff_reg:' . getClientIp(), 10, 600)) {
-            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak percobaan pendaftaran. Coba beberapa menit lagi.']);
-        }
-        $body = readJsonBody();
-        $name = mb_substr(trim((string) ($body['name'] ?? '')), 0, 150);
-        $wa = normalizePhone((string) ($body['wa'] ?? ''));
-        $bank = mb_substr(trim((string) ($body['bank'] ?? '')), 0, 255);
-        $note = mb_substr(trim((string) ($body['note'] ?? '')), 0, 500);
-
-        if ($name === '' || $wa === '' || $bank === '') {
-            sendJson(400, ['ok' => false, 'error' => 'Nama lengkap, nomor WhatsApp, dan rekening pencairan wajib diisi.']);
-        }
-
-        // Periksa apakah pendaftaran affiliate sedang dibuka di konfigurasi platform
-        $blobRow = $pdo->query('SELECT `payload_json` FROM `platform_state_blobs` WHERE `id` = 1 LIMIT 1')->fetch();
-        $blobState = ($blobRow && !empty($blobRow['payload_json'])) ? json_decode((string) $blobRow['payload_json'], true) : null;
-        if (!is_array($blobState)) {
-            $blobState = [
-                'platform_config' => [],
-                'tenants' => [],
-                'affiliates' => [],
-                'affiliate_commissions' => [],
-                'standalone_licenses' => [],
-                'web_analytics' => getEmptyWebAnalytics(),
-            ];
-        }
-        $affSettings = isset($blobState['affiliate_settings']) && is_array($blobState['affiliate_settings']) ? $blobState['affiliate_settings'] : [];
-        if (array_key_exists('registration_open', $affSettings) && $affSettings['registration_open'] === false) {
-            sendJson(403, ['ok' => false, 'error' => 'Pendaftaran Program Affiliate sedang ditutup.']);
-        }
-
-        $subType = (($affSettings['subscription_commission_type'] ?? 'flat') === 'percent') ? 'percent' : 'flat';
-        $subFlat = max(0, (int) ($affSettings['subscription_commission_flat'] ?? 10000));
-        $subPct = max(1, min(80, (int) ($affSettings['default_commission_pct'] ?? 20)));
-        $wlType = (($affSettings['whitelabel_commission_type'] ?? 'flat') === 'percent') ? 'percent' : 'flat';
-        $wlFlat = max(0, (int) ($affSettings['whitelabel_commission_flat'] ?? 10000));
-        $wlPct = max(1, min(80, (int) ($affSettings['whitelabel_commission_pct'] ?? 10)));
-
-        $prefix = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $name));
-        $prefix = substr($prefix !== '' ? $prefix : 'MITRA', 0, 6);
-        $code = $prefix . strtoupper(bin2hex(random_bytes(2)));
-        $chkCode = $pdo->prepare('SELECT COUNT(*) FROM `affiliates` WHERE `code` = ?');
-        for ($try = 0; $try < 5; $try++) {
-            $chkCode->execute([$code]);
-            if ((int) $chkCode->fetchColumn() === 0) {
-                break;
-            }
-            $code = $prefix . strtoupper(bin2hex(random_bytes(2)));
-        }
-
-        $affId = 'aff-' . bin2hex(random_bytes(8));
-        $joinedAt = date('Y-m-d');
-        $pdo->beginTransaction();
-        try {
-            $insAff = $pdo->prepare("
-                INSERT INTO `affiliates` (
-                  `id`, `name`, `code`, `wa`, `bank`,
-                  `subscription_commission_type`, `subscription_commission_flat`, `commission_pct`,
-                  `whitelabel_commission_type`, `whitelabel_commission_flat`, `whitelabel_commission_pct`,
-                  `status`, `clicks`, `note`, `joined_at`
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inactive', 0, ?, ?)
-            ");
-            $insAff->execute([
-                $affId, $name, $code, $wa, $bank,
-                $subType, $subFlat, $subPct,
-                $wlType, $wlFlat, $wlPct,
-                $note !== '' ? ('[Pendaftaran Web] ' . $note) : '[Pendaftaran Web] Menunggu verifikasi Owner',
-                $joinedAt,
-            ]);
-
-            if (!isset($blobState['affiliates']) || !is_array($blobState['affiliates'])) {
-                $blobState['affiliates'] = [];
-            }
-            array_unshift($blobState['affiliates'], [
-                'id' => $affId,
-                'name' => $name,
-                'code' => $code,
-                'wa' => $wa,
-                'bank' => $bank,
-                'subscription_commission_type' => $subType,
-                'subscription_commission_flat' => $subFlat,
-                'commission_pct' => $subPct,
-                'whitelabel_commission_type' => $wlType,
-                'whitelabel_commission_flat' => $wlFlat,
-                'whitelabel_commission_pct' => $wlPct,
-                'status' => 'inactive',
-                'clicks' => 0,
-                'note' => $note !== '' ? ('[Pendaftaran Web] ' . $note) : '[Pendaftaran Web] Menunggu verifikasi Owner',
-                'joined_at' => $joinedAt,
-            ]);
-            $nextJson = json_encode(stripSensitiveAuthFromState($blobState), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            if ($nextJson !== false) {
-                $pdo->prepare("
-                    INSERT INTO `platform_state_blobs` (`id`, `payload_json`, `version`)
-                    VALUES (1, ?, 1)
-                    ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
-                ")->execute([$nextJson]);
-            }
-            $pdo->commit();
-            sendJson(201, [
-                'ok' => true,
-                'id' => $affId,
-                'code' => $code,
-                'status' => 'inactive',
-            ]);
-        } catch (Throwable $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-            sendJson(500, ['ok' => false, 'error' => 'Gagal menyimpan pendaftaran mitra affiliate.']);
-        }
+        sendJson(410, ['ok' => false, 'error' => 'Program affiliate telah ditiadakan. mdigi.my.id kini beroperasi dengan kontribusi sukarela 1 bulan untuk perawatan website & server.']);
 
     // ------------------------------------------------------------------------
     // 4. AKTIVASI OWNER PERTAMA KALI (/admin) — ATOMIK 1 KALI
@@ -1350,8 +1271,9 @@ switch ($action) {
                 $upd = $pdo->prepare("
                     UPDATE `platform_settings`
                     SET `brand_name` = ?, `owner_name` = ?, `owner_email` = ?, `owner_wa` = ?,
-                        `owner_bank` = ?, `owner_qris_static` = ?, `price_monthly` = ?,
-                        `price_buyout` = ?, `yearly_months` = ?, `warning_days` = ?,
+                        `owner_bank` = ?, `owner_qris_static` = ?,
+                        `subscription_mode` = 'voluntary', `subscription_duration_days` = 30,
+                        `price_monthly` = ?, `price_buyout` = ?, `warning_days` = ?,
                         `demo_public_enabled` = ?
                     WHERE `id` = 1
                 ");
@@ -1362,9 +1284,8 @@ switch ($action) {
                     normalizePhone((string) ($pc['owner_wa'] ?? '6285946000019')),
                     mb_substr((string) ($pc['owner_bank'] ?? ''), 0, 255),
                     (string) ($pc['owner_qris_static'] ?? ''),
-                    max(0, (int) ($pc['price_monthly'] ?? 29000)),
+                    0,
                     max(0, (int) ($pc['price_buyout'] ?? 199000)),
-                    max(1, min(12, (int) ($pc['yearly_months'] ?? 10))),
                     max(1, min(30, (int) ($pc['warning_days'] ?? 5))),
                     !empty($pc['demo_public_enabled']) ? 1 : 0,
                 ]);
@@ -1400,8 +1321,8 @@ switch ($action) {
                         mb_substr((string) ($t['name'] ?? 'Tenant'), 0, 180),
                         mb_substr(strtolower((string) $t['subdomain']), 0, 60),
                         $appType,
-                        mb_substr((string) ($t['plan'] ?? 'Langganan Penuh'), 0, 80),
-                        max(0, (int) ($t['price_monthly'] ?? 29000)),
+                        mb_substr((string) ($t['plan'] ?? 'Kontribusi Sukarela (1 Bulan)'), 0, 80),
+                        max(0, (int) ($t['price_monthly'] ?? 0)),
                         $expDate,
                         !empty($t['suspended']) ? 1 : 0,
                         normalizePhone((string) ($t['admin_wa'] ?? '')),
@@ -1429,20 +1350,14 @@ switch ($action) {
             sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
         }
         requirePlatformSession($pdo);
-        // Ambil platform_config & affiliate_settings yang sudah ada agar pengaturan Owner tidak ikut terhapus
+        // Ambil platform_config yang sudah ada agar pengaturan Owner tidak ikut terhapus
         $existingConfig = [];
-        $existingAffSettings = null;
         try {
             $oldBlob = $pdo->query('SELECT `payload_json` FROM `platform_state_blobs` WHERE `id` = 1 LIMIT 1')->fetch();
             if ($oldBlob && !empty($oldBlob['payload_json'])) {
                 $oldDecoded = json_decode((string) $oldBlob['payload_json'], true);
-                if (is_array($oldDecoded)) {
-                    if (isset($oldDecoded['platform_config']) && is_array($oldDecoded['platform_config'])) {
-                        $existingConfig = $oldDecoded['platform_config'];
-                    }
-                    if (isset($oldDecoded['affiliate_settings']) && is_array($oldDecoded['affiliate_settings'])) {
-                        $existingAffSettings = $oldDecoded['affiliate_settings'];
-                    }
+                if (is_array($oldDecoded) && isset($oldDecoded['platform_config']) && is_array($oldDecoded['platform_config'])) {
+                    $existingConfig = $oldDecoded['platform_config'];
                 }
             }
         } catch (Throwable $ignore) {}
@@ -1452,8 +1367,6 @@ switch ($action) {
             'tenant_state_blobs',
             'tenant_sessions',
             'tenant_users',
-            'affiliate_commissions',
-            'affiliates',
             'standalone_licenses',
             'platform_orders',
             'platform_custom_app_requests',
@@ -1476,7 +1389,7 @@ switch ($action) {
                 }
             }
 
-            // Tulis blob state bersih (0 tenant, 0 transaksi, 0 affiliate, 0 visitor) dengan akun Owner nyata
+            // Tulis blob state bersih (0 tenant, 0 transaksi, 0 visitor) dengan akun Owner nyata
             $platformUsers = $pdo->query('SELECT `id`, `username`, `name`, `role`, `created_at` FROM `platform_users` WHERE `is_active` = 1 ORDER BY `created_at` ASC')->fetchAll();
             $existingConfig['auth'] = [
                 'initialized' => count($platformUsers) > 0,
@@ -1490,9 +1403,6 @@ switch ($action) {
                 'standalone_licenses' => [],
                 'web_analytics' => getEmptyWebAnalytics(),
             ];
-            if ($existingAffSettings !== null) {
-                $cleanState['affiliate_settings'] = $existingAffSettings;
-            }
             $cleanJson = json_encode(stripSensitiveAuthFromState($cleanState), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             if ($cleanJson !== false) {
                 $pdo->prepare("
@@ -1923,6 +1833,228 @@ switch ($action) {
         $pdo->prepare('DELETE FROM `tenant_sessions` WHERE `user_id` = ? AND `tenant_id` = ?')->execute([$userId, $tenantId]);
         $pdo->prepare('DELETE FROM `tenant_users` WHERE `id` = ? AND `tenant_id` = ?')->execute([$userId, $tenantId]);
         sendJson(200, ['ok' => true]);
+
+    // ------------------------------------------------------------------------
+    // MIKROTIK ROUTEROS v7+ REST API PROXY (AUTHENTICATED + SSRF GUARD)
+    // ------------------------------------------------------------------------
+    case 'mikrotik_proxy':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        if (!checkRateLimit($pdo, 'mikrotik:' . getClientIp(), 60, 60)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak permintaan ke router. Coba lagi sebentar lagi.']);
+        }
+        if (!function_exists('curl_init')) {
+            sendJson(500, ['ok' => false, 'error' => 'Ekstensi PHP cURL belum aktif di server hosting.']);
+        }
+
+        $body = readJsonBody();
+        $tenantId = mb_substr(trim((string) ($body['tenant_id'] ?? '')), 0, 64);
+        if ($tenantId === '') {
+            sendJson(400, ['ok' => false, 'error' => 'tenant_id wajib diisi.']);
+        }
+        requireTenantOrPlatformSession($pdo, $tenantId);
+
+        $routerUrl = rtrim(trim((string) ($body['router_url'] ?? '')), '/');
+        $mtUser = trim((string) ($body['username'] ?? ''));
+        $mtPass = (string) ($body['password'] ?? '');
+        $verifyTls = !empty($body['verify_tls']);
+        $op = trim((string) ($body['op'] ?? 'test'));
+
+        if ($routerUrl === '' || $mtUser === '') {
+            sendJson(400, ['ok' => false, 'error' => 'URL REST API MikroTik dan username wajib diisi.']);
+        }
+
+        $parsed = parse_url($routerUrl);
+        $scheme = strtolower((string) ($parsed['scheme'] ?? ''));
+        $host = strtolower(trim((string) ($parsed['host'] ?? '')));
+        $port = isset($parsed['port']) ? (int) $parsed['port'] : ($scheme === 'https' ? 443 : 80);
+
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '' || $port < 1 || $port > 65535) {
+            sendJson(400, ['ok' => false, 'error' => 'Format URL MikroTik tidak valid. Contoh: https://router.domain.com atau https://103.x.x.x:443']);
+        }
+        if ($host === 'localhost' || substr($host, -6) === '.local' || substr($host, -10) === '.localhost') {
+            sendJson(400, ['ok' => false, 'error' => 'Host lokal tidak diizinkan. Gunakan IP Publik, DDNS (IP Cloud MikroTik), atau VPN Tunnel.']);
+        }
+
+        $resolvedIps = [];
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            $resolvedIps[] = $host;
+        } else {
+            $dnsIps = @gethostbynamel($host);
+            if (is_array($dnsIps)) {
+                $resolvedIps = $dnsIps;
+            }
+        }
+        if (empty($resolvedIps)) {
+            sendJson(400, ['ok' => false, 'error' => 'Domain/IP router MikroTik tidak dapat di-resolve oleh DNS server.']);
+        }
+        foreach ($resolvedIps as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                sendJson(400, [
+                    'ok' => false,
+                    'error' => 'IP lokal/private (' . $ip . ') tidak dapat dijangkau dari server hosting. Gunakan IP Publik, IP Cloud DDNS MikroTik, atau port forwarding, atau gunakan Script Winbox.',
+                ]);
+            }
+        }
+
+        $baseUrl = $scheme . '://' . $host . ':' . $port;
+        $mtCall = static function (string $httpMethod, string $restPath, ?array $payload = null) use ($baseUrl, $mtUser, $mtPass, $verifyTls): array {
+            $ch = curl_init($baseUrl . $restPath);
+            $headers = ['Accept: application/json'];
+            if ($payload !== null) {
+                $headers[] = 'Content-Type: application/json';
+            }
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CUSTOMREQUEST => $httpMethod,
+                CURLOPT_USERPWD => $mtUser . ':' . $mtPass,
+                CURLOPT_HTTPAUTH => CURLAUTH_BASIC,
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_TIMEOUT => 8,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_MAXREDIRS => 0,
+                CURLOPT_SSL_VERIFYPEER => $verifyTls,
+                CURLOPT_SSL_VERIFYHOST => $verifyTls ? 2 : 0,
+            ]);
+            if ($payload !== null) {
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
+            }
+            $raw = curl_exec($ch);
+            $errno = curl_errno($ch);
+            $errMsg = curl_error($ch);
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($errno !== 0) {
+                return ['ok' => false, 'http' => 0, 'error' => 'Gagal terhubung ke MikroTik: ' . $errMsg];
+            }
+            $decoded = json_decode((string) $raw, true);
+            if ($httpCode < 200 || $httpCode >= 300) {
+                $detail = is_array($decoded) ? (string) ($decoded['detail'] ?? ($decoded['message'] ?? ('HTTP ' . $httpCode))) : ('HTTP ' . $httpCode);
+                return ['ok' => false, 'http' => $httpCode, 'error' => 'RouterOS menolak permintaan (' . $detail . ')'];
+            }
+            return ['ok' => true, 'http' => $httpCode, 'data' => $decoded];
+        };
+
+        if ($op === 'test') {
+            $res = $mtCall('GET', '/rest/system/resource');
+            if (!$res['ok']) {
+                sendJson(502, ['ok' => false, 'error' => $res['error']]);
+            }
+            $ident = $mtCall('GET', '/rest/system/identity');
+            $active = $mtCall('GET', '/rest/ppp/active');
+            $sys = is_array($res['data']) ? $res['data'] : [];
+            $idData = ($ident['ok'] && is_array($ident['data'])) ? $ident['data'] : [];
+            $actList = ($active['ok'] && is_array($active['data'])) ? $active['data'] : [];
+            sendJson(200, [
+                'ok' => true,
+                'identity' => (string) ($idData['name'] ?? 'MikroTik'),
+                'version' => (string) ($sys['version'] ?? '-'),
+                'board_name' => (string) ($sys['board-name'] ?? '-'),
+                'uptime' => (string) ($sys['uptime'] ?? '-'),
+                'cpu_load' => (string) ($sys['cpu-load'] ?? '0'),
+                'active_pppoe_count' => count($actList),
+            ]);
+        }
+
+        if ($op === 'ppp_active') {
+            $active = $mtCall('GET', '/rest/ppp/active');
+            if (!$active['ok']) {
+                sendJson(502, ['ok' => false, 'error' => $active['error']]);
+            }
+            $items = [];
+            if (is_array($active['data'])) {
+                foreach ($active['data'] as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    $items[] = [
+                        'name' => (string) ($row['name'] ?? ''),
+                        'address' => (string) ($row['address'] ?? ''),
+                        'uptime' => (string) ($row['uptime'] ?? ''),
+                        'caller_id' => (string) ($row['caller-id'] ?? ''),
+                    ];
+                }
+            }
+            sendJson(200, ['ok' => true, 'active' => $items]);
+        }
+
+        if ($op === 'ppp_set_profile') {
+            $pppoeUser = trim((string) ($body['pppoe_user'] ?? ''));
+            $profile = trim((string) ($body['profile'] ?? ''));
+            $comment = mb_substr(trim((string) ($body['comment'] ?? '')), 0, 120);
+            if ($pppoeUser === '' || $profile === '') {
+                sendJson(400, ['ok' => false, 'error' => 'pppoe_user dan profile wajib diisi.']);
+            }
+            $find = $mtCall('GET', '/rest/ppp/secret?name=' . rawurlencode($pppoeUser));
+            if (!$find['ok']) {
+                sendJson(502, ['ok' => false, 'error' => $find['error']]);
+            }
+            $list = is_array($find['data']) ? $find['data'] : [];
+            if (empty($list) || empty($list[0]['.id'])) {
+                sendJson(404, ['ok' => false, 'error' => 'User PPPoE "' . $pppoeUser . '" tidak ditemukan di /ppp/secret MikroTik.']);
+            }
+            $secretId = rawurlencode((string) $list[0]['.id']);
+            $patchPayload = ['profile' => $profile];
+            if ($comment !== '') {
+                $patchPayload['comment'] = $comment;
+            }
+            $upd = $mtCall('PATCH', '/rest/ppp/secret/' . $secretId, $patchPayload);
+            if (!$upd['ok']) {
+                sendJson(502, ['ok' => false, 'error' => $upd['error']]);
+            }
+
+            // Putuskan sesi aktif agar profil baru (isolir / normal) langsung berlaku
+            $kicked = 0;
+            $act = $mtCall('GET', '/rest/ppp/active?name=' . rawurlencode($pppoeUser));
+            if ($act['ok'] && is_array($act['data'])) {
+                foreach ($act['data'] as $sess) {
+                    if (!empty($sess['.id'])) {
+                        $del = $mtCall('DELETE', '/rest/ppp/active/' . rawurlencode((string) $sess['.id']));
+                        if ($del['ok']) {
+                            $kicked++;
+                        }
+                    }
+                }
+            }
+            sendJson(200, ['ok' => true, 'pppoe_user' => $pppoeUser, 'profile' => $profile, 'disconnected_sessions' => $kicked]);
+        }
+
+        if ($op === 'hotspot_add_batch') {
+            $vouchers = isset($body['vouchers']) && is_array($body['vouchers']) ? array_slice($body['vouchers'], 0, 50) : [];
+            if (empty($vouchers)) {
+                sendJson(400, ['ok' => false, 'error' => 'Daftar voucher kosong.']);
+            }
+            $created = 0;
+            $failed = 0;
+            foreach ($vouchers as $v) {
+                if (!is_array($v)) {
+                    continue;
+                }
+                $code = trim((string) ($v['code'] ?? ''));
+                $prof = trim((string) ($v['profile'] ?? 'default'));
+                $comment = mb_substr(trim((string) ($v['comment'] ?? 'mdigi')), 0, 100);
+                if ($code === '') {
+                    continue;
+                }
+                $put = $mtCall('PUT', '/rest/ip/hotspot/user', [
+                    'name' => $code,
+                    'password' => $code,
+                    'profile' => $prof,
+                    'comment' => $comment,
+                ]);
+                if ($put['ok']) {
+                    $created++;
+                } else {
+                    $failed++;
+                }
+            }
+            sendJson(200, ['ok' => true, 'created' => $created, 'failed' => $failed]);
+        }
+
+        sendJson(400, ['ok' => false, 'error' => 'Operasi MikroTik tidak dikenal.']);
 
     default:
         sendJson(404, ['ok' => false, 'error' => 'Endpoint tidak ditemukan.']);

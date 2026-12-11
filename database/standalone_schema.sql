@@ -5,8 +5,8 @@
 -- Charset: utf8mb4_unicode_ci | Engine: InnoDB
 -- ============================================================================
 -- CATATAN PENTING:
--- 1. File ini memuat tabel INTI Standalone + 7 Fitur Pro + seluruh tabel 28 modul vertikal
---    sebagai template referensi master (v2.8.0).
+-- 1. File ini memuat tabel INTI Standalone + 7 Fitur Pro + seluruh tabel 29 modul vertikal
+--    sebagai template referensi master (v2.10.0).
 -- 2. Saat SuperAdmin mengekspor paket ZIP untuk pembeli, ZIP tersebut sudah
 --    otomatis menyertakan file `database-standalone-<aplikasi>.sql` yang
 --    HANYA berisi tabel inti + tabel 1 modul aplikasi yang dibeli beserta
@@ -25,12 +25,12 @@ CREATE TABLE IF NOT EXISTS `app_settings` (
   `app_type` ENUM(
     'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
-    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'
+    'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf'
   ) NOT NULL DEFAULT 'toko',
   `brand_name` VARCHAR(180) NOT NULL DEFAULT 'Aplikasi Bisnis Mandiri',
   `domain` VARCHAR(180) NOT NULL DEFAULT 'app.domainanda.com',
   `theme_color` VARCHAR(20) NOT NULL DEFAULT '#ea580c',
-  `app_version` VARCHAR(32) NOT NULL DEFAULT 'v2.8.0',
+  `app_version` VARCHAR(32) NOT NULL DEFAULT 'v2.10.0',
   `white_label` TINYINT(1) NOT NULL DEFAULT 1,
   `address` TEXT NULL,
   `admin_wa` VARCHAR(30) NULL,
@@ -2469,7 +2469,144 @@ CREATE TABLE IF NOT EXISTS `gereja_pastoral` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- 19L. 7 FITUR PRO STANDALONE (SHIFT KASIR, PRINTER BLUETOOTH, HUTANG/PIUTANG,
+-- 19L. MODUL ZISWAF & LAZ — ZAKAT, INFAQ, SHADAQAH & WAKAF PSAK 109 (app_type = 'ziswaf')
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `ziswaf_config` (
+  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `institution_type` VARCHAR(150) NULL,
+  `sk_number` VARCHAR(150) NULL,
+  `chairman_name` VARCHAR(150) NULL,
+  `treasurer_name` VARCHAR(150) NULL,
+  `gold_price_gram` BIGINT NOT NULL DEFAULT 1450000,
+  `fitrah_nominal` BIGINT NOT NULL DEFAULT 45000,
+  `amil_pct_zakat` DECIMAL(5,2) NOT NULL DEFAULT 12.50,
+  `amil_pct_infaq` DECIMAL(5,2) NOT NULL DEFAULT 20.00,
+  `wa_footer` VARCHAR(255) NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_muzakki` (
+  `id` VARCHAR(64) NOT NULL,
+  `npwz` VARCHAR(50) NOT NULL,
+  `full_name` VARCHAR(150) NOT NULL,
+  `phone_wa` VARCHAR(30) NULL,
+  `muzakki_type` VARCHAR(60) NOT NULL DEFAULT 'Perorangan',
+  `region` VARCHAR(120) NULL,
+  `join_date` DATE NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_ziswaf_npwz` (`npwz`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_mustahik` (
+  `id` VARCHAR(64) NOT NULL,
+  `mustahik_no` VARCHAR(40) NOT NULL,
+  `full_name` VARCHAR(150) NOT NULL,
+  `nik` VARCHAR(32) NULL,
+  `region` VARCHAR(120) NULL,
+  `asnaf` VARCHAR(40) NOT NULL DEFAULT 'Fakir',
+  `dependents` INT NOT NULL DEFAULT 1,
+  `monthly_income` BIGINT NOT NULL DEFAULT 0,
+  `survey_status` VARCHAR(40) NOT NULL DEFAULT 'Terverifikasi',
+  `survey_notes` TEXT NULL,
+  `created_at` DATE NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_ziswaf_mst_no` (`mustahik_no`),
+  KEY `idx_st_ziswaf_asnaf` (`asnaf`, `survey_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_collections` (
+  `id` VARCHAR(64) NOT NULL,
+  `bsz_no` VARCHAR(40) NOT NULL,
+  `trans_date` DATE NOT NULL,
+  `muzakki_id` VARCHAR(64) NULL,
+  `muzakki_name` VARCHAR(150) NOT NULL,
+  `muzakki_npwz` VARCHAR(50) NULL,
+  `phone_wa` VARCHAR(30) NULL,
+  `fund_pool` VARCHAR(50) NOT NULL DEFAULT 'Dana Zakat',
+  `sub_type` VARCHAR(100) NOT NULL,
+  `amount` BIGINT NOT NULL DEFAULT 0,
+  `amil_share` BIGINT NOT NULL DEFAULT 0,
+  `net_fund` BIGINT NOT NULL DEFAULT 0,
+  `method` VARCHAR(60) NOT NULL DEFAULT 'QRIS Dinamis 0%',
+  `program_note` VARCHAR(255) NULL,
+  `collector` VARCHAR(120) NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_ziswaf_bsz` (`bsz_no`),
+  KEY `idx_st_ziswaf_col_date` (`trans_date`, `fund_pool`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_koin_boxes` (
+  `id` VARCHAR(64) NOT NULL,
+  `box_code` VARCHAR(40) NOT NULL,
+  `holder_name` VARCHAR(150) NOT NULL,
+  `phone_wa` VARCHAR(30) NULL,
+  `region` VARCHAR(120) NULL,
+  `collector_name` VARCHAR(120) NULL,
+  `status` VARCHAR(30) NOT NULL DEFAULT 'Aktif',
+  `installed_date` DATE NULL,
+  `total_collected` BIGINT NOT NULL DEFAULT 0,
+  `last_pickup_date` DATE NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_ziswaf_box_code` (`box_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_koin_pickups` (
+  `id` VARCHAR(64) NOT NULL,
+  `receipt_no` VARCHAR(40) NOT NULL,
+  `box_id` VARCHAR(64) NOT NULL,
+  `box_code` VARCHAR(40) NOT NULL,
+  `holder_name` VARCHAR(150) NOT NULL,
+  `region` VARCHAR(120) NULL,
+  `collector_name` VARCHAR(120) NULL,
+  `pickup_date` DATE NOT NULL,
+  `period_month` CHAR(7) NOT NULL,
+  `amount` BIGINT NOT NULL DEFAULT 0,
+  `notes` VARCHAR(255) NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_ziswaf_knp` (`receipt_no`),
+  KEY `idx_st_ziswaf_knp_period` (`period_month`, `box_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_distributions` (
+  `id` VARCHAR(64) NOT NULL,
+  `bast_no` VARCHAR(40) NOT NULL,
+  `dist_date` DATE NOT NULL,
+  `fund_pool` VARCHAR(50) NOT NULL DEFAULT 'Dana Zakat',
+  `pillar` VARCHAR(80) NOT NULL,
+  `dist_type` VARCHAR(60) NOT NULL DEFAULT 'Konsumtif',
+  `asnaf` VARCHAR(40) NOT NULL DEFAULT 'Fakir',
+  `mustahik_id` VARCHAR(64) NULL,
+  `recipient_name` VARCHAR(150) NOT NULL,
+  `beneficiaries_count` INT NOT NULL DEFAULT 1,
+  `amount` BIGINT NOT NULL DEFAULT 0,
+  `program_name` VARCHAR(180) NOT NULL,
+  `officer_name` VARCHAR(120) NULL,
+  `notes` TEXT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_ziswaf_bast` (`bast_no`),
+  KEY `idx_st_ziswaf_dist_date` (`dist_date`, `pillar`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ziswaf_wakaf` (
+  `id` VARCHAR(64) NOT NULL,
+  `cert_no` VARCHAR(40) NOT NULL,
+  `wakaf_date` DATE NOT NULL,
+  `wakif_name` VARCHAR(150) NOT NULL,
+  `wakif_phone` VARCHAR(30) NULL,
+  `wakaf_type` VARCHAR(100) NOT NULL,
+  `nazhir_name` VARCHAR(150) NOT NULL,
+  `asset_desc` VARCHAR(255) NOT NULL,
+  `nominal_value` BIGINT NOT NULL DEFAULT 0,
+  `annual_yield` BIGINT NOT NULL DEFAULT 0,
+  `mauquf_alaih` VARCHAR(255) NULL,
+  `status` VARCHAR(40) NOT NULL DEFAULT 'Aktif Produktif',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_st_ziswaf_cert` (`cert_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 19M. 7 FITUR PRO STANDALONE (SHIFT KASIR, PRINTER BLUETOOTH, HUTANG/PIUTANG,
 --      AUDIT LOG STAF, LOYALITAS MEMBER & VOUCHER)
 -- ============================================================================
 

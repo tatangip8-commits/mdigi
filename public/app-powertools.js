@@ -76,6 +76,7 @@
     if (!Array.isArray(pt.loyalty.vouchers)) pt.loyalty.vouchers = [];
     if (!Array.isArray(pt.loyalty.point_logs)) pt.loyalty.point_logs = [];
     if (!Array.isArray(pt.scan_history)) pt.scan_history = [];
+    if (!Array.isArray(pt.stock_opnames)) pt.stock_opnames = [];
     return pt;
   }
 
@@ -1129,13 +1130,34 @@
     auditSeverity: 'all',
     selectedDataset: 'cashflow',
     importPreview: null,
+    opnameTenantId: '',
+    opnameSearch: '',
+    opnameFilter: 'all',
+    opnameDraft: {},
+    opnameNote: '',
   };
+
+  const INVENTORY_ADAPTERS = {
+    toko: { key: 'products', label: 'Produk Toko & Grosir', unitDefault: 'pcs' },
+    tokoonline: { key: 'products', label: 'Produk Katalog Online', unitDefault: 'pcs' },
+    barbershop: { key: 'products', label: 'Produk Retail Barbershop', unitDefault: 'pcs' },
+    apotek: { key: 'medicines', label: 'Obat & Alat Kesehatan', unitDefault: 'strip' },
+    bengkel: { key: 'parts', label: 'Sparepart & Oli Bengkel', unitDefault: 'pcs' },
+    servishp: { key: 'parts', label: 'Sparepart Servis HP', unitDefault: 'pcs' },
+    caferesto: { key: 'cafe_ingredients', label: 'Bahan Baku Dapur', unitDefault: 'gr', allowDecimal: true },
+    petshop: { key: 'pet_products', label: 'Produk & Pakan Pet Shop', unitDefault: 'pcs' },
+  };
+
+  function getInventoryAdapter(tenant) {
+    if (!tenant || !tenant.app_type) return null;
+    return INVENTORY_ADAPTERS[tenant.app_type] || null;
+  }
 
   function getPowerDomainProfile(tenant) {
     if (global.EnterpriseSuite && typeof global.EnterpriseSuite.getDomainProfile === 'function') {
       return global.EnterpriseSuite.getDomainProfile(tenant && tenant.app_type);
     }
-    const nonProfitSet = new Set(['gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi']);
+    const nonProfitSet = new Set(['ziswaf', 'gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi']);
     const isNonProfit = nonProfitSet.has(tenant && tenant.app_type);
     return {
       isNonProfit,
@@ -1154,7 +1176,7 @@
   }
 
   function isProTab(tabId) {
-    return ['pro_hub', 'pro_shift', 'pro_debts', 'pro_loyalty', 'pro_tools'].includes(tabId);
+    return ['pro_hub', 'pro_shift', 'pro_debts', 'pro_loyalty', 'pro_tools', 'pro_opname'].includes(tabId);
   }
 
   function renderProView(container, tenant, ctx) {
@@ -1165,8 +1187,11 @@
     ensurePowerToolsData(freshTenant);
 
     const dp = getPowerDomainProfile(freshTenant);
-    const allowedSubs = Array.isArray(dp.powerSubTabs) && dp.powerSubTabs.length ? dp.powerSubTabs : ['pro_tools', 'pro_shift'];
+    const invAdapter = getInventoryAdapter(freshTenant);
+    const baseSubs = Array.isArray(dp.powerSubTabs) && dp.powerSubTabs.length ? dp.powerSubTabs.slice() : ['pro_tools', 'pro_shift'];
+    const allowedSubs = invAdapter && !baseSubs.includes('pro_opname') ? ['pro_opname', ...baseSubs] : baseSubs;
     const subMeta = {
+      pro_opname: { id: 'pro_opname', label: 'Stok Opname', icon: 'clipboard-check' },
       pro_tools: { id: 'pro_tools', label: dp.isNonProfit ? 'Excel, Impor & Audit' : 'Excel, Scan & Audit', icon: 'file-spreadsheet' },
       pro_shift: { id: 'pro_shift', label: dp.isNonProfit ? 'Printer Thermal & Kas' : 'Shift & Printer BT', icon: 'printer' },
       pro_debts: { id: 'pro_debts', label: dp.kasbonTabLabel || 'Hutang & Piutang', icon: 'book-open-check' },
@@ -1213,7 +1238,9 @@
 
     const bodyEl = container.querySelector('#pro-hub-body');
     if (bodyEl) {
-      if (activeSub === 'pro_shift') {
+      if (activeSub === 'pro_opname' && invAdapter) {
+        renderStockOpnameView(bodyEl, freshTenant, { readOnly, onMutate, adapter: invAdapter });
+      } else if (activeSub === 'pro_shift') {
         renderShiftAndPrinterView(bodyEl, freshTenant, { readOnly, onMutate });
       } else if (activeSub === 'pro_debts') {
         renderDebtsView(bodyEl, freshTenant, { readOnly, onMutate });
@@ -1224,6 +1251,512 @@
       }
     }
     if (typeof global.refreshIcons === 'function') global.refreshIcons();
+  }
+
+  /* --------------------------------------------------------------------------
+     TAB 0: STOK OPNAME & PENYESUAIAN STOK FISIK (CROSS-APP INVENTORY AUDIT)
+     -------------------------------------------------------------------------- */
+  function renderStockOpnameView(container, tenant, { readOnly, onMutate, adapter }) {
+    const pt = ensurePowerToolsData(tenant);
+    if (TAB_STATE.opnameTenantId !== tenant.id) {
+      TAB_STATE.opnameTenantId = tenant.id;
+      TAB_STATE.opnameDraft = {};
+      TAB_STATE.opnameSearch = '';
+      TAB_STATE.opnameFilter = 'all';
+      TAB_STATE.opnameNote = '';
+    }
+
+    const rawItems = Array.isArray(tenant.data && tenant.data[adapter.key]) ? tenant.data[adapter.key] : [];
+    const getUnitCost = (it) =>
+      safeNum(it.cost, safeNum(it.buy_price, safeNum(it.cost_per_unit, safeNum(it.purchase_price, safeNum(it.price, 0)))));
+    const getCode = (it) => String(it.sku || it.code || it.barcode || (it.id ? String(it.id).slice(-6).toUpperCase() : '-'));
+    const getUnit = (it) => String(it.unit || adapter.unitDefault || 'pcs');
+
+    const rows = rawItems.map((it) => {
+      const sysStock = safeNum(it.stock, 0);
+      const draft = TAB_STATE.opnameDraft[it.id] || null;
+      const hasInput = draft !== null && draft.actual !== '' && draft.actual !== undefined && !Number.isNaN(Number(draft.actual));
+      const actualStock = hasInput ? Number(draft.actual) : null;
+      const variance = hasInput ? Number((actualStock - sysStock).toFixed(2)) : 0;
+      const unitCost = getUnitCost(it);
+      const valueImpact = hasInput ? Math.round(variance * unitCost) : 0;
+      const reason = (draft && draft.reason) || (variance === 0 ? 'Sesuai' : variance < 0 ? 'Selisih / Susut' : 'Lebih / Koreksi');
+      return {
+        item: it,
+        id: it.id,
+        code: getCode(it),
+        name: it.name || 'Tanpa Nama',
+        category: it.category || '-',
+        unit: getUnit(it),
+        sysStock,
+        actualStock,
+        hasInput,
+        variance,
+        unitCost,
+        valueImpact,
+        reason,
+      };
+    });
+
+    const countedRows = rows.filter((r) => r.hasInput);
+    const diffRows = countedRows.filter((r) => r.variance !== 0);
+    const netValueImpact = diffRows.reduce((s, r) => s + r.valueImpact, 0);
+
+    const q = (TAB_STATE.opnameSearch || '').trim().toLowerCase();
+    const filteredRows = rows.filter((r) => {
+      if (TAB_STATE.opnameFilter === 'diff' && (!r.hasInput || r.variance === 0)) return false;
+      if (TAB_STATE.opnameFilter === 'low' && r.sysStock > safeNum(r.item.min_stock, 5)) return false;
+      if (TAB_STATE.opnameFilter === 'uncounted' && r.hasInput) return false;
+      if (!q) return true;
+      return (
+        r.name.toLowerCase().includes(q) ||
+        r.code.toLowerCase().includes(q) ||
+        r.category.toLowerCase().includes(q)
+      );
+    });
+
+    const openOpnamePrintModal = (session) => {
+      const itemsHtml = (session.items || [])
+        .map(
+          (it, idx) => `
+          <tr>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center;">${idx + 1}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;font-family:monospace;">${esc(it.code)}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;">${esc(it.name)}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;font-family:monospace;">${it.system_stock} ${esc(it.unit)}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;font-family:monospace;font-weight:700;">${it.actual_stock} ${esc(it.unit)}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;font-family:monospace;font-weight:700;color:${
+              it.variance < 0 ? '#be123c' : it.variance > 0 ? '#047857' : '#475569'
+            };">${it.variance > 0 ? '+' : ''}${it.variance}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;font-family:monospace;">${rp(it.value_impact)}</td>
+            <td style="padding:6px 8px;border:1px solid #cbd5e1;">${esc(it.reason || '-')}</td>
+          </tr>`
+        )
+        .join('');
+      const html = `
+        <div style="font-family:Inter,system-ui,sans-serif;color:#0f172a;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:16px;font-weight:800;">BERITA ACARA STOK OPNAME</div>
+              <div style="font-size:13px;font-weight:600;color:#334155;">${esc(tenant.name)}</div>
+              <div style="font-size:11px;color:#64748b;">Kategori: ${esc(session.collection_label || adapter.label)}</div>
+            </div>
+            <div style="text-align:right;font-size:11px;">
+              <div><strong>No. Dokumen:</strong> ${esc(session.doc_no)}</div>
+              <div><strong>Tanggal:</strong> ${esc(fmtDateTime(session.created_at))}</div>
+              <div><strong>Petugas:</strong> ${esc(session.actor_name)}</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;">
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;">
+              <div style="font-size:10px;color:#64748b;">SKU Dihitung</div>
+              <div style="font-size:15px;font-weight:800;">${session.counted_sku} SKU</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;">
+              <div style="font-size:10px;color:#64748b;">SKU Berselisih</div>
+              <div style="font-size:15px;font-weight:800;color:#b45309;">${session.diff_sku} SKU</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;">
+              <div style="font-size:10px;color:#64748b;">Total Selisih Qty</div>
+              <div style="font-size:15px;font-weight:800;">+${session.surplus_qty} / -${session.deficit_qty}</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;">
+              <div style="font-size:10px;color:#64748b;">Dampak Nilai Modal</div>
+              <div style="font-size:15px;font-weight:800;color:${session.net_value_impact < 0 ? '#be123c' : '#047857'};">${
+                session.net_value_impact > 0 ? '+' : ''
+              }${rp(session.net_value_impact)}</div>
+            </div>
+          </div>
+          ${session.notes ? `<div style="margin-bottom:12px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;"><strong>Catatan Audit:</strong> ${esc(session.notes)}</div>` : ''}
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="padding:6px 8px;border:1px solid #cbd5e1;">No</th>
+                <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">Kode/SKU</th>
+                <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">Nama Item</th>
+                <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">Stok Sistem</th>
+                <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">Stok Fisik</th>
+                <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">Selisih</th>
+                <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">Dampak Rp</th>
+                <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${itemsHtml}</tbody>
+          </table>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:32px;text-align:center;font-size:11px;">
+            <div>
+              <div>Petugas Stok Opname,</div>
+              <div style="height:54px;"></div>
+              <div style="font-weight:700;text-decoration:underline;">${esc(session.actor_name)}</div>
+            </div>
+            <div>
+              <div>Mengetahui Pemilik / Kepala Toko,</div>
+              <div style="height:54px;"></div>
+              <div style="font-weight:700;text-decoration:underline;">( ........................................ )</div>
+            </div>
+          </div>
+        </div>
+      `;
+      if (global.UI && typeof global.UI.openPrintModal === 'function') {
+        global.UI.openPrintModal({
+          title: `Berita Acara Stok Opname — ${session.doc_no}`,
+          subtitle: `${tenant.name} · ${fmtDateTime(session.created_at)}`,
+          bodyHtml: html,
+          paper: 'a4',
+        });
+      }
+    };
+
+    const historyList = Array.isArray(pt.stock_opnames) ? pt.stock_opnames : [];
+
+    container.innerHTML = `
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900">Stok Opname &amp; Rekonsiliasi Fisik</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Hitung stok fisik ${esc(adapter.label)}, deteksi selisih susut/hilang, sesuaikan stok otomatis &amp; cetak Berita Acara A4.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="pt-opname-fill-match" ${readOnly || rows.length === 0 ? 'disabled' : ''} class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap">
+              Isi Fisik = Sistem
+            </button>
+            <button type="button" id="pt-opname-reset" ${countedRows.length === 0 ? 'disabled' : ''} class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap">
+              Reset Hitungan
+            </button>
+            <button type="button" id="pt-opname-commit" ${readOnly || countedRows.length === 0 ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-40 whitespace-nowrap shadow-xs">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              Simpan &amp; Sesuaikan (${countedRows.length})
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-medium text-slate-500">Total SKU Terlacak</div>
+            <div class="font-mono font-extrabold text-lg text-slate-900 tabular-nums mt-1">${rows.length} <span class="text-xs font-normal text-slate-400">item</span></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-medium text-slate-500">Sudah Dihitung</div>
+            <div class="font-mono font-extrabold text-lg text-cyan-700 tabular-nums mt-1">${countedRows.length} <span class="text-xs font-normal text-slate-400">/ ${rows.length}</span></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-medium text-slate-500">SKU Ada Selisih</div>
+            <div class="font-mono font-extrabold text-lg ${diffRows.length > 0 ? 'text-amber-600' : 'text-slate-900'} tabular-nums mt-1">${diffRows.length} <span class="text-xs font-normal text-slate-400">SKU</span></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="text-[11px] font-medium text-slate-500">Estimasi Dampak Modal</div>
+            <div class="font-mono font-extrabold text-base sm:text-lg ${netValueImpact < 0 ? 'text-rose-600' : netValueImpact > 0 ? 'text-emerald-700' : 'text-slate-900'} tabular-nums mt-1">${
+              netValueImpact > 0 ? '+' : ''
+            }${rp(netValueImpact)}</div>
+          </div>
+        </div>
+
+        <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full">
+              ${[
+                { id: 'all', label: `Semua (${rows.length})` },
+                { id: 'diff', label: `Selisih (${diffRows.length})` },
+                { id: 'uncounted', label: `Belum Hitung (${rows.length - countedRows.length})` },
+                { id: 'low', label: 'Stok Menipis' },
+              ]
+                .map(
+                  (f) => `<button type="button" data-opname-filter="${f.id}" class="px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                    TAB_STATE.opnameFilter === f.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }">${f.label}</button>`
+                )
+                .join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <input type="search" id="pt-opname-search" value="${esc(TAB_STATE.opnameSearch)}" placeholder="Cari SKU / nama barang..." class="flex-1 sm:w-56 px-3 py-1.5 rounded-lg border border-slate-200 text-xs" />
+              <input type="text" id="pt-opname-note" value="${esc(TAB_STATE.opnameNote)}" placeholder="Catatan opname (opsional)" class="flex-1 sm:w-52 px-3 py-1.5 rounded-lg border border-slate-200 text-xs" />
+            </div>
+          </div>
+
+          ${
+            filteredRows.length === 0
+              ? `<div class="p-8 text-center text-xs text-slate-500">Tidak ada item yang cocok dengan filter saat ini.</div>`
+              : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="text-left font-semibold px-3.5 py-2.5">Item &amp; SKU</th>
+                    <th class="text-right font-semibold px-3 py-2.5 whitespace-nowrap">Stok Sistem</th>
+                    <th class="text-center font-semibold px-3 py-2.5 whitespace-nowrap">Stok Fisik</th>
+                    <th class="text-right font-semibold px-3 py-2.5 whitespace-nowrap">Selisih</th>
+                    <th class="text-right font-semibold px-3 py-2.5 whitespace-nowrap">Dampak Modal</th>
+                    <th class="text-left font-semibold px-3.5 py-2.5 whitespace-nowrap">Alasan / Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filteredRows
+                    .map((r) => {
+                      const varCls = !r.hasInput
+                        ? 'text-slate-400'
+                        : r.variance < 0
+                        ? 'text-rose-600 font-bold'
+                        : r.variance > 0
+                        ? 'text-emerald-700 font-bold'
+                        : 'text-slate-600 font-semibold';
+                      const varTxt = !r.hasInput ? '—' : r.variance === 0 ? '0 (Pas)' : `${r.variance > 0 ? '+' : ''}${r.variance}`;
+                      return `
+                        <tr class="hover:bg-slate-50/70 ${r.hasInput && r.variance !== 0 ? 'bg-amber-50/35' : ''}">
+                          <td class="px-3.5 py-2.5">
+                            <div class="font-semibold text-slate-900">${esc(r.name)}</div>
+                            <div class="text-[11px] text-slate-500 font-mono">${esc(r.code)} · ${esc(r.category)} · Modal ${rp(r.unitCost)}</div>
+                          </td>
+                          <td class="px-3 py-2.5 text-right font-mono font-semibold text-slate-700 whitespace-nowrap tabular-nums">
+                            ${r.sysStock} <span class="text-[10px] text-slate-400">${esc(r.unit)}</span>
+                          </td>
+                          <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                            <input
+                              type="number"
+                              min="0"
+                              step="${adapter.allowDecimal ? '0.01' : '1'}"
+                              data-opname-actual="${esc(r.id)}"
+                              value="${r.hasInput ? esc(r.actualStock) : ''}"
+                              placeholder="${r.sysStock}"
+                              ${readOnly ? 'disabled' : ''}
+                              class="w-24 px-2.5 py-1.5 text-right font-mono font-bold rounded-lg border ${
+                                r.hasInput ? (r.variance !== 0 ? 'border-amber-400 bg-amber-50/50 text-slate-900' : 'border-emerald-300 bg-emerald-50/40 text-emerald-900') : 'border-slate-200 bg-white'
+                              } text-xs tabular-nums"
+                            />
+                          </td>
+                          <td class="px-3 py-2.5 text-right font-mono whitespace-nowrap tabular-nums ${varCls}" data-opname-var="${esc(r.id)}">${varTxt}</td>
+                          <td class="px-3 py-2.5 text-right font-mono whitespace-nowrap tabular-nums ${r.valueImpact < 0 ? 'text-rose-600 font-semibold' : r.valueImpact > 0 ? 'text-emerald-700 font-semibold' : 'text-slate-400'}" data-opname-val="${esc(r.id)}">
+                            ${r.hasInput ? (r.valueImpact > 0 ? '+' : '') + rp(r.valueImpact) : '—'}
+                          </td>
+                          <td class="px-3.5 py-2.5 whitespace-nowrap">
+                            <select data-opname-reason="${esc(r.id)}" ${readOnly ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700">
+                              ${['Sesuai', 'Rusak / Cacat', 'Hilang / Susut', 'Kadaluarsa', 'Salah Input Kasir', 'Bonus / Retur Supplier', 'Selisih / Susut', 'Lebih / Koreksi']
+                                .map((opt) => `<option value="${esc(opt)}" ${r.reason === opt ? 'selected' : ''}>${esc(opt)}</option>`)
+                                .join('')}
+                            </select>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          `
+          }
+        </section>
+
+        <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-sm text-slate-900">Riwayat Berita Acara Stok Opname</h2>
+              <p class="text-[11px] text-slate-500">Arsip audit stok fisik yang telah disimpan &amp; diterapkan ke inventaris.</p>
+            </div>
+            <span class="font-mono text-xs text-slate-500">${historyList.length} sesi</span>
+          </div>
+          ${
+            historyList.length === 0
+              ? '<div class="p-6 text-center text-xs text-slate-500">Belum ada riwayat stok opname. Masukkan stok fisik pada tabel di atas lalu klik Simpan &amp; Sesuaikan.</div>'
+              : `
+            <div class="divide-y divide-slate-100">
+              ${historyList
+                .slice(0, 15)
+                .map(
+                  (h) => `
+                <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono font-bold text-slate-900">${esc(h.doc_no)}</span>
+                      <span class="text-slate-300">·</span>
+                      <span class="text-slate-600">${esc(fmtDateTime(h.created_at))}</span>
+                      <span class="text-slate-300">·</span>
+                      <span class="font-semibold text-slate-700">${esc(h.actor_name)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">
+                      ${h.counted_sku} SKU dihitung · <strong class="${h.diff_sku > 0 ? 'text-amber-700' : 'text-emerald-700'}">${h.diff_sku} SKU selisih</strong> · Dampak modal:
+                      <strong class="${h.net_value_impact < 0 ? 'text-rose-600' : 'text-emerald-700'}">${h.net_value_impact > 0 ? '+' : ''}${rp(h.net_value_impact)}</strong>
+                      ${h.notes ? ` · ${esc(h.notes)}` : ''}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-opname-print="${esc(h.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 whitespace-nowrap">Cetak A4</button>
+                    <button type="button" data-opname-xls="${esc(h.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-emerald-700 font-semibold hover:bg-emerald-50 whitespace-nowrap">Excel</button>
+                  </div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          `
+          }
+        </section>
+      </div>
+    `;
+
+    const rerenderSelf = () => {
+      const fresh = (global.API && global.API.getTenant && global.API.getTenant(tenant.id)) || tenant;
+      renderStockOpnameView(container, fresh, { readOnly, onMutate, adapter });
+      if (typeof global.refreshIcons === 'function') global.refreshIcons();
+    };
+
+    container.querySelectorAll('[data-opname-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        TAB_STATE.opnameFilter = b.getAttribute('data-opname-filter') || 'all';
+        rerenderSelf();
+      });
+    });
+
+    const searchInput = container.querySelector('#pt-opname-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        TAB_STATE.opnameSearch = searchInput.value;
+        rerenderSelf();
+        const refocused = container.querySelector('#pt-opname-search');
+        if (refocused) {
+          refocused.focus();
+          refocused.setSelectionRange(refocused.value.length, refocused.value.length);
+        }
+      });
+    }
+
+    const noteInput = container.querySelector('#pt-opname-note');
+    if (noteInput) {
+      noteInput.addEventListener('input', () => {
+        TAB_STATE.opnameNote = noteInput.value;
+      });
+    }
+
+    container.querySelectorAll('[data-opname-actual]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const id = inp.getAttribute('data-opname-actual');
+        const val = inp.value.trim();
+        if (val === '') {
+          delete TAB_STATE.opnameDraft[id];
+        } else {
+          const prev = TAB_STATE.opnameDraft[id] || {};
+          const num = Math.max(0, Number(val));
+          TAB_STATE.opnameDraft[id] = {
+            actual: Number.isNaN(num) ? '' : num,
+            reason: prev.reason || '',
+          };
+        }
+        rerenderSelf();
+      });
+    });
+
+    container.querySelectorAll('[data-opname-reason]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const id = sel.getAttribute('data-opname-reason');
+        const prev = TAB_STATE.opnameDraft[id] || {};
+        const row = rows.find((r) => String(r.id) === String(id));
+        TAB_STATE.opnameDraft[id] = {
+          actual: prev.actual !== undefined ? prev.actual : row ? row.sysStock : 0,
+          reason: sel.value,
+        };
+      });
+    });
+
+    const fillBtn = container.querySelector('#pt-opname-fill-match');
+    if (fillBtn && !readOnly) {
+      fillBtn.addEventListener('click', () => {
+        rows.forEach((r) => {
+          if (!TAB_STATE.opnameDraft[r.id]) {
+            TAB_STATE.opnameDraft[r.id] = { actual: r.sysStock, reason: 'Sesuai' };
+          }
+        });
+        global.UI.toast(`Stok fisik diisi sesuai stok sistem untuk item yang belum dihitung.`, 'info');
+        rerenderSelf();
+      });
+    }
+
+    const resetBtn = container.querySelector('#pt-opname-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        TAB_STATE.opnameDraft = {};
+        TAB_STATE.opnameNote = '';
+        rerenderSelf();
+      });
+    }
+
+    const commitBtn = container.querySelector('#pt-opname-commit');
+    if (commitBtn && !readOnly) {
+      commitBtn.addEventListener('click', () => {
+        if (countedRows.length === 0) {
+          global.UI.toast('Isi minimal 1 stok fisik sebelum menyimpan.', 'warning');
+          return;
+        }
+        const actor = getActiveActor();
+        const docNo = 'SO-' + today().replace(/-/g, '') + '-' + String(Math.floor(100 + Math.random() * 900));
+        const sessionItems = countedRows.map((r) => ({
+          item_id: r.id,
+          code: r.code,
+          name: r.name,
+          unit: r.unit,
+          system_stock: r.sysStock,
+          actual_stock: r.actualStock,
+          variance: r.variance,
+          unit_cost: r.unitCost,
+          value_impact: r.valueImpact,
+          reason: r.reason || (r.variance === 0 ? 'Sesuai' : 'Selisih'),
+        }));
+        const surplusQty = Number(sessionItems.filter((x) => x.variance > 0).reduce((s, x) => s + x.variance, 0).toFixed(2));
+        const deficitQty = Number(sessionItems.filter((x) => x.variance < 0).reduce((s, x) => s + Math.abs(x.variance), 0).toFixed(2));
+        const session = {
+          id: 'so-' + Date.now(),
+          doc_no: docNo,
+          created_at: new Date().toISOString(),
+          actor_name: actor.name || 'Admin',
+          collection_key: adapter.key,
+          collection_label: adapter.label,
+          counted_sku: sessionItems.length,
+          diff_sku: sessionItems.filter((x) => x.variance !== 0).length,
+          surplus_qty: surplusQty,
+          deficit_qty: deficitQty,
+          net_value_impact: sessionItems.reduce((s, x) => s + x.value_impact, 0),
+          notes: (TAB_STATE.opnameNote || '').trim(),
+          items: sessionItems,
+        };
+
+        global.API.updateTenant(tenant.id, (t) => {
+          const p = ensurePowerToolsData(t);
+          const arr = Array.isArray(t.data[adapter.key]) ? t.data[adapter.key] : [];
+          sessionItems.forEach((si) => {
+            const target = arr.find((x) => String(x.id) === String(si.item_id));
+            if (target) target.stock = si.actual_stock;
+          });
+          p.stock_opnames.unshift(session);
+          if (p.stock_opnames.length > 60) p.stock_opnames = p.stock_opnames.slice(0, 60);
+          appendManualAudit(
+            t,
+            `Stok Opname ${docNo}`,
+            `${session.counted_sku} SKU diperiksa, ${session.diff_sku} SKU disesuaikan (dampak ${rp(session.net_value_impact)})`,
+            'Inventaris',
+            session.diff_sku > 0 ? 'high' : 'medium'
+          );
+        });
+
+        TAB_STATE.opnameDraft = {};
+        TAB_STATE.opnameNote = '';
+        global.UI.toast(`Stok opname ${docNo} tersimpan & stok inventaris berhasil disesuaikan!`, 'success');
+        onMutate();
+        openOpnamePrintModal(session);
+      });
+    }
+
+    container.querySelectorAll('[data-opname-print]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = historyList.find((x) => String(x.id) === String(btn.getAttribute('data-opname-print')));
+        if (s) openOpnamePrintModal(s);
+      });
+    });
+
+    container.querySelectorAll('[data-opname-xls]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = historyList.find((x) => String(x.id) === String(btn.getAttribute('data-opname-xls')));
+        if (!s) return;
+        exportDatasetExcel(`stok-opname-${s.doc_no}-${tenant.subdomain}`, `Berita Acara Stok Opname ${s.doc_no} — ${tenant.name}`, s.items || []);
+        global.UI.toast(`Excel Stok Opname ${s.doc_no} diunduh.`, 'success');
+      });
+    });
   }
 
   /* --------------------------------------------------------------------------

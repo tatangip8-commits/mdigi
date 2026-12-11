@@ -19,7 +19,7 @@
         { id: 'spp', label: 'SPP & Loket Kasir', icon: 'receipt' },
         { id: 'tabungan', label: 'Tabungan Siswa', icon: 'piggy-bank' },
         { id: 'gaji', label: 'Penggajian Guru', icon: 'wallet' },
-        { id: 'wali', label: 'Portal Wali Murid', icon: role === 'wali' ? 'graduation-cap' : 'user-check' },
+        { id: 'wali', label: 'Portal Wali & PPDB', icon: role === 'wali' ? 'graduation-cap' : 'user-check' },
         { id: 'cashflow', label: 'Arus Kas (BKU)', icon: 'book-open' },
         { id: 'settings', label: 'Pengaturan', icon: 'settings' },
       ];
@@ -70,7 +70,7 @@
         return;
       }
       if (tab === 'wali') {
-        this.renderWaliPortal(container, tenant, { onMutate });
+        this.renderWaliPortal(container, tenant, { readOnly, onMutate });
         return;
       }
       this.renderDashboard(container, tenant, { readOnly, onMutate, onNavigate });
@@ -1364,28 +1364,539 @@
       }
     },
 
-    /* ---------------- 5. PORTAL WALI MURID (NIS -> SPP + TABUNGAN + QRIS DINAMIS + WA) ---------------- */
-    renderWaliPortal(container, tenant) {
-      const students = tenant.data.students || [];
+    /* ---------------- 5. PORTAL WALI MURID & PPDB ONLINE ---------------- */
+    renderWaliPortal(container, tenant, opts) {
+      const o = opts || {};
+      const readOnly = o.readOnly !== undefined ? Boolean(o.readOnly) : true;
+      const onMutate = typeof o.onMutate === 'function' ? o.onMutate : null;
+      const freshTenant = (global.API && global.API.getTenant && global.API.getTenant(tenant.id)) || tenant;
+      if (!freshTenant.data) freshTenant.data = {};
+      if (!Array.isArray(freshTenant.data.ppdb_applicants)) freshTenant.data.ppdb_applicants = [];
+      if (!freshTenant.data.ppdb_config || typeof freshTenant.data.ppdb_config !== 'object') {
+        freshTenant.data.ppdb_config = {
+          is_open: true,
+          academic_year: '2026/2027',
+          reg_fee: 150000,
+          quota: 120,
+          default_spp: 350000,
+        };
+      }
+      const ppdbCfg = freshTenant.data.ppdb_config;
+      const ppdbList = freshTenant.data.ppdb_applicants;
+      const subMode = container.dataset.waliSubMode || 'cek_nis'; // 'cek_nis' | 'ppdb_form' | 'ppdb_admin'
+      const ppdbStatusFilter = container.dataset.ppdbStatusFilter || 'Semua';
+
+      const students = freshTenant.data.students || [];
       const defaultNis = container.dataset.waliNis || (students.find((s) => s.nis === '2024004')?.nis || students[0]?.nis || '');
       const selectedStudent = students.find((s) => s.nis.toLowerCase() === defaultNis.toLowerCase()) || null;
 
-      const bills = selectedStudent ? (tenant.data.bills || []).filter((b) => b.student_id === selectedStudent.id) : [];
+      const bills = selectedStudent ? (freshTenant.data.bills || []).filter((b) => b.student_id === selectedStudent.id) : [];
       const unpaid = bills.filter((b) => b.status !== 'lunas');
       const unpaidTotal = unpaid.reduce((s, b) => s + Number(b.amount), 0);
-      const savingsMap = this.computeSavingsMap(tenant);
+      const savingsMap = this.computeSavingsMap(freshTenant);
       const stuSavingBal = selectedStudent ? savingsMap[selectedStudent.id] || 0 : 0;
-      const stuSavingsRows = selectedStudent ? (tenant.data.savings || []).filter((m) => m.student_id === selectedStudent.id) : [];
+      const stuSavingsRows = selectedStudent ? (freshTenant.data.savings || []).filter((m) => m.student_id === selectedStudent.id) : [];
+
+      const navTabs = [
+        { id: 'cek_nis', label: 'Cek Tagihan Wali', icon: 'search' },
+        { id: 'ppdb_form', label: 'Form PPDB Online', icon: 'file-pen-line' },
+      ];
+      if (!readOnly) {
+        navTabs.push({ id: 'ppdb_admin', label: `Kelola PPDB (${ppdbList.length})`, icon: 'clipboard-check' });
+      }
+      const activeSub = navTabs.some((t) => t.id === subMode) ? subMode : 'cek_nis';
+
+      const switcherHtml = `
+        <div class="w-full overflow-x-auto no-scrollbar">
+          <div class="inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-xs min-w-max">
+            ${navTabs
+              .map(
+                (tb) => `
+              <button type="button" data-wali-sub="${tb.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                  activeSub === tb.id ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }">
+                <i data-lucide="${tb.icon}" class="w-3.5 h-3.5"></i>
+                <span>${tb.label}</span>
+              </button>`
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      const openPpdbReceiptPrint = (app) => {
+        const htmlA5 = `
+          <div style="font-family:system-ui,sans-serif;font-size:12px;color:#0f172a;padding:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
+              <div>
+                <div style="font-size:16px;font-weight:800;">BUKTI PENDAFTARAN PPDB ONLINE</div>
+                <div style="font-size:13px;font-weight:700;color:#334155;">${escapeHtml(freshTenant.name)}</div>
+                <div style="font-size:11px;color:#64748b;">Tahun Ajaran ${escapeHtml(ppdbCfg.academic_year || '2026/2027')}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:monospace;font-size:14px;font-weight:800;color:#0369a1;">${escapeHtml(app.reg_no)}</div>
+                <div style="font-size:11px;color:#64748b;">Tgl Daftar: ${formatDateID(app.created_at)}</div>
+              </div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;width:38%;background:#f8fafc;"><strong>Nama Calon Siswa</strong></td><td style="padding:6px;border:1px solid #cbd5e1;font-weight:700;">${escapeHtml(app.name)}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>NISN / NIK</strong></td><td style="padding:6px;border:1px solid #cbd5e1;font-family:monospace;">${escapeHtml(app.nisn || '-')}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Jenis Kelamin / Tgl Lahir</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(app.gender || '-')} · ${escapeHtml(app.birth_date || '-')}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Asal Sekolah</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(app.prev_school || '-')}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Pilihan Kelas &amp; Jalur</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(app.target_kelas || '-')} · Jalur ${escapeHtml(app.track || 'Reguler')}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Nama Wali &amp; No. WA</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(app.wali_name)} (${escapeHtml(app.wali_wa)})</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Status Seleksi</strong></td><td style="padding:6px;border:1px solid #cbd5e1;font-weight:700;color:#047857;">${escapeHtml(app.status)}</td></tr>
+            </table>
+            <div style="font-size:11px;color:#475569;border-top:1px dashed #cbd5e1;padding-top:8px;">
+              Simpan bukti pendaftaran ini untuk proses verifikasi berkas (KK, Akta Kelahiran, Ijazah/SKL) di panitia PPDB ${escapeHtml(freshTenant.name)}.
+            </div>
+          </div>`;
+        UI.openPrintModal({
+          title: `Bukti PPDB — ${app.reg_no}`,
+          formats: ['A5', 'A4'],
+          defaultFormat: 'A5',
+          htmlByFormat: { A5: htmlA5, A4: htmlA5 },
+        });
+      };
+
+      if (activeSub === 'ppdb_form') {
+        const lastSubmitted = container._lastPpdbReg || null;
+        container.innerHTML = `
+          <div class="max-w-4xl mx-auto space-y-5">
+            ${switcherHtml}
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <div class="text-xs font-semibold text-cyan-700">PPDB Online TA ${escapeHtml(ppdbCfg.academic_year || '2026/2027')} · ${escapeHtml(freshTenant.name)}</div>
+                  <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-1">Formulir Pendaftaran Siswa Baru</h2>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Isi data calon siswa secara online. Nomor pendaftaran &amp; bukti registrasi langsung terbit otomatis.</p>
+                </div>
+                <span class="px-3 py-1 rounded-lg text-xs font-bold ${ppdbCfg.is_open ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                  ${ppdbCfg.is_open ? `Dibuka · Kuota ${Math.max(0, Number(ppdbCfg.quota || 120) - ppdbList.filter((x) => x.status === 'Diterima').length)} kursi` : 'Pendaftaran Ditutup'}
+                </span>
+              </div>
+
+              ${
+                lastSubmitted
+                  ? `
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-emerald-800">Pendaftaran Berhasil Tercatat!</div>
+                      <div class="font-display font-extrabold text-base text-slate-900 mt-0.5">${escapeHtml(lastSubmitted.name)} — <span class="font-mono text-emerald-700">${escapeHtml(lastSubmitted.reg_no)}</span></div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" id="ppdb-print-last" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Cetak Bukti A5</button>
+                      <button type="button" id="ppdb-wa-last" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Konfirmasi WA Panitia</button>
+                    </div>
+                  </div>
+                </div>`
+                  : ''
+              }
+
+              ${
+                !ppdbCfg.is_open
+                  ? '<div class="p-8 text-center text-sm text-slate-500">Pendaftaran PPDB Online saat ini sedang ditutup oleh panitia sekolah. Silakan hubungi admin sekolah melalui WhatsApp.</div>'
+                  : `
+                <form id="sek-ppdb-form" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Calon Siswa *</label>
+                      <input type="text" name="name" required placeholder="Contoh: Muhammad Rayyan Pratama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">NISN / NIK Calon Siswa</label>
+                      <input type="text" name="nisn" placeholder="0012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+                      <select name="gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Lahir</label>
+                      <input type="date" name="birth_date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Asal Sekolah Sebelumnya</label>
+                      <input type="text" name="prev_school" placeholder="TK / SD / SMP asal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Target Kelas</label>
+                        <input type="text" name="target_kelas" value="Kelas 1A" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jalur Daftar</label>
+                        <select name="track" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                          <option value="Reguler">Reguler</option>
+                          <option value="Prestasi">Prestasi</option>
+                          <option value="Beasiswa / Yatim">Beasiswa</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Orang Tua / Wali *</label>
+                      <input type="text" name="wali_name" required placeholder="Bapak / Ibu ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Orang Tua *</label>
+                      <input type="tel" name="wali_wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat &amp; Catatan Tambahan</label>
+                    <textarea name="notes" rows="2" placeholder="Alamat rumah, kebutuhan khusus, atau catatan prestasi..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div class="text-xs text-slate-500">Biaya Pendaftaran: <strong class="font-mono text-slate-900">${Number(ppdbCfg.reg_fee || 0) > 0 ? formatRp(ppdbCfg.reg_fee) : 'Gratis'}</strong></div>
+                    <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow-xs">
+                      <i data-lucide="send" class="w-4 h-4"></i> Kirim Pendaftaran PPDB
+                    </button>
+                  </div>
+                </form>`
+              }
+            </div>
+          </div>
+        `;
+        refreshIcons();
+        container.querySelectorAll('[data-wali-sub]').forEach((b) => {
+          b.addEventListener('click', () => {
+            container.dataset.waliSubMode = b.getAttribute('data-wali-sub');
+            this.renderWaliPortal(container, freshTenant, o);
+          });
+        });
+        const printLastBtn = document.getElementById('ppdb-print-last');
+        if (printLastBtn && lastSubmitted) printLastBtn.addEventListener('click', () => openPpdbReceiptPrint(lastSubmitted));
+        const waLastBtn = document.getElementById('ppdb-wa-last');
+        if (waLastBtn && lastSubmitted) {
+          waLastBtn.addEventListener('click', () => {
+            UI.openWaModal({
+              phone: freshTenant.settings.admin_wa,
+              recipientName: 'Panitia PPDB ' + freshTenant.name,
+              title: 'Konfirmasi Pendaftaran PPDB ke Panitia',
+              message: `Assalamu'alaikum Panitia PPDB ${freshTenant.name},\n\nSaya *${lastSubmitted.wali_name}* telah mendaftarkan calon siswa:\n• No. Reg: *${lastSubmitted.reg_no}*\n• Nama: *${lastSubmitted.name}*\n• Target Kelas: ${lastSubmitted.target_kelas} (${lastSubmitted.track})\n\nMohon info jadwal verifikasi berkas selanjutnya. Terima kasih.`,
+            });
+          });
+        }
+        const ppdbForm = document.getElementById('sek-ppdb-form');
+        if (ppdbForm) {
+          ppdbForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(ppdbForm);
+            const regNo = `PPDB-${new Date().getFullYear()}-${String(ppdbList.length + 1).padStart(3, '0')}`;
+            const rec = {
+              id: 'ppdb-' + Date.now(),
+              reg_no: regNo,
+              created_at: todayISO(),
+              name: String(fd.get('name') || '').trim(),
+              nisn: String(fd.get('nisn') || '').trim(),
+              gender: String(fd.get('gender') || 'Laki-laki'),
+              birth_date: String(fd.get('birth_date') || ''),
+              prev_school: String(fd.get('prev_school') || '').trim(),
+              target_kelas: String(fd.get('target_kelas') || 'Kelas 1A').trim(),
+              track: String(fd.get('track') || 'Reguler'),
+              wali_name: String(fd.get('wali_name') || '').trim(),
+              wali_wa: normalizePhone(fd.get('wali_wa')),
+              notes: String(fd.get('notes') || '').trim(),
+              status: 'Baru',
+              enrolled: false,
+            };
+            API.updateTenant(freshTenant.id, (t) => {
+              if (!Array.isArray(t.data.ppdb_applicants)) t.data.ppdb_applicants = [];
+              t.data.ppdb_applicants.unshift(rec);
+            });
+            container._lastPpdbReg = rec;
+            UI.toast(`Pendaftaran PPDB ${regNo} berhasil dikirim!`, 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        }
+        return;
+      }
+
+      if (activeSub === 'ppdb_admin' && !readOnly) {
+        const filteredPpdb = ppdbStatusFilter === 'Semua' ? ppdbList : ppdbList.filter((x) => x.status === ppdbStatusFilter);
+        const acceptedCount = ppdbList.filter((x) => x.status === 'Diterima').length;
+        const pendingCount = ppdbList.filter((x) => x.status === 'Baru' || x.status === 'Verifikasi').length;
+        container.innerHTML = `
+          <div class="max-w-5xl mx-auto space-y-5">
+            ${switcherHtml}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-xl font-bold text-slate-900">Manajemen PPDB Online — TA ${escapeHtml(ppdbCfg.academic_year || '2026/2027')}</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Verifikasi berkas pendaftar, ubah status seleksi, dan masukkan calon siswa diterima ke data siswa aktif 1-klik.</p>
+              </div>
+              <button type="button" id="sek-ppdb-toggle-open" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${ppdbCfg.is_open ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-700'}">
+                Status Form: ${ppdbCfg.is_open ? 'DIBUKA (Klik Tutup)' : 'DITUTUP (Klik Buka)'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Total Pendaftar</div>
+                <div class="font-mono text-xl font-extrabold text-slate-900 mt-1 tabular-nums">${ppdbList.length}</div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Menunggu Verifikasi</div>
+                <div class="font-mono text-xl font-extrabold text-amber-600 mt-1 tabular-nums">${pendingCount}</div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Diterima</div>
+                <div class="font-mono text-xl font-extrabold text-emerald-700 mt-1 tabular-nums">${acceptedCount}</div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Sisa Kuota</div>
+                <div class="font-mono text-xl font-extrabold text-cyan-700 mt-1 tabular-nums">${Math.max(0, Number(ppdbCfg.quota || 120) - acceptedCount)}</div>
+              </div>
+            </div>
+
+            <form id="sek-ppdb-cfg-form" class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tahun Ajaran</label>
+                <input type="text" name="academic_year" value="${escapeHtml(ppdbCfg.academic_year || '2026/2027')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kuota Kursi</label>
+                <input type="number" name="quota" min="1" value="${Number(ppdbCfg.quota || 120)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Biaya Daftar (Rp)</label>
+                <input type="number" name="reg_fee" min="0" step="10000" value="${Number(ppdbCfg.reg_fee || 150000)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">SPP Default (Rp)</label>
+                <input type="number" name="default_spp" min="0" step="10000" value="${Number(ppdbCfg.default_spp || 350000)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+              </div>
+              <button type="submit" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Simpan Info</button>
+            </form>
+
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full">
+                  ${['Semua', 'Baru', 'Verifikasi', 'Diterima', 'Cadangan', 'Ditolak']
+                    .map(
+                      (st) => `<button type="button" data-ppdb-filter="${st}" class="px-2.5 py-1 text-xs font-semibold rounded-md whitespace-nowrap ${
+                        ppdbStatusFilter === st ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                      }">${st}</button>`
+                    )
+                    .join('')}
+                </div>
+                <button type="button" id="sek-ppdb-goto-form" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Input Pendaftar</button>
+              </div>
+              <div class="overflow-x-auto">
+                ${
+                  filteredPpdb.length === 0
+                    ? '<div class="p-8 text-center text-xs text-slate-400">Belum ada calon siswa pendaftar PPDB pada filter ini.</div>'
+                    : `
+                  <table class="w-full text-xs">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        <th class="text-left px-4 py-2.5">Calon Siswa &amp; No. Reg</th>
+                        <th class="text-left px-3 py-2.5">Asal / Target</th>
+                        <th class="text-left px-3 py-2.5">Wali &amp; WA</th>
+                        <th class="text-left px-3 py-2.5">Status Seleksi</th>
+                        <th class="text-right px-4 py-2.5">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${filteredPpdb
+                        .map(
+                          (a) => `
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="px-4 py-3">
+                            <div class="font-bold text-slate-900">${escapeHtml(a.name)}</div>
+                            <div class="font-mono text-[11px] text-cyan-700">${escapeHtml(a.reg_no)} · ${escapeHtml(a.gender || '-')} · ${formatDateID(a.created_at)}</div>
+                          </td>
+                          <td class="px-3 py-3">
+                            <div class="font-semibold text-slate-800">${escapeHtml(a.target_kelas)} (${escapeHtml(a.track || 'Reguler')})</div>
+                            <div class="text-[11px] text-slate-500">Asal: ${escapeHtml(a.prev_school || '-')}</div>
+                          </td>
+                          <td class="px-3 py-3">
+                            <div class="font-medium text-slate-800">${escapeHtml(a.wali_name)}</div>
+                            <div class="font-mono text-[11px] text-slate-500">${escapeHtml(a.wali_wa)}</div>
+                          </td>
+                          <td class="px-3 py-3">
+                            <select data-ppdb-status="${escapeHtml(a.id)}" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold bg-white">
+                              ${['Baru', 'Verifikasi', 'Diterima', 'Cadangan', 'Ditolak']
+                                .map((st) => `<option value="${st}"${a.status === st ? ' selected' : ''}>${st}</option>`)
+                                .join('')}
+                            </select>
+                            ${a.enrolled ? '<div class="text-[10px] font-bold text-emerald-700 mt-1">✓ Sudah Masuk Data Siswa</div>' : ''}
+                          </td>
+                          <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                            ${
+                              !a.enrolled
+                                ? `<button type="button" data-ppdb-enroll="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">Terima &amp; Masuk Siswa</button>`
+                                : ''
+                            }
+                            <button type="button" data-ppdb-print="${escapeHtml(a.id)}" class="px-2 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50">Bukti</button>
+                            <button type="button" data-ppdb-wa="${escapeHtml(a.id)}" class="px-2 py-1.5 rounded-lg border border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-50">WA</button>
+                          </td>
+                        </tr>`
+                        )
+                        .join('')}
+                    </tbody>
+                  </table>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+        refreshIcons();
+        container.querySelectorAll('[data-wali-sub]').forEach((b) => {
+          b.addEventListener('click', () => {
+            container.dataset.waliSubMode = b.getAttribute('data-wali-sub');
+            this.renderWaliPortal(container, freshTenant, o);
+          });
+        });
+        const toggleOpenBtn = document.getElementById('sek-ppdb-toggle-open');
+        if (toggleOpenBtn) {
+          toggleOpenBtn.addEventListener('click', () => {
+            API.updateTenant(freshTenant.id, (t) => {
+              if (!t.data.ppdb_config) t.data.ppdb_config = Object.assign({}, ppdbCfg);
+              t.data.ppdb_config.is_open = !ppdbCfg.is_open;
+            });
+            UI.toast(`Form PPDB Online ${!ppdbCfg.is_open ? 'DIBUKA' : 'DITUTUP'}.`, 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        }
+        const cfgForm = document.getElementById('sek-ppdb-cfg-form');
+        if (cfgForm) {
+          cfgForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(cfgForm);
+            API.updateTenant(freshTenant.id, (t) => {
+              t.data.ppdb_config = Object.assign({}, ppdbCfg, {
+                academic_year: String(fd.get('academic_year') || '2026/2027').trim(),
+                quota: Math.max(1, Number(fd.get('quota')) || 120),
+                reg_fee: Math.max(0, Number(fd.get('reg_fee')) || 0),
+                default_spp: Math.max(0, Number(fd.get('default_spp')) || 350000),
+              });
+            });
+            UI.toast('Pengaturan PPDB Online tersimpan.', 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        }
+        container.querySelectorAll('[data-ppdb-filter]').forEach((b) => {
+          b.addEventListener('click', () => {
+            container.dataset.ppdbStatusFilter = b.getAttribute('data-ppdb-filter') || 'Semua';
+            this.renderWaliPortal(container, freshTenant, o);
+          });
+        });
+        const gotoFormBtn = document.getElementById('sek-ppdb-goto-form');
+        if (gotoFormBtn) {
+          gotoFormBtn.addEventListener('click', () => {
+            container.dataset.waliSubMode = 'ppdb_form';
+            this.renderWaliPortal(container, freshTenant, o);
+          });
+        }
+        container.querySelectorAll('[data-ppdb-status]').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const aid = sel.getAttribute('data-ppdb-status');
+            API.updateTenant(freshTenant.id, (t) => {
+              const target = (t.data.ppdb_applicants || []).find((x) => x.id === aid);
+              if (target) target.status = sel.value;
+            });
+            UI.toast(`Status pendaftar diperbarui ke ${sel.value}.`, 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        });
+        container.querySelectorAll('[data-ppdb-enroll]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const aid = btn.getAttribute('data-ppdb-enroll');
+            const app = ppdbList.find((x) => x.id === aid);
+            if (!app || app.enrolled) return;
+            const newNis = String(new Date().getFullYear()) + String(students.length + 1).padStart(3, '0');
+            const newStuId = 'stu-' + Date.now();
+            const sppAmt = Number(ppdbCfg.default_spp || 350000);
+            const regFee = Number(ppdbCfg.reg_fee || 0);
+            API.updateTenant(freshTenant.id, (t) => {
+              const target = (t.data.ppdb_applicants || []).find((x) => x.id === aid);
+              if (target) {
+                target.status = 'Diterima';
+                target.enrolled = true;
+                target.assigned_nis = newNis;
+              }
+              t.data.students = t.data.students || [];
+              t.data.students.push({
+                id: newStuId,
+                nis: newNis,
+                name: app.name,
+                kelas: app.target_kelas || 'Kelas 1A',
+                wali: app.wali_name,
+                wa: app.wali_wa,
+                spp_amount: sppAmt,
+              });
+              t.data.bills = t.data.bills || [];
+              t.data.bills.unshift({
+                id: 'bill-' + Date.now(),
+                student_id: newStuId,
+                title: 'SPP Bulan ' + currentMonthISO(),
+                kind: 'rutin',
+                amount: sppAmt,
+                status: 'belum',
+                paid_at: null,
+                method: null,
+                receipt_no: null,
+              });
+              if (regFee > 0) {
+                t.cashflow = t.cashflow || [];
+                t.cashflow.unshift({
+                  id: 'cf-ppdb-' + Date.now(),
+                  date: todayISO(),
+                  type: 'in',
+                  category: 'Biaya Pendaftaran PPDB',
+                  description: `PPDB ${app.reg_no} — ${app.name} (NIS ${newNis})`,
+                  amount: regFee,
+                  ref: app.reg_no,
+                });
+              }
+            });
+            UI.toast(`${app.name} resmi diterima & masuk Data Siswa dengan NIS ${newNis}!`, 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        });
+        container.querySelectorAll('[data-ppdb-print]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const app = ppdbList.find((x) => x.id === btn.getAttribute('data-ppdb-print'));
+            if (app) openPpdbReceiptPrint(app);
+          });
+        });
+        container.querySelectorAll('[data-ppdb-wa]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const app = ppdbList.find((x) => x.id === btn.getAttribute('data-ppdb-wa'));
+            if (!app) return;
+            UI.openWaModal({
+              phone: app.wali_wa,
+              recipientName: app.wali_name,
+              title: 'Kirim Info Seleksi PPDB ke Wali',
+              message: `Assalamu'alaikum Bapak/Ibu *${app.wali_name}*,\n\nStatus pendaftaran PPDB Online *${freshTenant.name}* untuk ananda *${app.name}* (${app.reg_no}):\n• Status: *${app.status.toUpperCase()}*${app.assigned_nis ? `\n• NIS Resmi: *${app.assigned_nis}*` : ''}\n• Kelas: ${app.target_kelas}\n\nTerima kasih.`,
+            });
+          });
+        });
+        return;
+      }
 
       container.innerHTML = `
         <div class="max-w-4xl mx-auto space-y-6">
+          ${switcherHtml}
           <div class="bg-white rounded-2xl border border-slate-200 p-6">
             <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
               <div>
-                <div class="text-xs font-semibold text-cyan-700">Portal Resmi Wali Murid · ${escapeHtml(tenant.subdomain)}.mdigi.my.id</div>
-                <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">${escapeHtml(tenant.name)}</h2>
+                <div class="text-xs font-semibold text-cyan-700">Portal Resmi Wali Murid · ${escapeHtml(freshTenant.subdomain)}.mdigi.my.id</div>
+                <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">${escapeHtml(freshTenant.name)}</h2>
                 <p class="text-sm text-slate-500 mt-0.5">Masukkan Nomor Induk Siswa (NIS) untuk melihat status SPP, saldo tabungan, dan bayar via QRIS Dinamis.</p>
               </div>
+              <button type="button" id="wali-open-ppdb-cta" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 whitespace-nowrap">
+                <i data-lucide="file-pen-line" class="w-3.5 h-3.5"></i> Daftar Siswa Baru (PPDB)
+              </button>
             </div>
 
             <form id="wali-nis-form" class="mt-5 flex flex-wrap gap-2.5">
@@ -1519,19 +2030,33 @@
 
       refreshIcons();
 
+      container.querySelectorAll('[data-wali-sub]').forEach((b) => {
+        b.addEventListener('click', () => {
+          container.dataset.waliSubMode = b.getAttribute('data-wali-sub');
+          this.renderWaliPortal(container, freshTenant, o);
+        });
+      });
+      const ppdbCta = document.getElementById('wali-open-ppdb-cta');
+      if (ppdbCta) {
+        ppdbCta.addEventListener('click', () => {
+          container.dataset.waliSubMode = 'ppdb_form';
+          this.renderWaliPortal(container, freshTenant, o);
+        });
+      }
+
       const nisForm = document.getElementById('wali-nis-form');
       if (nisForm) {
         nisForm.addEventListener('submit', (e) => {
           e.preventDefault();
           container.dataset.waliNis = document.getElementById('wali-nis-input').value.trim();
-          this.renderWaliPortal(container, tenant);
+          this.renderWaliPortal(container, freshTenant, o);
         });
       }
 
       container.querySelectorAll('[data-pick-nis]').forEach((btn) => {
         btn.addEventListener('click', () => {
           container.dataset.waliNis = btn.getAttribute('data-pick-nis');
-          this.renderWaliPortal(container, tenant);
+          this.renderWaliPortal(container, freshTenant, o);
         });
       });
 

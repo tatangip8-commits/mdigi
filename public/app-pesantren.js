@@ -20,7 +20,7 @@
         { id: 'tahfidz', label: 'Mutabaah Tahfidz', icon: 'book-marked' },
         { id: 'saku', label: 'Uang Saku Santri', icon: 'wallet' },
         { id: 'izin', label: 'Izin & Disiplin', icon: 'shield-check' },
-        { id: 'wali', label: 'Portal Wali Santri', icon: role === 'wali' ? 'graduation-cap' : 'user-check' },
+        { id: 'wali', label: 'Portal Wali & PSB', icon: role === 'wali' ? 'graduation-cap' : 'user-check' },
         { id: 'aruskas', label: 'Arus Kas (BKU)', icon: 'book-open' },
         { id: 'pengaturan', label: 'Pengaturan', icon: 'settings' },
       ];
@@ -35,6 +35,16 @@
       if (!Array.isArray(tenant.data.tahfidz)) tenant.data.tahfidz = [];
       if (!Array.isArray(tenant.data.wallet_tx)) tenant.data.wallet_tx = [];
       if (!Array.isArray(tenant.data.permits)) tenant.data.permits = [];
+      if (!Array.isArray(tenant.data.psb_applicants)) tenant.data.psb_applicants = [];
+      if (!tenant.data.psb_config || typeof tenant.data.psb_config !== 'object') {
+        tenant.data.psb_config = {
+          is_open: true,
+          academic_year: '2026/2027',
+          reg_fee: 200000,
+          quota: 100,
+          default_kamar: 'Asrama Baru',
+        };
+      }
       if (!Array.isArray(tenant.cashflow)) tenant.cashflow = [];
       return tenant.data;
     },
@@ -83,7 +93,7 @@
         return;
       }
       if (tab === 'wali') {
-        this.renderWaliPortal(container, tenant);
+        this.renderWaliPortal(container, tenant, { readOnly, onMutate });
         return;
       }
       this.renderDashboard(container, tenant, { readOnly, onMutate, onNavigate });
@@ -1215,13 +1225,22 @@
       });
     },
 
-    /* ---------------- 6. PORTAL WALI SANTRI (READ-ONLY) ---------------- */
-    renderWaliPortal(container, tenant) {
-      const data = this.ensureData(tenant);
+    /* ---------------- 6. PORTAL WALI SANTRI & PSB ONLINE ---------------- */
+    renderWaliPortal(container, tenant, opts) {
+      const o = opts || {};
+      const readOnly = o.readOnly !== undefined ? Boolean(o.readOnly) : true;
+      const onMutate = typeof o.onMutate === 'function' ? o.onMutate : null;
+      const freshTenant = (global.API && global.API.getTenant && global.API.getTenant(tenant.id)) || tenant;
+      const data = this.ensureData(freshTenant);
+      const psbCfg = data.psb_config;
+      const psbList = data.psb_applicants;
+      const subMode = container.dataset.pesWaliSubMode || 'cek_nis'; // 'cek_nis' | 'psb_form' | 'psb_admin'
+      const psbStatusFilter = container.dataset.psbStatusFilter || 'Semua';
+
       const santri = data.santri;
       const defaultNis = container.dataset.pesWaliNis || (santri[0] ? santri[0].nis : '');
       const selected = santri.find((s) => String(s.nis).toLowerCase() === String(defaultNis).toLowerCase()) || null;
-      const walletMap = this.computeWalletMap(tenant);
+      const walletMap = this.computeWalletMap(freshTenant);
 
       const bills = selected ? data.bills.filter((b) => b.santri_id === selected.id) : [];
       const unpaid = bills.filter((b) => b.status !== 'lunas');
@@ -1229,12 +1248,491 @@
       const tahfidzRows = selected ? data.tahfidz.filter((r) => r.santri_id === selected.id) : [];
       const sakuBal = selected ? walletMap[selected.id] || 0 : 0;
 
+      const navTabs = [
+        { id: 'cek_nis', label: 'Cek Data Santri', icon: 'search' },
+        { id: 'psb_form', label: 'Form PSB Online', icon: 'file-pen-line' },
+      ];
+      if (!readOnly) {
+        navTabs.push({ id: 'psb_admin', label: `Kelola PSB (${psbList.length})`, icon: 'clipboard-check' });
+      }
+      const activeSub = navTabs.some((t) => t.id === subMode) ? subMode : 'cek_nis';
+
+      const switcherHtml = `
+        <div class="w-full overflow-x-auto no-scrollbar">
+          <div class="inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-xs min-w-max">
+            ${navTabs
+              .map(
+                (tb) => `
+              <button type="button" data-pes-wali-sub="${tb.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                  activeSub === tb.id ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }">
+                <i data-lucide="${tb.icon}" class="w-3.5 h-3.5"></i>
+                <span>${tb.label}</span>
+              </button>`
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      const openPsbReceiptPrint = (app) => {
+        const htmlA5 = `
+          <div style="font-family:system-ui,sans-serif;font-size:12px;color:#0f172a;padding:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #047857;padding-bottom:10px;margin-bottom:14px;">
+              <div>
+                <div style="font-size:16px;font-weight:800;">BUKTI PENDAFTARAN SANTRI BARU (PSB)</div>
+                <div style="font-size:13px;font-weight:700;color:#334155;">${escapeHtml(freshTenant.name)}</div>
+                <div style="font-size:11px;color:#64748b;">Tahun Ajaran ${escapeHtml(psbCfg.academic_year || '2026/2027')}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:monospace;font-size:14px;font-weight:800;color:#047857;">${escapeHtml(app.reg_no)}</div>
+                <div style="font-size:11px;color:#64748b;">Tgl Daftar: ${formatDateID(app.created_at)}</div>
+              </div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;width:38%;background:#f8fafc;"><strong>Nama Calon Santri</strong></td><td style="padding:6px;border:1px solid #cbd5e1;font-weight:700;">${escapeHtml(app.name)}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Putra / Putri · Tgl Lahir</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(app.gender || '-')} · ${escapeHtml(app.birth_date || '-')}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Asal Sekolah / Madrasah</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(app.prev_school || '-')}</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Program Pilihan</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(app.program || 'Tahfidz 30 Juz')} · Hafalan Awal: ${Number(app.initial_juz || 0)} Juz</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Nama Wali &amp; No. WA</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(app.wali_name)} (${escapeHtml(app.wali_wa)})</td></tr>
+              <tr><td style="padding:6px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Status Seleksi</strong></td><td style="padding:6px;border:1px solid #cbd5e1;font-weight:700;color:#047857;">${escapeHtml(app.status)}</td></tr>
+            </table>
+            <div style="font-size:11px;color:#475569;border-top:1px dashed #cbd5e1;padding-top:8px;">
+              Harap bawa kartu ini saat jadwal tes baca Al-Qur'an &amp; wawancara calon santri di sekretariat ${escapeHtml(freshTenant.name)}.
+            </div>
+          </div>`;
+        UI.openPrintModal({
+          title: `Bukti PSB — ${app.reg_no}`,
+          formats: ['A5', 'A4'],
+          defaultFormat: 'A5',
+          htmlByFormat: { A5: htmlA5, A4: htmlA5 },
+        });
+      };
+
+      if (activeSub === 'psb_form') {
+        const lastReg = container._lastPsbReg || null;
+        container.innerHTML = `
+          <div class="space-y-5">
+            ${switcherHtml}
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <div class="text-xs font-semibold text-emerald-700">PSB Online TA ${escapeHtml(psbCfg.academic_year || '2026/2027')} · ${escapeHtml(freshTenant.name)}</div>
+                  <h2 class="font-display text-xl font-bold text-slate-900 mt-1">Formulir Penerimaan Santri Baru (PSB)</h2>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Daftar santri baru secara online dari rumah. Kartu nomor pendaftaran &amp; jadwal tes langsung diterbitkan.</p>
+                </div>
+                <span class="px-3 py-1 rounded-lg text-xs font-bold ${psbCfg.is_open ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                  ${psbCfg.is_open ? `Dibuka · Sisa ${Math.max(0, Number(psbCfg.quota || 100) - psbList.filter((x) => x.status === 'Diterima').length)} kuota` : 'Pendaftaran Ditutup'}
+                </span>
+              </div>
+
+              ${
+                lastReg
+                  ? `
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-bold text-emerald-800">Pendaftaran Santri Baru Berhasil!</div>
+                    <div class="font-display font-extrabold text-base text-slate-900 mt-0.5">${escapeHtml(lastReg.name)} — <span class="font-mono text-emerald-700">${escapeHtml(lastReg.reg_no)}</span></div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" id="psb-print-last" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Cetak Bukti A5</button>
+                    <button type="button" id="psb-wa-last" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Konfirmasi WA Panitia</button>
+                  </div>
+                </div>`
+                  : ''
+              }
+
+              ${
+                !psbCfg.is_open
+                  ? '<div class="p-8 text-center text-sm text-slate-500">Pendaftaran PSB Online saat ini sedang ditutup oleh panitia pondok.</div>'
+                  : `
+                <form id="pes-psb-form" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Calon Santri *</label>
+                      <input type="text" name="name" required placeholder="Contoh: Ahmad Zaki Al-Hafidz" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">NISN / NIK Calon Santri</label>
+                      <input type="text" name="nisn" placeholder="0012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Asrama</label>
+                      <select name="gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="Putra">Santri Putra</option>
+                        <option value="Putri">Santri Putri</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Lahir</label>
+                      <input type="date" name="birth_date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Program Pondok Pilihan</label>
+                      <select name="program" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="Tahfidz Al-Qur'an 30 Juz">Tahfidz Al-Qur'an 30 Juz</option>
+                        <option value="Reguler MTs / SMP Islam">Reguler MTs / SMP Islam</option>
+                        <option value="Reguler MA / SMA Islam">Reguler MA / SMA Islam</option>
+                        <option value="Takhassus Kitab Kuning">Takhassus Kitab Kuning</option>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hafalan Awal (Juz)</label>
+                        <input type="number" name="initial_juz" min="0" max="30" value="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Asal Sekolah</label>
+                        <input type="text" name="prev_school" placeholder="SD / MI / SMP" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Wali Santri *</label>
+                      <input type="text" name="wali_name" required placeholder="Bapak / Ibu ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Wali *</label>
+                      <input type="tel" name="wali_wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat &amp; Catatan Kesehatan / Khusus</label>
+                    <textarea name="notes" rows="2" placeholder="Alamat asal, riwayat kesehatan, atau catatan wali..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div class="text-xs text-slate-500">Biaya Pendaftaran PSB: <strong class="font-mono text-slate-900">${Number(psbCfg.reg_fee || 0) > 0 ? formatRp(psbCfg.reg_fee) : 'Gratis'}</strong></div>
+                    <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow-xs">
+                      <i data-lucide="send" class="w-4 h-4"></i> Kirim Pendaftaran PSB
+                    </button>
+                  </div>
+                </form>`
+              }
+            </div>
+          </div>
+        `;
+        refreshIcons();
+        container.querySelectorAll('[data-pes-wali-sub]').forEach((b) => {
+          b.addEventListener('click', () => {
+            container.dataset.pesWaliSubMode = b.getAttribute('data-pes-wali-sub');
+            this.renderWaliPortal(container, freshTenant, o);
+          });
+        });
+        const printLastBtn = document.getElementById('psb-print-last');
+        if (printLastBtn && lastReg) printLastBtn.addEventListener('click', () => openPsbReceiptPrint(lastReg));
+        const waLastBtn = document.getElementById('psb-wa-last');
+        if (waLastBtn && lastReg) {
+          waLastBtn.addEventListener('click', () => {
+            UI.openWaModal({
+              phone: freshTenant.settings.admin_wa,
+              recipientName: 'Panitia PSB ' + freshTenant.name,
+              title: 'Konfirmasi PSB Online ke Panitia Pondok',
+              message: `Assalamu'alaikum Panitia PSB ${freshTenant.name},\n\nSaya *${lastReg.wali_name}* telah mendaftarkan calon santri:\n• No. Reg: *${lastReg.reg_no}*\n• Nama: *${lastReg.name}* (${lastReg.gender})\n• Program: ${lastReg.program}\n\nMohon info jadwal tes & wawancara selanjutnya. Jazakumullahu khairan.`,
+            });
+          });
+        }
+        const psbForm = document.getElementById('pes-psb-form');
+        if (psbForm) {
+          psbForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(psbForm);
+            const regNo = `PSB-${new Date().getFullYear()}-${String(psbList.length + 1).padStart(3, '0')}`;
+            const rec = {
+              id: 'psb-' + Date.now(),
+              reg_no: regNo,
+              created_at: todayISO(),
+              name: String(fd.get('name') || '').trim(),
+              nisn: String(fd.get('nisn') || '').trim(),
+              gender: String(fd.get('gender') || 'Putra'),
+              birth_date: String(fd.get('birth_date') || ''),
+              program: String(fd.get('program') || "Tahfidz Al-Qur'an 30 Juz"),
+              initial_juz: Math.max(0, Math.min(30, Number(fd.get('initial_juz')) || 0)),
+              prev_school: String(fd.get('prev_school') || '').trim(),
+              wali_name: String(fd.get('wali_name') || '').trim(),
+              wali_wa: normalizePhone(fd.get('wali_wa')),
+              notes: String(fd.get('notes') || '').trim(),
+              status: 'Baru',
+              enrolled: false,
+            };
+            API.updateTenant(freshTenant.id, (t) => {
+              const d = this.ensureData(t);
+              d.psb_applicants.unshift(rec);
+            });
+            container._lastPsbReg = rec;
+            UI.toast(`Pendaftaran PSB ${regNo} berhasil dicatat!`, 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        }
+        return;
+      }
+
+      if (activeSub === 'psb_admin' && !readOnly) {
+        const filteredPsb = psbStatusFilter === 'Semua' ? psbList : psbList.filter((x) => x.status === psbStatusFilter);
+        const acceptedCount = psbList.filter((x) => x.status === 'Diterima').length;
+        const pendingCount = psbList.filter((x) => x.status === 'Baru' || x.status === 'Tes / Wawancara').length;
+        container.innerHTML = `
+          <div class="space-y-5">
+            ${switcherHtml}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-xl font-bold text-slate-900">Manajemen PSB Online — TA ${escapeHtml(psbCfg.academic_year || '2026/2027')}</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Kelola calon santri baru, jadwalkan tes hafalan, dan masukkan ke data santri aktif 1-klik.</p>
+              </div>
+              <button type="button" id="pes-psb-toggle-open" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${psbCfg.is_open ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-700'}">
+                Status Form: ${psbCfg.is_open ? 'DIBUKA (Klik Tutup)' : 'DITUTUP (Klik Buka)'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Total Pendaftar</div>
+                <div class="font-mono text-xl font-extrabold text-slate-900 mt-1 tabular-nums">${psbList.length}</div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Proses / Tes</div>
+                <div class="font-mono text-xl font-extrabold text-amber-600 mt-1 tabular-nums">${pendingCount}</div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Diterima</div>
+                <div class="font-mono text-xl font-extrabold text-emerald-700 mt-1 tabular-nums">${acceptedCount}</div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="text-xs text-slate-500">Sisa Kuota</div>
+                <div class="font-mono text-xl font-extrabold text-cyan-700 mt-1 tabular-nums">${Math.max(0, Number(psbCfg.quota || 100) - acceptedCount)}</div>
+              </div>
+            </div>
+
+            <form id="pes-psb-cfg-form" class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tahun Ajaran</label>
+                <input type="text" name="academic_year" value="${escapeHtml(psbCfg.academic_year || '2026/2027')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kuota Santri</label>
+                <input type="number" name="quota" min="1" value="${Number(psbCfg.quota || 100)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Biaya Daftar (Rp)</label>
+                <input type="number" name="reg_fee" min="0" step="10000" value="${Number(psbCfg.reg_fee || 200000)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Asrama Default</label>
+                <input type="text" name="default_kamar" value="${escapeHtml(psbCfg.default_kamar || 'Asrama Baru')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+              </div>
+              <button type="submit" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Simpan Info</button>
+            </form>
+
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full">
+                  ${['Semua', 'Baru', 'Tes / Wawancara', 'Diterima', 'Cadangan', 'Ditolak']
+                    .map(
+                      (st) => `<button type="button" data-psb-filter="${st}" class="px-2.5 py-1 text-xs font-semibold rounded-md whitespace-nowrap ${
+                        psbStatusFilter === st ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                      }">${st}</button>`
+                    )
+                    .join('')}
+                </div>
+                <button type="button" id="pes-psb-goto-form" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Input Pendaftar</button>
+              </div>
+              <div class="overflow-x-auto">
+                ${
+                  filteredPsb.length === 0
+                    ? '<div class="p-8 text-center text-xs text-slate-400">Belum ada calon santri pendaftar PSB pada filter ini.</div>'
+                    : `
+                  <table class="w-full text-xs">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        <th class="text-left px-4 py-2.5">Calon Santri &amp; No. Reg</th>
+                        <th class="text-left px-3 py-2.5">Program &amp; Hafalan</th>
+                        <th class="text-left px-3 py-2.5">Wali &amp; WA</th>
+                        <th class="text-left px-3 py-2.5">Status Seleksi</th>
+                        <th class="text-right px-4 py-2.5">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${filteredPsb
+                        .map(
+                          (a) => `
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="px-4 py-3">
+                            <div class="font-bold text-slate-900">${escapeHtml(a.name)}</div>
+                            <div class="font-mono text-[11px] text-emerald-700">${escapeHtml(a.reg_no)} · ${escapeHtml(a.gender || 'Putra')} · ${formatDateID(a.created_at)}</div>
+                          </td>
+                          <td class="px-3 py-3">
+                            <div class="font-semibold text-slate-800">${escapeHtml(a.program || '-')}</div>
+                            <div class="text-[11px] text-slate-500">Hafalan awal: ${Number(a.initial_juz || 0)} Juz · Asal: ${escapeHtml(a.prev_school || '-')}</div>
+                          </td>
+                          <td class="px-3 py-3">
+                            <div class="font-medium text-slate-800">${escapeHtml(a.wali_name)}</div>
+                            <div class="font-mono text-[11px] text-slate-500">${escapeHtml(a.wali_wa)}</div>
+                          </td>
+                          <td class="px-3 py-3">
+                            <select data-psb-status="${escapeHtml(a.id)}" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold bg-white">
+                              ${['Baru', 'Tes / Wawancara', 'Diterima', 'Cadangan', 'Ditolak']
+                                .map((st) => `<option value="${st}"${a.status === st ? ' selected' : ''}>${st}</option>`)
+                                .join('')}
+                            </select>
+                            ${a.enrolled ? '<div class="text-[10px] font-bold text-emerald-700 mt-1">✓ Sudah Masuk Data Santri</div>' : ''}
+                          </td>
+                          <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                            ${
+                              !a.enrolled
+                                ? `<button type="button" data-psb-enroll="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">Terima &amp; Masuk Santri</button>`
+                                : ''
+                            }
+                            <button type="button" data-psb-print="${escapeHtml(a.id)}" class="px-2 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50">Bukti</button>
+                            <button type="button" data-psb-wa="${escapeHtml(a.id)}" class="px-2 py-1.5 rounded-lg border border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-50">WA</button>
+                          </td>
+                        </tr>`
+                        )
+                        .join('')}
+                    </tbody>
+                  </table>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+        refreshIcons();
+        container.querySelectorAll('[data-pes-wali-sub]').forEach((b) => {
+          b.addEventListener('click', () => {
+            container.dataset.pesWaliSubMode = b.getAttribute('data-pes-wali-sub');
+            this.renderWaliPortal(container, freshTenant, o);
+          });
+        });
+        const toggleOpenBtn = document.getElementById('pes-psb-toggle-open');
+        if (toggleOpenBtn) {
+          toggleOpenBtn.addEventListener('click', () => {
+            API.updateTenant(freshTenant.id, (t) => {
+              const d = this.ensureData(t);
+              d.psb_config.is_open = !psbCfg.is_open;
+            });
+            UI.toast(`Form PSB Online ${!psbCfg.is_open ? 'DIBUKA' : 'DITUTUP'}.`, 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        }
+        const cfgForm = document.getElementById('pes-psb-cfg-form');
+        if (cfgForm) {
+          cfgForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(cfgForm);
+            API.updateTenant(freshTenant.id, (t) => {
+              const d = this.ensureData(t);
+              d.psb_config = Object.assign({}, psbCfg, {
+                academic_year: String(fd.get('academic_year') || '2026/2027').trim(),
+                quota: Math.max(1, Number(fd.get('quota')) || 100),
+                reg_fee: Math.max(0, Number(fd.get('reg_fee')) || 0),
+                default_kamar: String(fd.get('default_kamar') || 'Asrama Baru').trim(),
+              });
+            });
+            UI.toast('Pengaturan PSB Online tersimpan.', 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        }
+        container.querySelectorAll('[data-psb-filter]').forEach((b) => {
+          b.addEventListener('click', () => {
+            container.dataset.psbStatusFilter = b.getAttribute('data-psb-filter') || 'Semua';
+            this.renderWaliPortal(container, freshTenant, o);
+          });
+        });
+        const gotoFormBtn = document.getElementById('pes-psb-goto-form');
+        if (gotoFormBtn) {
+          gotoFormBtn.addEventListener('click', () => {
+            container.dataset.pesWaliSubMode = 'psb_form';
+            this.renderWaliPortal(container, freshTenant, o);
+          });
+        }
+        container.querySelectorAll('[data-psb-status]').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const aid = sel.getAttribute('data-psb-status');
+            API.updateTenant(freshTenant.id, (t) => {
+              const target = (this.ensureData(t).psb_applicants || []).find((x) => x.id === aid);
+              if (target) target.status = sel.value;
+            });
+            UI.toast(`Status calon santri diperbarui ke ${sel.value}.`, 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        });
+        container.querySelectorAll('[data-psb-enroll]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const aid = btn.getAttribute('data-psb-enroll');
+            const app = psbList.find((x) => x.id === aid);
+            if (!app || app.enrolled) return;
+            const newNis = 'SNT-' + String(new Date().getFullYear()).slice(-2) + String(santri.length + 1).padStart(3, '0');
+            const regFee = Number(psbCfg.reg_fee || 0);
+            API.updateTenant(freshTenant.id, (t) => {
+              const d = this.ensureData(t);
+              const target = d.psb_applicants.find((x) => x.id === aid);
+              if (target) {
+                target.status = 'Diterima';
+                target.enrolled = true;
+                target.assigned_nis = newNis;
+              }
+              d.santri.unshift({
+                id: 'snt-' + Date.now(),
+                nis: newNis,
+                name: app.name,
+                kamar: `${psbCfg.default_kamar || 'Asrama Baru'} (${app.gender || 'Putra'})`,
+                halaqah: app.program || 'Halaqah Baru',
+                current_juz: Number(app.initial_juz || 0),
+                wali: app.wali_name,
+                wa: app.wali_wa,
+              });
+              if (regFee > 0) {
+                t.cashflow = t.cashflow || [];
+                t.cashflow.unshift({
+                  id: 'cf-psb-' + Date.now(),
+                  date: todayISO(),
+                  type: 'in',
+                  category: 'Biaya Pendaftaran PSB',
+                  description: `PSB ${app.reg_no} — ${app.name} (NIS ${newNis})`,
+                  amount: regFee,
+                  ref: app.reg_no,
+                });
+              }
+            });
+            UI.toast(`${app.name} resmi diterima & masuk Data Santri dengan NIS ${newNis}!`, 'success');
+            if (onMutate) onMutate();
+            this.renderWaliPortal(container, API.getTenant(freshTenant.id) || freshTenant, o);
+          });
+        });
+        container.querySelectorAll('[data-psb-print]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const app = psbList.find((x) => x.id === btn.getAttribute('data-psb-print'));
+            if (app) openPsbReceiptPrint(app);
+          });
+        });
+        container.querySelectorAll('[data-psb-wa]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const app = psbList.find((x) => x.id === btn.getAttribute('data-psb-wa'));
+            if (!app) return;
+            UI.openWaModal({
+              phone: app.wali_wa,
+              recipientName: app.wali_name,
+              title: 'Kirim Pengumuman PSB ke Wali Santri',
+              message: `Assalamu'alaikum Bapak/Ibu *${app.wali_name}*,\n\nInformasi seleksi PSB Online *${freshTenant.name}* untuk ananda *${app.name}* (${app.reg_no}):\n• Status: *${app.status.toUpperCase()}*${app.assigned_nis ? `\n• NIS Santri: *${app.assigned_nis}*` : ''}\n• Program: ${app.program}\n\nJazakumullahu khairan.`,
+            });
+          });
+        });
+        return;
+      }
+
       container.innerHTML = `
         <div class="space-y-6">
+          ${switcherHtml}
           <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-            <div>
-              <h2 class="font-display text-lg font-bold text-slate-900">Portal Wali Santri — ${escapeHtml(tenant.name)}</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Masukkan NIS santri untuk memantau syahriah, bayar QRIS Dinamis 0%, hafalan tahfidz, & saldo uang saku.</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-lg font-bold text-slate-900">Portal Wali Santri — ${escapeHtml(freshTenant.name)}</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Masukkan NIS santri untuk memantau syahriah, bayar QRIS Dinamis 0%, hafalan tahfidz, &amp; saldo uang saku.</p>
+              </div>
+              <button type="button" id="pes-open-psb-cta" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 whitespace-nowrap">
+                <i data-lucide="file-pen-line" class="w-3.5 h-3.5"></i> Daftar Santri Baru (PSB)
+              </button>
             </div>
             <form id="pes-wali-form" class="flex flex-wrap gap-2">
               <input type="text" id="pes-wali-nis" value="${escapeHtml(defaultNis)}" placeholder="Masukkan NIS Santri..." class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
@@ -1343,19 +1841,33 @@
 
       refreshIcons();
 
+      container.querySelectorAll('[data-pes-wali-sub]').forEach((b) => {
+        b.addEventListener('click', () => {
+          container.dataset.pesWaliSubMode = b.getAttribute('data-pes-wali-sub');
+          this.renderWaliPortal(container, freshTenant, o);
+        });
+      });
+      const psbCta = document.getElementById('pes-open-psb-cta');
+      if (psbCta) {
+        psbCta.addEventListener('click', () => {
+          container.dataset.pesWaliSubMode = 'psb_form';
+          this.renderWaliPortal(container, freshTenant, o);
+        });
+      }
+
       const form = document.getElementById('pes-wali-form');
       if (form) {
         form.addEventListener('submit', (e) => {
           e.preventDefault();
           container.dataset.pesWaliNis = document.getElementById('pes-wali-nis').value.trim();
-          this.renderWaliPortal(container, tenant);
+          this.renderWaliPortal(container, freshTenant, o);
         });
       }
 
       container.querySelectorAll('[data-pick-pes-nis]').forEach((btn) => {
         btn.addEventListener('click', () => {
           container.dataset.pesWaliNis = btn.getAttribute('data-pick-pes-nis');
-          this.renderWaliPortal(container, tenant);
+          this.renderWaliPortal(container, freshTenant, o);
         });
       });
 

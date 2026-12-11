@@ -4,7 +4,7 @@
    - Otomatis mendeteksi apakah hosting cPanel (PHP + config-db.php) aktif.
    - Menyimpan Bearer token autentikasi HANYA di memori JS (bukan localStorage).
    - Menyinkronkan pesanan pengunjung, request aplikasi custom, autentikasi
-     SuperAdmin/Tenant, dan data transaksi 28 aplikasi ke MySQL secara otomatis.
+     SuperAdmin/Tenant, dan data transaksi 29 aplikasi ke MySQL secara otomatis.
    - Tetap bekerja mulus di mode pratinjau lokal jika PHP tidak tersedia.
    ========================================================================== */
 (function (global) {
@@ -102,18 +102,6 @@
           localDb.tenants = serverState.tenants;
           changed = true;
         }
-        if (serverState.affiliate_settings && typeof serverState.affiliate_settings === 'object') {
-          localDb.affiliate_settings = serverState.affiliate_settings;
-          changed = true;
-        }
-        if (Array.isArray(serverState.affiliates)) {
-          localDb.affiliates = serverState.affiliates;
-          changed = true;
-        }
-        if (Array.isArray(serverState.affiliate_commissions)) {
-          localDb.affiliate_commissions = serverState.affiliate_commissions;
-          changed = true;
-        }
         if (Array.isArray(serverState.standalone_licenses)) {
           localDb.standalone_licenses = serverState.standalone_licenses;
           changed = true;
@@ -134,9 +122,10 @@
         if (ps.office_address) pc.office_address = ps.office_address;
         if (ps.owner_bank !== undefined && ps.owner_bank !== null && ps.owner_bank !== '') pc.owner_bank = ps.owner_bank;
         if (ps.owner_qris_static) pc.owner_qris_static = ps.owner_qris_static;
-        if (Number(ps.price_monthly) > 0) pc.price_monthly = Number(ps.price_monthly);
+        pc.subscription_mode = 'voluntary';
+        pc.subscription_duration_days = 30;
+        pc.price_monthly = 0;
         if (Number(ps.price_buyout) > 0) pc.price_buyout = Number(ps.price_buyout);
-        if (Number(ps.yearly_months) > 0) pc.yearly_months = Number(ps.yearly_months);
         if (Number(ps.warning_days) > 0) pc.warning_days = Number(ps.warning_days);
         if (ps.app_version) pc.app_version = ps.app_version;
         localDb.platform_config = pc;
@@ -721,10 +710,7 @@
           const curDb = global.API._read();
           const cleanPayload = {
             platform_config: (curDb && curDb.platform_config) || {},
-            affiliate_settings: (curDb && curDb.affiliate_settings) || {},
             tenants: [],
-            affiliates: [],
-            affiliate_commissions: [],
             standalone_licenses: [],
             web_analytics: {
               total_visits: 0,
@@ -860,31 +846,8 @@
       }
     },
 
-    async submitAffiliateApplication(payload) {
-      if (MODE !== 'mysql') {
-        if (global.API && typeof global.API.createAffiliate === 'function') {
-          const created = global.API.createAffiliate({
-            name: payload.name,
-            wa: payload.wa,
-            bank: payload.bank,
-            note: payload.note ? '[Pendaftaran Web] ' + payload.note : '[Pendaftaran Web] Menunggu verifikasi Owner',
-            status: 'inactive',
-          });
-          return { ok: true, id: created.id, code: created.code, status: created.status, mode: 'local' };
-        }
-        return { ok: true, mode: 'local' };
-      }
-      try {
-        const res = await apiRequest('submit_affiliate', {
-          method: 'POST',
-          body: payload,
-        });
-        return res && res.ok
-          ? { ok: true, id: res.id, code: res.code, status: res.status || 'inactive', mode: 'mysql' }
-          : { ok: false, error: (res && res.error) || 'Gagal mencatat pendaftaran affiliate.' };
-      } catch (e) {
-        return { ok: false, error: 'Koneksi ke server bermasalah.' };
-      }
+    async submitAffiliateApplication() {
+      return { ok: false, error: 'Program affiliate telah ditiadakan.' };
     },
 
     async fetchAdminInbox() {
@@ -946,6 +909,29 @@
         try {
           await apiRequest('tenant_logout', { method: 'POST', token: tok });
         } catch (e) {}
+      }
+    },
+
+    async callMikrotik(tenantId, payload) {
+      const tok = PLATFORM_TOKEN || (tenantId ? TENANT_TOKENS[tenantId] : '') || '';
+      if (MODE !== 'mysql' || !tok) {
+        return {
+          ok: false,
+          fallback_local: true,
+          error: MODE !== 'mysql'
+            ? 'Mode demo/lokal aktif — eksekusi langsung RouterOS REST API memerlukan server hosting aktif (gunakan Script Winbox).'
+            : 'Sesi login server diperlukan untuk koneksi langsung ke MikroTik.',
+        };
+      }
+      try {
+        const res = await apiRequest('mikrotik_proxy', {
+          method: 'POST',
+          token: tok,
+          body: Object.assign({ tenant_id: tenantId }, payload || {}),
+        });
+        return res || { ok: false, error: 'Respons kosong dari proxy MikroTik.' };
+      } catch (e) {
+        return { ok: false, error: 'Gagal menghubungi server proxy MikroTik.' };
       }
     },
   };

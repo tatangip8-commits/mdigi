@@ -59,6 +59,7 @@ const ALLOWED_APP_TYPES = [
     'petshop'    => ['label' => 'Pet Shop, Grooming & Pet Hotel', 'role' => 'owner'],
     'umroh'      => ['label' => 'Travel Umroh & Tour Organizer', 'role' => 'owner'],
     'gereja'     => ['label' => 'Manajemen Gereja & Jemaat (ChMS)', 'role' => 'majelis'],
+    'ziswaf'     => ['label' => 'ZISWAF & LAZ (PSAK 109, BSZ, Koin Infaq & 8 Asnaf)', 'role' => 'amil'],
 ];
 
 $LOCK_FILE   = __DIR__ . '/.installed.lock';

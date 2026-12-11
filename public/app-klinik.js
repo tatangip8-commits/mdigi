@@ -24,6 +24,75 @@
 
   const VISIT_STATUSES = ['Menunggu', 'Diperiksa', 'Menunggu Bayar', 'Selesai'];
 
+  // Kamus ICD-10 Indonesia / Klinik Pratama, Dokter Umum, KIA & Bidan (65+ diagnosa paling sering)
+  const ICD10_COMMON_LIST = [
+    { code: 'J06.9', name: 'ISPA Akut (Infeksi Saluran Pernapasan Atas)', cat: 'Respirasi' },
+    { code: 'J00', name: 'Nasofaringitis Akut (Common Cold / Pilek)', cat: 'Respirasi' },
+    { code: 'J02.9', name: 'Faringitis Akut (Radang Tenggorokan)', cat: 'Respirasi' },
+    { code: 'J03.9', name: 'Tonsilitis Akut (Radang Amandel)', cat: 'Respirasi' },
+    { code: 'J20.9', name: 'Bronkitis Akut', cat: 'Respirasi' },
+    { code: 'J45.9', name: 'Asma Bronkial', cat: 'Respirasi' },
+    { code: 'J18.9', name: 'Pneumonia', cat: 'Respirasi' },
+    { code: 'J30.4', name: 'Rinitis Alergi', cat: 'Respirasi' },
+    { code: 'A09', name: 'Diare & Gastroenteritis Akut (GEA)', cat: 'Infeksi & Cerna' },
+    { code: 'A01.0', name: 'Demam Tifoid (Tipes)', cat: 'Infeksi' },
+    { code: 'A90', name: 'Demam Dengue (DF)', cat: 'Infeksi' },
+    { code: 'A91', name: 'Demam Berdarah Dengue (DBD)', cat: 'Infeksi' },
+    { code: 'B34.9', name: 'Infeksi Virus Tidak Spesifik (Febris Viral)', cat: 'Infeksi' },
+    { code: 'A15.0', name: 'Tuberkulosis Paru (TB Paru)', cat: 'Infeksi' },
+    { code: 'B01.9', name: 'Varisela (Cacar Air)', cat: 'Infeksi' },
+    { code: 'B02.9', name: 'Herpes Zoster', cat: 'Infeksi' },
+    { code: 'B35.9', name: 'Dermatofitosis (Infeksi Jamur Kulit / Kurap)', cat: 'Kulit' },
+    { code: 'B86', name: 'Skabies (Kudis)', cat: 'Kulit' },
+    { code: 'K29.7', name: 'Gastritis (Radang Lambung / Maag)', cat: 'Pencernaan' },
+    { code: 'K30', name: 'Dispepsia Fungsional', cat: 'Pencernaan' },
+    { code: 'K21.9', name: 'GERD (Refluks Asam Lambung)', cat: 'Pencernaan' },
+    { code: 'K59.0', name: 'Konstipasi (Sembelit)', cat: 'Pencernaan' },
+    { code: 'K64.9', name: 'Hemoroid (Wasir / Ambeien)', cat: 'Pencernaan' },
+    { code: 'K12.0', name: 'Stomatitis Aftosa (Sariawan)', cat: 'Mulut & Gigi' },
+    { code: 'K02.9', name: 'Karies Gigi', cat: 'Mulut & Gigi' },
+    { code: 'K04.0', name: 'Pulpitis (Radang Saraf Gigi)', cat: 'Mulut & Gigi' },
+    { code: 'I10', name: 'Hipertensi Esensial (Darah Tinggi)', cat: 'Kardiovaskular' },
+    { code: 'I95.9', name: 'Hipotensi (Darah Rendah)', cat: 'Kardiovaskular' },
+    { code: 'E11.9', name: 'Diabetes Melitus Tipe 2 Tanpa Komplikasi', cat: 'Metabolik' },
+    { code: 'E78.0', name: 'Hiperkolesterolemia (Kolesterol Tinggi)', cat: 'Metabolik' },
+    { code: 'E79.0', name: 'Hiperurisemia (Asam Urat Tinggi)', cat: 'Metabolik' },
+    { code: 'M10.9', name: 'Artritis Gout (Radang Sendi Asam Urat)', cat: 'Muskuloskeletal' },
+    { code: 'M79.1', name: 'Mialgia (Nyeri Otot / Pegal)', cat: 'Muskuloskeletal' },
+    { code: 'M54.5', name: 'Low Back Pain / LBP (Nyeri Punggung Bawah)', cat: 'Muskuloskeletal' },
+    { code: 'M19.9', name: 'Osteoartritis (Pengapuran Sendi)', cat: 'Muskuloskeletal' },
+    { code: 'G43.9', name: 'Migrain', cat: 'Saraf' },
+    { code: 'G44.2', name: 'Tension-Type Headache (Sakit Kepala Tegang)', cat: 'Saraf' },
+    { code: 'H81.1', name: 'Vertigo (BPPV / Pusing Berputar)', cat: 'Saraf & THT' },
+    { code: 'H10.9', name: 'Konjungtivitis (Radang Mata Merah)', cat: 'Mata' },
+    { code: 'H00.0', name: 'Hordeolum (Bintitan)', cat: 'Mata' },
+    { code: 'H66.9', name: 'Otitis Media (Infeksi Telinga Tengah)', cat: 'THT' },
+    { code: 'H60.9', name: 'Otitis Eksterna (Infeksi Liang Telinga)', cat: 'THT' },
+    { code: 'L23.9', name: 'Dermatitis Kontak Alergi', cat: 'Kulit' },
+    { code: 'L30.9', name: 'Dermatitis / Eksim Tidak Spesifik', cat: 'Kulit' },
+    { code: 'L50.9', name: 'Urtikaria (Biduran / Kaligata)', cat: 'Kulit' },
+    { code: 'L02.9', name: 'Abses Kulit / Furunkel (Bisul)', cat: 'Kulit' },
+    { code: 'N39.0', name: 'Infeksi Saluran Kemih (ISK)', cat: 'Urologi' },
+    { code: 'N76.0', name: 'Vaginitis Akut / Keputihan Patologis', cat: 'KIA & Kebidanan' },
+    { code: 'N94.6', name: 'Dismenore (Nyeri Haid)', cat: 'KIA & Kebidanan' },
+    { code: 'D64.9', name: 'Anemia Tidak Spesifik', cat: 'Hematologi' },
+    { code: 'R50.9', name: 'Febris / Demam Belum Diketahui Penyebabnya', cat: 'Gejala Umum' },
+    { code: 'R51', name: 'Sefalgia (Sakit Kepala)', cat: 'Gejala Umum' },
+    { code: 'R10.4', name: 'Nyeri Abdomen / Sakit Perut', cat: 'Gejala Umum' },
+    { code: 'R11', name: 'Mual dan Muntah (Nausea / Vomiting)', cat: 'Gejala Umum' },
+    { code: 'R05', name: 'Batuk (Tussis)', cat: 'Gejala Umum' },
+    { code: 'T14.0', name: 'Luka Lecet / Vulnus Excoriatum', cat: 'Trauma / Bedah Minor' },
+    { code: 'T14.1', name: 'Luka Terbuka / Robek (Vulnus Laceratum)', cat: 'Trauma / Bedah Minor' },
+    { code: 'T30.0', name: 'Luka Bakar Ringan (Combustio)', cat: 'Trauma / Bedah Minor' },
+    { code: 'Z34.9', name: 'Pemeriksaan Kehamilan Normal (ANC Rutin)', cat: 'KIA & Kebidanan' },
+    { code: 'O21.0', name: 'Hiperemesis Gravidarum Ringan (Mual Hamil)', cat: 'KIA & Kebidanan' },
+    { code: 'O80', name: 'Persalinan Normal Spontan', cat: 'KIA & Kebidanan' },
+    { code: 'Z39.2', name: 'Kontrol Masa Nifas Rutin (PNC)', cat: 'KIA & Kebidanan' },
+    { code: 'Z30.9', name: 'Layanan KB / Kontrasepsi (Suntik / Pil / IUD)', cat: 'KIA & Kebidanan' },
+    { code: 'Z26.9', name: 'Imunisasi Dasar / Vaksinasi Anak', cat: 'KIA & Anak' },
+    { code: 'Z00.0', name: 'Pemeriksaan Kesehatan Umum (Medical Check-Up)', cat: 'Preventif' },
+  ];
+
   function safeNonNegInt(val, maxVal) {
     const n = Number(val);
     if (!Number.isFinite(n) || n <= 0) return 0;
@@ -109,15 +178,27 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border border-slate-200 rounded-lg p-3">
-          <div>
-            <div class="text-slate-500 font-semibold">Keluhan &amp; TTV</div>
-            <div class="text-slate-900 mt-0.5">${escapeHtml(visit.complaint || '-')}</div>
-            <div class="font-mono text-slate-600 mt-1">TD: ${escapeHtml(visit.bp || '-')} · Suhu: ${escapeHtml(visit.temp || '-')} · BB: ${escapeHtml(visit.weight || '-')}</div>
+          <div class="space-y-1.5">
+            <div>
+              <div class="text-slate-500 font-semibold">S — Subjective (Keluhan &amp; Anamnesa)</div>
+              <div class="text-slate-900 mt-0.5">${escapeHtml(visit.complaint || '-')}</div>
+              ${visit.soap_s ? `<div class="text-slate-600 text-[11px] mt-0.5">${escapeHtml(visit.soap_s)}</div>` : ''}
+            </div>
+            <div>
+              <div class="text-slate-500 font-semibold">O — Objective (TTV &amp; Pemeriksaan Fisik)</div>
+              <div class="font-mono text-slate-700 mt-0.5">TD: ${escapeHtml(visit.bp || '-')} · Nadi: ${escapeHtml(visit.pulse || '-')} · Suhu: ${escapeHtml(visit.temp || '-')} · RR: ${escapeHtml(visit.rr || '-')} · SpO2: ${escapeHtml(visit.spo2 || '-')} · BB: ${escapeHtml(visit.weight || '-')}${visit.height ? ` · TB: ${escapeHtml(visit.height)}` : ''}</div>
+              ${visit.soap_o ? `<div class="text-slate-600 text-[11px] mt-0.5">${escapeHtml(visit.soap_o)}</div>` : ''}
+            </div>
           </div>
-          <div>
-            <div class="text-slate-500 font-semibold">Diagnosa &amp; Terapi / Resep</div>
-            <div class="font-bold text-slate-900 mt-0.5">${escapeHtml(visit.diagnosis || '-')}</div>
-            <div class="text-slate-600 mt-1">${escapeHtml(visit.prescription_notes || '-')}</div>
+          <div class="space-y-1.5">
+            <div>
+              <div class="text-slate-500 font-semibold">A — Assessment (Diagnosa &amp; ICD-10)</div>
+              <div class="font-bold text-slate-900 mt-0.5">${visit.icd10_code ? `<span class="font-mono text-cyan-800">[${escapeHtml(visit.icd10_code)}]</span> ` : ''}${escapeHtml(visit.diagnosis || visit.icd10_name || '-')}</div>
+            </div>
+            <div>
+              <div class="text-slate-500 font-semibold">P — Plan (Terapi / Resep &amp; Edukasi)</div>
+              <div class="text-slate-700 mt-0.5 whitespace-pre-line">${escapeHtml(visit.prescription_notes || '-')}</div>
+            </div>
           </div>
         </div>
 
@@ -188,7 +269,7 @@
       `No. Antrean: *${visit.queue_no}* · ${formatDateID(visit.date)}`,
       `Pasien: *${visit.patient_name}* (${visit.patient_rm || '-'})`,
       `Poli: ${visit.poli} · ${visit.practitioner || '-'}`,
-      visit.diagnosis ? `Diagnosa: ${visit.diagnosis}` : '',
+      visit.diagnosis || visit.icd10_code ? `Diagnosa: ${visit.icd10_code ? `[${visit.icd10_code}] ` : ''}${visit.diagnosis || visit.icd10_name || ''}` : '',
       visit.prescription_notes ? `Terapi/Obat: ${visit.prescription_notes}` : '',
       '',
       itemsText,
@@ -439,8 +520,9 @@
                               </div>
                               <div class="text-xs text-slate-600">
                                 Pemeriksa: <strong>${escapeHtml(v.practitioner || '-')}</strong>
-                                ${v.complaint ? ` · Keluhan: ${escapeHtml(v.complaint)}` : ''}
-                                ${v.diagnosis ? ` · Diagnosa: <strong class="text-slate-900">${escapeHtml(v.diagnosis)}</strong>` : ''}
+                                ${v.complaint ? ` · S: ${escapeHtml(v.complaint)}` : ''}
+                                ${v.icd10_code ? ` · <span class="inline-block px-1.5 py-0.5 rounded bg-cyan-50 border border-cyan-200 font-mono text-[10px] font-bold text-cyan-800">${escapeHtml(v.icd10_code)}</span>` : ''}
+                                ${v.diagnosis ? ` <strong class="text-slate-900">${escapeHtml(v.diagnosis)}</strong>` : ''}
                               </div>
                               ${
                                 (v.items || []).length > 0
@@ -648,56 +730,115 @@
             const selectedIds = new Set((v.items || []).map((i) => i.service_id));
 
             UI.openModal(`
-              <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden my-auto">
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden my-auto">
                 <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                   <div>
-                    <h3 class="font-display font-bold text-base text-slate-900">Pemeriksaan &amp; Rekam Medis — ${escapeHtml(v.patient_name)}</h3>
+                    <h3 class="font-display font-bold text-base text-slate-900">Rekam Medis SOAP &amp; ICD-10 — ${escapeHtml(v.patient_name)}</h3>
                     <p class="text-xs text-slate-500">${escapeHtml(v.queue_no)} · ${escapeHtml(v.patient_rm)} · ${escapeHtml(v.poli)}</p>
                   </div>
                   <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
-                <form id="kln-exam-form" class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
-                  <div class="grid grid-cols-3 gap-3">
+                <form id="kln-exam-form" class="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                  <!-- S: SUBJECTIVE -->
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+                    <div class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">S — Subjective (Keluhan &amp; Riwayat)</div>
                     <div>
-                      <label class="block text-xs font-semibold text-slate-600 mb-1">Tensi (TD)</label>
-                      <input type="text" name="bp" value="${escapeHtml(v.bp || '120/80')}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Keluhan Utama</label>
+                      <input type="text" name="complaint" value="${escapeHtml(v.complaint || '')}" placeholder="Contoh: Demam 2 hari, batuk berdahak, tenggorokan nyeri" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm" />
                     </div>
                     <div>
-                      <label class="block text-xs font-semibold text-slate-600 mb-1">Suhu Tubuh</label>
-                      <input type="text" name="temp" value="${escapeHtml(v.temp || '36.6°C')}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Riwayat Penyakit Sekarang / Alergi (Opsional)</label>
+                      <textarea name="soap_s" rows="2" placeholder="Lama keluhan, obat yang sudah diminum, riwayat alergi obat..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">${escapeHtml(v.soap_s || '')}</textarea>
+                    </div>
+                  </div>
+
+                  <!-- O: OBJECTIVE & TTV -->
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+                    <div class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">O — Objective (Tanda Vital &amp; Pemeriksaan Fisik)</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tensi (mmHg)</label>
+                        <input type="text" name="bp" value="${escapeHtml(v.bp || '120/80')}" placeholder="120/80" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nadi (x/mnt)</label>
+                        <input type="text" name="pulse" value="${escapeHtml(v.pulse || '80')}" placeholder="80 x/mnt" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Suhu (°C)</label>
+                        <input type="text" name="temp" value="${escapeHtml(v.temp || '36.6°C')}" placeholder="36.6°C" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">SpO2 (%)</label>
+                        <input type="text" name="spo2" value="${escapeHtml(v.spo2 || '98%')}" placeholder="98%" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nafas / RR</label>
+                        <input type="text" name="rr" value="${escapeHtml(v.rr || '20')}" placeholder="20 x/mnt" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Berat Badan</label>
+                        <input type="text" name="weight" value="${escapeHtml(v.weight || '-')}" placeholder="58 kg" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                      </div>
+                      <div class="col-span-2">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tinggi Badan / Catatan KIA (TFU/DJJ)</label>
+                        <input type="text" name="height" value="${escapeHtml(v.height || '')}" placeholder="165 cm / DJJ 140x/mnt" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono" />
+                      </div>
                     </div>
                     <div>
-                      <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Badan</label>
-                      <input type="text" name="weight" value="${escapeHtml(v.weight || '-')}" placeholder="58 kg" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Hasil Pemeriksaan Fisik</label>
+                      <textarea name="soap_o" rows="2" placeholder="Keadaan umum baik, faring hiperemis, paru vesikuler, abdomen supel..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs">${escapeHtml(v.soap_o || '')}</textarea>
                     </div>
                   </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keluhan / Anamnesa (S)</label>
-                    <input type="text" name="complaint" value="${escapeHtml(v.complaint || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Diagnosa / Asesmen (A)</label>
-                    <input type="text" name="diagnosis" value="${escapeHtml(v.diagnosis || '')}" placeholder="Contoh: ISPA Ringan / Kehamilan Normal G1P0A0 24 Minggu" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Resep Obat / Anjuran Terapi (P)</label>
-                    <textarea name="prescription_notes" rows="2" placeholder="Contoh: Paracetamol 3x1, Vitamin C 1x1, istirahat cukup" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm">${escapeHtml(v.prescription_notes || '')}</textarea>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                  <!-- A: ASSESSMENT + ICD-10 PICKER -->
+                  <div class="rounded-xl border border-cyan-200 bg-cyan-50/40 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="text-xs font-extrabold text-cyan-950 uppercase tracking-wide">A — Assessment &amp; Kode ICD-10</div>
+                      <span id="kln-icd-selected-badge" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${v.icd10_code ? 'bg-cyan-700 text-white' : 'bg-slate-200 text-slate-600'}">${v.icd10_code ? escapeHtml(v.icd10_code) : 'Belum dipilih'}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                      <div class="sm:col-span-8">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cari Kode / Nama Penyakit ICD-10</label>
+                        <input type="search" id="kln-icd-search" placeholder="Ketik: ISPA, J06, Hipertensi, Maag, ANC, Diare..." class="w-full px-3 py-2 rounded-lg border border-cyan-300 bg-white text-xs" />
+                      </div>
+                      <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kode ICD-10</label>
+                        <input type="text" name="icd10_code" id="kln-icd-code" value="${escapeHtml(v.icd10_code || '')}" placeholder="J06.9" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono font-bold uppercase" />
+                      </div>
+                    </div>
+                    <input type="hidden" name="icd10_name" id="kln-icd-name" value="${escapeHtml(v.icd10_name || '')}" />
+                    <div id="kln-icd-results" class="max-h-32 overflow-y-auto divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white"></div>
                     <div>
-                      <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kunjungan</label>
-                      <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white">
-                        ${VISIT_STATUSES.map((s) => `<option value="${s}" ${v.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                      </select>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-semibold text-slate-600 mb-1">Jadwal Kontrol Berikutnya (Opsional)</label>
-                      <input type="date" name="next_control" value="${escapeHtml(v.next_control || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono" />
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Diagnosa Kerja / Asesmen Klinis</label>
+                      <input type="text" name="diagnosis" id="kln-diagnosis-input" value="${escapeHtml(v.diagnosis || '')}" placeholder="Otomatis terisi saat pilih ICD-10 atau ketik manual" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm" />
                     </div>
                   </div>
+
+                  <!-- P: PLAN -->
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+                    <div class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">P — Plan (Resep Obat, Tindakan &amp; Kontrol)</div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-600 mb-1">Resep Obat / Anjuran Terapi &amp; Edukasi</label>
+                      <textarea name="prescription_notes" rows="2" placeholder="Contoh: R/ Paracetamol 500mg 3x1, Vitamin C 1x1, istirahat cukup &amp; minum air hangat" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm">${escapeHtml(v.prescription_notes || '')}</textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kunjungan</label>
+                        <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white">
+                          ${VISIT_STATUSES.map((s) => `<option value="${s}" ${v.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jadwal Kontrol Berikutnya (Opsional)</label>
+                        <input type="date" name="next_control" value="${escapeHtml(v.next_control || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-mono" />
+                      </div>
+                    </div>
+                  </div>
+
                   <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Tindakan, Layanan &amp; Paket Obat Klinik</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
                       ${services
                         .map(
                           (sv) => `
@@ -714,11 +855,76 @@
                   </div>
                   <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
                     <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg bg-cyan-700 text-white text-sm font-semibold hover:bg-cyan-800">Simpan Pemeriksaan</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-cyan-700 text-white text-sm font-semibold hover:bg-cyan-800">Simpan Rekam Medis SOAP</button>
                   </div>
                 </form>
               </div>
             `);
+
+            const icdSearchEl = document.getElementById('kln-icd-search');
+            const icdResultsEl = document.getElementById('kln-icd-results');
+            const icdCodeEl = document.getElementById('kln-icd-code');
+            const icdNameEl = document.getElementById('kln-icd-name');
+            const icdBadgeEl = document.getElementById('kln-icd-selected-badge');
+            const diagInputEl = document.getElementById('kln-diagnosis-input');
+
+            const renderIcdOptions = (queryStr) => {
+              if (!icdResultsEl) return;
+              const qStr = String(queryStr || '').trim().toLowerCase();
+              const matches = qStr
+                ? ICD10_COMMON_LIST.filter(
+                    (x) =>
+                      x.code.toLowerCase().includes(qStr) ||
+                      x.name.toLowerCase().includes(qStr) ||
+                      x.cat.toLowerCase().includes(qStr)
+                  )
+                : ICD10_COMMON_LIST.slice(0, 8);
+              if (matches.length === 0) {
+                icdResultsEl.innerHTML = '<div class="px-3 py-2 text-[11px] text-slate-400">Kode tidak ditemukan di kamus cepat — Anda tetap dapat mengetik kode ICD-10 manual di kolom kanan.</div>';
+                return;
+              }
+              icdResultsEl.innerHTML = matches
+                .slice(0, 12)
+                .map(
+                  (m) => `
+                  <button type="button" data-pick-icd="${escapeHtml(m.code)}" data-pick-icd-name="${escapeHtml(m.name)}" class="w-full text-left px-3 py-2 hover:bg-cyan-50 flex items-center justify-between gap-2 text-xs transition-colors">
+                    <span class="min-w-0">
+                      <span class="font-mono font-bold text-cyan-800 mr-1.5">${escapeHtml(m.code)}</span>
+                      <span class="text-slate-800">${escapeHtml(m.name)}</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(m.cat)}</span>
+                  </button>`
+                )
+                .join('');
+              icdResultsEl.querySelectorAll('[data-pick-icd]').forEach((pickBtn) => {
+                pickBtn.addEventListener('click', () => {
+                  const code = pickBtn.getAttribute('data-pick-icd') || '';
+                  const name = pickBtn.getAttribute('data-pick-icd-name') || '';
+                  if (icdCodeEl) icdCodeEl.value = code;
+                  if (icdNameEl) icdNameEl.value = name;
+                  if (diagInputEl) diagInputEl.value = name;
+                  if (icdBadgeEl) {
+                    icdBadgeEl.textContent = code;
+                    icdBadgeEl.className = 'font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-700 text-white';
+                  }
+                });
+              });
+            };
+            renderIcdOptions('');
+            if (icdSearchEl) {
+              icdSearchEl.addEventListener('input', () => renderIcdOptions(icdSearchEl.value));
+            }
+            if (icdCodeEl) {
+              icdCodeEl.addEventListener('input', () => {
+                const c = icdCodeEl.value.trim().toUpperCase();
+                if (icdBadgeEl) {
+                  icdBadgeEl.textContent = c || 'Belum dipilih';
+                  icdBadgeEl.className = c
+                    ? 'font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-700 text-white'
+                    : 'font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-600';
+                }
+              });
+            }
 
             document.getElementById('kln-exam-form').addEventListener('submit', (e) => {
               e.preventDefault();
@@ -733,9 +939,17 @@
                 const target = (t.data.visits || []).find((x) => x.id === v.id);
                 if (target) {
                   target.bp = String(fd.get('bp') || '').trim();
+                  target.pulse = String(fd.get('pulse') || '').trim();
                   target.temp = String(fd.get('temp') || '').trim();
+                  target.rr = String(fd.get('rr') || '').trim();
+                  target.spo2 = String(fd.get('spo2') || '').trim();
                   target.weight = String(fd.get('weight') || '').trim();
+                  target.height = String(fd.get('height') || '').trim();
                   target.complaint = String(fd.get('complaint') || '').trim();
+                  target.soap_s = String(fd.get('soap_s') || '').trim();
+                  target.soap_o = String(fd.get('soap_o') || '').trim();
+                  target.icd10_code = String(fd.get('icd10_code') || '').trim().toUpperCase();
+                  target.icd10_name = String(fd.get('icd10_name') || '').trim();
                   target.diagnosis = String(fd.get('diagnosis') || '').trim();
                   target.prescription_notes = String(fd.get('prescription_notes') || '').trim();
                   target.next_control = String(fd.get('next_control') || '');
@@ -748,7 +962,7 @@
               });
 
               UI.closeModal();
-              UI.toast('Rekam medis & rincian biaya pemeriksaan disimpan.', 'success');
+              UI.toast('Rekam medis SOAP & kode ICD-10 berhasil disimpan.', 'success');
               if (onRefresh) onRefresh();
             });
           });

@@ -2,12 +2,12 @@
    mdigi.my.id — main.js
    Controller Utama Aplikasi Multi-App & Multi-Tenant SaaS:
    - Sticky Simulation Top Bar (Pengalih Mode, Pemilih Tenant & Peran, Reset Data)
-   - Bagian A: Landing Page Penawaran mdigi.my.id (Hero, 16 Katalog App, Fitur,
-     Harga Dinamis per Aplikasi + Toggle Bulanan/Tahunan, Modal Order WA, FAQ)
-   - Bagian B: Panel Super Admin Owner (KPI MRR, Manajemen Tenant 1-Klik,
+   - Bagian A: Landing Page Pengabdian Masyarakat mdigi.my.id (Hero, 28 Katalog App,
+     Kontribusi Sukarela 1 Bulan & Beli Putus White-Label, Modal Order WA, FAQ)
+   - Bagian B: Panel Super Admin Owner (Manajemen Tenant 1-Klik, Lisensi,
      Modal Tambah Tenant Baru)
    - Workspace Tenant Multi-App (Sidebar, Banner Masa Tenggang <= 5 Hari,
-     Layar Kunci Paywall Penuh + QRIS Dinamis Owner mdigi.my.id)
+     Layar Kunci Perpanjangan Sukarela + QRIS Dinamis Owner mdigi.my.id)
    ========================================================================== */
 
 (function (global) {
@@ -21,23 +21,18 @@
     activeTab: 'dashboard',
     pricingApp: 'sekolah',
     pricingAnnual: false,
-    pricingMode: 'monthly', // 'monthly' | 'annual' | 'buyout'
+    pricingMode: 'monthly', // 'monthly' (sukarela 1 bulan) | 'buyout'
     openFaqIndex: -1,
     landingCategory: 'all', // 'all' | 'kesehatan' | 'retail' | 'pendidikan'
     landingSearch: '',
     landingBannerIndex: 0,
-    superAdminTab: 'overview', // 'overview' | 'tenants' | 'affiliate' | 'catalog' | 'platform' | 'roles' | 'system'
+    superAdminTab: 'overview', // 'overview' | 'visitors' | 'tenants' | 'licenses' | 'catalog' | 'platform' | 'roles' | 'system'
     platformRole: 'owner', // 'owner' | 'admin_ops' | 'finance'
-    saRoleScope: 'platform', // 'platform' | 'sekolah' | 'percetakan' | 'toko' | 'laundry' | 'apotek' | 'klinik' | 'bengkel'
+    saRoleScope: 'platform',
     superAdminFilter: 'all',
     superAdminSearch: '',
     inboxSearch: '',
     superAdminMobileNavOpen: false,
-    affiliateFilter: 'all', // 'all' | 'active' | 'inactive'
-    affiliateSearch: '',
-    commissionFilter: 'all', // 'all' | 'pending' | 'paid'
-    commissionSourceFilter: 'all', // 'all' | 'subscription' | 'whitelabel'
-    activeRefCode: '',
     mobileNavOpen: false,
     landingMobileMenuOpen: false,
   };
@@ -533,7 +528,7 @@
             (STATE.mode === 'tenant-login' ? '&login=1' : '');
         }
       } else {
-        targetUrl = STATE.activeRefCode ? base + '/?ref=' + encodeURIComponent(STATE.activeRefCode) : base + '/';
+        targetUrl = base + '/';
       }
       targetUrl = appendFlag(targetUrl);
       const curUrl = window.location.pathname + window.location.search;
@@ -794,9 +789,6 @@
     `;
   }
 
-  function buildReferralUrl(code) {
-    return 'https://mdigi.my.id/?ref=' + encodeURIComponent(String(code || '').toUpperCase());
-  }
 
   function copyTextToClipboard(text, successMsg) {
     const fallbackCopy = () => {
@@ -1729,9 +1721,6 @@
         base = window.location.origin + '/';
       }
     } catch (e) {}
-    if (STATE.activeRefCode) {
-      return base + '?ref=' + encodeURIComponent(STATE.activeRefCode);
-    }
     return base;
   }
 
@@ -1758,6 +1747,7 @@
     const pPetshop = getAppPrice('petshop', platform);
     const pUmroh = getAppPrice('umroh', platform);
     const pGereja = getAppPrice('gereja', platform);
+    const pZiswaf = getAppPrice('ziswaf', platform);
     const pToko = getAppPrice('toko', platform);
     const pBengkel = getAppPrice('bengkel', platform);
     const pPercetakan = getAppPrice('percetakan', platform);
@@ -1787,6 +1777,7 @@
       pPetshop,
       pUmroh,
       pGereja,
+      pZiswaf,
       pToko,
       pBengkel,
       pPercetakan,
@@ -1794,45 +1785,33 @@
       pApotek,
       pKlinik
     );
-    const shortMin = minPrice >= 1000 && minPrice % 1000 === 0 ? `Rp ${minPrice / 1000}rb` : formatRp(minPrice);
-
     return [
       {
         id: 'wa',
         label: 'WhatsApp / Status WA',
-        badge: 'Paling Ampuh Closing',
+        badge: 'Berbagi Kebaikan',
         text:
-          `Masih catat kasir, surat-menyurat & arsip kantor, absensi & payroll karyawan, atau orderan usaha secara manual? 😅\n\n` +
-          `Pakai *mdigi.my.id* aja — 18 Aplikasi E-Office, HRIS Payroll, Undangan Digital, Toko Online, Kasir POS, Jasa, Pendidikan & Pembukuan siap pakai mulai *${shortMin}/bulan*:\n` +
-          `✅ E-Office Persuratan & Arsip Digital (Surat Masuk/Keluar, Disposisi, TTE QR Kop Surat, JRA & Notulen)!\n` +
-          `✅ HRIS, Absensi GPS/Swafoto & Payroll Otomatis (BPJS + PPh 21 TER + Slip Gaji WA)!\n` +
-          `✅ QRIS Dinamis *0% potongan* (uang 100% langsung masuk rekening sendiri)\n` +
-          `✅ Cetak struk Bluetooth 58mm, kop surat A4, komisi karyawan, laba rugi & arus kas otomatis\n\n` +
-          `Tersedia khusus untuk: *E-Office & Arsip, HRIS & Payroll, Undangan & Event, Toko Online UMKM, Cuci Mobil, Barbershop, Servis HP, Rental, Sekolah, Bimbel, Pesantren, PAUD, Apotek, Klinik/Bidan, Bengkel, Toko, Laundry & Percetakan*.\n\n` +
-          `👇 Coba Demo Gratis langsung tanpa daftar & tanpa login:\n${shareUrl}`,
+          `Masih catat kasir, pembukuan UMKM, sekolah, pesantren, lembaga ZISWAF/LAZ, masjid, gereja, klinik, atau kost secara manual? 😊\n\n` +
+          `Ada *mdigi.my.id* — 29 aplikasi siap pakai yang dibangun dengan niat *pengabdian masyarakat*.\n` +
+          `✅ Biaya langganan cloud *sukarela / seikhlasnya* tiap 1 bulan (murni patungan perawatan website & server)\n` +
+          `✅ QRIS Dinamis *0% potongan* (uang 100% langsung masuk rekening usaha/lembaga sendiri)\n` +
+          `✅ Cetak struk Bluetooth 58mm, laporan A4, kirim nota & tagihan langsung via WA\n` +
+          `✅ Tersedia juga opsi Beli Putus White-Label (domain & merek sendiri)\n\n` +
+          `👇 Coba Demo Gratis 29 aplikasi langsung tanpa login:\n${shareUrl}`,
       },
       {
         id: 'fb',
         label: 'Facebook / Grup UMKM',
         badge: 'Cocok Share ke Grup',
         text:
-          `[REKOMENDASI 18 APLIKASI E-OFFICE, HRIS PAYROLL, UNDANGAN DIGITAL, TOKO ONLINE, KASIR, JASA & PEMBUKUAN ANTI BONCOS]\n\n` +
-          `Punya kantor/PT/CV/Instansi/Yayasan/UMKM, WO/Event, Toko Online, Cuci Mobil, Barbershop, Servis HP, Rental, Bengkel, Laundry, Percetakan, Toko, Apotek, Klinik/Bidan, atau Sekolah/Bimbel/Pesantren/PAUD?\n\n` +
-          `Kenalan sama mdigi.my.id — aplikasi berbasis web (ringan di HP/laptop, tidak perlu instal aplikasi berat):\n` +
-          `• E-Office Persuratan & Arsip Digital (Surat Masuk/Keluar, Disposisi, TTE QR Kop Surat, Arsip JRA & Notulen): ${formatRp(pEoffice)}/bln\n` +
-          `• HRIS, Absensi GPS & Payroll UMKM (Swafoto, Cuti/Lembur, BPJS, PPh 21 TER & Slip Gaji WA): ${formatRp(pHris)}/bln\n` +
-          `• Undangan & Event (Pernikahan & Resmi Instansi, Unduh Kartu Gambar PNG Anti-Phishing + QR Check-In): ${formatRp(pUndangan)}/bln\n` +
-          `• Toko Online UMKM (Etalase Web, Auto-WebP ≤60 KB, Resi & Checkout WA): ${formatRp(pTokoOnline)}/bln\n` +
-          `• Cuci Mobil & Motor (Antrean, Komisi Pencuci & Loyalitas 5x Gratis 1x): ${formatRp(pCuciMobil)}/bln\n` +
-          `• Barbershop & Salon (Jasa + Produk, Komisi Capster & Booking): ${formatRp(pBarbershop)}/bln\n` +
-          `• Servis HP & Elektronik (Tanda Terima IMEI, Sparepart & Garansi): ${formatRp(pServisHp)}/bln\n` +
-          `• Rental & Sewa (Anti Double-Booking, Deposit & Denda Telat): ${formatRp(pRental)}/bln\n` +
-          `• Sekolah, Bimbel, Pesantren & PAUD/Daycare: mulai ${formatRp(pSekolah)}/bln\n` +
-          `• Toko, Bengkel, Percetakan, Laundry, Apotek & Klinik/Bidan: mulai ${formatRp(pToko)}/bln\n\n` +
-          `Keunggulannya:\n` +
-          `✔️ QRIS Dinamis 0% potongan — uang langsung masuk rekening Anda sendiri\n` +
-          `✔️ Support printer Bluetooth 58mm, Kop Surat A4 + kirim nota/disposisi/slip gaji ke WA\n` +
-          `✔️ Bisa langsung tes DEMO GRATIS sekarang tanpa login!\n\n` +
+          `[INFO BERMANFAAT: 29 APLIKASI UMKM, ZISWAF/LAZ, SEKOLAH, PESANTREN, MASJID, GEREJA, KLINIK & KOST — KONTRIBUSI SUKARELA]\n\n` +
+          `Untuk rekan-rekan pelaku UMKM, amil ZISWAF/LAZ, pengurus RT/RW, DKM masjid, gereja, sekolah, pesantren, klinik, kost, atau usaha jasa yang ingin pembukuannya makin rapi tanpa terbebani biaya aplikasi mahal:\n\n` +
+          `mdigi.my.id menyediakan 29 aplikasi web siap pakai (ringan di HP Android/iPhone & laptop) dengan niat pengabdian masyarakat:\n` +
+          `• Biaya langganan cloud: Sukarela / Seikhlasnya tiap 1 bulan sekali untuk perawatan server & website\n` +
+          `• Opsi Beli Putus White-Label: 1x bayar lisensi tetap untuk domain & merek sendiri\n` +
+          `• QRIS Dinamis 0% potongan — uang langsung masuk rekening sendiri\n` +
+          `• Support printer Bluetooth 58mm, cetak A4 & kirim nota/tagihan ke WhatsApp\n` +
+          `• Bisa langsung tes DEMO GRATIS sekarang tanpa login!\n\n` +
           `Cek & coba demonya di sini:\n${shareUrl}`,
       },
       {
@@ -1840,19 +1819,17 @@
         label: 'Instagram / Threads',
         badge: 'Caption Feed & Reels',
         text:
-          `E-Office persuratan & arsip, HRIS payroll, undangan digital, toko online, usaha jasa, retail & pendidikan makin rapi — mulai ${shortMin}/bulan aja! 🚀\n\n` +
-          `Satu platform untuk tata naskah & TTE QR, absensi GPS/payroll PPh 21 TER, undangan kartu gambar PNG, toko online, kasir, cetak struk 58mm, sampai QRIS Dinamis 0% potongan.\n\n` +
-          `18 pilihan aplikasi siap pakai:\n` +
-          `🗂️ E-Office & Arsip · 💼 HRIS & Payroll · 💌 Undangan & Event · 🛍️ Toko Online · 🚗 Cuci Mobil · 💈 Barbershop · 📱 Servis HP · 🔑 Rental · 🎓 Sekolah · 📚 Bimbel · 🕌 Pesantren · 🧸 PAUD · 💊 Apotek · 🩺 Klinik · 🔧 Bengkel · 🛒 Toko · 🧺 Laundry · 🖨️ Percetakan\n\n` +
+          `29 aplikasi UMKM, ZISWAF & LAZ, sekolah, pesantren, masjid, gereja, klinik, kost & jasa — kontribusi sukarela / seikhlasnya tiap 1 bulan untuk perawatan server! 🌱\n\n` +
+          `Dibangun dari niat pengabdian masyarakat agar usaha kecil dan lembaga makin rapi tanpa terbebani biaya langganan mahal. Sudah QRIS 0% potongan & bisa cetak struk Bluetooth.\n\n` +
           `Coba Demo Gratis tanpa login di 👉 ${shareUrl}\n\n` +
-          `#eofficeindonesia #arsipdigital #persuratandinas #aplikasihris #payrollumkm #undangandigital #tokoonlineumkm #aplikasikasir #mdigi`,
+          `#pengabdianmasyarakat #aplikasikasir #umkmindonesia #aplikasiumkm #mdigi`,
       },
       {
         id: 'x',
         label: 'X / Telegram',
         badge: 'Ringkas & Padat',
         text:
-          `18 aplikasi E-Office persuratan & arsip JRA, HRIS absensi GPS & payroll PPh 21 TER, undangan digital, toko online UMKM, kasir, jasa & pendidikan siap pakai mulai ${shortMin}/bln (QRIS 0%). Coba demo gratis 👉 ${shareUrl}`,
+          `29 aplikasi kasir POS, ZISWAF/LAZ, UMKM, sekolah, pesantren, masjid, gereja, klinik & kost dengan skema kontribusi sukarela/seikhlasnya tiap 1 bulan untuk perawatan server (QRIS 0%). Coba demo gratis 👉 ${shareUrl}`,
       },
     ];
   }
@@ -2016,7 +1993,7 @@
       nativeBtn.addEventListener('click', () => {
         navigator
           .share({
-            title: 'Aplikasi Kasir & Pembukuan Mulai Rp 29rb/Bln — mdigi.my.id',
+            title: '29 Aplikasi UMKM & Lembaga (Kontribusi Sukarela) — mdigi.my.id',
             text: ta ? ta.value : presets[0].text,
             url: shareUrl,
           })
@@ -2048,6 +2025,7 @@
     petshop: 'app-petshop.js',
     umroh: 'app-umroh.js',
     gereja: 'app-gereja.js',
+    ziswaf: 'app-ziswaf.js',
     percetakan: 'app-percetakan.js',
     laundry: 'app-laundry.js',
     apotek: 'app-apotek.js',
@@ -2081,6 +2059,7 @@
     'app-petshop.js': () => Boolean(global.AppPetshop),
     'app-umroh.js': () => Boolean(global.AppUmroh),
     'app-gereja.js': () => Boolean(global.AppGereja),
+    'app-ziswaf.js': () => Boolean(global.AppZiswaf),
     'app-percetakan.js': () => Boolean(global.AppPercetakan),
     'app-laundry.js': () => Boolean(global.AppLaundry),
     'app-apotek.js': () => Boolean(global.AppApotek),
@@ -2217,6 +2196,7 @@
     if (appType === 'petshop') return global.AppPetshop;
     if (appType === 'umroh') return global.AppUmroh;
     if (appType === 'gereja') return global.AppGereja;
+    if (appType === 'ziswaf') return global.AppZiswaf;
     if (appType === 'percetakan') return global.AppPercetakan;
     if (appType === 'laundry') return global.AppLaundry;
     if (appType === 'apotek') return global.AppApotek;
@@ -2263,7 +2243,7 @@
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <div class="p-6 space-y-4">
-          <p class="text-sm text-slate-600 leading-relaxed">Seluruh data tenant, pesanan masuk, mitra affiliate, komisi, lisensi white-label, dan statistik kunjungan akan dikosongkan menjadi <strong>0 / Rp 0</strong>. Akun Owner Super Admin tetap aktif dan aman.</p>
+          <p class="text-sm text-slate-600 leading-relaxed">Seluruh data tenant, pesanan masuk, lisensi white-label, dan statistik kunjungan akan dikosongkan menjadi <strong>0 / Rp 0</strong>. Akun Owner Super Admin tetap aktif dan aman.</p>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
             <button type="button" id="confirm-reset-demo-btn" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Kosongkan Data</button>
@@ -2291,15 +2271,10 @@
           SESSION.tenantUsers = {};
           STATE.tenantId = '';
           STATE.activeTab = 'dashboard';
-          STATE.activeRefCode = '';
           STATE.superAdminSearch = '';
-          STATE.affiliateSearch = '';
-          STATE.affiliateFilter = 'all';
-          STATE.commissionFilter = 'all';
-          STATE.commissionSourceFilter = 'all';
           syncUrlForState(true);
           UI.closeModal();
-          UI.toast('Seluruh data transaksi, tenant, affiliate & pengunjung berhasil dikosongkan ke 0.', 'success');
+          UI.toast('Seluruh data transaksi, tenant & pengunjung berhasil dikosongkan ke 0.', 'success');
           renderAll();
         } catch (err) {
           confirmBtn.disabled = false;
@@ -2443,7 +2418,7 @@
             `
               : ''
           }
-          <button type="button" id="sim-reset-btn" title="Kosongkan semua data transaksi, tenant & affiliate ke 0" class="${resetBtnCls}">
+          <button type="button" id="sim-reset-btn" title="Kosongkan semua data transaksi & tenant ke 0" class="${resetBtnCls}">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span class="hidden md:inline">Kosongkan Data</span>
           </button>
@@ -2667,10 +2642,9 @@
           </section>
 
           <section class="space-y-1.5">
-            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 8 — Pembayaran, Non-Refund, Affiliate &amp; Penyelesaian Sengketa</h4>
+            <h4 class="font-display font-bold text-sm text-slate-900">Pasal 8 — Kontribusi Sukarela, Lisensi Non-Refund &amp; Penyelesaian Sengketa</h4>
             <ul class="list-disc pl-5 space-y-1">
-              <li>Pembayaran langganan maupun pembelian lisensi White-Label bersifat <strong>final dan tidak dapat dikembalikan (non-refundable)</strong> karena fasilitas Demo Penuh telah disediakan gratis untuk diuji sebelum pembelian.</li>
-              <li>Mitra Affiliate dilarang melakukan promosi menyesatkan, klaim palsu, spam, atau mencemarkan nama baik; pelanggaran berakibat pembatalan komisi dan pencabutan status mitra.</li>
+              <li>Kontribusi sukarela bulanan untuk perawatan website &amp; server berlaku untuk masa aktif <strong>1 bulan (30 hari)</strong> dan diperbarui setiap sebulan sekali. Kontribusi maupun pembelian lisensi White-Label bersifat <strong>final dan tidak dapat dikembalikan (non-refundable)</strong> karena fasilitas Demo Penuh telah disediakan gratis untuk diuji terlebih dahulu.</li>
               <li>Layanan disediakan sebagaimana adanya (<em>"as is"</em>). Pengelola dibebaskan dari tanggung jawab akibat keadaan kahar (<em>force majeure</em>), gangguan jaringan/WhatsApp/pihak ketiga, maupun kehilangan data karena kelalaian Pengguna tidak melakukan cadangan (Backup JSON/SQL).</li>
               <li>Sengketa diselesaikan terlebih dahulu secara musyawarah mufakat dalam 30 hari kalender; apabila tidak tercapai, diselesaikan menurut hukum Republik Indonesia melalui Pengadilan Negeri sesuai domisili hukum Pengelola.</li>
             </ul>
@@ -2750,7 +2724,7 @@
             <div>
               <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Perlindungan Hukum · Hukum Republik Indonesia</div>
               <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">Syarat &amp; Ketentuan Layanan ${escapeHtml(brandName)}</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Berlaku untuk seluruh Pengguna SaaS, Pembeli Lisensi White-Label &amp; Mitra Affiliate · Pembaruan 2026</p>
+              <p class="text-xs text-slate-500 mt-0.5">Berlaku untuk seluruh Pengguna Layanan Cloud &amp; Pembeli Lisensi White-Label · Pembaruan 2026</p>
             </div>
             <button type="button" id="legal-overlay-close-x" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0" aria-label="Tutup">
               <i data-lucide="x" class="w-4 h-4"></i>
@@ -2835,46 +2809,80 @@
 
   function openPlanOrderModal(appType, planObj) {
     const platform = API.getPlatformConfig();
-    const monthlyPrice = getAppPrice(appType, platform);
-    const yearlyMonths = Number(platform.yearly_months) || 10;
-    const savedMonths = Math.max(0, 12 - yearlyMonths);
     const appLabel = (BUKAS_CONFIG.appMeta[appType] || {}).label || appType;
-    const isAnnual = STATE.pricingAnnual;
-    const totalAmount = isAnnual ? monthlyPrice * yearlyMonths : monthlyPrice;
-    const unitSuffix = isAnnual ? '/tahun' : '/bulan';
-    const periodLabel = isAnnual
-      ? `Tahunan (Bayar ${yearlyMonths} bln${savedMonths > 0 ? ', Hemat ' + savedMonths + ' bln' : ''})`
-      : 'Bulanan';
-    const totalPriceText = formatRp(totalAmount) + unitSuffix;
-    const initialRef = STATE.activeRefCode || '';
-    const initialAff = initialRef ? API.getAffiliateByCode(initialRef) : null;
+    const periodLabel = '1 Bulan (30 Hari) · Perawatan Website & Server';
+    const presets = [
+      { amount: 10000, label: 'Rp 10rb' },
+      { amount: 20000, label: 'Rp 20rb' },
+      { amount: 30000, label: 'Rp 30rb' },
+      { amount: 50000, label: 'Rp 50rb' },
+      { amount: 100000, label: 'Rp 100rb' },
+    ];
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Langganan ${escapeHtml(appLabel)}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(planObj.limit)} · ${escapeHtml(totalPriceText)}</p>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Pengabdian Masyarakat · 1 Bulan</div>
+            <h3 class="font-display font-bold text-base text-slate-900 mt-0.5">Aktifkan ${escapeHtml(appLabel)}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(planObj.limit)} · Kontribusi Sukarela / Seikhlasnya</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <form id="landing-order-form" class="p-6 space-y-4">
+        <form id="landing-order-form" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto">
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 text-xs text-emerald-950 leading-relaxed space-y-1">
+            <p class="font-bold">Kontribusi Sukarela untuk Perawatan Website &amp; Server</p>
+            <p class="text-emerald-900/90">Silakan isi nominal seikhlasnya sesuai kemampuan dan keikhlasan Anda untuk patungan perawatan website &amp; server. Masa aktif berlaku <strong>1 bulan (30 hari)</strong> dan diperbarui sebulan sekali.</p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="order-voluntary-input" class="block text-xs font-semibold text-slate-700">Nominal Kontribusi Sukarela (1 Bulan)</label>
+            <div class="grid grid-cols-5 gap-1.5">
+              ${presets
+                .map(
+                  (p) => `
+                <button type="button" data-voluntary-preset="${p.amount}" class="px-2 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                    p.amount === 20000
+                      ? 'border-orange-500 bg-orange-50 text-orange-800'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50/50'
+                  }">${p.label}</button>`
+                )
+                .join('')}
+            </div>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-slate-500">Rp</span>
+              <input
+                type="number"
+                id="order-voluntary-input"
+                name="voluntary_amount"
+                min="10000"
+                max="100000000"
+                step="1000"
+                value="20000"
+                placeholder="Minimal Rp 10.000 (seikhlasnya)"
+                required
+                class="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500"
+              />
+            </div>
+            <p id="order-voluntary-hint" class="text-[11px] text-slate-500 leading-snug">
+              Terima kasih atas kepeduliannya. 3 digit kode unik ditambahkan otomatis agar kontribusi Anda langsung dikenali Admin.
+            </p>
+          </div>
+
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
             <div class="flex justify-between"><span class="text-slate-500">Aplikasi</span><span class="font-semibold text-slate-900">${escapeHtml(appLabel)}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Akses Fitur</span><span class="font-semibold text-slate-900">${escapeHtml(planObj.limit)}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Periode</span><span class="font-semibold text-slate-900">${escapeHtml(periodLabel)}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Kode Unik Identifikasi</span><span class="font-mono font-semibold text-amber-700">Otomatis (+Rp 101–999)</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Periode Aktif</span><span class="font-semibold text-slate-900">1 Bulan (30 Hari)</span></div>
+            <div class="flex justify-between" id="order-ucode-row"><span class="text-slate-500">Kode Unik Identifikasi</span><span class="font-mono font-semibold text-amber-700">Otomatis (+Rp 101–999)</span></div>
             <div class="border-t border-slate-200 pt-2 mt-1.5 flex justify-between items-baseline">
-              <span class="text-slate-800 font-bold">Harga Paket</span>
-              <span class="font-mono text-base font-extrabold text-orange-600 tabular-nums">${escapeHtml(totalPriceText)}</span>
+              <span class="text-slate-800 font-bold">Kontribusi Bulan Ini</span>
+              <span id="order-summary-nominal" class="font-mono text-base font-extrabold text-orange-600 tabular-nums">Rp 20.000</span>
             </div>
-            <div class="text-[11px] text-slate-500 leading-snug">3 digit kode unik ditambahkan otomatis saat pesanan dibuat agar transfer/QRIS Anda langsung dikenali Admin.</div>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Usaha / Sekolah / Klinik</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Usaha / Sekolah / Lembaga / Masjid</label>
             <input type="text" name="business_name" required placeholder="Contoh: SDIT Harapan Bangsa / Toko Maju Jaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
           </div>
           <div>
@@ -2882,15 +2890,8 @@
             <input type="tel" name="customer_wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral / Affiliate (Opsional)</label>
-            <input type="text" id="order-ref-input" name="ref_code" value="${escapeHtml(initialRef)}" placeholder="Contoh: RIZKYPRO" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-orange-500" />
-            <div id="order-ref-hint" class="text-[11px] mt-1 ${initialAff ? 'text-emerald-700 font-medium' : 'text-slate-500'}">
-              ${initialAff ? `Mitra terverifikasi: ${escapeHtml(initialAff.name)} (${escapeHtml(initialAff.code)})` : 'Kosongkan jika mendaftar langsung tanpa kode mitra.'}
-            </div>
-          </div>
-          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Singkat (Opsional)</label>
-            <input type="text" name="note" placeholder="Misal: ingin aktif hari ini / tanya migrasi data" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            <input type="text" name="note" placeholder="Misal: ingin aktif hari ini / doa & pesan untuk pengelola" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
           </div>
 
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
@@ -2900,66 +2901,78 @@
               <button type="button" data-open-legal="terms" class="font-semibold text-orange-700 hover:underline">Syarat &amp; Ketentuan</button>
               serta
               <button type="button" data-open-legal="privacy" class="font-semibold text-orange-700 hover:underline">Kebijakan Privasi (UU PDP)</button>,
-              termasuk bertanggung jawab penuh atas penggunaan akun sesuai hukum RI.
+              serta memahami bahwa masa aktif berlaku 1 bulan (30 hari).
             </span>
           </label>
 
-          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-            <button type="button" id="order-pay-qris-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 transition-colors">
-              <i data-lucide="qr-code" class="w-4 h-4 text-orange-600"></i>
-              Bayar QRIS
+          <div class="grid grid-cols-1 sm:flex sm:items-center sm:justify-end gap-2.5 pt-2">
+            <button type="button" id="order-pay-qris-btn" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 transition-colors whitespace-nowrap">
+              <i data-lucide="qr-code" class="w-4 h-4 text-orange-600 shrink-0"></i>
+              <span>Bayar QRIS</span>
             </button>
-            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors">
-              <i data-lucide="message-circle" class="w-4 h-4"></i>
-              Order via WhatsApp
+            <button type="submit" id="order-submit-wa-btn" class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap">
+              <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+              <span>Konfirmasi via WA</span>
             </button>
           </div>
         </form>
       </div>
     `);
 
-    const refInput = document.getElementById('order-ref-input');
-    const refHint = document.getElementById('order-ref-hint');
-    if (refInput && refHint) {
-      refInput.addEventListener('input', () => {
-        const val = refInput.value.trim().toUpperCase();
-        if (!val) {
-          refHint.className = 'text-[11px] mt-1 text-slate-500';
-          refHint.textContent = 'Kosongkan jika mendaftar langsung tanpa kode mitra.';
-          return;
-        }
-        const matched = API.getAffiliateByCode(val);
-        if (matched && matched.status === 'active') {
-          refHint.className = 'text-[11px] mt-1 text-emerald-700 font-medium';
-          refHint.textContent = `Mitra terverifikasi: ${matched.name} (${matched.code})`;
-        } else {
-          refHint.className = 'text-[11px] mt-1 text-amber-600';
-          refHint.textContent = 'Kode referral belum terdaftar atau nonaktif.';
-        }
-      });
-    }
+    const volInput = document.getElementById('order-voluntary-input');
+    const summaryNom = document.getElementById('order-summary-nominal');
+    const qrisBtn = document.getElementById('order-pay-qris-btn');
 
-    const buildOrderWaMessage = (biz, wa, refCode, note, pricing) => {
-      const refAff = refCode ? API.getAffiliateByCode(refCode) : null;
+    const getVoluntaryAmount = () => {
+      const raw = Number(volInput ? volInput.value : 0);
+      if (!Number.isFinite(raw) || raw < 0) return 0;
+      return Math.min(100000000, Math.round(raw));
+    };
+
+    const syncVoluntaryUI = () => {
+      const amt = getVoluntaryAmount();
+      if (summaryNom) {
+        summaryNom.textContent = formatRp(amt);
+      }
+      document.querySelectorAll('[data-voluntary-preset]').forEach((btn) => {
+        const val = Number(btn.getAttribute('data-voluntary-preset'));
+        const isActive = val === amt;
+        btn.className = `px-2 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+          isActive
+            ? 'border-orange-500 bg-orange-50 text-orange-800'
+            : 'border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50/50'
+        }`;
+      });
+    };
+
+    document.querySelectorAll('[data-voluntary-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (volInput) volInput.value = String(Number(btn.getAttribute('data-voluntary-preset')) || 20000);
+        syncVoluntaryUI();
+      });
+    });
+    if (volInput) volInput.addEventListener('input', syncVoluntaryUI);
+    syncVoluntaryUI();
+
+    const buildOrderWaMessage = (biz, wa, note, baseAmt, pricing) => {
       const uCode = pricing && Number(pricing.uniqueCode) > 0 ? Number(pricing.uniqueCode) : 0;
-      const exactTotal = pricing && Number(pricing.finalAmount) > 0 ? Number(pricing.finalAmount) : totalAmount + uCode;
+      const exactTotal = pricing && Number(pricing.finalAmount) > 0 ? Number(pricing.finalAmount) : baseAmt + uCode;
       return [
-        'Halo Admin *mdigi.my.id*, saya ingin mendaftar langganan:',
+        'Halo Admin *mdigi.my.id*, saya ingin mengaktifkan aplikasi (Program Pengabdian Masyarakat):',
         '',
-        biz ? `• Nama Usaha/Sekolah: *${biz}*` : '',
+        biz ? `• Nama Usaha/Lembaga: *${biz}*` : '',
         `• Aplikasi: *${appLabel}* (${planObj.limit})`,
         `• Periode: ${periodLabel}`,
-        `• Harga Paket: ${totalPriceText}`,
+        `• Kontribusi Sukarela Bulan Ini: ${formatRp(baseAmt)}`,
         uCode > 0 ? `• Kode Unik Pembayaran: *+${uCode}*` : '',
-        `• Total Bayar Exact: *${formatRp(exactTotal)}*`,
+        `• Total Transfer/QRIS Exact: *${formatRp(exactTotal)}*`,
         wa ? `• No. WA PIC: ${wa}` : '',
-        refCode ? `• Kode Affiliate: *${refCode}*${refAff ? ' (' + refAff.name + ')' : ''}` : '',
         note ? `• Catatan: ${note}` : '',
         '• Persetujuan: Menyetujui Syarat & Ketentuan Layanan serta Kebijakan Privasi mdigi.my.id',
         '',
         uCode > 0
-          ? `Mohon dibantu aktivasi subdomain mdigi.my.id (nominal transfer/QRIS sesuai kode unik *+${uCode}*). Terima kasih!`
-          : 'Mohon dibantu aktivasi subdomain mdigi.my.id. Terima kasih!',
+          ? `Mohon dibantu aktivasi subdomain mdigi.my.id untuk masa aktif 1 bulan (30 hari) dengan kontribusi perawatan server (kode unik *+${uCode}*). Terima kasih!`
+          : 'Mohon dibantu aktivasi subdomain mdigi.my.id untuk masa aktif 1 bulan (30 hari). Terima kasih!',
       ]
         .filter(Boolean)
         .join('\n');
@@ -2976,7 +2989,6 @@
       });
     }
 
-    const qrisBtn = document.getElementById('order-pay-qris-btn');
     if (qrisBtn && form) {
       qrisBtn.addEventListener('click', async () => {
         if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
@@ -2988,47 +3000,52 @@
           agreeBox.focus();
           return;
         }
+        const baseAmt = getVoluntaryAmount();
+        if (baseAmt < 10000) {
+          UI.toast('Silakan pilih atau isi nominal kontribusi minimal Rp 10.000.', 'warning');
+          if (volInput) volInput.focus();
+          return;
+        }
         const fd = new FormData(form);
         const biz = String(fd.get('business_name') || '').trim();
         const wa = String(fd.get('customer_wa') || '').trim();
         if (!biz || !wa) {
-          UI.toast('Isi nama usaha dan nomor WhatsApp aktif terlebih dahulu sebelum bayar QRIS.', 'warning');
+          UI.toast('Isi nama usaha/lembaga dan nomor WhatsApp aktif terlebih dahulu.', 'warning');
           return;
         }
-        const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const note = String(fd.get('note') || '').trim();
         let orderCode = '';
-        let uniqueCode = totalAmount > 0 ? generateFallbackUniqueCode() : 0;
-        let finalAmount = totalAmount + uniqueCode;
+        let uniqueCode = generateFallbackUniqueCode();
+        let finalAmount = baseAmt + uniqueCode;
         if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function') {
           const saved = await window.CloudSync.submitOrder({
             order_type: 'subscription',
             app_type: appType,
-            plan_period: isAnnual ? 'annual' : 'monthly',
+            plan_period: 'monthly',
+            is_voluntary: true,
             license_qty: 1,
-            base_amount: totalAmount,
-            amount: totalAmount,
+            base_amount: baseAmt,
+            amount: baseAmt,
             business_name: biz,
             customer_name: biz,
             customer_wa: wa,
-            ref_code: refCode,
             note,
             payment_method: 'qris',
           });
           if (saved && saved.order_code) orderCode = saved.order_code;
           if (saved && Number(saved.unique_code) > 0) uniqueCode = Number(saved.unique_code);
           if (saved && Number(saved.total_amount) > 0) finalAmount = Number(saved.total_amount);
-          else finalAmount = totalAmount + uniqueCode;
+          else finalAmount = baseAmt + uniqueCode;
         }
-        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, refCode, note, { uniqueCode, finalAmount });
+        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, note, baseAmt, { uniqueCode, finalAmount });
         UI.closeModal();
-        if (orderCode) UI.toast(`Pesanan ${orderCode} tercatat (Kode Unik +${uniqueCode}). Silakan bayar via QRIS.`, 'success');
+        if (orderCode) UI.toast(`Kontribusi ${orderCode} tercatat (Kode Unik +${uniqueCode}). Silakan scan QRIS.`, 'success');
         UI.openQrisModal({
-          title: `QRIS Langganan — ${appLabel}`,
-          subtitle: `${orderCode ? orderCode + ' · ' : ''}${periodLabel}${biz ? ' · ' + biz : ''}`,
+          title: `QRIS Kontribusi Sukarela — ${appLabel}`,
+          subtitle: `${orderCode ? orderCode + ' · ' : ''}1 Bulan (30 Hari)${biz ? ' · ' + biz : ''}`,
           merchantName: platform.owner_name || BUKAS_CONFIG.ownerName,
           staticQris: platform.owner_qris_static,
-          baseAmount: totalAmount,
+          baseAmount: baseAmt,
           uniqueCode,
           amount: finalAmount,
           taxBreakdown: null,
@@ -3047,45 +3064,53 @@
           UI.toast('Harap centang persetujuan Syarat & Ketentuan terlebih dahulu.', 'warning');
           return;
         }
+        const baseAmt = getVoluntaryAmount();
+        if (baseAmt < 10000) {
+          UI.toast('Silakan pilih atau isi nominal kontribusi minimal Rp 10.000.', 'warning');
+          if (volInput) volInput.focus();
+          return;
+        }
         const fd = new FormData(form);
         const biz = String(fd.get('business_name') || '').trim();
         const wa = String(fd.get('customer_wa') || '').trim();
-        const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const note = String(fd.get('note') || '').trim();
         let orderCode = '';
-        let uniqueCode = totalAmount > 0 ? generateFallbackUniqueCode() : 0;
-        let finalAmount = totalAmount + uniqueCode;
+        let uniqueCode = generateFallbackUniqueCode();
+        let finalAmount = baseAmt + uniqueCode;
         if (window.CloudSync && typeof window.CloudSync.submitOrder === 'function' && biz && wa) {
           const saved = await window.CloudSync.submitOrder({
             order_type: 'subscription',
             app_type: appType,
-            plan_period: isAnnual ? 'annual' : 'monthly',
+            plan_period: 'monthly',
+            is_voluntary: true,
             license_qty: 1,
-            base_amount: totalAmount,
-            amount: totalAmount,
+            base_amount: baseAmt,
+            amount: baseAmt,
             business_name: biz,
             customer_name: biz,
             customer_wa: wa,
-            ref_code: refCode,
             note,
             payment_method: 'wa_manual',
           });
           if (saved && saved.order_code) orderCode = saved.order_code;
           if (saved && Number(saved.unique_code) > 0) uniqueCode = Number(saved.unique_code);
           if (saved && Number(saved.total_amount) > 0) finalAmount = Number(saved.total_amount);
-          else finalAmount = totalAmount + uniqueCode;
+          else finalAmount = baseAmt + uniqueCode;
         }
-        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, refCode, note, { uniqueCode, finalAmount });
+        const waMsg = (orderCode ? `Kode Pesanan: *${orderCode}*\n` : '') + buildOrderWaMessage(biz, wa, note, baseAmt, { uniqueCode, finalAmount });
         UI.closeModal();
-        if (orderCode) UI.toast(`Pesanan ${orderCode} berhasil dicatat (Kode Unik +${uniqueCode}).`, 'success');
+        if (orderCode) {
+          UI.toast(`Kontribusi ${orderCode} berhasil dicatat (Kode Unik +${uniqueCode}).`, 'success');
+        }
         UI.openWaModal({
           phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
-          title: 'Konfirmasi Langganan ' + (platform.brand_name || 'mdigi.my.id'),
+          title: 'Konfirmasi Aktivasi 1 Bulan — ' + (platform.brand_name || 'mdigi.my.id'),
           message: waMsg,
         });
       });
     }
+    refreshIcons();
   }
 
   function openBuyoutOrderModal(appType) {
@@ -3093,14 +3118,12 @@
     const meta = BUKAS_CONFIG.appMeta[appType] || BUKAS_CONFIG.appMeta.sekolah;
     const plan = BUKAS_CONFIG.pricing[appType] || BUKAS_CONFIG.pricing.sekolah;
     const unitPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(appType, platform) : 199000;
-    const initialRef = STATE.activeRefCode || '';
-    const initialAff = initialRef ? API.getAffiliateByCode(initialRef) : null;
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Beli Aplikasi · Tanpa Langganan</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Beli Lisensi Tetap · Tanpa Langganan</div>
             <h3 class="font-display font-bold text-base text-slate-900 mt-0.5">Lisensi White-Label ${escapeHtml(meta.label)}</h3>
             <p class="text-xs text-slate-600 mt-0.5"><strong class="font-mono text-base font-extrabold text-orange-600 tabular-nums">${formatRp(unitPrice)}</strong> / lisensi domain · Aktif selamanya</p>
           </div>
@@ -3144,16 +3167,9 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Lisensi (Domain)</label>
-              <input type="number" id="buyout-qty-input" name="license_qty" min="1" max="50" value="1" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral (Opsional)</label>
-              <input type="text" name="ref_code" value="${escapeHtml(initialRef)}" placeholder="Misal: RIZKYPRO" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-orange-500" />
-              ${initialAff ? `<div class="text-[11px] text-emerald-700 mt-0.5">Mitra: ${escapeHtml(initialAff.name)}</div>` : ''}
-            </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Lisensi (Domain)</label>
+            <input type="number" id="buyout-qty-input" name="license_qty" min="1" max="50" value="1" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500" />
           </div>
 
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
@@ -3185,15 +3201,15 @@
             </span>
           </label>
 
-          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-            <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-            <button type="button" id="buyout-pay-qris-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 transition-colors">
-              <i data-lucide="qr-code" class="w-4 h-4 text-orange-600"></i>
-              Bayar QRIS
+          <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-2">
+            <button type="button" onclick="UI.closeModal()" class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap">Batal</button>
+            <button type="button" id="buyout-pay-qris-btn" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 transition-colors whitespace-nowrap">
+              <i data-lucide="qr-code" class="w-4 h-4 text-orange-600 shrink-0"></i>
+              <span>Bayar QRIS</span>
             </button>
-            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm">
-              <i data-lucide="message-circle" class="w-4 h-4"></i>
-              Pesan Lisensi via WhatsApp
+            <button type="submit" class="col-span-2 sm:col-span-1 min-h-[46px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap">
+              <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+              <span>Pesan Lisensi via WA</span>
             </button>
           </div>
         </form>
@@ -3214,7 +3230,7 @@
     };
     if (qtyInput) qtyInput.addEventListener('input', updateTotals);
 
-    const buildBuyoutWaMessage = (orderCode, brandName, targetDomain, buyerName, buyerWa, qty, baseTotal, refCode, uniqueCode, finalTotal) => {
+    const buildBuyoutWaMessage = (orderCode, brandName, targetDomain, buyerName, buyerWa, qty, baseTotal, uniqueCode, finalTotal) => {
       const uCode = Number(uniqueCode) > 0 ? Number(uniqueCode) : 0;
       const exactTotal = Number(finalTotal) > 0 ? Number(finalTotal) : baseTotal + uCode;
       return [
@@ -3229,7 +3245,6 @@
         `• Nama Merek / Usaha: *${brandName}*`,
         `• Domain Tujuan: *${targetDomain}*`,
         `• Pemesan: ${buyerName} (${buyerWa})`,
-        refCode ? `• Kode Referral: ${refCode}` : '',
         '• Persetujuan: Menyetujui Syarat & Ketentuan Lisensi White-Label mdigi.my.id (Hukum RI)',
         '',
         uCode > 0
@@ -3272,7 +3287,6 @@
             return;
           }
           const qty = Math.min(50, Math.max(1, Math.round(Number(fd.get('license_qty')) || 1)));
-          const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
           const total = unitPrice * qty;
 
           let orderCode = '';
@@ -3290,7 +3304,6 @@
               target_domain: targetDomain,
               customer_name: buyerName || brandName,
               customer_wa: buyerWa,
-              ref_code: refCode,
               payment_method: 'qris',
             });
             if (saved && saved.order_code) orderCode = saved.order_code;
@@ -3299,7 +3312,7 @@
             else finalTotal = total + uniqueCode;
           }
 
-          const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode, uniqueCode, finalTotal);
+          const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, uniqueCode, finalTotal);
           UI.closeModal();
           if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} tercatat (Kode Unik +${uniqueCode}). Silakan bayar via QRIS.`, 'success');
           UI.openQrisModal({
@@ -3331,7 +3344,6 @@
         const buyerName = String(fd.get('buyer_name') || '').trim();
         const buyerWa = String(fd.get('buyer_wa') || '').trim();
         const qty = Math.min(50, Math.max(1, Math.round(Number(fd.get('license_qty')) || 1)));
-        const refCode = String(fd.get('ref_code') || '').trim().toUpperCase();
         const total = unitPrice * qty;
 
         let orderCode = '';
@@ -3349,7 +3361,6 @@
             target_domain: targetDomain,
             customer_name: buyerName || brandName,
             customer_wa: buyerWa,
-            ref_code: refCode,
             payment_method: 'wa_manual',
           });
           if (saved && saved.order_code) orderCode = saved.order_code;
@@ -3358,7 +3369,7 @@
           else finalTotal = total + uniqueCode;
         }
 
-        const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, refCode, uniqueCode, finalTotal);
+        const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, uniqueCode, finalTotal);
         UI.closeModal();
         if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} berhasil dicatat (Kode Unik +${uniqueCode}).`, 'success');
         UI.openWaModal({
@@ -3372,237 +3383,21 @@
     refreshIcons();
   }
 
-  function openJoinAffiliateModal() {
-    const platform = API.getPlatformConfig();
-    const affSettings = API.getAffiliateSettings();
-    const isAffiliateOpen = affSettings.registration_open !== false;
-
-    if (!isAffiliateOpen) {
-      const closedNote =
-        affSettings.closed_message ||
-        'Mohon maaf, pendaftaran Mitra Affiliate baru saat ini sedang ditutup sementara oleh pengelola platform. Mitra aktif yang sudah terdaftar tetap dapat menggunakan link referral seperti biasa.';
-      UI.openModal(`
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
-          <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-            <div>
-              <h3 class="font-display font-bold text-base text-slate-900">Pendaftaran Program Affiliate Ditutup</h3>
-              <p class="text-xs text-rose-600 font-semibold mt-0.5">Status pendaftaran mitra baru saat ini nonaktif</p>
-            </div>
-            <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <div class="p-6 space-y-4">
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-start gap-3">
-              <div class="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
-                <i data-lucide="lock" class="w-4 h-4"></i>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(closedNote)}</p>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-              <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Tutup</button>
-              <button type="button" id="affiliate-closed-wa-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
-                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                Tanya Jadwal Pembukaan
-              </button>
-            </div>
-          </div>
-        </div>
-      `);
-      const askBtn = document.getElementById('affiliate-closed-wa-btn');
-      if (askBtn) {
-        askBtn.addEventListener('click', () => {
-          UI.closeModal();
-          UI.openWaModal({
-            phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
-            recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
-            title: 'Info Pembukaan Program Affiliate ' + (platform.brand_name || 'mdigi.my.id'),
-            message:
-              'Halo Admin *mdigi.my.id*, saya melihat pendaftaran Program Affiliate saat ini sedang ditutup. Mohon info kapan pendaftaran mitra affiliate dibuka kembali. Terima kasih!',
-          });
-        });
-      }
-      return;
-    }
-
-    const subEnabled = affSettings.subscription_commission_enabled !== false;
-    const subType = affSettings.subscription_commission_type === 'percent' ? 'percent' : 'flat';
-    const subFlatComm = Number.isFinite(Number(affSettings.subscription_commission_flat))
-      ? Math.max(0, Math.round(Number(affSettings.subscription_commission_flat)))
-      : 10000;
-    const subPctComm = Number.isFinite(Number(affSettings.default_commission_pct)) && Number(affSettings.default_commission_pct) > 0
-      ? Math.round(Number(affSettings.default_commission_pct))
-      : 20;
-    const wlEnabled = affSettings.whitelabel_commission_enabled !== false;
-    const wlType = affSettings.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
-    const wlFlatComm = Number.isFinite(Number(affSettings.whitelabel_commission_flat))
-      ? Math.max(0, Math.round(Number(affSettings.whitelabel_commission_flat)))
-      : 10000;
-    const wlPctComm = Number.isFinite(Number(affSettings.whitelabel_commission_pct)) && Number(affSettings.whitelabel_commission_pct) > 0
-      ? Math.round(Number(affSettings.whitelabel_commission_pct))
-      : 10;
-
-    const subLabelShort = !subEnabled
-      ? 'Nonaktif'
-      : subType === 'percent'
-        ? `${subPctComm}% / langganan`
-        : `${formatRp(subFlatComm)} / transaksi`;
-    const wlLabelShort = !wlEnabled
-      ? 'Nonaktif'
-      : wlType === 'percent'
-        ? `${wlPctComm}% / lisensi`
-        : `${formatRp(wlFlatComm)} / lisensi`;
-
-    const subtitleCommHtml = `Langganan <strong class="text-cyan-700">${subLabelShort}</strong> · Lisensi White-Label <strong class="text-emerald-700">${wlLabelShort}</strong>`;
-
-    UI.openModal(`
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
-        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-          <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Gabung Mitra Affiliate mdigi.my.id</h3>
-            <p class="text-xs text-slate-500 mt-0.5">${subtitleCommHtml}</p>
-          </div>
-          <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-        <form id="join-affiliate-form" class="p-6 space-y-4">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
-            ${
-              subEnabled
-                ? `<p><strong class="text-cyan-800">Komisi Langganan Aplikasi:</strong> <span class="font-mono font-bold text-slate-900">${subLabelShort}</span> — ${
-                    affSettings.commission_mode === 'recurring'
-                      ? 'berlaku pada closing baru sekaligus tiap perpanjangan aktif tenant.'
-                      : 'berlaku satu kali saat closing tenant baru.'
-                  }</p>`
-                : `<p class="text-slate-500"><strong>Komisi Langganan Aplikasi:</strong> sedang tidak aktif saat ini.</p>`
-            }
-            ${
-              wlEnabled
-                ? `<p class="font-semibold text-emerald-800">Komisi Jual Lisensi White-Label (Beli Putus): <span class="font-mono font-bold">${wlLabelShort}</span> untuk setiap 1 lisensi aktif terjual!</p>`
-                : `<p class="text-slate-500"><strong>Komisi Jual Lisensi White-Label:</strong> sedang tidak aktif saat ini.</p>`
-            }
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
-            <input type="text" name="name" required placeholder="Contoh: Hendra Wijaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Aktif</label>
-            <input type="tel" name="wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Rekening Bank / E-Wallet Pencairan</label>
-            <input type="text" name="bank" required placeholder="Contoh: BCA 1234567890 a.n. Hendra Wijaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Promosi (Opsional)</label>
-            <input type="text" name="note" placeholder="Misal: Komunitas UMKM / Sekolah Swasta / Grup WA" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-          </div>
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-            <input type="checkbox" id="affiliate-agree-terms" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
-            <span class="text-[11px] text-slate-600 leading-relaxed">
-              Saya menyetujui
-              <button type="button" data-open-legal="terms" class="font-semibold text-emerald-700 hover:underline">Syarat &amp; Ketentuan Mitra Affiliate</button>
-              dan berkomitmen melakukan promosi secara jujur, bebas spam, serta sesuai hukum RI.
-            </span>
-          </label>
-          <div class="flex items-center justify-end gap-2 pt-1">
-            <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
-              <i data-lucide="message-circle" class="w-4 h-4"></i>
-              Ajukan via WhatsApp
-            </button>
-          </div>
-        </form>
-      </div>
-    `);
-
-    const form = document.getElementById('join-affiliate-form');
-    if (form) {
-      form.querySelectorAll('[data-open-legal]').forEach((btn) => {
-        btn.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          openLegalModal(btn.getAttribute('data-open-legal') || 'terms');
-        });
-      });
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (API.getAffiliateSettings().registration_open === false) {
-          UI.toast('Pendaftaran Program Affiliate sedang ditutup.', 'warning');
-          UI.closeModal();
-          return;
-        }
-        const agreeBox = document.getElementById('affiliate-agree-terms');
-        if (agreeBox && !agreeBox.checked) {
-          UI.toast('Harap centang persetujuan Syarat & Ketentuan Mitra Affiliate terlebih dahulu.', 'warning');
-          return;
-        }
-        const fd = new FormData(form);
-        const name = String(fd.get('name') || '').trim();
-        const wa = String(fd.get('wa') || '').trim();
-        const bank = String(fd.get('bank') || '').trim();
-        const note = String(fd.get('note') || '').trim();
-
-        let registeredCode = '';
-        if (window.CloudSync && typeof window.CloudSync.submitAffiliateApplication === 'function') {
-          const saved = await window.CloudSync.submitAffiliateApplication({ name, wa, bank, note });
-          if (saved && saved.ok && saved.code) {
-            registeredCode = saved.code;
-          }
-        }
-
-        const msg = [
-          'Halo Admin *mdigi.my.id*, saya ingin mendaftar menjadi *Mitra Affiliate*:',
-          '',
-          `• Nama: *${name}*`,
-          registeredCode ? `• Kode Referral Diajukan: *${registeredCode}* (menunggu aktivasi Admin)` : '',
-          `• No. WA: ${wa}`,
-          `• Rekening Pencairan: ${bank}`,
-          note ? `• Rencana Promosi: ${note}` : '',
-          '• Persetujuan: Menyetujui Syarat & Ketentuan Mitra Affiliate mdigi.my.id',
-          '',
-          'Mohon dibantu aktivasi kode & link referral affiliate saya. Terima kasih!',
-        ]
-          .filter(Boolean)
-          .join('\n');
-
-        UI.closeModal();
-        if (registeredCode) {
-          UI.toast(`Pendaftaran Mitra tercatat (Kode ${registeredCode}). Lanjutkan konfirmasi ke WA Admin.`, 'success');
-        }
-        UI.openWaModal({
-          phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
-          recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
-          title: 'Pendaftaran Mitra Affiliate ' + (platform.brand_name || 'mdigi.my.id'),
-          message: msg,
-        });
-      });
-    }
-  }
-
   function openAppQuickViewModal(appKey) {
     const platform = API.getPlatformConfig();
-    const monthlyPrice = getAppPrice(appKey, platform);
     const buyoutPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(appKey, platform) : 199000;
-    const yearlyMonths = Number(platform.yearly_months) || 10;
-    const annualTotal = monthlyPrice * yearlyMonths;
-    const savedMonths = Math.max(0, 12 - yearlyMonths);
     const demoEnabled = platform.demo_public_enabled !== false;
     const meta = BUKAS_CONFIG.appMeta[appKey] || BUKAS_CONFIG.appMeta.sekolah;
     const plan = BUKAS_CONFIG.pricing[appKey] || BUKAS_CONFIG.pricing.sekolah;
     const isBuyoutMode = STATE.pricingMode === 'buyout';
-    const isAnnual = STATE.pricingMode === 'annual' || (STATE.pricingMode !== 'buyout' && STATE.pricingAnnual);
 
     const rolesList = Array.isArray(meta.roles) ? meta.roles : [];
     const platformStandards = [
-      { icon: 'smartphone', text: 'Bisa diinstall di HP Android & iPhone (PWA Layar Penuh)' },
-      { icon: 'bell-ring', text: 'Notifikasi aktif otomatis meski aplikasi ditutup (Web Push)' },
-      { icon: 'wifi-off', text: 'Laporan keuangan tetap bisa dibuka offline & auto-sinkron' },
+      { icon: 'smartphone', text: 'Install di HP Android & iPhone (PWA Layar Penuh) + Mode Gelap' },
+      { icon: 'printer', text: 'Cetak Bluetooth Thermal 58mm/80mm & Dokumen A4/A5 PDF' },
       { icon: 'qr-code', text: 'QRIS Dinamis 0% potongan & kirim nota/tagihan WA 1-klik' },
-      { icon: 'printer', text: 'Cetak struk Thermal 58mm, dokumen A4/A5 PDF & Mode Gelap' },
+      { icon: 'file-spreadsheet', text: 'Export Excel (.xls)/CSV, Import Massal & Audit Trail Staf' },
+      { icon: 'wifi-off', text: 'Notifikasi Web Push aktif di HP & Laporan Keuangan akses offline' },
     ];
 
     UI.openModal(`
@@ -3664,15 +3459,17 @@
 
               <div class="mt-3 pb-3 border-b border-slate-100 space-y-2.5">
                 <div>
-                  <div class="flex items-baseline gap-2 flex-wrap">
-                    <span class="font-mono ${isBuyoutMode ? 'text-3xl text-orange-600' : 'text-2xl text-orange-600'} font-extrabold tabular-nums">${isBuyoutMode ? formatRp(buyoutPrice) : isAnnual ? formatRp(annualTotal) : formatRp(monthlyPrice)}</span>
-                    <span class="text-xs font-semibold text-slate-500">${isBuyoutMode ? '/lisensi (sekali bayar)' : isAnnual ? '/tahun' : '/bulan'}</span>
-                    ${
-                      !isBuyoutMode && isAnnual && savedMonths > 0
-                        ? `<span class="text-xs font-semibold text-emerald-700">· Hemat ${savedMonths} bulan</span>`
-                        : ''
-                    }
-                  </div>
+                  ${
+                    isBuyoutMode
+                      ? `<div class="flex items-baseline gap-2 flex-wrap">
+                          <span class="font-mono text-3xl text-orange-600 font-extrabold tabular-nums">${formatRp(buyoutPrice)}</span>
+                          <span class="text-xs font-semibold text-slate-500">/lisensi (sekali bayar · harga tetap)</span>
+                        </div>`
+                      : `<div class="flex items-baseline gap-2 flex-wrap">
+                          <span class="font-display text-2xl font-extrabold text-emerald-700">Seikhlasnya</span>
+                          <span class="text-xs font-semibold text-slate-500">/ 1 bulan (perawatan website &amp; server)</span>
+                        </div>`
+                  }
                 </div>
 
                 ${
@@ -3680,8 +3477,8 @@
                     ? `
                   <div class="rounded-xl bg-orange-50/70 border border-orange-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
                     <div>
-                      <div class="text-xs font-bold text-orange-900">Beli Aplikasi (Tanpa Langganan)</div>
-                      <div class="text-[11px] text-orange-800/80">1x bayar · White-Label domain sendiri · Aktif selamanya</div>
+                      <div class="text-xs font-bold text-orange-900">Beli Putus White-Label (Harga Tetap)</div>
+                      <div class="text-[11px] text-orange-800/80">1x bayar · domain &amp; merek sendiri · aktif selamanya</div>
                     </div>
                     <div class="text-right shrink-0">
                       <div class="font-mono text-xl sm:text-2xl font-extrabold text-orange-600 tabular-nums leading-none">${formatRp(buyoutPrice)}</div>
@@ -3690,9 +3487,9 @@
                   </div>
                 `
                     : `
-                  <div class="rounded-xl bg-slate-50 border border-slate-200/90 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                    <span class="text-slate-600">Atau opsi langganan cloud:</span>
-                    <span class="font-mono font-bold text-slate-900 tabular-nums">${formatRp(monthlyPrice)}/bln</span>
+                  <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/90 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-emerald-900">Atau langganan cloud (pengabdian masyarakat):</span>
+                    <span class="font-bold text-emerald-700 whitespace-nowrap">Seikhlasnya / 1 Bln</span>
                   </div>
                 `
                 }
@@ -3714,22 +3511,28 @@
               </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
-              ${
-                demoEnabled
-                  ? `<button type="button" id="qv-demo-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-xs sm:text-sm font-bold hover:bg-slate-50 transition-colors whitespace-nowrap">
-                      <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                      Coba Demo
-                    </button>`
-                  : ''
-              }
-              <button type="button" id="qv-buyout-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-orange-600 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 transition-colors whitespace-nowrap">
-                <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                Beli Putus
-              </button>
-              <button type="button" id="qv-buy-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 transition-colors whitespace-nowrap">
-                Berlangganan
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            <div class="pt-4 border-t border-slate-100 space-y-2.5">
+              <div class="${demoEnabled ? 'grid grid-cols-2 sm:flex sm:items-center gap-2.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'}">
+                ${
+                  demoEnabled
+                    ? `<button type="button" id="qv-demo-btn" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-bold hover:bg-slate-50 active:scale-[0.99] transition-all whitespace-nowrap shrink-0">
+                        <i data-lucide="play" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Coba Demo</span>
+                      </button>`
+                    : ''
+                }
+                <button type="button" id="qv-buyout-btn" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-orange-300 bg-orange-50 text-orange-800 text-xs sm:text-sm font-bold hover:bg-orange-100 active:scale-[0.99] transition-all whitespace-nowrap shrink-0">
+                  <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Beli Putus</span>
+                </button>
+                <button type="button" id="qv-buy-btn" class="${demoEnabled ? 'col-span-2 sm:flex-1' : ''} min-h-[46px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 active:scale-[0.99] shadow-sm shadow-emerald-600/20 transition-all whitespace-nowrap shrink-0">
+                  <span>Pakai Sukarela</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
+                </button>
+              </div>
+              <button type="button" onclick="UI.closeModal()" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-100 hover:text-slate-900 active:scale-[0.99] transition-all whitespace-nowrap">
+                <i data-lucide="x" class="w-4 h-4 shrink-0"></i>
+                <span>Tutup</span>
               </button>
             </div>
           </div>
@@ -3760,6 +3563,7 @@
         openPlanOrderModal(appKey, plan);
       });
     }
+    refreshIcons();
   }
 
   function renderLandingPage(root) {
@@ -3768,8 +3572,9 @@
     updateViewSeoMeta({ view: 'landing', category: STATE.landingCategory });
 
     const platform = API.getPlatformConfig();
-    const allAppKeys = ['gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeys = ['ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const enabledAppsMap = platform.enabled_apps || {
+      ziswaf: true,
       gereja: true,
       umroh: true,
       petshop: true,
@@ -3805,38 +3610,33 @@
       STATE.pricingApp = visibleKeys[0];
     }
 
-    const visiblePrices = visibleKeys.map((k) => getAppPrice(k, platform));
-    const minMonthlyPrice = Math.min.apply(null, visiblePrices);
-    const maxMonthlyPrice = Math.max.apply(null, visiblePrices);
     const visibleBuyoutPrices = visibleKeys.map((k) =>
-      typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(k, platform) : 1200000
+      typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(k, platform) : 199000
     );
     const minBuyoutPrice = Math.min.apply(null, visibleBuyoutPrices);
     const maxBuyoutPrice = Math.max.apply(null, visibleBuyoutPrices);
-    const yearlyMonths = Number(platform.yearly_months) || 10;
-    const savedMonths = Math.max(0, 12 - yearlyMonths);
-    const minAnnualTotal = minMonthlyPrice * yearlyMonths;
-    const shortPriceK =
-      minMonthlyPrice >= 1000 && minMonthlyPrice % 1000 === 0
-        ? `Rp ${minMonthlyPrice / 1000}rb`
-        : formatRp(minMonthlyPrice);
     const shortBuyoutK =
       minBuyoutPrice >= 1000000
         ? `Rp ${(minBuyoutPrice / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 2 })}jt`
         : minBuyoutPrice >= 1000 && minBuyoutPrice % 1000 === 0
         ? `Rp ${minBuyoutPrice / 1000}rb`
         : formatRp(minBuyoutPrice);
-    const priceLeadLabel = minMonthlyPrice === maxMonthlyPrice ? `Flat ${shortPriceK}/Bln` : `Mulai ${shortPriceK}/Bln`;
     const demoEnabled = platform.demo_public_enabled !== false;
     const faqsList = Array.isArray(platform.faqs) && platform.faqs.length > 0 ? platform.faqs : BUKAS_CONFIG.faqs;
     const activeAppMeta = BUKAS_CONFIG.appMeta[STATE.pricingApp] || BUKAS_CONFIG.appMeta.sekolah;
-    const activeRefAff = STATE.activeRefCode ? API.getAffiliateByCode(STATE.activeRefCode) : null;
-    const affiliateRegOpen = API.getAffiliateSettings().registration_open !== false;
-    const pricingMode = STATE.pricingMode || (STATE.pricingAnnual ? 'annual' : 'monthly');
-    const isAnnual = pricingMode === 'annual';
+    const pricingMode = STATE.pricingMode === 'buyout' ? 'buyout' : 'monthly';
     const isBuyout = pricingMode === 'buyout';
 
     const allProducts = [
+      {
+        key: 'ziswaf',
+        categoryGroup: 'perkantoran',
+        categoryLabel: 'Lembaga Zakat, Infaq & Wakaf',
+        isNew: true,
+        title: 'mdigi ZISWAF & LAZ (PSAK 109)',
+        shortSpec: 'Akuntansi PSAK 109, Bukti Setor Zakat (BSZ), Kotak Infaq/KOIN (UPZIS), 8 Asnaf, 5 Pilar BAST A4, Wakaf & QRIS 0%',
+        demoId: 'tenant-laz-amanah',
+      },
       {
         key: 'gereja',
         categoryGroup: 'perkantoran',
@@ -3852,7 +3652,7 @@
         categoryLabel: 'Travel Umroh, Haji & Halal Tour',
         isNew: true,
         title: 'mdigi Travel Umroh & Tour',
-        shortSpec: 'Paket & kloter Quad/Triple/Double, manifest A4, paspor <7 bln & visa, cicilan QRIS 0%, komisi agen & portal jamaah',
+        shortSpec: 'Kloter Quad/Triple/Double, Manifest A4, Rooming List, Label Koper QR, paspor <7 bln, cicilan QRIS 0% & agen',
         demoId: 'tenant-alharamain',
       },
       {
@@ -3861,7 +3661,7 @@
         categoryLabel: 'Pet Shop, Grooming & Pet Hotel',
         isNew: true,
         title: 'mdigi Pet Shop, Grooming & Hotel',
-        shortSpec: 'Kasir POS pakan & stok, antrean grooming 4 tahap + komisi, denah Pet Hotel + laporan harian WA & QRIS 0%',
+        shortSpec: 'Kasir POS & Stok Opname pakan, antrean grooming 4 tahap, Pet Hotel + laporan harian WA, Bluetooth 58mm & QRIS 0%',
         demoId: 'tenant-pawshouse',
       },
       {
@@ -3870,7 +3670,7 @@
         categoryLabel: 'Komunitas, RT/RW & DKM Masjid',
         isNew: true,
         title: 'mdigi Kas RT/RW & DKM Masjid',
-        shortSpec: 'Iuran warga (IPL/keamanan/sampah) 1-klik, surat pengantar A4, kas DKM masjid & transparansi QRIS 0%',
+        shortSpec: 'Iuran warga (IPL/keamanan/sampah) 1-klik, surat pengantar A4, kas DKM masjid, Export Excel & QRIS 0%',
         demoId: 'tenant-rt05-harmoni',
       },
       {
@@ -3879,7 +3679,7 @@
         categoryLabel: 'Gym, Fitness, Pilates & Yoga Studio',
         isNew: true,
         title: 'mdigi Gym, Fitness & Studio',
-        shortSpec: 'Check-In QR member, Daily Pass, paket Pilates/Yoga, Freeze cuti, jadwal kelas & Personal Trainer',
+        shortSpec: 'Check-In QR member, Daily Pass, paket Pilates/Yoga, Freeze cuti, jadwal kelas, Shift Kasir & Personal Trainer',
         demoId: 'tenant-pulse-gym',
       },
       {
@@ -3888,7 +3688,7 @@
         categoryLabel: 'Keuangan, Koperasi & Simpan Pinjam',
         isNew: true,
         title: 'mdigi Koperasi Simpan Pinjam',
-        shortSpec: 'Simpanan Pokok/Wajib/Sukarela, pinjaman Flat/Anuitas, Akad A4, angsuran QRIS 0% & SHU RAT',
+        shortSpec: 'Simpanan Pokok/Wajib/Sukarela, pinjaman Flat/Anuitas, Akad A4, angsuran QRIS 0%, Export Excel & SHU RAT',
         demoId: 'tenant-ksp-sejahtera',
       },
       {
@@ -3897,7 +3697,7 @@
         categoryLabel: 'Olahraga, Padel, Badminton & Futsal',
         isNew: true,
         title: 'mdigi Booking Lapangan',
-        shortSpec: 'Matriks jadwal per jam anti-bentrok, tarif Prime-Time, DP QRIS 0%, member kuota & sewa alat',
+        shortSpec: 'Matriks jadwal per jam anti-bentrok, tarif Prime-Time, DP QRIS 0%, member kuota, Shift Kasir & sewa alat',
         demoId: 'tenant-arena-olahraga',
       },
       {
@@ -3906,7 +3706,7 @@
         categoryLabel: 'ISP Lokal, WiFi & RT-RW Net',
         isNew: true,
         title: 'mdigi Billing WiFi / RT-RW Net',
-        shortSpec: 'Pelanggan PPPoE, tagihan massal, auto-isolir + script MikroTik, voucher hotspot & ODP',
+        shortSpec: 'Pelanggan PPPoE, MikroTik REST API & auto-isolir 1-klik, voucher hotspot, ODP & portal pelanggan',
         demoId: 'tenant-wifi-nusantara',
       },
       {
@@ -3915,7 +3715,7 @@
         categoryLabel: 'Properti, Kost & Kontrakan',
         isNew: true,
         title: 'mdigi Kost & Kontrakan',
-        shortSpec: 'Denah kamar, tagihan bulanan + kWh listrik, denda telat, kontrak A4 & portal penghuni',
+        shortSpec: 'Denah kamar, tagihan bulanan + kWh listrik, denda telat, kontrak A4, Bluetooth 58mm & portal penghuni',
         demoId: 'tenant-kost-harmoni',
       },
       {
@@ -3924,7 +3724,7 @@
         categoryLabel: 'F&B, Cafe & Restoran',
         isNew: true,
         title: 'mdigi Cafe & Resto',
-        shortSpec: 'Kasir F&B POS, denah meja & open bill, QR self-order, KDS dapur/bar & stok bahan',
+        shortSpec: 'Kasir F&B POS, denah meja & open bill, QR self-order, KDS dapur/bar, Shift Kasir & Stok Opname bahan',
         demoId: 'tenant-kopi-senja',
       },
       {
@@ -3933,7 +3733,7 @@
         categoryLabel: 'Perkantoran & HR',
         isNew: true,
         title: 'mdigi E-Office & Arsip',
-        shortSpec: 'Surat masuk/keluar, disposisi digital, TTE QR kop surat, arsip JRA & notulen',
+        shortSpec: 'Surat masuk/keluar, disposisi digital, TTE QR kop surat, arsip JRA, Export Excel & notulen',
         demoId: 'tenant-sinergi-office',
       },
       {
@@ -3942,7 +3742,7 @@
         categoryLabel: 'Perkantoran & HR',
         isNew: true,
         title: 'mdigi HRIS & Payroll',
-        shortSpec: 'Absensi GPS/swafoto, cuti/lembur, BPJS & PPh 21 TER, slip gaji WA',
+        shortSpec: 'Absensi GPS/swafoto, cuti/lembur, BPJS & PPh 21 TER, Export Excel & slip gaji WA',
         demoId: 'tenant-nusantara-corp',
       },
       {
@@ -3951,7 +3751,7 @@
         categoryLabel: 'Undangan & Event',
         isNew: true,
         title: 'mdigi Undangan & Event',
-        shortSpec: 'Pernikahan & resmi instansi, unduh kartu PNG anti-phishing & QR check-in',
+        shortSpec: 'Pernikahan & resmi instansi, unduh kartu PNG anti-phishing, QR check-in & Export Excel tamu',
         demoId: 'tenant-undangan-raya',
       },
       {
@@ -3960,7 +3760,7 @@
         categoryLabel: 'Toko Online & Katalog WA',
         isNew: true,
         title: 'mdigi Toko Online UMKM',
-        shortSpec: 'Etalase web, auto-kompres WebP ≤60 KB, CDN 0-EP & checkout WA',
+        shortSpec: 'Etalase web, Stok Opname, auto-kompres WebP ≤60 KB, CDN 0-EP & checkout WA/QRIS',
         demoId: 'tenant-kopi-nusantara',
       },
       {
@@ -3969,7 +3769,7 @@
         categoryLabel: 'Cuci Mobil & Doorsmeer',
         isNew: true,
         title: 'mdigi Cuci Mobil & Motor',
-        shortSpec: 'Kasir plat nomor, antrean 4 tahap, komisi & 5x gratis 1x',
+        shortSpec: 'Kasir plat nomor, antrean 4 tahap, komisi, Shift Kasir & loyalitas 5x gratis 1x',
         demoId: 'tenant-kilat-doorsmeer',
       },
       {
@@ -3978,7 +3778,7 @@
         categoryLabel: 'Barbershop & Salon',
         isNew: true,
         title: 'mdigi Barbershop & Salon',
-        shortSpec: 'Jasa + produk pomade, komisi capster & booking kursi',
+        shortSpec: 'Jasa + retail, Stok Opname produk, komisi capster, Shift Kasir & booking kursi',
         demoId: 'tenant-barber-raja',
       },
       {
@@ -3987,7 +3787,7 @@
         categoryLabel: 'Servis HP & Elektronik',
         isNew: true,
         title: 'mdigi Servis HP & Elektronik',
-        shortSpec: 'Tanda terima IMEI, ACC biaya WA, sparepart & garansi',
+        shortSpec: 'Tanda terima IMEI, ACC biaya WA, Stok Opname sparepart, Shift Kasir & garansi',
         demoId: 'tenant-dokter-gadget',
       },
       {
@@ -3996,7 +3796,7 @@
         categoryLabel: 'Rental & Sewa',
         isNew: true,
         title: 'mdigi Rental & Sewa',
-        shortSpec: 'Anti double-booking, jaminan KTP, deposit & denda telat',
+        shortSpec: 'Anti double-booking, jaminan KTP, deposit, denda telat & Shift Kasir',
         demoId: 'tenant-nusantara-rental',
       },
       {
@@ -4005,7 +3805,7 @@
         categoryLabel: 'Bimbel & Kursus',
         isNew: false,
         title: 'mdigi Bimbel & Kursus',
-        shortSpec: 'Absensi potong kuota, paket belajar & honor tentor',
+        shortSpec: 'Absensi potong kuota, paket belajar, honor tentor & Export Excel',
         demoId: 'tenant-bimbel-cerdas',
       },
       {
@@ -4014,7 +3814,7 @@
         categoryLabel: 'Pesantren & Tahfidz',
         isNew: false,
         title: 'mdigi Pesantren & Tahfidz',
-        shortSpec: 'Syahriah, mutaba\'ah tahfidz, uang saku & portal wali',
+        shortSpec: 'Syahriah, PSB Online, mutaba\'ah tahfidz, uang saku cashless & portal wali',
         demoId: 'tenant-pondok-tahfidz',
       },
       {
@@ -4023,7 +3823,7 @@
         categoryLabel: 'PAUD & Daycare',
         isNew: false,
         title: 'mdigi PAUD & Daycare',
-        shortSpec: 'Buku penghubung WA ortu, antar-jemput & denda telat',
+        shortSpec: 'Buku penghubung WA ortu, antar-jemput, denda telat & Export Excel',
         demoId: 'tenant-paud-ceria',
       },
       {
@@ -4032,7 +3832,7 @@
         categoryLabel: 'Pendidikan',
         isNew: false,
         title: 'mdigi Sekolah',
-        shortSpec: 'SPP, tabungan siswa, gaji guru & BKU',
+        shortSpec: 'SPP, PPDB Online, tabungan siswa, gaji guru, Export Excel & BKU',
         demoId: 'tenant-sdit-alhikmah',
       },
       {
@@ -4041,7 +3841,7 @@
         categoryLabel: 'Farmasi & Obat',
         isNew: false,
         title: 'mdigi Apotek',
-        shortSpec: 'Kasir OTC & resep, stok batch & ED',
+        shortSpec: 'Kasir OTC & resep, Stok Opname, barcode/QR, batch & alert ED',
         demoId: 'tenant-apotek-sehat',
       },
       {
@@ -4050,7 +3850,7 @@
         categoryLabel: 'Dokter & Bidan',
         isNew: false,
         title: 'mdigi Klinik & Bidan',
-        shortSpec: 'Antrean poli, rekam medis & kontrol WA',
+        shortSpec: 'Antrean poli, Rekam Medis SOAP & ICD-10, resume A5 & kontrol WA',
         demoId: 'tenant-klinik-bunda',
       },
       {
@@ -4059,7 +3859,7 @@
         categoryLabel: 'Otomotif & Servis',
         isNew: false,
         title: 'mdigi Bengkel',
-        shortSpec: 'Work Order No. Pol, sparepart & garansi',
+        shortSpec: 'Work Order No. Pol, Stok Opname sparepart & oli, Shift Kasir & garansi',
         demoId: 'tenant-bengkel-maju',
       },
       {
@@ -4068,7 +3868,7 @@
         categoryLabel: 'Retail & UMKM',
         isNew: false,
         title: 'mdigi Toko Umum',
-        shortSpec: 'Kasir POS cepat, stok & laba harian',
+        shortSpec: 'Kasir POS cepat, Stok Opname, barcode/QR, Shift Kasir & laba harian',
         demoId: 'tenant-toko-berkah',
       },
       {
@@ -4077,7 +3877,7 @@
         categoryLabel: 'Digital Printing',
         isNew: false,
         title: 'mdigi Percetakan',
-        shortSpec: 'Hitung m², produksi, DP & tagih WA',
+        shortSpec: 'Hitung m², produksi, DP, Shift Kasir, Bluetooth 58mm & tagih WA',
         demoId: 'tenant-bintang-printing',
       },
       {
@@ -4086,7 +3886,7 @@
         categoryLabel: 'Laundry & Express',
         isNew: false,
         title: 'mdigi Laundry',
-        shortSpec: 'Kiloan/satuan, status cucian & nota WA',
+        shortSpec: 'Kiloan/satuan, tracking 5 tahap, Shift Kasir, Bluetooth 58mm & nota WA',
         demoId: 'tenant-bersih-kilat',
       },
     ].filter((card) => visibleKeys.includes(card.key));
@@ -4108,19 +3908,19 @@
     const slides = [
       {
         image: BUKAS_CONFIG.images.heroShowcase || BUKAS_CONFIG.images.hero,
-        kicker: `${allProducts.length} Aplikasi Siap Pakai · Aktif 5 Menit · ${priceLeadLabel}`,
-        title: 'Usaha Makin Rapi. Transaksi Lebih Cepat.',
-        subtitle: `Langganan mulai ${shortPriceK}/bln atau beli putus pakai merek sendiri.`,
+        kicker: `Pengabdian Masyarakat · ${allProducts.length} Aplikasi Siap Pakai`,
+        title: 'Untuk UMKM & Lembaga, Bayar Seikhlasnya.',
+        subtitle: 'Langganan cloud sukarela seikhlasnya tiap 1 bulan untuk patungan merawat website & server agar terus menyala bersama.',
         ctaLabel: 'Pilih Aplikasi Sekarang',
         ctaAction: 'catalog',
-        secondaryLabel: 'Lihat Beli Putus',
-        secondaryAction: 'whitelabel',
+        secondaryLabel: 'Baca Niat Kami',
+        secondaryAction: 'niat',
       },
       {
         image: BUKAS_CONFIG.images.heroWhiteLabel || BUKAS_CONFIG.images.bannerBengkelUmkm,
-        kicker: `Beli Putus White-Label · ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK} / Lisensi`,
-        title: 'Punya Aplikasi Merek Sendiri. Rp 0/Bulan.',
-        subtitle: 'Bayar sekali seumur hidup. Domain, logo & hak pakai penuh di tangan Anda.',
+        kicker: `Beli Putus White-Label · ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK} / Lisensi Tetap`,
+        title: 'Punya Aplikasi Merek Sendiri.',
+        subtitle: 'Bayar lisensi sekali saja, plus kontribusi seikhlasnya untuk update pengembangan fitur aplikasi.',
         ctaLabel: 'Beli Lisensi Sekarang',
         ctaAction: 'buyoutMode',
         secondaryLabel: 'Tanya Admin',
@@ -4128,13 +3928,13 @@
       },
       {
         image: BUKAS_CONFIG.images.heroQrisCheckout || BUKAS_CONFIG.images.hero,
-        kicker: savedMonths > 0 ? `Promo Tahunan · Gratis ${savedMonths} Bulan` : 'QRIS 0% Potongan · Langsung ke Rekening Anda',
+        kicker: 'QRIS 0% Potongan · Demo Gratis Tanpa Login',
         title: 'Coba Demo Gratis, Langsung Pakai Hari Ini.',
-        subtitle: 'Tanpa potongan transaksi. Siap di HP Android, iPhone & Komputer.',
-        ctaLabel: savedMonths > 0 ? 'Ambil Promo Tahunan' : 'Coba Demo Sekarang',
-        ctaAction: savedMonths > 0 ? 'annual' : 'catalog',
-        secondaryLabel: 'Lihat Katalog',
-        secondaryAction: 'catalog',
+        subtitle: 'Tanpa potongan transaksi. Ringan dibuka di HP Android, iPhone & Komputer.',
+        ctaLabel: 'Coba Demo Sekarang',
+        ctaAction: 'catalog',
+        secondaryLabel: 'Lihat Perbandingan',
+        secondaryAction: 'whitelabel',
       },
     ];
 
@@ -4165,12 +3965,7 @@
 
       return filtered
         .map((card) => {
-          const cardMonthly = getAppPrice(card.key, platform);
-          const cardAnnual = cardMonthly * yearlyMonths;
-          const cardRegularAnnual = cardMonthly * 12;
           const cardBuyout = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(card.key, platform) : 199000;
-          const displayCardPrice = isBuyout ? formatRp(cardBuyout) : isAnnual ? formatRp(cardAnnual) : formatRp(cardMonthly);
-          const displayUnit = isBuyout ? '/lisensi' : isAnnual ? '/thn' : '/bln';
 
           return `
             <article class="group rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lg hover:shadow-slate-900/5">
@@ -4195,12 +3990,9 @@
 
               <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
                 <div class="min-w-0">
-                  <div class="flex items-start justify-between gap-2">
-                    <button type="button" data-quickview-app="${card.key}" class="block flex-1 text-left min-w-0">
-                      <h3 class="font-display font-bold text-[13px] sm:text-[15px] text-slate-900 group-hover:text-orange-700 transition-colors leading-snug line-clamp-2 min-h-[2.2rem] sm:min-h-[2.5rem]">${escapeHtml(card.title)}</h3>
-                    </button>
-                    <button type="button" data-quickview-app="${card.key}" class="hidden sm:inline-block text-[11px] text-slate-500 hover:text-orange-700 font-semibold underline underline-offset-2 shrink-0 pt-0.5">Detail</button>
-                  </div>
+                  <button type="button" data-quickview-app="${card.key}" class="block w-full text-left min-w-0">
+                    <h3 class="font-display font-bold text-[13px] sm:text-[15px] text-slate-900 group-hover:text-orange-700 transition-colors leading-snug line-clamp-2 min-h-[2.2rem] sm:min-h-[2.5rem]">${escapeHtml(card.title)}</h3>
+                  </button>
 
                   ${
                     isBuyout
@@ -4208,20 +4000,15 @@
                     <div class="mt-2 rounded-lg sm:rounded-xl bg-slate-950 px-2.5 py-2 sm:px-3 sm:py-2.5 text-white">
                       <div class="text-[9px] sm:text-[10px] font-semibold text-orange-400 truncate">Beli Putus · Sekali Bayar</div>
                       <div class="mt-0.5 flex items-baseline gap-1 flex-wrap">
-                        <span class="font-mono text-[15px] sm:text-xl font-extrabold text-white tabular-nums leading-tight">${displayCardPrice}</span>
-                        <span class="text-[10px] sm:text-[11px] text-slate-300">${displayUnit}</span>
+                        <span class="font-mono text-[15px] sm:text-xl font-extrabold text-white tabular-nums leading-tight">${formatRp(cardBuyout)}</span>
+                        <span class="text-[10px] sm:text-[11px] text-slate-300">/lisensi</span>
                       </div>
                     </div>
                   `
                       : `
                     <div class="mt-2 flex items-baseline gap-1 flex-wrap">
-                      <span class="font-mono text-[15px] sm:text-lg font-extrabold text-orange-600 tabular-nums leading-none">${displayCardPrice}</span>
-                      <span class="text-[10px] sm:text-xs text-slate-500 font-medium">${displayUnit}</span>
-                      ${
-                        isAnnual && savedMonths > 0
-                          ? `<span class="font-mono text-[10px] sm:text-[11px] text-slate-400 line-through tabular-nums">${formatRp(cardRegularAnnual)}</span>`
-                          : ''
-                      }
+                      <span class="font-display text-[14px] sm:text-[17px] font-extrabold text-emerald-700 leading-none">Seikhlasnya</span>
+                      <span class="text-[10px] sm:text-xs text-slate-500 font-medium">/1 bln</span>
                     </div>
                     <button type="button" data-buyout-app="${card.key}" class="mt-1.5 w-full rounded-lg bg-orange-50/80 border border-orange-200/80 hover:border-orange-400 hover:bg-orange-50 px-2 py-1 sm:px-2.5 sm:py-1.5 flex items-center justify-between gap-1 text-left transition-colors">
                       <span class="text-[9px] sm:text-[11px] font-semibold text-orange-900 truncate">Beli Putus</span>
@@ -4231,21 +4018,27 @@
                   }
                 </div>
 
-                <div class="${demoEnabled ? 'grid grid-cols-2 gap-1.5 sm:gap-2' : ''}">
-                  ${
-                    demoEnabled
-                      ? `
-                    <button type="button" data-demo-tenant="${card.demoId}" class="min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-200 bg-white text-slate-800 text-[11px] sm:text-xs font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors whitespace-nowrap">
-                      Demo
-                    </button>
-                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-orange-600 text-white text-[11px] sm:text-xs font-bold hover:bg-orange-700 shadow-sm shadow-orange-600/20 transition-colors whitespace-nowrap">
-                      ${isBuyout ? 'Beli' : 'Langganan'}
-                    </button>`
-                      : `
-                    <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="w-full min-h-[36px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-orange-600 text-white text-[11px] sm:text-xs font-bold hover:bg-orange-700 shadow-sm shadow-orange-600/20 transition-colors whitespace-nowrap">
-                      ${isBuyout ? 'Beli Lisensi' : 'Langganan'}
-                    </button>`
-                  }
+                <div class="space-y-1.5 sm:space-y-2">
+                  <button type="button" data-quickview-app="${card.key}" class="w-full min-h-[38px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 active:scale-[0.99] transition-all whitespace-nowrap">
+                    <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                    <span>Fitur Aplikasi</span>
+                  </button>
+                  <div class="${demoEnabled ? 'grid grid-cols-2 gap-1.5 sm:gap-2' : ''}">
+                    ${
+                      demoEnabled
+                        ? `
+                      <button type="button" data-demo-tenant="${card.demoId}" class="min-h-[40px] sm:min-h-[42px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 active:scale-[0.99] transition-all whitespace-nowrap">
+                        Demo
+                      </button>
+                      <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="min-h-[40px] sm:min-h-[42px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 active:scale-[0.99] shadow-sm shadow-orange-600/20 transition-all whitespace-nowrap">
+                        ${isBuyout ? 'Beli' : 'Pakai'}
+                      </button>`
+                        : `
+                      <button type="button" ${isBuyout ? `data-buyout-app="${card.key}"` : `data-buy-app="${card.key}"`} class="w-full min-h-[40px] sm:min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 active:scale-[0.99] shadow-sm shadow-orange-600/20 transition-all whitespace-nowrap">
+                        ${isBuyout ? 'Beli Lisensi' : 'Pakai Sukarela'}
+                      </button>`
+                    }
+                  </div>
                 </div>
               </div>
             </article>
@@ -4265,6 +4058,7 @@
               </a>
 
               <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                <a href="#niat-pengabdian" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Niat Kami</a>
                 <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Katalog</a>
                 <a href="#request-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Request App</a>
                 <a href="#white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Paket &amp; Beli Putus</a>
@@ -4295,6 +4089,7 @@
           <div id="landing-mobile-panel" class="${STATE.landingMobileMenuOpen ? '' : 'hidden'} md:hidden border-t border-slate-200 bg-white">
             <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
               <div class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                <a href="#niat-pengabdian" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Niat Pengabdian Kami</a>
                 <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Katalog Aplikasi</a>
                 <a href="#request-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Request Aplikasi Custom</a>
                 <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-orange-700 hover:text-orange-800">Paket &amp; Beli Putus</a>
@@ -4315,23 +4110,6 @@
         </div>
 
         ${renderAnnouncementStrip(platform)}
-
-        <!-- REFERRAL ATTRIBUTION STRIP -->
-        ${
-          activeRefAff
-            ? `
-          <div class="bg-emerald-50 border-b border-emerald-200 text-emerald-900">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs">
-              <div class="flex items-center gap-2 min-w-0">
-                <i data-lucide="link-2" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
-                <span class="truncate">Mitra <strong>${escapeHtml(activeRefAff.name)}</strong> · Kode <span class="font-mono font-bold">${escapeHtml(activeRefAff.code)}</span> aktif.</span>
-              </div>
-              <button type="button" id="clear-ref-banner-btn" class="text-emerald-700 hover:text-emerald-950 font-semibold whitespace-nowrap shrink-0">Hapus</button>
-            </div>
-          </div>
-        `
-            : ''
-        }
 
         <!-- SECTION 1: VISUAL HERO CAROUSEL -->
         <section id="banner-promo" class="pt-3 pb-3 sm:pt-5 sm:pb-4">
@@ -4406,23 +4184,68 @@
               </div>
             </div>
 
-            <!-- 4-METRIC PROOF STRIP (RINGKAS, TANPA PARAGRAF) -->
+            <!-- 4-METRIC PROOF STRIP -->
             <div class="mt-2.5 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
               <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
                 <span class="font-mono text-lg sm:text-2xl font-extrabold text-orange-600 tabular-nums shrink-0">${allProducts.length}</span>
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Aplikasi Bisnis Siap Pakai</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Aplikasi Siap Pakai</span>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+                <span class="font-display text-sm sm:text-lg font-extrabold text-emerald-700 shrink-0">Seikhlasnya</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Kontribusi Per 1 Bulan</span>
               </div>
               <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
                 <span class="font-mono text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums shrink-0">0%</span>
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Potongan QRIS &amp; Transaksi</span>
               </div>
               <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-                <span class="font-mono text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums shrink-0">5 Mnt</span>
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Aktif di HP &amp; Laptop</span>
-              </div>
-              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
                 <span class="font-mono text-lg sm:text-2xl font-extrabold text-orange-600 tabular-nums shrink-0">1x</span>
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Opsi Beli Putus White-Label</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Opsi Beli Putus Tetap</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 1B: NIAT PENGABDIAN MASYARAKAT -->
+        <section id="niat-pengabdian" class="py-6 sm:py-8 scroll-mt-16">
+          <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+            <div class="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-8 lg:p-10 shadow-sm">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                <div class="lg:col-span-7 space-y-3.5">
+                  <div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                    <i data-lucide="heart-handshake" class="w-4 h-4 shrink-0"></i>
+                    <span>Dari Hati untuk Pengabdian Masyarakat</span>
+                  </div>
+                  <h2 class="font-display font-extrabold text-xl sm:text-3xl text-slate-900 tracking-tight leading-snug text-balance">
+                    Kami Percaya Teknologi yang Baik Tidak Seharusnya Memberatkan Usaha Kecil &amp; Lembaga Sosial.
+                  </h2>
+                  <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                    Website <strong>mdigi.my.id</strong> lahir dari niat tulus <strong>pengabdian masyarakat</strong> — agar pemilik warung, bengkel, laundry, klinik desa, sekolah, pesantren, masjid, gereja, koperasi, hingga pengurus RT/RW bisa memiliki pencatatan digital yang rapi tanpa harus terbebani biaya langganan mahal setiap bulan.
+                  </p>
+                  <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                    Karena itu, biaya langganan cloud di sini sepenuhnya <strong>sukarela / seikhlasnya</strong> untuk patungan merawat website, domain, dan server agar tetap menyala bagi semua orang. Tidak ada tarif patokan yang memberatkan — cukup berkontribusi sesuai keikhlasan dan kemampuan Anda setiap <strong>1 bulan sekali</strong>.
+                  </p>
+                </div>
+
+                <div class="lg:col-span-5 space-y-3">
+                  <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 sm:p-5 space-y-3">
+                    <div class="text-xs font-bold text-slate-900 uppercase tracking-wider">Bagaimana Skema Ini Bekerja?</div>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                      <li class="flex items-start gap-2.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <span><strong>Kontribusi Seikhlasnya:</strong> Tidak ada patokan harga — berapa pun nominal yang Anda ikhlaskan sangat berarti untuk biaya server &amp; perawatan web.</span>
+                      </li>
+                      <li class="flex items-start gap-2.5">
+                        <i data-lucide="calendar-clock" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <span><strong>Berlaku 1 Bulan (30 Hari):</strong> Hanya ada satu durasi bulanan agar perawatan server tetap terjaga dan akun aktif terus terdata.</span>
+                      </li>
+                      <li class="flex items-start gap-2.5">
+                        <i data-lucide="award" class="w-4 h-4 text-orange-600 shrink-0 mt-0.5"></i>
+                        <span><strong>Opsi Beli Putus Tetap Tersedia:</strong> Ingin pasang di domain &amp; hosting sendiri selamanya? Lisensi White-Label tetap tersedia dengan tarif tetap ${formatRp(minBuyoutPrice)}/lisensi.</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -4463,15 +4286,12 @@
                   />
                 </div>
 
-                <!-- Bulanan / Tahunan / Beli Putus Toggle -->
-                <div class="grid grid-cols-3 sm:inline-flex items-center p-1 bg-white border border-slate-200 rounded-lg shrink-0">
-                  <button type="button" data-billing-cycle="monthly" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
-                    pricingMode === 'monthly' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
-                  }">Bulanan</button>
-                  <button type="button" data-billing-cycle="annual" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
-                    pricingMode === 'annual' ? 'bg-orange-600 text-white' : 'text-slate-600 hover:text-slate-900'
-                  }">Tahunan${savedMonths > 0 ? '<span class="hidden sm:inline"> · -' + savedMonths + ' Bln</span>' : ''}</button>
-                  <button type="button" data-billing-cycle="buyout" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
+                <!-- Sukarela 1 Bulan / Beli Putus Toggle -->
+                <div class="grid grid-cols-2 sm:inline-flex items-center p-1 bg-white border border-slate-200 rounded-lg shrink-0">
+                  <button type="button" data-billing-cycle="monthly" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
+                    pricingMode === 'monthly' ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:text-slate-900'
+                  }">Sukarela · 1 Bulan</button>
+                  <button type="button" data-billing-cycle="buyout" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                     pricingMode === 'buyout' ? 'bg-slate-950 text-orange-400' : 'text-orange-700 hover:bg-orange-50'
                   }">Beli Putus</button>
                 </div>
@@ -4504,7 +4324,7 @@
                   </li>
                   <li class="flex items-start gap-2.5">
                     <span class="font-mono font-bold text-orange-600 shrink-0">02.</span>
-                    <span>Bisa pilih skema langganan bulanan atau beli putus domain sendiri</span>
+                    <span>Bisa pilih skema cloud kontribusi sukarela (1 bulan) atau beli putus domain sendiri</span>
                   </li>
                   <li class="flex items-start gap-2.5">
                     <span class="font-mono font-bold text-orange-600 shrink-0">03.</span>
@@ -4523,7 +4343,7 @@
                     <div>
                       <label class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Skema</label>
                       <select name="plan_pref" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
-                        <option value="Langganan Bulanan">Langganan Bulanan</option>
+                        <option value="Kontribusi Sukarela (1 Bulan)">Kontribusi Sukarela (1 Bulan)</option>
                         <option value="Beli Putus (White-Label)">Beli Putus (White-Label)</option>
                         <option value="Konsultasi Dulu">Konsultasi Dulu</option>
                       </select>
@@ -4556,46 +4376,52 @@
         <section id="white-label" class="py-10 sm:py-14 bg-white border-t border-slate-200 scroll-mt-16">
           <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="text-center max-w-xl mx-auto">
-              <div class="text-xs font-semibold text-orange-600">Fleksibel Sesuai Skala Usaha</div>
+              <div class="text-xs font-semibold text-emerald-700">Dua Pilihan Sesuai Kebutuhan Anda</div>
               <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight mt-1 text-balance">
-                Langganan Ringan atau Beli Putus Selamanya
+                Pakai Cloud Seikhlasnya atau Beli Putus Merek Sendiri
               </h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
-              <!-- Opsi 1: Langganan Cloud -->
+              <!-- Opsi 1: Langganan Cloud Sukarela -->
               <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-7 flex flex-col justify-between gap-6">
                 <div class="space-y-4">
-                  <div class="text-sm font-bold text-slate-600">Langganan Cloud</div>
-                  <div class="flex items-baseline gap-1.5">
-                    <span class="font-mono text-3xl sm:text-4xl font-extrabold text-orange-600 tabular-nums leading-none">${formatRp(minMonthlyPrice)}</span>
-                    <span class="text-xs sm:text-sm text-slate-500 font-medium">/bulan</span>
+                  <div class="text-sm font-bold text-emerald-700">Cloud Pengabdian · Sukarela</div>
+                  <div class="flex items-baseline gap-1.5 flex-wrap">
+                    <span class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-700 leading-none">Seikhlasnya</span>
+                    <span class="text-xs sm:text-sm text-slate-500 font-medium">/ 1 bulan (30 hari)</span>
                   </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Untuk patungan perawatan website, domain &amp; server mdigi.my.id sesuai keikhlasan Anda, diperpanjang setiap 1 bulan sekali.
+                  </p>
                   <ul class="space-y-2.5 text-sm text-slate-700 pt-2 border-t border-slate-200/80">
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Terima beres tanpa beli hosting</li>
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Aktif 5 menit di HP &amp; laptop</li>
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Hemat ${savedMonths} bulan untuk paket tahunan</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Terima beres tanpa beli domain &amp; hosting</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Aktif 5 menit di HP Android, iPhone &amp; laptop</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i> Durasi 1 bulan, diperpanjang sukarela tiap bulan</li>
                   </ul>
                 </div>
                 <button type="button" data-slide-cta="catalog" class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors whitespace-nowrap">
-                  Pilih Aplikasi &amp; Langganan
+                  Pilih Aplikasi (Sukarela)
                 </button>
               </div>
 
-              <!-- Opsi 2: Beli Putus White-Label (Focal Anchor) -->
+              <!-- Opsi 2: Beli Putus White-Label (Tarif Lisensi Tetap) -->
               <div class="rounded-2xl bg-slate-950 text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xl shadow-slate-950/15">
                 <div class="space-y-4">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-sm font-bold text-orange-400">Beli Putus White-Label</span>
-                    <span class="text-xs font-semibold text-orange-300">Paling Hemat</span>
+                    <span class="text-xs font-semibold text-orange-300">Lisensi Tetap</span>
                   </div>
                   <div class="flex items-baseline gap-1.5 flex-wrap">
                     <span class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
                     <span class="text-xs sm:text-sm text-slate-300 font-medium">/lisensi · 1x bayar</span>
                   </div>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    Untuk usaha, instansi, atau lembaga yang ingin memasang aplikasi secara mandiri di domain &amp; server sendiri dengan merek sendiri.
+                  </p>
                   <ul class="space-y-2.5 text-sm text-slate-200 pt-2 border-t border-slate-800">
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> Sekali bayar, Rp 0 biaya bulanan</li>
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> 100% domain, logo &amp; merek sendiri</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> Kontribusi seikhlasnya untuk update pengembangan fitur aplikasi</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> 100% domain, logo &amp; merek milik Anda</li>
                     <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> File standalone + installer 1 klik</li>
                   </ul>
                 </div>
@@ -4690,16 +4516,15 @@
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-                <button type="button" id="footer-changelog-btn" class="text-orange-400 hover:text-orange-300 font-semibold transition-colors">Update ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.8.0')}</button>
+                <button type="button" id="footer-changelog-btn" class="text-orange-400 hover:text-orange-300 font-semibold transition-colors">Update ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.9.0')}</button>
                 <button type="button" id="footer-terms-btn" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</button>
                 <button type="button" id="footer-privacy-btn" class="hover:text-white transition-colors">Kebijakan Privasi (UU PDP)</button>
                 <button type="button" id="footer-abuse-btn" class="hover:text-rose-300 transition-colors">Laporkan Penyalahgunaan</button>
                 <button type="button" id="footer-share-btn" class="hover:text-white transition-colors">Bagikan Web</button>
-                <button type="button" id="footer-affiliate-btn" class="${affiliateRegOpen ? 'text-orange-400 hover:text-orange-300 font-semibold' : 'text-slate-500 hover:text-slate-300 font-medium'} transition-colors">${affiliateRegOpen ? 'Program Affiliate' : 'Program Affiliate (Ditutup)'}</button>
               </div>
             </div>
             <div class="pt-4 border-t border-slate-800/80 text-[11px] text-slate-500 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span>mdigi.my.id bertindak sebagai penyedia perangkat lunak (SaaS &amp; White-Label). Seluruh konten, transaksi, dokumen, dan operasional pada akun/domain merupakan tanggung jawab penuh masing-masing pengguna sesuai hukum Republik Indonesia.</span>
+              <span>mdigi.my.id hadir dengan niat pengabdian masyarakat sebagai penyedia perangkat lunak (Cloud Sukarela &amp; Lisensi White-Label). Seluruh konten, transaksi, dokumen, dan operasional pada akun/domain merupakan tanggung jawab penuh masing-masing pengguna sesuai hukum Republik Indonesia.</span>
             </div>
           </div>
         </footer>
@@ -4743,6 +4568,7 @@
           refreshIcons();
         });
       }
+      refreshIcons();
     };
 
     bindCatalogCardActions(document.getElementById('catalog-product-grid'));
@@ -4884,6 +4710,9 @@
         if (action === 'catalog') {
           const el = document.getElementById('pilihan-aplikasi');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
+        } else if (action === 'niat') {
+          const el = document.getElementById('niat-pengabdian');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
         } else if (action === 'whitelabel') {
           const el = document.getElementById('white-label');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -4895,20 +4724,12 @@
           const el = document.getElementById('pilihan-aplikasi');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
         } else if (action === 'waConsult') {
-          const selectedAppPrice = getAppPrice(STATE.pricingApp, platform);
           UI.openWaModal({
             phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
             recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
             title: 'Konsultasi & Pemesanan ' + (platform.brand_name || 'mdigi.my.id'),
-            message: `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya ingin tanya & pesan aplikasi ${activeAppMeta.label} (${formatRp(selectedAppPrice)}/bln atau Beli Putus White-Label).`,
+            message: `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya ingin tanya & pakai aplikasi ${activeAppMeta.label} (Kontribusi Sukarela 1 Bulan atau Beli Putus White-Label).`,
           });
-        } else if (action === 'annual') {
-          STATE.pricingMode = 'annual';
-          STATE.pricingAnnual = true;
-          renderLandingPage(root);
-          refreshIcons();
-          const el = document.getElementById('pilihan-aplikasi');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
         } else if (action.startsWith('demo:')) {
           openTenantDemo(action.slice(5));
         } else if (action.startsWith('cat:')) {
@@ -4944,12 +4765,12 @@
       });
     }
 
-    // Billing cycle switch (Bulanan / Tahunan / Beli Putus)
+    // Billing cycle switch (Sukarela 1 Bulan / Beli Putus)
     root.querySelectorAll('[data-billing-cycle]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const nextMode = btn.getAttribute('data-billing-cycle') || 'monthly';
+        const nextMode = btn.getAttribute('data-billing-cycle') === 'buyout' ? 'buyout' : 'monthly';
         STATE.pricingMode = nextMode;
-        STATE.pricingAnnual = nextMode === 'annual';
+        STATE.pricingAnnual = false;
         renderLandingPage(root);
         refreshIcons();
       });
@@ -4974,12 +4795,11 @@
 
     // WhatsApp consultation buttons
     const openConsultWa = () => {
-      const selectedAppPrice = getAppPrice(STATE.pricingApp, platform);
       UI.openWaModal({
         phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
         recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
-        title: 'Berlangganan / Tanya ' + (platform.brand_name || 'mdigi.my.id') + ' via WhatsApp',
-        message: `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya ingin tanya & berlangganan aplikasi ${activeAppMeta.label} (${formatRp(selectedAppPrice)}/bln).`,
+        title: 'Tanya / Aktivasi ' + (platform.brand_name || 'mdigi.my.id') + ' via WhatsApp',
+        message: `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya ingin tanya & pakai aplikasi ${activeAppMeta.label} (Kontribusi Sukarela 1 Bulan / Beli Putus White-Label).`,
       });
     };
 
@@ -4997,15 +4817,6 @@
     if (footerChangelog && window.AppPowerTools && typeof window.AppPowerTools.openChangelogModal === 'function') {
       footerChangelog.addEventListener('click', () => {
         window.AppPowerTools.openChangelogModal({ isStandalone: false });
-      });
-    }
-
-    const clearRefBtn = document.getElementById('clear-ref-banner-btn');
-    if (clearRefBtn) {
-      clearRefBtn.addEventListener('click', () => {
-        STATE.activeRefCode = '';
-        renderLandingPage(root);
-        refreshIcons();
       });
     }
 
@@ -5030,11 +4841,6 @@
     const footerShare = document.getElementById('footer-share-btn');
     if (footerShare) footerShare.addEventListener('click', openShareWebModal);
 
-    const footerAff = document.getElementById('footer-affiliate-btn');
-    if (footerAff) {
-      footerAff.addEventListener('click', openJoinAffiliateModal);
-    }
-
     // FAQ accordion
     root.querySelectorAll('[data-faq-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -5047,48 +4853,17 @@
   }
 
   /* ========================================================================
-     3. BAGIAN B — PANEL SUPER ADMIN OWNER (mdigi.my.id + PROGRAM AFFILIATE)
+     3. BAGIAN B — PANEL SUPER ADMIN OWNER (mdigi.my.id)
      ======================================================================== */
   function openCreateTenantModal(prefill) {
     const pre = prefill && typeof prefill === 'object' ? prefill : {};
-    const platform = API.getPlatformConfig();
-    const yearlyMonths = Number(platform.yearly_months) || 10;
-    const pSekolah = getAppPrice('sekolah', platform);
-    const pBimbel = getAppPrice('bimbel', platform);
-    const pPesantren = getAppPrice('pesantren', platform);
-    const pPaud = getAppPrice('paud', platform);
-    const pCuciMobil = getAppPrice('cucimobil', platform);
-    const pBarbershop = getAppPrice('barbershop', platform);
-    const pServisHp = getAppPrice('servishp', platform);
-    const pRental = getAppPrice('rental', platform);
-    const pTokoOnline = getAppPrice('tokoonline', platform);
-    const pUndangan = getAppPrice('undangan', platform);
-    const pHris = getAppPrice('hris', platform);
-    const pEoffice = getAppPrice('eoffice', platform);
-    const pCafeResto = getAppPrice('caferesto', platform);
-    const pKost = getAppPrice('kost', platform);
-    const pRtrwnet = getAppPrice('rtrwnet', platform);
-    const pOlahraga = getAppPrice('olahraga', platform);
-    const pKoperasi = getAppPrice('koperasi', platform);
-    const pGym = getAppPrice('gym', platform);
-    const pWarga = getAppPrice('warga', platform);
-    const pPetshop = getAppPrice('petshop', platform);
-    const pUmroh = getAppPrice('umroh', platform);
-    const pGereja = getAppPrice('gereja', platform);
-    const pPercetakan = getAppPrice('percetakan', platform);
-    const pToko = getAppPrice('toko', platform);
-    const pLaundry = getAppPrice('laundry', platform);
-    const pApotek = getAppPrice('apotek', platform);
-    const pKlinik = getAppPrice('klinik', platform);
-    const pBengkel = getAppPrice('bengkel', platform);
-    const activeAffiliates = API.getAffiliates().filter((a) => a.status === 'active');
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">Tambah Tenant Baru</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Tarif bulanan otomatis mengikuti kategori aplikasi yang dipilih.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Langganan cloud bersifat sukarela (seikhlasnya) dengan masa aktif 1 bulan (30 hari) per periode.</p>
           </div>
           <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -5101,42 +4876,43 @@
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Aplikasi</label>
               <select name="app_type" id="sa-new-app-type" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <option value="gereja">mdigi Manajemen Gereja &amp; Jemaat (${formatRp(pGereja)}/bln)</option>
-                <option value="umroh">mdigi Travel Umroh &amp; Tour (${formatRp(pUmroh)}/bln)</option>
-                <option value="petshop">mdigi Pet Shop, Grooming &amp; Pet Hotel (${formatRp(pPetshop)}/bln)</option>
-                <option value="warga">mdigi Kas RT/RW &amp; DKM Masjid (${formatRp(pWarga)}/bln)</option>
-                <option value="gym">mdigi Gym, Fitness &amp; Studio (${formatRp(pGym)}/bln)</option>
-                <option value="koperasi">mdigi Koperasi Simpan Pinjam (${formatRp(pKoperasi)}/bln)</option>
-                <option value="olahraga">mdigi Booking Lapangan (${formatRp(pOlahraga)}/bln)</option>
-                <option value="rtrwnet">mdigi Billing WiFi / RT-RW Net (${formatRp(pRtrwnet)}/bln)</option>
-                <option value="kost">mdigi Kost &amp; Kontrakan (${formatRp(pKost)}/bln)</option>
-                <option value="caferesto">mdigi Cafe &amp; Resto (${formatRp(pCafeResto)}/bln)</option>
-                <option value="eoffice">mdigi E-Office &amp; Arsip (${formatRp(pEoffice)}/bln)</option>
-                <option value="hris">mdigi HRIS &amp; Payroll (${formatRp(pHris)}/bln)</option>
-                <option value="undangan">mdigi Undangan &amp; Event (${formatRp(pUndangan)}/bln)</option>
-                <option value="tokoonline">mdigi Toko Online UMKM (${formatRp(pTokoOnline)}/bln)</option>
-                <option value="cucimobil">mdigi Cuci Mobil &amp; Motor (${formatRp(pCuciMobil)}/bln)</option>
-                <option value="barbershop">mdigi Barbershop &amp; Salon (${formatRp(pBarbershop)}/bln)</option>
-                <option value="servishp">mdigi Servis HP &amp; Elektronik (${formatRp(pServisHp)}/bln)</option>
-                <option value="rental">mdigi Rental &amp; Sewa (${formatRp(pRental)}/bln)</option>
-                <option value="sekolah" selected>mdigi Sekolah (${formatRp(pSekolah)}/bln)</option>
-                <option value="bimbel">mdigi Bimbel &amp; Kursus (${formatRp(pBimbel)}/bln)</option>
-                <option value="pesantren">mdigi Pesantren &amp; Tahfidz (${formatRp(pPesantren)}/bln)</option>
-                <option value="paud">mdigi PAUD &amp; Daycare (${formatRp(pPaud)}/bln)</option>
-                <option value="toko">mdigi Toko Umum (${formatRp(pToko)}/bln)</option>
-                <option value="bengkel">mdigi Bengkel (${formatRp(pBengkel)}/bln)</option>
-                <option value="percetakan">mdigi Percetakan (${formatRp(pPercetakan)}/bln)</option>
-                <option value="laundry">mdigi Laundry (${formatRp(pLaundry)}/bln)</option>
-                <option value="apotek">mdigi Apotek (${formatRp(pApotek)}/bln)</option>
-                <option value="klinik">mdigi Klinik &amp; Bidan (${formatRp(pKlinik)}/bln)</option>
+                <option value="ziswaf">mdigi ZISWAF &amp; LAZ (PSAK 109)</option>
+                <option value="gereja">mdigi Manajemen Gereja &amp; Jemaat</option>
+                <option value="umroh">mdigi Travel Umroh &amp; Tour</option>
+                <option value="petshop">mdigi Pet Shop, Grooming &amp; Pet Hotel</option>
+                <option value="warga">mdigi Kas RT/RW &amp; DKM Masjid</option>
+                <option value="gym">mdigi Gym, Fitness &amp; Studio</option>
+                <option value="koperasi">mdigi Koperasi Simpan Pinjam</option>
+                <option value="olahraga">mdigi Booking Lapangan</option>
+                <option value="rtrwnet">mdigi Billing WiFi / RT-RW Net</option>
+                <option value="kost">mdigi Kost &amp; Kontrakan</option>
+                <option value="caferesto">mdigi Cafe &amp; Resto</option>
+                <option value="eoffice">mdigi E-Office &amp; Arsip</option>
+                <option value="hris">mdigi HRIS &amp; Payroll</option>
+                <option value="undangan">mdigi Undangan &amp; Event</option>
+                <option value="tokoonline">mdigi Toko Online UMKM</option>
+                <option value="cucimobil">mdigi Cuci Mobil &amp; Motor</option>
+                <option value="barbershop">mdigi Barbershop &amp; Salon</option>
+                <option value="servishp">mdigi Servis HP &amp; Elektronik</option>
+                <option value="rental">mdigi Rental &amp; Sewa</option>
+                <option value="sekolah" selected>mdigi Sekolah</option>
+                <option value="bimbel">mdigi Bimbel &amp; Kursus</option>
+                <option value="pesantren">mdigi Pesantren &amp; Tahfidz</option>
+                <option value="paud">mdigi PAUD &amp; Daycare</option>
+                <option value="toko">mdigi Toko Umum</option>
+                <option value="bengkel">mdigi Bengkel</option>
+                <option value="percetakan">mdigi Percetakan</option>
+                <option value="laundry">mdigi Laundry</option>
+                <option value="apotek">mdigi Apotek</option>
+                <option value="klinik">mdigi Klinik &amp; Bidan</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Masa Aktif Awal</label>
-              <select name="duration_days" id="sa-new-duration-days" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <option value="30" selected>30 Hari (${formatRp(pSekolah)})</option>
-                <option value="365">365 Hari / 1 Tahun (${formatRp(pSekolah * yearlyMonths)})</option>
-              </select>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Periode Masa Aktif</label>
+              <input type="hidden" name="duration_days" value="30" />
+              <div class="w-full px-3.5 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-sm font-semibold text-emerald-800">
+                1 Bulan (30 Hari) · Sukarela
+              </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Subdomain</label>
@@ -5149,30 +4925,17 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">No. WA Admin Tenant</label>
               <input type="tel" name="admin_wa" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Mitra Affiliate / Referral (Opsional)</label>
-              <select name="referred_by" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <option value="">— Penjualan Langsung (Tanpa Affiliate) —</option>
-                ${activeAffiliates
-                  .map((a) => {
-                    const subCalc = API.calculateAffiliateCommission('subscription', a, 0);
-                    return `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} · Kode ${escapeHtml(a.code)} (Komisi Langganan: ${escapeHtml(subCalc.label)})</option>`;
-                  })
-                  .join('')}
-              </select>
-              <p class="text-[11px] text-slate-500 mt-1">${
-                API.getAffiliateSettings().subscription_commission_enabled !== false
-                  ? 'Jika dipilih, komisi langganan otomatis masuk ke saldo pending mitra affiliate tersebut.'
-                  : 'Catatan: Komisi langganan saat ini sedang dinonaktifkan pada pengaturan affiliate.'
-              }</p>
-            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[11px] text-slate-600 leading-relaxed">
+            Setiap aktivasi atau perpanjangan langganan cloud selalu berlaku <strong>1 bulan (30 hari)</strong> dan diperbarui kembali setiap bulan dengan kontribusi sukarela seikhlasnya.
           </div>
 
           <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
             <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              Aktifkan Tenant Baru
+              Aktifkan Tenant (+30 Hr)
             </button>
           </div>
         </form>
@@ -5180,853 +4943,35 @@
     `);
 
     const appSelect = document.getElementById('sa-new-app-type');
-    const durSelect = document.getElementById('sa-new-duration-days');
-    const syncDurationLabels = () => {
-      if (!appSelect || !durSelect) return;
-      const chosenPrice = getAppPrice(appSelect.value, platform);
-      if (durSelect.options[0]) durSelect.options[0].textContent = `30 Hari (${formatRp(chosenPrice)})`;
-      if (durSelect.options[1]) durSelect.options[1].textContent = `365 Hari / 1 Tahun (${formatRp(chosenPrice * yearlyMonths)})`;
-    };
-    if (appSelect && durSelect) {
-      appSelect.addEventListener('change', syncDurationLabels);
-    }
-
     const form = document.getElementById('sa-create-tenant-form');
     if (form) {
       if (pre.name && form.elements.name) form.elements.name.value = String(pre.name);
       if (pre.app_type && appSelect && Array.from(appSelect.options).some((o) => o.value === pre.app_type)) {
         appSelect.value = pre.app_type;
       }
-      if (pre.duration_days && durSelect) {
-        durSelect.value = Number(pre.duration_days) >= 365 ? '365' : '30';
-      }
       if (pre.admin_wa && form.elements.admin_wa) form.elements.admin_wa.value = String(pre.admin_wa);
       if (pre.subdomain && form.elements.subdomain) form.elements.subdomain.value = String(pre.subdomain);
-      if (pre.referred_code && form.elements.referred_by) {
-        const matchedAff = activeAffiliates.find((a) => String(a.code || '').toUpperCase() === String(pre.referred_code).toUpperCase());
-        if (matchedAff) form.elements.referred_by.value = matchedAff.id;
-      }
-      syncDurationLabels();
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(form);
-        const refId = String(fd.get('referred_by') || '');
         const created = API.createTenant({
           name: String(fd.get('name') || ''),
           subdomain: String(fd.get('subdomain') || ''),
           app_type: String(fd.get('app_type') || 'sekolah'),
           admin_wa: String(fd.get('admin_wa') || ''),
-          duration_days: Number(fd.get('duration_days') || 30),
-          referred_by: refId,
+          duration_days: 30,
         });
         if (pre.orderId && window.CloudSync && typeof window.CloudSync.updateOrderStatus === 'function') {
           await window.CloudSync.updateOrderStatus('order', pre.orderId, 'aktif');
         }
         UI.closeModal();
-        UI.toast(
-          created.referred_code
-            ? `Tenant "${created.name}" aktif! Komisi affiliate (${created.referred_code}) otomatis dicatat.`
-            : `Tenant "${created.name}" (${created.subdomain}.mdigi.my.id) berhasil dibuat!`,
-          'success'
-        );
+        UI.toast(`Tenant "${created.name}" (${created.subdomain}.mdigi.my.id) aktif 1 bulan (+30 hari)!`, 'success');
         renderAll();
       });
     }
   }
 
-  function openAffiliateFormModal(existingAff) {
-    const isEdit = Boolean(existingAff);
-    const settings = API.getAffiliateSettings();
-    const fallbackSubType = settings.subscription_commission_type === 'percent' ? 'percent' : 'flat';
-    const fallbackSubFlat = Number.isFinite(Number(settings.subscription_commission_flat))
-      ? Math.max(0, Math.round(Number(settings.subscription_commission_flat)))
-      : 10000;
-    const fallbackSubPct = Number.isFinite(Number(settings.default_commission_pct)) && Number(settings.default_commission_pct) > 0
-      ? Math.min(80, Math.max(1, Math.round(Number(settings.default_commission_pct))))
-      : 20;
-    const fallbackWlType = settings.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
-    const fallbackWlFlat = Number.isFinite(Number(settings.whitelabel_commission_flat))
-      ? Math.max(0, Math.round(Number(settings.whitelabel_commission_flat)))
-      : 10000;
-    const fallbackWlPct = Number.isFinite(Number(settings.whitelabel_commission_pct)) && Number(settings.whitelabel_commission_pct) > 0
-      ? Math.min(80, Math.max(1, Math.round(Number(settings.whitelabel_commission_pct))))
-      : 10;
-
-    const d = existingAff || {
-      name: '',
-      code: '',
-      wa: '',
-      bank: '',
-      subscription_commission_type: fallbackSubType,
-      subscription_commission_flat: fallbackSubFlat,
-      commission_pct: fallbackSubPct,
-      whitelabel_commission_type: fallbackWlType,
-      whitelabel_commission_flat: fallbackWlFlat,
-      whitelabel_commission_pct: fallbackWlPct,
-      status: 'active',
-      note: '',
-    };
-    const defaultSubType = d.subscription_commission_type === 'percent' ? 'percent' : d.subscription_commission_type === 'flat' ? 'flat' : fallbackSubType;
-    const defaultSubFlat = Number.isFinite(Number(d.subscription_commission_flat)) ? Math.max(0, Math.round(Number(d.subscription_commission_flat))) : fallbackSubFlat;
-    const defaultSubPct = Number.isFinite(Number(d.commission_pct)) && Number(d.commission_pct) > 0 ? Math.min(80, Math.max(1, Math.round(Number(d.commission_pct)))) : fallbackSubPct;
-    const defaultWlType = d.whitelabel_commission_type === 'percent' ? 'percent' : d.whitelabel_commission_type === 'flat' ? 'flat' : fallbackWlType;
-    const defaultWlFlat = Number.isFinite(Number(d.whitelabel_commission_flat)) ? Math.max(0, Math.round(Number(d.whitelabel_commission_flat))) : fallbackWlFlat;
-    const defaultWlPct = Number.isFinite(Number(d.whitelabel_commission_pct)) && Number(d.whitelabel_commission_pct) > 0 ? Math.min(80, Math.max(1, Math.round(Number(d.whitelabel_commission_pct)))) : fallbackWlPct;
-
-    UI.openModal(`
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden my-auto">
-        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h3 class="font-display font-bold text-base text-slate-900">${isEdit ? 'Edit Mitra Affiliate' : 'Tambah Mitra Affiliate Baru'}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Atur kode referral serta tarif terpisah untuk komisi langganan dan komisi jual lisensi.</p>
-          </div>
-          <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-        <form id="sa-affiliate-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Mitra / Sales / Reseller</label>
-              <input type="text" name="name" required value="${escapeHtml(d.name)}" placeholder="Contoh: Arif Rahman" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral Unik</label>
-              <input type="text" name="code" value="${escapeHtml(d.code)}" placeholder="Otomatis jika kosong (cth: ARIF10)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Mitra</label>
-              <input type="tel" name="wa" required value="${escapeHtml(d.wa)}" placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            </div>
-          </div>
-
-          <!-- Blok Terpisah 1: Komisi Langganan Aplikasi -->
-          <div class="rounded-xl border border-cyan-200 bg-cyan-50/40 p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-cyan-900">1. Komisi Langganan Aplikasi (SaaS)</span>
-              <span class="text-[11px] font-semibold ${settings.subscription_commission_enabled !== false ? 'text-cyan-700' : 'text-rose-600'}">${settings.subscription_commission_enabled !== false ? 'Global Aktif' : 'Global Nonaktif'}</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tipe Komisi Langganan</label>
-                <select name="subscription_commission_type" id="sa-aff-modal-sub-type" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                  <option value="flat" ${defaultSubType === 'flat' ? 'selected' : ''}>Flat (Rp / Transaksi)</option>
-                  <option value="percent" ${defaultSubType === 'percent' ? 'selected' : ''}>Persentase (% dari Tagihan)</option>
-                </select>
-              </div>
-              <div id="sa-aff-modal-sub-flat-wrap" class="${defaultSubType === 'flat' ? '' : 'hidden'}">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nominal Flat (Rp / Transaksi)</label>
-                <input type="number" name="subscription_commission_flat" min="0" step="1000" value="${defaultSubFlat}" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-white text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              </div>
-              <div id="sa-aff-modal-sub-pct-wrap" class="${defaultSubType === 'percent' ? '' : 'hidden'}">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Persentase Langganan (%)</label>
-                <input type="number" name="commission_pct" min="1" max="80" value="${defaultSubPct}" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-white text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Blok Terpisah 2: Komisi Jual Lisensi White-Label -->
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-emerald-900">2. Komisi Jual Lisensi White-Label (Beli Putus)</span>
-              <span class="text-[11px] font-semibold ${settings.whitelabel_commission_enabled !== false ? 'text-emerald-700' : 'text-rose-600'}">${settings.whitelabel_commission_enabled !== false ? 'Global Aktif' : 'Global Nonaktif'}</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tipe Komisi Jual Lisensi</label>
-                <select name="whitelabel_commission_type" id="sa-aff-modal-wl-type" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="flat" ${defaultWlType === 'flat' ? 'selected' : ''}>Flat (Rp / Lisensi)</option>
-                  <option value="percent" ${defaultWlType === 'percent' ? 'selected' : ''}>Persentase (% dari Harga Lisensi)</option>
-                </select>
-              </div>
-              <div id="sa-aff-modal-wl-flat-wrap" class="${defaultWlType === 'flat' ? '' : 'hidden'}">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nominal Flat (Rp / Lisensi)</label>
-                <input type="number" name="whitelabel_commission_flat" min="0" step="1000" value="${defaultWlFlat}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div id="sa-aff-modal-wl-pct-wrap" class="${defaultWlType === 'percent' ? '' : 'hidden'}">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Persentase Lisensi (%)</label>
-                <input type="number" name="whitelabel_commission_pct" min="1" max="80" value="${defaultWlPct}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Status Mitra</label>
-              <select name="status" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                <option value="active" ${d.status !== 'inactive' ? 'selected' : ''}>Aktif (Terima Komisi)</option>
-                <option value="inactive" ${d.status === 'inactive' ? 'selected' : ''}>Nonaktif</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Rekening Bank / E-Wallet Pencairan</label>
-              <input type="text" name="bank" required value="${escapeHtml(d.bank)}" placeholder="Contoh: BCA 5210-1122-33 a.n. Arif Rahman / DANA 0812xxx" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah / Catatan Channel Promosi (Opsional)</label>
-              <input type="text" name="note" value="${escapeHtml(d.note)}" placeholder="Contoh: Komunitas Percetakan & Laundry Surabaya" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            </div>
-          </div>
-
-          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-            <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
-              <i data-lucide="check" class="w-4 h-4"></i>
-              ${isEdit ? 'Simpan Perubahan' : 'Simpan Mitra Affiliate'}
-            </button>
-          </div>
-        </form>
-      </div>
-    `);
-
-    const subTypeSel = document.getElementById('sa-aff-modal-sub-type');
-    const subFlatWrap = document.getElementById('sa-aff-modal-sub-flat-wrap');
-    const subPctWrap = document.getElementById('sa-aff-modal-sub-pct-wrap');
-    if (subTypeSel && subFlatWrap && subPctWrap) {
-      subTypeSel.addEventListener('change', () => {
-        const isPct = subTypeSel.value === 'percent';
-        subFlatWrap.classList.toggle('hidden', isPct);
-        subPctWrap.classList.toggle('hidden', !isPct);
-      });
-    }
-    const wlTypeSel = document.getElementById('sa-aff-modal-wl-type');
-    const wlFlatWrap = document.getElementById('sa-aff-modal-wl-flat-wrap');
-    const wlPctWrap = document.getElementById('sa-aff-modal-wl-pct-wrap');
-    if (wlTypeSel && wlFlatWrap && wlPctWrap) {
-      wlTypeSel.addEventListener('change', () => {
-        const isPct = wlTypeSel.value === 'percent';
-        wlFlatWrap.classList.toggle('hidden', isPct);
-        wlPctWrap.classList.toggle('hidden', !isPct);
-      });
-    }
-
-    const form = document.getElementById('sa-affiliate-form');
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'affiliate')) {
-          UI.toast('Akses ditolak: Anda tidak memiliki izin mengelola mitra affiliate.', 'error');
-          return;
-        }
-        const fd = new FormData(form);
-        const rawSubFlat = Number(fd.get('subscription_commission_flat'));
-        const rawSubPct = Number(fd.get('commission_pct'));
-        const rawWlFlat = Number(fd.get('whitelabel_commission_flat'));
-        const rawWlPct = Number(fd.get('whitelabel_commission_pct'));
-        const payload = {
-          name: String(fd.get('name') || ''),
-          code: String(fd.get('code') || ''),
-          subscription_commission_type: String(fd.get('subscription_commission_type') || defaultSubType),
-          subscription_commission_flat: Number.isFinite(rawSubFlat) && rawSubFlat >= 0 ? Math.round(rawSubFlat) : defaultSubFlat,
-          commission_pct: Number.isFinite(rawSubPct) && rawSubPct > 0 ? Math.min(80, Math.max(1, Math.round(rawSubPct))) : defaultSubPct,
-          whitelabel_commission_type: String(fd.get('whitelabel_commission_type') || defaultWlType),
-          whitelabel_commission_flat: Number.isFinite(rawWlFlat) && rawWlFlat >= 0 ? Math.round(rawWlFlat) : defaultWlFlat,
-          whitelabel_commission_pct: Number.isFinite(rawWlPct) && rawWlPct > 0 ? Math.min(80, Math.max(1, Math.round(rawWlPct))) : defaultWlPct,
-          wa: String(fd.get('wa') || ''),
-          bank: String(fd.get('bank') || ''),
-          status: String(fd.get('status') || 'active'),
-          note: String(fd.get('note') || ''),
-        };
-        if (isEdit) {
-          API.updateAffiliate(existingAff.id, payload);
-          UI.toast(`Data mitra "${payload.name}" diperbarui.`, 'success');
-        } else {
-          const created = API.createAffiliate(payload);
-          UI.toast(`Mitra "${created.name}" (${created.code}) berhasil ditambahkan!`, 'success');
-        }
-        UI.closeModal();
-        renderAll();
-      });
-    }
-  }
-
-  function openAffiliatePayoutModal(aff, pendingTotal, pendingCount) {
-    const defaultRef = 'TRF-AFF-' + Date.now().toString().slice(-4);
-    UI.openModal(`
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
-        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Pencairan Komisi Affiliate</h3>
-            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(aff.name)} · Kode ${escapeHtml(aff.code)}</p>
-          </div>
-          <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-        <form id="sa-payout-form" class="p-6 space-y-4">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
-            <div class="flex justify-between">
-              <span class="text-slate-500">Rekening Tujuan</span>
-              <span class="font-semibold text-slate-900 text-right">${escapeHtml(aff.bank)}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Jumlah Transaksi Pending</span>
-              <span class="font-mono font-semibold text-slate-900 tabular-nums">${pendingCount} komisi</span>
-            </div>
-            <div class="flex justify-between pt-2 border-t border-slate-200">
-              <span class="text-slate-700 font-semibold">Total Dicairkan</span>
-              <span class="font-mono font-bold text-base text-emerald-700 tabular-nums">${formatRp(pendingTotal)}</span>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Referensi Transfer</label>
-            <input type="text" name="payout_ref" required value="${escapeHtml(defaultRef)}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-          </div>
-
-          <div class="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
-              <i data-lucide="banknote" class="w-4 h-4"></i>
-              Konfirmasi &amp; Kabari WA
-            </button>
-          </div>
-        </form>
-      </div>
-    `);
-
-    const form = document.getElementById('sa-payout-form');
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'affiliate')) {
-          UI.toast('Akses ditolak: Anda tidak memiliki izin mencairkan komisi.', 'error');
-          return;
-        }
-        const fd = new FormData(form);
-        const ref = String(fd.get('payout_ref') || defaultRef).trim();
-        const res = API.payAffiliateCommissions(aff.id, ref);
-        UI.closeModal();
-        renderAll();
-        if (res.count > 0) {
-          UI.toast(`Komisi ${formatRp(res.totalPaid)} untuk ${aff.name} ditandai Lunas (${res.ref}).`, 'success');
-          UI.openWaModal({
-            phone: aff.wa,
-            recipientName: aff.name + ' (Affiliate)',
-            title: 'Kirim Konfirmasi Pencairan Komisi',
-            message: [
-              `Halo Kak *${aff.name}*, komisi affiliate *mdigi.my.id* Anda sudah kami cairkan!`,
-              '',
-              `• Kode Mitra: *${aff.code}*`,
-              `• Jumlah Komisi: ${res.count} transaksi`,
-              `• Total Transfer: *${formatRp(res.totalPaid)}*`,
-              `• Tujuan: ${aff.bank}`,
-              `• No. Ref: ${res.ref}`,
-              '',
-              `Terima kasih sudah ikut mempercepat penjualan mdigi.my.id. Yuk lanjut sebar link Anda: ${buildReferralUrl(aff.code)}`,
-            ].join('\n'),
-          });
-        }
-      });
-    }
-  }
-
-  function openAffiliatePromoKitModal(aff) {
-    const platform = API.getPlatformConfig();
-    const link = buildReferralUrl(aff.code);
-    const pMin = Math.min(
-      getAppPrice('sekolah', platform),
-      getAppPrice('bimbel', platform),
-      getAppPrice('pesantren', platform),
-      getAppPrice('paud', platform),
-      getAppPrice('cucimobil', platform),
-      getAppPrice('barbershop', platform),
-      getAppPrice('servishp', platform),
-      getAppPrice('rental', platform),
-      getAppPrice('tokoonline', platform),
-      getAppPrice('undangan', platform),
-      getAppPrice('hris', platform),
-      getAppPrice('eoffice', platform),
-      getAppPrice('caferesto', platform),
-      getAppPrice('kost', platform),
-      getAppPrice('rtrwnet', platform),
-      getAppPrice('olahraga', platform),
-      getAppPrice('koperasi', platform),
-      getAppPrice('gym', platform),
-      getAppPrice('warga', platform),
-      getAppPrice('petshop', platform),
-      getAppPrice('umroh', platform),
-      getAppPrice('gereja', platform),
-      getAppPrice('toko', platform),
-      getAppPrice('bengkel', platform),
-      getAppPrice('percetakan', platform),
-      getAppPrice('laundry', platform),
-      getAppPrice('apotek', platform),
-      getAppPrice('klinik', platform)
-    );
-    const affSettings = API.getAffiliateSettings();
-    const subCalc = API.calculateAffiliateCommission('subscription', aff, 0, affSettings);
-    const wlCalc = API.calculateAffiliateCommission('whitelabel', aff, 0, affSettings);
-    const wlUnitPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice('toko', platform) : 199000;
-    const scripts = {
-      semua: [
-        `Halo Bapak/Ibu, kelola *Undangan Digital & Event (Anti-Phishing), Toko Online UMKM, Cuci Mobil, Barbershop/Salon, Servis HP/Laptop, Rental/Sewa, Sekolah, Bimbel, Pesantren, PAUD, Percetakan, Toko, Laundry, Apotek, Klinik, atau Bengkel* makin rapi pakai aplikasi web ringan *mdigi.my.id*!`,
-        '',
-        `• Langganan mulai *${formatRp(pMin)}/bulan* atau *Beli Putus White-Label ${formatRp(wlUnitPrice)}/aplikasi* (domain & brand sendiri)`,
-        `• *QRIS Dinamis 0% potongan* (uang 100% langsung masuk rekening Anda)`,
-        `• Cetak struk Thermal 58mm/A5 & tagih/lapor 1-klik ke WhatsApp`,
-        `• Bisa langsung *Coba Demo Tanpa Login* dulu`,
-        '',
-        `Cek & coba demo gratis di sini:`,
-        link,
-        `(Gunakan kode mitra: *${aff.code}*)`,
-      ].join('\n'),
-      whitelabel: [
-        `Halo Bapak/Ibu Pemilik Usaha / Sekolah / Agensi Digital!`,
-        `Sekarang Anda bisa *Beli Putus Aplikasi White-Label* (tanpa biaya langganan bulanan) cuma *${formatRp(wlUnitPrice)} / aplikasi*!`,
-        '',
-        `• 100% memakai *Domain, Logo & Nama Brand Anda sendiri*`,
-        `• Lengkap dengan paket ZIP, database SQL & *Web Installer 1-Klik* siap pasang di hosting sendiri`,
-        `• Pilihan 16 aplikasi siap pakai (Toko, Toko Online, Percetakan, Sekolah, Laundry, Apotek, Klinik, Bengkel, Undangan, dll)`,
-        '',
-        `Cek katalog & pesan lewat link berikut:`,
-        link,
-        `(Masukkan kode referral: *${aff.code}*)`,
-      ].join('\n'),
-      sekolah: [
-        `Assalamu'alaikum Bapak/Ibu Bendahara & Kepala Sekolah,`,
-        `Kenalkan *mdigi Sekolah* — aplikasi web ringan untuk SPP, Tabungan Siswa, Penggajian Guru, Portal Wali Murid cek NIS, dan BKU Read-Only.`,
-        `• Biaya hanya *${formatRp(getAppPrice('sekolah', platform))}/bulan* (siswa unlimited)`,
-        `• Pembayaran SPP via QRIS Dinamis *0% potongan* langsung ke rekening sekolah`,
-        '',
-        `Coba demo langsung tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      bimbel: [
-        `Halo Owner Bimbel, LKP & Kursus Privat!`,
-        `Biar absensi siswa otomatis potong kuota pertemuan, honor tentor terhitung rapi per sesi, dan orang tua otomatis dapat info sisa kuota via WA, pakai *mdigi Bimbel & Kursus*:`,
-        `• Absensi 1-klik langsung potong kuota & kirim laporan hadir ke WA Ortu`,
-        `• Paket bulanan/pertemuan, QRIS Dinamis 0% potongan & hitung honor tentor otomatis`,
-        `• Hanya *${formatRp(getAppPrice('bimbel', platform))}/bulan* unlimited siswa & tentor`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      pesantren: [
-        `Assalamu'alaikum Pengasuh, Pengurus & Bendahara Pondok Pesantren / Rumah Tahfidz,`,
-        `Kenalkan *mdigi Pesantren & Tahfidz* — aplikasi web lengkap untuk Syahriah bulanan, Buku Mutaba'ah Tahfidz, Dompet Uang Saku Cashless Santri, Perizinan Pulang/Sakit & Portal Wali Santri cek NIS:`,
-        `• Uang saku santri terpisah dari kas pondok (aman & transparan)`,
-        `• Bayar syahriah via QRIS Dinamis *0% potongan* langsung ke rekening yayasan`,
-        `• Hanya *${formatRp(getAppPrice('pesantren', platform))}/bulan* unlimited santri`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      paud: [
-        `Halo Bunda & Pengelola PAUD, TK, atau Daycare!`,
-        `Kirim Buku Penghubung Harian (mood, porsi makan, tidur siang, suhu tubuh & aktivitas anak) ke WA orang tua cukup 1 klik, plus catat serah terima antar-jemput aman & denda telat otomatis pakai *mdigi PAUD & Daycare*:`,
-        `• Tagihan SPP/catering/denda + QRIS Dinamis 0% potongan langsung ke rekening lembaga`,
-        `• Data alergi & daftar penjemput resmi selalu tampil jelas saat serah terima`,
-        `• Hanya *${formatRp(getAppPrice('paud', platform))}/bulan* unlimited anak didik`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      percetakan: [
-        `Halo Bos Percetakan & Digital Printing!`,
-        `Biar hitung luas banner (P × L), stiker, brosur, DP & antrean produksi nggak berantakan lagi, cobain *mdigi Percetakan*:`,
-        `• Kalkulator PxL & lembaran + biaya finishing otomatis`,
-        `• Tracking Desain → Cetak → Siap Ambil + WA otomatis ke pelanggan`,
-        `• Hanya *${formatRp(getAppPrice('percetakan', platform))}/bulan*, unlimited nota & QRIS 0% potongan`,
-        '',
-        `Langsung tes demo tanpa daftar di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      toko: [
-        `Halo Pemilik Toko & Warung!`,
-        `Mau kasir POS cepat di HP yang otomatis potong stok & hitung laba harian? Coba *mdigi Toko Umum*:`,
-        `• Cetak struk Thermal Bluetooth 58mm & kirim struk via WA`,
-        `• QRIS Dinamis 0% potongan langsung masuk rekening sendiri`,
-        `• Hanya *${formatRp(getAppPrice('toko', platform))}/bulan* unlimited produk`,
-        '',
-        `Coba demo gratis tanpa login:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      laundry: [
-        `Halo Owner Laundry Kiloan & Satuan!`,
-        `Catat timbangan desimal (kg), satuan (bed cover/sepatu), parfum, sampai kabari WA cucian siap ambil cukup 1 klik pakai *mdigi Laundry*:`,
-        `• Tracking 5 tahap cuci + fleksibel Lunas / DP / Bayar Saat Ambil`,
-        `• Cetak nota 58mm & QRIS Dinamis 0% potongan`,
-        `• Hanya *${formatRp(getAppPrice('laundry', platform))}/bulan* unlimited nota`,
-        '',
-        `Coba demo langsung di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      apotek: [
-        `Halo Pemilik Apotek & Apoteker!`,
-        `Kelola kasir obat bebas (OTC), tebus resep dokter, kontrol nomor batch & peringatan obat hampir kedaluwarsa (ED) lebih rapi pakai *mdigi Apotek*:`,
-        `• Cetak struk 58mm, salinan resep A5 & kirim aturan pakai via WA`,
-        `• QRIS Dinamis 0% potongan langsung masuk rekening apotek`,
-        `• Hanya *${formatRp(getAppPrice('apotek', platform))}/bulan* unlimited SKU obat`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      klinik: [
-        `Halo Dokter, Bidan & Pemilik Klinik Pratama!`,
-        `Rapikan antrean pasien, rekam medis ringan (TTV, diagnosa, terapi), pengingat kontrol via WA, hingga kasir tindakan & obat pakai *mdigi Klinik & Bidan*:`,
-        `• Mendukung Poli Umum, KIA/Kehamilan Bidan, KB & Imunisasi`,
-        `• Cetak kwitansi 58mm/A5 & QRIS Dinamis 0% potongan`,
-        `• Hanya *${formatRp(getAppPrice('klinik', platform))}/bulan* unlimited pasien`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      bengkel: [
-        `Halo Pemilik Bengkel Motor & Mobil!`,
-        `Catat Work Order (No. Polisi, KM, Mekanik), potong stok oli & sparepart otomatis, sampai kabari WA saat kendaraan selesai pakai *mdigi Bengkel*:`,
-        `• Tracking 5 tahap servis + nota garansi Thermal 58mm & A5`,
-        `• Fleksibel Lunas / DP / Bayar Saat Ambil + QRIS 0% potongan`,
-        `• Hanya *${formatRp(getAppPrice('bengkel', platform))}/bulan* unlimited WO & sparepart`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      cucimobil: [
-        `Halo Owner Cuci Mobil, Doorsmeer & Steam Motor!`,
-        `Biar antrean mobil rapi, komisi tukang cuci (% atau flat/unit) terhitung otomatis, dan pelanggan balik terus pakai kartu loyalitas 5x gratis 1x, cobain *mdigi Cuci Mobil & Motor*:`,
-        `• Kasir cepat berbasis Plat Nomor + papan antrean 4 tahap & WA siap ambil`,
-        `• Komisi pencuci otomatis + QRIS Dinamis 0% potongan & struk 58mm`,
-        `• Hanya *${formatRp(getAppPrice('cucimobil', platform))}/bulan* unlimited kendaraan`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      barbershop: [
-        `Halo Owner Barbershop, Pangkas Rambut & Salon!`,
-        `Kelola kasir jasa cukur + produk pomade/serum, hitung komisi capster terpisah (% jasa vs % produk), dan ingatkan pelanggan repeat order via WA pakai *mdigi Barbershop & Salon*:`,
-        `• Booking slot kursi per capster & potong stok produk grooming otomatis`,
-        `• QRIS Dinamis 0% potongan + struk thermal 58mm & laporan laba harian`,
-        `• Hanya *${formatRp(getAppPrice('barbershop', platform))}/bulan* unlimited capster & transaksi`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      servishp: [
-        `Halo Owner Konter Servis HP, Laptop & Elektronik!`,
-        `Cetak tanda terima servis lengkap dengan IMEI/SN, kirim ACC estimasi biaya ke WA pelanggan, pantau stok LCD/baterai & hitung laba bersih otomatis pakai *mdigi Servis HP & Elektronik*:`,
-        `• Papan progres 5 tahap + pelacak masa garansi (7/14/30/90 hari)`,
-        `• Komisi teknisi otomatis + QRIS Dinamis 0% potongan`,
-        `• Hanya *${formatRp(getAppPrice('servishp', platform))}/bulan* unlimited tiket servis`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      rental: [
-        `Halo Owner Rental Mobil, Motor, Kamera, PS & Alat Outdoor!`,
-        `Bebas jadwal bentrok dengan sistem Anti Double-Booking, catat jaminan KTP & deposit, plus kalkulator denda telat otomatis pakai *mdigi Rental & Sewa*:`,
-        `• Alert unit terlambat + pengingat WA jatuh tempo 1-klik`,
-        `• Laporan ROI per unit aset + QRIS Dinamis 0% & nota kontrak 58mm`,
-        `• Hanya *${formatRp(getAppPrice('rental', platform))}/bulan* unlimited unit & kontrak`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      tokoonline: [
-        `Halo Owner Brand & Toko Online UMKM!`,
-        `Punya website etalase toko online sendiri tanpa potongan marketplace, foto produk otomatis dikompres ke WebP ≤60 KB agar super ngebut, dan order langsung masuk WA pakai *mdigi Toko Online UMKM*:`,
-        `• Etalase modern, varian produk, keranjang, hitung ongkir & lacak nomor resi`,
-        `• QRIS Dinamis 0% potongan, cetak label pengiriman 58mm & mode CDN/Static JSON 0-EP`,
-        `• Hanya *${formatRp(getAppPrice('tokoonline', platform))}/bulan* tanpa potongan komisi transaksi`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      undangan: [
-        `Halo WO, EO, Panitia Acara Instansi & Calon Pengantin!`,
-        `Sekarang banyak tamu takut klik link undangan digital karena marak penipuan (.apk). Pakai *mdigi Undangan & Event* — satu-satunya yang bisa *unduh Kartu Undangan Gambar HD (PNG/JPG) per nama tamu* langsung dikirim ke WA tanpa kirim link!`,
-        `• Mendukung 2 Mode: Pernikahan (Akad/Resepsi/Amplop QRIS 0%) & Acara Resmi Instansi (Kop Surat, Nomor Surat, Perihal, Dresscode, Pejabat & NIP)`,
-        `• Lengkap dengan QR Check-In Pass di dalam kartu gambar, Pos Check-In & Suvenir Hari-H, serta Halaman Publik Subdomain (?to=Nama+Tamu)`,
-        `• Hanya *${formatRp(getAppPrice('undangan', platform))}/bulan* — bebas buat kartu tamu unlimited`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      hris: [
-        `Halo HRD, Owner PT/CV & Pengusaha UMKM!`,
-        `Masih rekap absensi, cuti, lembur & hitung gaji karyawan pakai spreadsheet manual yang rawan salah hitung BPJS & PPh 21?`,
-        `Pakai *mdigi HRIS, Absensi & Payroll* — sistem HR profesional serba otomatis:`,
-        `• Absensi Online GPS Geofencing + Swafoto (WFO/WFH/Dinas Luar) & deteksi keterlambatan otomatis`,
-        `• Approval Cuti Tahunan (potong kuota live), Izin, Sakit & Lembur PP 35/2021`,
-        `• Payroll Otomatis lengkap BPJS Kesehatan, BPJS TK (JHT+JP) & PPh 21 TER (PP 58/2023)`,
-        `• Cetak Slip Gaji A4/A5/58mm, kirim slip via WA & catat otomatis ke Buku Kas (BKU)`,
-        `• Hanya *${formatRp(getAppPrice('hris', platform))}/bulan* (karyawan unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      eoffice: [
-        `Halo Sekretaris, Tata Usaha, Direktur & Pengelola Instansi/Perusahaan!`,
-        `Surat masuk/keluar masih dicatat di buku agenda fisik, disposisi sering lupa ditindaklanjuti, dan arsip kontrak susah dicari saat dibutuhkan?`,
-        `Pakai *mdigi E-Office, Persuratan & Arsip Digital* — kantor rapi tanpa kertas (paperless):`,
-        `• Buku Agenda Surat Masuk & Keluar dengan penomoran surat otomatis (Kode/Unit/Bulan Romawi/Tahun)`,
-        `• 6 Template Naskah Resmi + Persetujuan Pimpinan dengan Tanda Tangan Elektronik QR (TTE) & Kop Surat A4`,
-        `• Lembar Disposisi Digital, tracking progres tindak lanjut staf & pengingat otomatis via WA`,
-        `• Arsip Digital Terklasifikasi (000–600) lengkap Jadwal Retensi Arsip (JRA) & Notulen Rapat (MoM)`,
-        `• Hanya *${formatRp(getAppPrice('eoffice', platform))}/bulan* (surat & arsip unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      caferesto: [
-        `Halo Owner Coffee Shop, Cafe, Restoran & Kedai Kuliner!`,
-        `Orderan ramai sering bikin dapur salah bikin menu, catatan open bill meja berantakan, atau stok kopi/susu mendadak habis?`,
-        `Pakai *mdigi Cafe & Resto* — aplikasi kasir F&B modern tanpa potongan QRIS:`,
-        `• Kasir POS lengkap varian (Hot/Ice, Level Pedas, Topping), PB1/Service Charge & Split Bill`,
-        `• Denah Meja (Indoor/Outdoor/VIP) + Open Bill & Kartu QR Self-Order langsung dari meja`,
-        `• Layar Dapur & Barista (KDS) terpisah antara Bar Kopi & Dapur + cetak tiket thermal 58mm`,
-        `• Auto-potong Stok Bahan Baku berbasis resep & laporan BKU harian otomatis`,
-        `• Hanya *${formatRp(getAppPrice('caferesto', platform))}/bulan* (menu & meja unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      kost: [
-        `Halo Bapak/Ibu Pemilik Kost, Kontrakan & Coliving!`,
-        `Sering lupa tagih sewa penghuni yang jatuh tempo, ribet hitung meteran listrik kWh, atau catatan uang deposit & kontrak masih manual?`,
-        `Pakai *mdigi Kost & Kontrakan* — kelola kamar & keuangan kost jadi serba otomatis:`,
-        `• Denah Kamar per lantai (Terisi, Kosong, Perbaikan) + Check-In / Check-Out & hitung deposit`,
-        `• Terbitkan tagihan bulanan massal 1-klik + kalkulator kWh listrik, air & denda telat otomatis`,
-        `• Kirim pengingat tagihan ke WA penghuni, bayar QRIS 0%, cetak Kwitansi 58mm & Surat Kontrak A4`,
-        `• Dilengkapi Tiket Komplain Kerusakan & Portal Penghuni Mandiri`,
-        `• Hanya *${formatRp(getAppPrice('kost', platform))}/bulan* (kamar unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      rtrwnet: [
-        `Halo Juragan RT-RW Net & Pengusaha WiFi ISP Lokal!`,
-        `Ribet rekap tagihan bulanan pelanggan, lupa isolir yang menunggak, atau masih buat kode voucher hotspot manual satu-satu?`,
-        `Pakai *mdigi Billing WiFi / RT-RW Net* — kelola pelanggan PPPoE & keuangan jaringan makin rapi:`,
-        `• Terbitkan tagihan bulanan massal 1-klik + tombol Auto-Isolir pelanggan telat & Generator Script MikroTik Winbox`,
-        `• Bayar Tunai/Transfer/QRIS Dinamis 0% (otomatis buka isolir & langsung tercatat ke Buku Kas)`,
-        `• Generator batch Voucher Hotspot (cetak 58mm + script MikroTik), Monitoring Port ODP, Tiket LOS Merah & Portal Pelanggan`,
-        `• Hanya *${formatRp(getAppPrice('rtrwnet', platform))}/bulan* (pelanggan unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      olahraga: [
-        `Halo Pengelola Lapangan Padel, GOR Badminton, Futsal & Mini Soccer!`,
-        `Jadwal booking sering bentrok di chat WA, repot bedakan tarif Reguler vs Prime-Time, atau lupa catat sisa kuota member klub?`,
-        `Pakai *mdigi Booking Lapangan* — kelola venue olahraga modern serba otomatis:`,
-        `• Matriks jadwal lapangan per jam dengan proteksi Anti Double-Booking & hitung otomatis tarif Reguler vs Prime-Time`,
-        `• Terima DP / Pelunasan via QRIS Dinamis 0% tanpa potongan, cetak struk 58mm & pengingat jadwal 1-klik ke WA`,
-        `• Member paket kuota jam (otomatis potong jam saat booking), Kasir Sewa Raket/Bola/Kantin & Portal Booking Mandiri Pemain`,
-        `• Hanya *${formatRp(getAppPrice('olahraga', platform))}/bulan* (lapangan & booking unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      koperasi: [
-        `Halo Pengurus Koperasi Simpan Pinjam (KSP), Koperasi Karyawan & Koperasi Desa!`,
-        `Masih catat Simpanan Pokok/Wajib/Sukarela di buku besar manual, ribet hitung cicilan Flat/Menurun & bagi SHU saat RAT tahunan?`,
-        `Pakai *mdigi Koperasi Simpan Pinjam (KSP)* — pembukuan koperasi transparan & siap RAT:`,
-        `• Buku Simpanan Pokok, Wajib (Batch 1-Klik bulanan) & Sukarela lengkap cetak bukti 58mm/A5`,
-        `• Pengajuan Pinjaman + Kalkulator Bunga Flat vs Menurun/Anuitas, biaya provisi & cetak Surat Akad A4`,
-        `• Tagihan Angsuran otomatis hitung denda telat, terima bayar QRIS 0%, kirim pengingat WA & Kalkulator Pembagian SHU RAT`,
-        `• Dilengkapi Portal Anggota Mandiri (cek saldo, mutasi & estimasi SHU sendiri)`,
-        `• Hanya *${formatRp(getAppPrice('koperasi', platform))}/bulan* (anggota unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      gym: [
-        `Halo Owner Gym, Reformer Pilates Studio, Yoga Studio & Sanggar Senam!`,
-        `Ribet cek masa aktif member satu-satu, kuota kelas Pilates/Yoga sering bentrok, atau repot rekap komisi Personal Trainer?`,
-        `Pakai *mdigi Gym, Fitness & Studio* — manajemen studio modern serba otomatis:`,
-        `• Pos Check-In cepat validasi status Aktif/Freeze/Expired + potong kuota visit otomatis & Kasir Daily Pass`,
-        `• Manajemen paket bulanan & kuota kelas (Pilates 10x, Yoga Unlimited), fitur Freeze Cuti & pengingat WA H-7`,
-        `• Jadwal kelas studio anti-overbook, catatan sesi & komisi Personal Trainer (PT), QRIS 0% & Portal Member Digital`,
-        `• Hanya *${formatRp(getAppPrice('gym', platform))}/bulan* (member & kelas unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      warga: [
-        `Assalamu'alaikum Bapak/Ibu Pengurus RT/RW, Paguyuban Cluster & DKM Masjid!`,
-        `Ingin laporan iuran warga (IPL/keamanan/sampah) dan kas masjid transparan tanpa ribet rekap manual di buku atau Excel?`,
-        `Pakai *mdigi Kas RT/RW & DKM Masjid* — lingkungan makin tertib & amanah:`,
-        `• Terbitkan tagihan iuran bulanan massal 1-klik, tagih via WA & bayar pakai QRIS Dinamis 0% potongan`,
-        `• Cetak Surat Pengantar RT/RW (Domisili, KTP/KK, SKTM, Nikah) format A4 otomatis + papan pengumuman`,
-        `• Kas DKM Masjid terpisah 4 pos dana (Kotak Jumat, Pembangunan, Yatim & Qurban) + Portal Transparansi Warga`,
-        `• Hanya *${formatRp(getAppPrice('warga', platform))}/bulan* (KK & jamaah unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      petshop: [
-        `Halo Owner Pet Shop, Salon Grooming & Pet Hotel!`,
-        `Ribet kelola stok pakan & pasir, antrean grooming sering lupa kabari pemilik, atau susah update laporan harian anabul yang menginap di Pet Hotel?`,
-        `Pakai *mdigi Pet Shop, Grooming & Pet Hotel* — perawatan anabul makin profesional:`,
-        `• Kasir POS pakan, pasir, vitamin & aksesoris dengan auto potong stok + peringatan stok menipis`,
-        `• Antrean Grooming 4 tahap (Antre → Mandi → Siap Jemput → Selesai) + hitung komisi groomer otomatis & WA siap jemput`,
-        `• Denah Suite Pet Hotel + Buku Harian anabul (makan, pup/pipis, mood) kirim WA 1-klik, pengingat jadwal vaksin tahunan & QRIS 0%`,
-        `• Hanya *${formatRp(getAppPrice('petshop', platform))}/bulan* (produk & anabul unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      umroh: [
-        `Assalamu'alaikum Pimpinan Biro Travel Umroh (PPIU), KBIHU & Halal Tour Organizer!`,
-        `Masih rekap manifest jamaah di Excel, sering kecolongan masa berlaku paspor < 7 bulan, atau ribet hitung cicilan tabungan & komisi agen syiar?`,
-        `Pakai *mdigi Travel Umroh & Tour Organizer* — operasional kloter makin amanah & profesional:`,
-        `• Kelola Paket & Kloter (Quad/Triple/Double), kuota seat, brosur WA 1-klik & Cetak Manifest A4`,
-        `• Checklist dokumen 1-klik (KTP/KK/Paspor/Vaksin), alert Paspor < 7 Bulan, tracking Visa & Koper`,
-        `• Tabungan Umroh, DP, Cicilan & Pelunasan via QRIS Dinamis 0% potongan + Kwitansi A5/58mm & BKU otomatis`,
-        `• Perhitungan komisi Mitra Agen Syiar per pax, Jadwal Manasik & Portal Jamaah Mandiri`,
-        `• Hanya *${formatRp(getAppPrice('umroh', platform))}/bulan* (kloter & jamaah unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-      gereja: [
-        `Shalom Majelis, Gembala Sidang & Sekretariat Gereja!`,
-        `Ingin database jemaat & KK lebih rapi, jadwal pelayan ibadah/musik tidak bentrok, warta jemaat hemat kertas, dan persembahan/perpuluhan QRIS 0% transparan?`,
-        `Pakai *mdigi Manajemen Gereja & Jemaat (ChMS)* — pelayanan makin tertib & modern:`,
-        `• Database Jemaat & Keluarga (KK), wilayah/komsel, status Baptis/Sidi, pengingat ulang tahun & cetak Surat Keterangan A4`,
-        `• Jadwal Ibadah Raya & Sekolah Minggu lengkap Roster Pelayan (Pengkhotbah, WL, Musik, Usher, Multimedia) + WA reminder`,
-        `• Persembahan, Perpuluhan, Dana Pembangunan & Diakonia via QRIS Dinamis 0% potongan otomatis masuk Buku Kas Umum (BKU)`,
-        `• Warta Jemaat Digital, antrean Pokok Doa & Kunjungan Pastoral, serta Portal Jemaat langsung dari HP`,
-        `• Hanya *${formatRp(getAppPrice('gereja', platform))}/bulan* (jemaat unlimited) atau Beli Putus White-Label *${formatRp(wlUnitPrice)}*!`,
-        '',
-        `Coba demo gratis tanpa login di:`,
-        link,
-        `(Kode referensi: *${aff.code}*)`,
-      ].join('\n'),
-    };
-
-    UI.openModal(`
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
-        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-          <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Kit Promosi Affiliate — ${escapeHtml(aff.name)}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Skrip broadcast WA siap pakai dengan link <span class="font-mono text-cyan-700">${escapeHtml(link)}</span></p>
-          </div>
-          <button onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-        <div class="p-6 space-y-4">
-          <div class="flex flex-wrap items-center gap-1.5" id="promo-kit-tabs">
-            ${[
-              { id: 'semua', label: 'Semua App' },
-              { id: 'whitelabel', label: 'White-Label' },
-              { id: 'gereja', label: 'Gereja & Jemaat' },
-              { id: 'umroh', label: 'Travel Umroh' },
-              { id: 'petshop', label: 'Pet Shop & Hotel' },
-              { id: 'warga', label: 'RT/RW & DKM' },
-              { id: 'gym', label: 'Gym & Studio' },
-              { id: 'koperasi', label: 'Koperasi KSP' },
-              { id: 'olahraga', label: 'Booking Lapangan' },
-              { id: 'rtrwnet', label: 'Billing WiFi / RT-RW Net' },
-              { id: 'kost', label: 'Kost & Kontrakan' },
-              { id: 'caferesto', label: 'Cafe & Resto' },
-              { id: 'eoffice', label: 'E-Office & Arsip' },
-              { id: 'hris', label: 'HRIS & Payroll' },
-              { id: 'undangan', label: 'Undangan & Event' },
-              { id: 'tokoonline', label: 'Toko Online' },
-              { id: 'cucimobil', label: 'Cuci Mobil' },
-              { id: 'barbershop', label: 'Barbershop' },
-              { id: 'servishp', label: 'Servis HP' },
-              { id: 'rental', label: 'Rental' },
-              { id: 'sekolah', label: 'Sekolah' },
-              { id: 'bimbel', label: 'Bimbel' },
-              { id: 'pesantren', label: 'Pesantren' },
-              { id: 'paud', label: 'PAUD' },
-              { id: 'percetakan', label: 'Percetakan' },
-              { id: 'toko', label: 'Toko' },
-              { id: 'laundry', label: 'Laundry' },
-              { id: 'apotek', label: 'Apotek' },
-              { id: 'klinik', label: 'Klinik/Bidan' },
-              { id: 'bengkel', label: 'Bengkel' },
-            ]
-              .map(
-                (t, idx) => `
-              <button type="button" data-kit-script="${t.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                idx === 0 ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:text-slate-900'
-              }">${t.label}</button>`
-              )
-              .join('')}
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Teks Promosi (Bisa diedit sebelum disalin/dikirim)</label>
-            <textarea id="promo-kit-textarea" rows="9" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-cyan-500">${escapeHtml(scripts.semua)}</textarea>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <button type="button" id="promo-kit-copy-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              Salin Skrip Promo
-            </button>
-            <button type="button" id="promo-kit-send-wa-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-              Kirim Kit ke WA Mitra
-            </button>
-          </div>
-        </div>
-      </div>
-    `);
-
-    const ta = document.getElementById('promo-kit-textarea');
-    document.querySelectorAll('[data-kit-script]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-kit-script');
-        if (ta && scripts[key]) ta.value = scripts[key];
-        document.querySelectorAll('[data-kit-script]').forEach((b) => {
-          const isAct = b === btn;
-          b.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-            isAct ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:text-slate-900'
-          }`;
-        });
-      });
-    });
-
-    const copyBtn = document.getElementById('promo-kit-copy-btn');
-    if (copyBtn && ta) {
-      copyBtn.addEventListener('click', () => {
-        copyTextToClipboard(ta.value, 'Skrip promosi affiliate disalin!');
-      });
-    }
-
-    const sendWaBtn = document.getElementById('promo-kit-send-wa-btn');
-    if (sendWaBtn && ta) {
-      sendWaBtn.addEventListener('click', () => {
-        const body = ta.value;
-        UI.closeModal();
-        const commSummaryText = `komisi langganan *${subCalc.label}* & jual lisensi white-label *${wlCalc.label}*`;
-        UI.openWaModal({
-          phone: aff.wa,
-          recipientName: aff.name + ' (Mitra Affiliate)',
-          title: 'Kirim Bahan Promosi ke Mitra Affiliate',
-          message: `Halo Kak *${aff.name}*, berikut materi promosi & link referral resmi Anda (*${aff.code}*, ${commSummaryText}). Tinggal forward ke grup WA / calon pelanggan:\n\n---\n${body}`,
-        });
-      });
-    }
-  }
 
   function renderSuperAdmin(root) {
     PWA.resetManifestToDefault();
@@ -6034,26 +4979,17 @@
     const platform = API.getPlatformConfig();
     const tenants = API.getTenants();
     const enriched = tenants.map((t) => ({ tenant: t, status: getTenantStatus(t) }));
-    const affiliates = API.getAffiliates();
-    const commissions = API.getCommissions();
-    const affSettings = API.getAffiliateSettings();
     const storageStats = API.getStorageStats();
 
-    const allAppKeysSA = ['gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
-    const allAppPricesSA = allAppKeysSA.map((k) => getAppPrice(k, platform));
-    const minAppPrice = Math.min.apply(null, allAppPricesSA);
-    const maxAppPrice = Math.max.apply(null, allAppPricesSA);
-    const monthlyPrice = minAppPrice;
-    const yearlyMonths = Number(platform.yearly_months) || 10;
-    const yearlyTotal = monthlyPrice * yearlyMonths;
+    const allAppKeysSA = ['ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allBuyoutPricesSA = allAppKeysSA.map((k) =>
+      typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(k, platform) : 199000
+    );
+    const minBuyoutSA = Math.min.apply(null, allBuyoutPricesSA);
     const warningDays = Number(platform.warning_days) || 5;
-    const priceRangeShort =
-      minAppPrice === maxAppPrice
-        ? `${formatRp(minAppPrice)}/bln`
-        : `${minAppPrice / 1000}rb–${maxAppPrice / 1000}rb/bln`;
-    const priceRangeFull =
-      minAppPrice === maxAppPrice ? formatRp(minAppPrice) : `${formatRp(minAppPrice)}–${formatRp(maxAppPrice)}`;
+    const priceRangeShort = 'Sukarela / 1 Bln';
     const enabledApps = platform.enabled_apps || {
+      ziswaf: true,
       gereja: true,
       umroh: true,
       petshop: true,
@@ -6089,6 +5025,7 @@
 
     const activeItems = enriched.filter((x) => !x.status.locked);
     const totalMrr = activeItems.reduce((sum, x) => sum + Number(x.tenant.price_monthly || 0), 0);
+    const activeZiswaf = activeItems.filter((x) => x.tenant.app_type === 'ziswaf').length;
     const activeGereja = activeItems.filter((x) => x.tenant.app_type === 'gereja').length;
     const activeUmroh = activeItems.filter((x) => x.tenant.app_type === 'umroh').length;
     const activePetshop = activeItems.filter((x) => x.tenant.app_type === 'petshop').length;
@@ -6121,54 +5058,21 @@
     const lockedCount = enriched.filter((x) => x.status.locked).length;
     const attentionList = enriched.filter((x) => x.status.locked || x.status.code === 'warning');
 
-    // Affiliate summary stats
-    const activeAffCount = affiliates.filter((a) => a.status === 'active').length;
-    const totalClicks = affiliates.reduce((s, a) => s + (Number(a.clicks) || 0), 0);
-    const totalAffSales = commissions.reduce((s, c) => s + (Number(c.sale_amount) || 0), 0);
-    const pendingCommList = commissions.filter((c) => c.status === 'pending');
-    const paidCommList = commissions.filter((c) => c.status === 'paid');
-    const totalPendingComm = pendingCommList.reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
-    const totalPaidComm = paidCommList.reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
-    const partnersAwaitingPayout = new Set(pendingCommList.map((c) => c.affiliate_id)).size;
-
-    const affById = {};
-    affiliates.forEach((a) => {
-      affById[a.id] = a;
-    });
-
     const tenantSearchQ = (STATE.superAdminSearch || '').trim().toLowerCase();
     const tenantSearchDigits = tenantSearchQ.replace(/[^0-9]/g, '');
     const filteredTenants = enriched.filter((x) => {
       if (STATE.superAdminFilter !== 'all' && x.tenant.app_type !== STATE.superAdminFilter) return false;
       if (tenantSearchQ) {
         const renewCode = String(computeRenewalUniqueCode(x.tenant));
-        const hay = `${x.tenant.name} ${x.tenant.subdomain} ${x.tenant.referred_code || ''} +${renewCode} ${renewCode}`.toLowerCase();
+        const hay = `${x.tenant.name} ${x.tenant.subdomain} +${renewCode} ${renewCode}`.toLowerCase();
         if (!hay.includes(tenantSearchQ) && !(tenantSearchDigits && renewCode === tenantSearchDigits)) return false;
       }
       return true;
     });
 
-    const searchQ = (STATE.affiliateSearch || '').trim().toLowerCase();
-    const filteredAffiliates = affiliates.filter((a) => {
-      if (STATE.affiliateFilter !== 'all' && a.status !== STATE.affiliateFilter) return false;
-      if (searchQ) {
-        const hay = `${a.name} ${a.code} ${a.bank} ${a.note}`.toLowerCase();
-        if (!hay.includes(searchQ)) return false;
-      }
-      return true;
-    });
-
-    const getCommissionSource = (c) =>
-      c && (c.commission_source === 'whitelabel' || Boolean(c.license_id)) ? 'whitelabel' : 'subscription';
-    const subCommCount = commissions.filter((c) => getCommissionSource(c) === 'subscription').length;
-    const wlCommCount = commissions.filter((c) => getCommissionSource(c) === 'whitelabel').length;
-    const filteredCommissions = commissions.filter((c) => {
-      if (STATE.commissionFilter !== 'all' && c.status !== STATE.commissionFilter) return false;
-      if (STATE.commissionSourceFilter !== 'all' && getCommissionSource(c) !== STATE.commissionSourceFilter) return false;
-      return true;
-    });
-
     const standaloneLicenses = typeof API.getStandaloneLicenses === 'function' ? API.getStandaloneLicenses() : [];
+    const totalWlValue = standaloneLicenses.reduce((s, l) => s + (Number(l.buyout_price) || 0), 0);
+    const activeWlCount = standaloneLicenses.filter((l) => l.status === 'active').length;
     const webAnalytics = typeof API.getWebAnalytics === 'function' ? API.getWebAnalytics() : null;
     const waDaily = (webAnalytics && Array.isArray(webAnalytics.daily) ? webAnalytics.daily : []);
     const waToday = waDaily[waDaily.length - 1] || { visitors: 0, pageviews: 0, demo_clicks: 0, sessions: 0, bounces: 0, sources: {}, devices: {} };
@@ -6214,20 +5118,12 @@
             count: String(standaloneLicenses.length),
             countTone: standaloneLicenses.length > 0 ? 'text-emerald-700 font-bold' : '',
           },
-          {
-            id: 'affiliate',
-            label: 'Mitra Affiliate',
-            shortLabel: 'Affiliate',
-            icon: 'share-2',
-            count: pendingCommList.length > 0 ? String(pendingCommList.length) : String(affiliates.length),
-            countTone: pendingCommList.length > 0 ? 'text-amber-600 font-bold' : '',
-          },
         ],
       },
       {
         label: 'Pengaturan Platform',
         items: [
-          { id: 'catalog', label: 'Harga & Katalog', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/${Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28}`, countTone: '' },
+          { id: 'catalog', label: 'Katalog & Lisensi', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/${Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28}`, countTone: '' },
           { id: 'platform', label: 'QRIS & Identitas', shortLabel: 'QRIS', icon: 'sliders-horizontal', count: '', countTone: '' },
           { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: String((Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28) + 1), countTone: '' },
           { id: 'system', label: 'Backup, FAQ & Reset', shortLabel: 'Sistem', icon: 'database', count: '', countTone: '' },
@@ -6266,19 +5162,15 @@
       },
       tenants: {
         title: 'Kelola Tenant',
-        desc: 'Perpanjang langganan 1-klik, kirim pengingat WA, atau kelola paywall',
+        desc: 'Perpanjang masa aktif 1 bulan (+30 hari), kirim pengingat WA, atau kelola paywall',
       },
       licenses: {
         title: 'Lisensi & Paket Standalone White-Label',
         desc: 'Terbitkan kunci lisensi ECDSA P-256 terikat domain & unduh paket beli-putus 1-aplikasi',
       },
-      affiliate: {
-        title: 'Mitra Affiliate',
-        desc: 'Atur komisi referral, bagikan kit WA, dan cairkan saldo mitra',
-      },
       catalog: {
-        title: 'Harga & Katalog',
-        desc: `Atur harga bulanan/tahunan serta visibilitas ${totalVerticalApps} aplikasi vertikal`,
+        title: 'Katalog & Harga Lisensi',
+        desc: `Kelola harga lisensi tetap White-Label, masa tenggang & visibilitas ${totalVerticalApps} aplikasi`,
       },
       platform: {
         title: 'QRIS & Identitas',
@@ -6296,7 +5188,6 @@
 
     const canManageTenants = API.hasPermission('platform', activePlatformRole, 'tenants');
     const canManageLicenses = API.hasPermission('platform', activePlatformRole, 'licenses');
-    const canManageAff = API.hasPermission('platform', activePlatformRole, 'affiliate');
 
     const renderSidebarNav = () =>
       navGroups
@@ -6352,8 +5243,8 @@
             : ''
         }
         <div class="flex items-center justify-between px-1 pt-2 border-t border-slate-100 text-[11px]">
-          <span class="text-slate-500">Rentang Tarif</span>
-          <span class="font-mono font-bold text-slate-800 tabular-nums">Rp ${escapeHtml(priceRangeShort.replace(/^Rp\s*/, ''))}</span>
+          <span class="text-slate-500">Skema Cloud</span>
+          <span class="font-semibold text-emerald-700">Sukarela · 1 Bln</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5 pt-1">
           <button type="button" data-sa-goto-landing class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-[11px] font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap">
@@ -6371,6 +5262,7 @@
     // Build main viewport content per active menu
     let mainContentHtml = '';
     const appDist = [
+      { key: 'ziswaf', label: 'ZISWAF & LAZ', fullLabel: 'mdigi ZISWAF & LAZ (PSAK 109)', active: activeZiswaf, total: enriched.filter((x) => x.tenant.app_type === 'ziswaf').length },
       { key: 'gereja', label: 'Gereja & Jemaat', fullLabel: 'mdigi Manajemen Gereja & Jemaat (ChMS)', active: activeGereja, total: enriched.filter((x) => x.tenant.app_type === 'gereja').length },
       { key: 'umroh', label: 'Travel Umroh', fullLabel: 'mdigi Travel Umroh & Tour Organizer', active: activeUmroh, total: enriched.filter((x) => x.tenant.app_type === 'umroh').length },
       { key: 'petshop', label: 'Pet Shop', fullLabel: 'mdigi Pet Shop, Grooming & Pet Hotel', active: activePetshop, total: enriched.filter((x) => x.tenant.app_type === 'petshop').length },
@@ -6434,13 +5326,13 @@
               <div class="text-[11px] text-slate-400 mt-0.5 truncate">Aktifkan kembali 1-klik</div>
             </button>
 
-            <button type="button" data-sa-tab="affiliate" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
-              <div class="font-mono text-2xl font-extrabold tabular-nums ${pendingCommList.length > 0 ? 'text-amber-600' : 'text-slate-900'} group-hover:translate-x-0.5 transition-transform">${pendingCommList.length}</div>
+            <button type="button" data-sa-tab="licenses" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+              <div class="font-mono text-2xl font-extrabold tabular-nums text-orange-600 group-hover:translate-x-0.5 transition-transform">${standaloneLicenses.length}</div>
               <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
-                <span class="truncate">Komisi Siap Cair</span>
+                <span class="truncate">Lisensi White-Label</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${formatRp(totalPendingComm)} · ${partnersAwaitingPayout} mitra</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${activeWlCount} aktif · ${formatRp(totalWlValue)}</div>
             </button>
 
             <button type="button" data-sa-tab="tenants" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
@@ -6513,7 +5405,7 @@
                           .slice(0, 10)
                           .map((ord) => {
                             const appName = (BUKAS_CONFIG.appMeta[ord.app_type] && BUKAS_CONFIG.appMeta[ord.app_type].short) || ord.app_type || '-';
-                            const typeLabel = ord.order_type === 'buyout' ? 'Beli Putus' : ord.plan_period === 'annual' ? 'Tahunan' : 'Bulanan';
+                            const typeLabel = ord.order_type === 'buyout' ? 'Beli Putus' : 'Sukarela · 1 Bln';
                             const uCode = Math.max(0, Math.round(Number(ord.unique_code) || 0));
                             const totalAmt = Number(ord.amount) || 0;
                             const baseAmt = Number(ord.base_amount) > 0 ? Number(ord.base_amount) : Math.max(0, totalAmt - uCode);
@@ -6622,13 +5514,13 @@
               </div>
             </button>`
           }
-          <button type="button" data-sa-tab="affiliate" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+          <button type="button" data-sa-tab="licenses" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
             <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-              <i data-lucide="wallet" class="w-4 h-4"></i>
+              <i data-lucide="key-round" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Komisi Affiliate</div>
-              <div class="text-[11px] text-slate-400 truncate">${activeAffCount} mitra aktif</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Lisensi White-Label</div>
+              <div class="text-[11px] text-slate-400 truncate">${activeWlCount} lisensi aktif</div>
             </div>
           </button>
           <button type="button" data-sa-tab="catalog" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
@@ -6636,8 +5528,8 @@
               <i data-lucide="tags" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Harga &amp; Katalog</div>
-              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(priceRangeShort)} · ${enabledAppCount}/18 app</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Katalog &amp; Lisensi</div>
+              <div class="text-[11px] text-slate-400 truncate">${enabledAppCount}/${totalVerticalApps} app aktif</div>
             </div>
           </button>
           <button type="button" data-sa-tab="platform" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
@@ -6655,11 +5547,11 @@
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Total MRR Aktif</span>
-              <span class="font-mono font-semibold text-emerald-700">${escapeHtml(priceRangeShort)}</span>
+              <span>Skema Cloud Aktif</span>
+              <span class="font-semibold text-emerald-700">${escapeHtml(priceRangeShort)}</span>
             </div>
-            <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-2">${formatRp(totalMrr)}</div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">Dari ${activeItems.length} langganan aktif berjalan</div>
+            <div class="font-display text-2xl font-extrabold text-emerald-600 mt-2">Seikhlasnya</div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">Perawatan web &amp; server · ${activeItems.length} akun aktif</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
@@ -6673,11 +5565,11 @@
 
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Omzet Affiliate</span>
-              <span class="font-mono font-semibold text-slate-700 tabular-nums">${commissions.length} trx</span>
+              <span>Lisensi White-Label</span>
+              <span class="font-mono font-semibold text-slate-700 tabular-nums">${standaloneLicenses.length} lisensi</span>
             </div>
-            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${formatRp(totalAffSales)}</div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">Cair ${formatRp(totalPaidComm)} · Pending ${formatRp(totalPendingComm)}</div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${formatRp(totalWlValue)}</div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">${activeWlCount} aktif · tarif mulai ${formatRp(minBuyoutSA)}</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
@@ -6685,7 +5577,7 @@
               <span>Katalog &amp; Penyimpanan</span>
               <span class="font-mono font-semibold text-slate-700 tabular-nums">${storageStats.kb} KB</span>
             </div>
-            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${enabledAppCount} / 18 <span class="text-sm font-sans font-medium text-slate-400">app</span></div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${enabledAppCount} / ${totalVerticalApps} <span class="text-sm font-sans font-medium text-slate-400">app</span></div>
             <div class="text-xs text-slate-500 mt-1.5 truncate">Demo publik: ${platform.demo_public_enabled !== false ? 'Aktif' : 'Nonaktif'} · ${faqsList.length} FAQ</div>
           </div>
         </section>
@@ -6909,21 +5801,21 @@
       mainContentHtml = `
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Total MRR Aktif</div>
-            <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-2">${formatRp(totalMrr)}</div>
-            <div class="text-xs text-slate-500 mt-1.5">${activeItems.length} tenant berstatus aktif</div>
+            <div class="text-xs font-medium text-slate-500">Skema Langganan</div>
+            <div class="font-display text-2xl font-extrabold text-emerald-600 mt-2">Sukarela</div>
+            <div class="text-xs text-slate-500 mt-1.5">1 Bulan (30 Hari) · ${activeItems.length} aktif</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="text-xs font-medium text-slate-500">Total Tenant</div>
             <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${activeItems.length} <span class="text-sm font-sans font-medium text-slate-400">/ ${tenants.length}</span></div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">18 kategori perkantoran E-Office/HRIS, usaha, jasa &amp; pendidikan</div>
+            <div class="text-xs text-slate-500 mt-1.5 truncate">${totalVerticalApps} kategori aplikasi siap pakai</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
             <div class="text-xs font-medium text-slate-500">Hampir Habis (≤ ${warningDays} hr)</div>
             <div class="font-mono text-2xl font-extrabold ${warningCount > 0 ? 'text-amber-600' : 'text-slate-900'} tabular-nums mt-2">${warningCount}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Perlu follow-up WA</div>
+            <div class="text-xs text-slate-500 mt-1.5">Perlu pengingat WA bulanan</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
@@ -6937,7 +5829,7 @@
           <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Daftar Tenant Terdaftar</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Klik <strong>+30 Hari</strong> atau <strong>+1 Thn</strong> untuk memperpanjang sekaligus mencatat komisi affiliate.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Klik <strong>+30 Hari</strong> untuk memperpanjang masa aktif 1 bulan (kontribusi sukarela).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="relative">
@@ -6947,6 +5839,7 @@
               <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
                 ${[
                   { id: 'all', label: 'Semua (' + tenants.length + ')' },
+                  { id: 'ziswaf', label: 'ZISWAF & LAZ' },
                   { id: 'gereja', label: 'Gereja & Jemaat' },
                   { id: 'umroh', label: 'Travel Umroh' },
                   { id: 'petshop', label: 'Pet Shop' },
@@ -7009,7 +5902,6 @@
                   ${filteredTenants
                     .map(({ tenant: t, status: st }) => {
                       const meta = BUKAS_CONFIG.appMeta[t.app_type] || BUKAS_CONFIG.appMeta.sekolah;
-                      const refAff = t.referred_by ? affById[t.referred_by] : null;
                       const statusTextCls =
                         st.code === 'active'
                           ? 'text-emerald-700'
@@ -7025,20 +5917,15 @@
                             <div class="font-display font-bold text-slate-900">${escapeHtml(t.name)}</div>
                             <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
                               <span class="font-mono text-cyan-700">${escapeHtml(t.subdomain)}.mdigi.my.id</span>
-                              ${
-                                t.referred_code
-                                  ? `<span>·</span><span class="text-emerald-700 font-medium">Ref: <span class="font-mono">${escapeHtml(t.referred_code)}</span>${refAff ? ' (' + escapeHtml(refAff.name) + ')' : ''}</span>`
-                                  : ''
-                              }
                             </div>
                           </td>
                           <td class="py-4 px-4 whitespace-nowrap">
                             <span class="text-xs font-semibold ${meta.colorText}">${escapeHtml(meta.label)}</span>
                           </td>
                           <td class="py-4 px-4 whitespace-nowrap">
-                            <div class="font-semibold text-slate-900 text-xs">${escapeHtml(t.plan)}</div>
-                            <div class="font-mono text-xs text-slate-500 tabular-nums">${formatRp(t.price_monthly)}/bln</div>
-                            <div class="text-[10px] font-mono font-bold text-amber-800 mt-0.5" title="Kode unik perpanjangan bulan ini untuk identifikasi mutasi">Kode Unik +${escapeHtml(String(computeRenewalUniqueCode(t)))}</div>
+                            <div class="font-semibold text-emerald-700 text-xs">Sukarela · 1 Bulan</div>
+                            <div class="text-[11px] text-slate-500">Seikhlasnya (30 hari)</div>
+                            <div class="text-[10px] font-mono font-bold text-amber-800 mt-0.5" title="Kode unik kontribusi bulan ini untuk identifikasi mutasi">Kode Unik +${escapeHtml(String(computeRenewalUniqueCode(t)))}</div>
                           </td>
                           <td class="py-4 px-4 whitespace-nowrap">
                             <div class="font-mono text-xs font-medium text-slate-800">${formatDateID(t.expired_date)}</div>
@@ -7054,13 +5941,10 @@
                           </td>
                           <td class="py-4 px-5 text-right whitespace-nowrap">
                             <div class="inline-flex items-center justify-end gap-1.5">
-                              <button type="button" data-sa-extend30="${t.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors" title="Perpanjang 30 hari & aktifkan">
+                              <button type="button" data-sa-extend30="${t.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors" title="Perpanjang 1 bulan (+30 hari) & aktifkan">
                                 +30 Hari
                               </button>
-                              <button type="button" data-sa-extend365="${t.id}" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors" title="Perpanjang 1 tahun">
-                                +1 Thn
-                              </button>
-                              <button type="button" data-sa-wa-followup="${t.id}" class="p-1.5 rounded-lg border border-slate-200 bg-white text-emerald-700 hover:bg-emerald-50 transition-colors" title="Kirim pengingat perpanjangan WA">
+                              <button type="button" data-sa-wa-followup="${t.id}" class="p-1.5 rounded-lg border border-slate-200 bg-white text-emerald-700 hover:bg-emerald-50 transition-colors" title="Kirim pengingat perpanjangan 1 bulan WA">
                                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                               </button>
                               <button type="button" data-sa-suspend="${t.id}" class="px-2.5 py-1.5 rounded-lg border ${
@@ -7089,471 +5973,17 @@
           }
         </div>
       `;
-    } else if (tab === 'affiliate') {
-      mainContentHtml = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Mitra Affiliate Aktif</span>
-              <i data-lucide="users" class="w-4 h-4 text-cyan-600"></i>
-            </div>
-            <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${activeAffCount} <span class="text-sm font-sans font-medium text-slate-500">/ ${affiliates.length} mitra</span></div>
-            <div class="text-xs text-slate-500 mt-1.5">Total <span class="font-mono font-semibold text-slate-700 tabular-nums">${totalClicks}</span> klik link referral</div>
-          </div>
-
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Omzet dari Affiliate</span>
-              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
-            </div>
-            <div class="font-mono text-2xl font-bold text-slate-900 tabular-nums mt-2">${formatRp(totalAffSales)}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Dari <span class="font-mono font-semibold text-slate-700 tabular-nums">${commissions.length}</span> transaksi closing &amp; perpanjangan</div>
-          </div>
-
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Komisi Siap Cair (Pending)</span>
-              <i data-lucide="wallet" class="w-4 h-4 text-amber-500"></i>
-            </div>
-            <div class="font-mono text-2xl font-bold ${totalPendingComm > 0 ? 'text-amber-600' : 'text-slate-900'} tabular-nums mt-2">${formatRp(totalPendingComm)}</div>
-            <div class="text-xs text-slate-500 mt-1.5">${partnersAwaitingPayout} mitra menunggu pencairan transfer</div>
-          </div>
-
-          <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>Total Komisi Dibayarkan</span>
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
-            </div>
-            <div class="font-mono text-2xl font-bold text-emerald-700 tabular-nums mt-2">${formatRp(totalPaidComm)}</div>
-            <div class="text-xs text-slate-500 mt-1.5">${paidCommList.length} pencairan selesai tercatat</div>
-          </div>
-        </div>
-
-        <!-- Kontrol ON/OFF Pendaftaran Program Affiliate -->
-        <div class="bg-white rounded-2xl border ${affSettings.registration_open !== false ? 'border-emerald-200' : 'border-rose-200'} p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-start gap-3.5">
-              <div class="w-10 h-10 rounded-xl ${affSettings.registration_open !== false ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-600 border border-rose-200'} flex items-center justify-center shrink-0">
-                <i data-lucide="${affSettings.registration_open !== false ? 'user-check' : 'lock'}" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Status Pendaftaran Program Affiliate</h2>
-                  <span class="text-xs font-bold ${affSettings.registration_open !== false ? 'text-emerald-700' : 'text-rose-600'}">· ${affSettings.registration_open !== false ? 'ON (Dibuka)' : 'OFF (Ditutup)'}</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                  ${
-                    affSettings.registration_open !== false
-                      ? 'Pengunjung di Landing Page dapat mengajukan pendaftaran sebagai Mitra Affiliate baru. Matikan tombol ini saat kuota pendaftaran sudah ditutup.'
-                      : 'Pendaftaran Mitra Affiliate baru di Landing Page saat ini DITUTUP. Link referral milik mitra aktif yang sudah terdaftar tetap berjalan normal.'
-                  }
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              id="sa-toggle-affiliate-reg-btn"
-              role="switch"
-              aria-checked="${affSettings.registration_open !== false ? 'true' : 'false'}"
-              class="inline-flex items-center gap-3 px-3.5 py-2 rounded-xl border ${affSettings.registration_open !== false ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100/70' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'} transition-colors shrink-0 self-start sm:self-center"
-            >
-              <span class="text-xs font-bold whitespace-nowrap">${affSettings.registration_open !== false ? 'ON · Buka' : 'OFF · Tutup'}</span>
-              <span class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${affSettings.registration_open !== false ? 'bg-emerald-600' : 'bg-slate-300'}">
-                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${affSettings.registration_open !== false ? 'translate-x-6' : 'translate-x-1'}"></span>
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Pengaturan Terpisah: Komisi Langganan (SaaS) vs Komisi Jual Lisensi White-Label -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- KARTU 1: Pengaturan Komisi Langganan Aplikasi (SaaS) -->
-          <form id="sa-aff-sub-settings-form" class="bg-white rounded-2xl border border-cyan-200/90 p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-4">
-              <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                <div class="flex items-start gap-2.5">
-                  <div class="w-9 h-9 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-700 flex items-center justify-center shrink-0">
-                    <i data-lucide="repeat" class="w-4 h-4"></i>
-                  </div>
-                  <div>
-                    <h2 class="font-display font-bold text-sm text-slate-900">Komisi Langganan Aplikasi (SaaS)</h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Berlaku saat mitra mendatangkan pelanggan langganan bulanan / tahunan.</p>
-                  </div>
-                </div>
-                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer shrink-0 ${affSettings.subscription_commission_enabled !== false ? 'text-cyan-800' : 'text-slate-400'}">
-                  <input type="checkbox" name="subscription_commission_enabled" ${affSettings.subscription_commission_enabled !== false ? 'checked' : ''} class="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500" />
-                  <span>${affSettings.subscription_commission_enabled !== false ? 'Aktif' : 'Nonaktif'}</span>
-                </label>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Perhitungan</label>
-                  <select name="subscription_commission_type" id="sa-sub-comm-type" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                    <option value="flat" ${affSettings.subscription_commission_type !== 'percent' ? 'selected' : ''}>Flat (Rp / Transaksi)</option>
-                    <option value="percent" ${affSettings.subscription_commission_type === 'percent' ? 'selected' : ''}>Persentase (% dari Tagihan)</option>
-                  </select>
-                </div>
-                <div id="sa-sub-flat-field" class="${affSettings.subscription_commission_type === 'percent' ? 'hidden' : ''}">
-                  <label class="block text-xs font-semibold text-cyan-900 mb-1">Nominal Flat Langganan (Rp)</label>
-                  <input type="number" name="subscription_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.subscription_commission_flat)) ? Math.round(Number(affSettings.subscription_commission_flat)) : 10000}" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-cyan-50/40 text-sm font-mono font-bold text-cyan-950 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-                </div>
-                <div id="sa-sub-pct-field" class="${affSettings.subscription_commission_type === 'percent' ? '' : 'hidden'}">
-                  <label class="block text-xs font-semibold text-cyan-900 mb-1">Persentase Langganan (%)</label>
-                  <input type="number" name="default_commission_pct" min="1" max="80" required value="${Number(affSettings.default_commission_pct) || 20}" class="w-full px-3 py-2 rounded-lg border border-cyan-200 bg-cyan-50/40 text-sm font-mono font-bold text-cyan-950 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-                </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Skema Perpanjangan Langganan</label>
-                  <select name="commission_mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                    <option value="recurring" ${affSettings.commission_mode === 'recurring' ? 'selected' : ''}>Recurring (Closing Baru + Tiap Perpanjangan)</option>
-                    <option value="first_only" ${affSettings.commission_mode === 'first_only' ? 'selected' : ''}>Sekali Bayar (Closing Pertama Saja)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-              <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
-                <input type="checkbox" name="sync_all_sub" class="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500" />
-                <span>Terapkan ke semua mitra</span>
-              </label>
-              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold hover:bg-cyan-800 transition-colors whitespace-nowrap">
-                <i data-lucide="save" class="w-3.5 h-3.5"></i>
-                Simpan Komisi Langganan
-              </button>
-            </div>
-          </form>
-
-          <!-- KARTU 2: Pengaturan Komisi Jual Lisensi White-Label -->
-          <form id="sa-aff-wl-settings-form" class="bg-white rounded-2xl border border-emerald-200/90 p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-4">
-              <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                <div class="flex items-start gap-2.5">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                    <i data-lucide="key-round" class="w-4 h-4"></i>
-                  </div>
-                  <div>
-                    <h2 class="font-display font-bold text-sm text-slate-900">Komisi Jual Lisensi White-Label</h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Berlaku terpisah saat mitra menjual lisensi standalone / beli putus.</p>
-                  </div>
-                </div>
-                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer shrink-0 ${affSettings.whitelabel_commission_enabled !== false ? 'text-emerald-800' : 'text-slate-400'}">
-                  <input type="checkbox" name="whitelabel_commission_enabled" ${affSettings.whitelabel_commission_enabled !== false ? 'checked' : ''} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                  <span>${affSettings.whitelabel_commission_enabled !== false ? 'Aktif' : 'Nonaktif'}</span>
-                </label>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Perhitungan</label>
-                  <select name="whitelabel_commission_type" id="sa-wl-comm-type" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="flat" ${affSettings.whitelabel_commission_type !== 'percent' ? 'selected' : ''}>Flat (Rp / Lisensi)</option>
-                    <option value="percent" ${affSettings.whitelabel_commission_type === 'percent' ? 'selected' : ''}>Persentase (% Harga Lisensi)</option>
-                  </select>
-                </div>
-                <div id="sa-wl-flat-field" class="${affSettings.whitelabel_commission_type === 'percent' ? 'hidden' : ''}">
-                  <label class="block text-xs font-semibold text-emerald-900 mb-1">Nominal Flat Lisensi (Rp)</label>
-                  <input type="number" name="whitelabel_commission_flat" min="0" step="1000" required value="${Number.isFinite(Number(affSettings.whitelabel_commission_flat)) ? Math.round(Number(affSettings.whitelabel_commission_flat)) : 10000}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-950 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                </div>
-                <div id="sa-wl-pct-field" class="${affSettings.whitelabel_commission_type === 'percent' ? '' : 'hidden'}">
-                  <label class="block text-xs font-semibold text-emerald-900 mb-1">Persentase Harga Lisensi (%)</label>
-                  <input type="number" name="whitelabel_commission_pct" min="1" max="80" required value="${Number(affSettings.whitelabel_commission_pct) || 10}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/40 text-sm font-mono font-bold text-emerald-950 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                </div>
-                <div class="sm:col-span-2 rounded-lg bg-emerald-50/60 border border-emerald-100 px-3 py-2 text-[11px] text-emerald-900 leading-relaxed">
-                  Komisi dicatat otomatis <strong>1 kali</strong> ketika lisensi White-Label diterbitkan atau diubah statusnya menjadi <strong>Aktif</strong>, tanpa terpengaruh aturan langganan.
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-              <label class="inline-flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
-                <input type="checkbox" name="sync_all_wl" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                <span>Terapkan ke semua mitra</span>
-              </label>
-              <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap">
-                <i data-lucide="save" class="w-3.5 h-3.5"></i>
-                Simpan Komisi Lisensi
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Pengaturan Umum Pencairan & Pesan Penutupan -->
-        <form id="sa-aff-general-settings-form" class="bg-white rounded-2xl border border-slate-200 p-5">
-          <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 flex-1 min-w-[260px]">
-              <div class="sm:col-span-4 lg:col-span-3">
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Minimal Pencairan Saldo (Rp)</label>
-                <input type="number" name="min_payout" min="0" step="5000" required value="${Number(affSettings.min_payout) || 50000}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              </div>
-              <div class="sm:col-span-8 lg:col-span-9">
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Pesan Keterangan Saat Pendaftaran Ditutup (Opsional)</label>
-                <input type="text" name="closed_message" maxlength="240" value="${escapeHtml(affSettings.closed_message || '')}" placeholder="Contoh: Kuota pendaftaran Mitra Affiliate periode ini telah penuh. Nantikan pembukaan gelombang berikutnya." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              </div>
-            </div>
-            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">
-              <i data-lucide="save" class="w-4 h-4"></i>
-              Simpan Pengaturan Umum
-            </button>
-          </div>
-        </form>
-
-        <!-- Tabel Daftar Mitra Affiliate -->
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="font-display font-bold text-base text-slate-900">Daftar Mitra Affiliate &amp; Link Referral</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Bagikan <strong>Kit WA</strong> ke mitra atau klik <strong>Uji Link</strong> untuk mensimulasikan kunjungan pelanggan via referral.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="sa-aff-search" value="${escapeHtml(STATE.affiliateSearch)}" placeholder="Cari mitra / kode..." class="pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              </div>
-              <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs">
-                ${[
-                  { id: 'all', label: 'Semua' },
-                  { id: 'active', label: 'Aktif' },
-                  { id: 'inactive', label: 'Nonaktif' },
-                ]
-                  .map(
-                    (f) => `
-                  <button type="button" data-aff-filter="${f.id}" class="px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    STATE.affiliateFilter === f.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                  }">${f.label}</button>`
-                  )
-                  .join('')}
-              </div>
-            </div>
-          </div>
-
-          ${
-            filteredAffiliates.length === 0
-              ? `
-            <div class="p-10 text-center space-y-3">
-              <p class="text-sm text-slate-500">Belum ada mitra affiliate yang sesuai filter saat ini.</p>
-              <button type="button" id="sa-empty-add-aff-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-                <i data-lucide="user-plus" class="w-4 h-4"></i>
-                Tambah Mitra Affiliate
-              </button>
-            </div>
-          `
-              : `
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  <tr>
-                    <th class="py-3.5 px-5">Mitra &amp; Rekening</th>
-                    <th class="py-3.5 px-4">Kode &amp; Link Referral</th>
-                    <th class="py-3.5 px-4 text-right">Komisi</th>
-                    <th class="py-3.5 px-4 text-right">Performa</th>
-                    <th class="py-3.5 px-4 text-right">Saldo Komisi</th>
-                    <th class="py-3.5 px-5 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${filteredAffiliates
-                    .map((a) => {
-                      const myComms = commissions.filter((c) => c.affiliate_id === a.id);
-                      const myPendingList = myComms.filter((c) => c.status === 'pending');
-                      const myPending = myPendingList.reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
-                      const myPaid = myComms
-                        .filter((c) => c.status === 'paid')
-                        .reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
-                      const myTenantsCount = tenants.filter((t) => t.referred_by === a.id).length;
-                      const myWlCount = standaloneLicenses.filter((l) => l.referred_by === a.id).length;
-                      const mySubCalc = API.calculateAffiliateCommission('subscription', a, 0, affSettings);
-                      const myWlCalc = API.calculateAffiliateCommission('whitelabel', a, 0, affSettings);
-                      const refUrl = buildReferralUrl(a.code);
-
-                      return `
-                        <tr class="hover:bg-slate-50/70">
-                          <td class="py-4 px-5">
-                            <div class="flex items-center gap-2">
-                              <span class="font-display font-bold text-slate-900">${escapeHtml(a.name)}</span>
-                              <span class="text-[11px] font-semibold ${a.status === 'active' ? 'text-emerald-700' : 'text-slate-400'}">· ${
-                                a.status === 'active' ? 'Aktif' : 'Nonaktif'
-                              }</span>
-                            </div>
-                            <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(a.bank)}</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5 font-mono">${escapeHtml(a.wa)}${a.note ? ' · ' + escapeHtml(a.note) : ''}</div>
-                          </td>
-                          <td class="py-4 px-4 whitespace-nowrap">
-                            <div class="font-mono text-xs font-bold text-slate-900">${escapeHtml(a.code)}</div>
-                            <div class="font-mono text-[11px] text-cyan-700 mt-0.5">mdigi.my.id/?ref=${escapeHtml(a.code)}</div>
-                            <div class="flex items-center gap-2 mt-1.5">
-                              <button type="button" data-aff-copy="${escapeHtml(refUrl)}" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-2">Salin Link</button>
-                              <span class="text-slate-300">·</span>
-                              <button type="button" data-aff-test="${escapeHtml(a.code)}" class="text-[11px] font-semibold text-cyan-700 hover:text-cyan-900 underline underline-offset-2">Uji Link</button>
-                            </div>
-                          </td>
-                          <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-mono text-xs font-bold tabular-nums ${mySubCalc.enabled ? 'text-cyan-800' : 'text-slate-400 line-through'}">
-                              <span class="font-sans text-[11px] font-medium text-slate-500">Langganan:</span> ${escapeHtml(mySubCalc.label)}
-                            </div>
-                            <div class="font-mono text-xs font-bold tabular-nums mt-0.5 ${myWlCalc.enabled ? 'text-emerald-700' : 'text-slate-400 line-through'}">
-                              <span class="font-sans text-[11px] font-medium text-slate-500">Lisensi WL:</span> ${escapeHtml(myWlCalc.label)}
-                            </div>
-                          </td>
-                          <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-mono text-xs font-semibold text-slate-900 tabular-nums">${myTenantsCount} tenant · ${myWlCount} WL · ${myComms.length} trx</div>
-                            <div class="font-mono text-[11px] text-slate-500 tabular-nums">${Number(a.clicks) || 0} klik link</div>
-                          </td>
-                          <td class="py-4 px-4 text-right whitespace-nowrap">
-                            <div class="font-mono text-sm font-bold tabular-nums ${myPending > 0 ? 'text-amber-600' : 'text-slate-400'}">${formatRp(myPending)}</div>
-                            <div class="font-mono text-[11px] text-emerald-700 tabular-nums">Cair: ${formatRp(myPaid)}</div>
-                          </td>
-                          <td class="py-4 px-5 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-1.5">
-                              <button type="button" data-aff-payout="${a.id}" ${
-                                myPending <= 0 ? 'disabled' : ''
-                              } class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                                myPending > 0
-                                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                              }">
-                                Cairkan
-                              </button>
-                              <button type="button" data-aff-kit="${a.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-cyan-200 bg-cyan-50 text-cyan-800 text-xs font-semibold hover:bg-cyan-100 transition-colors whitespace-nowrap shrink-0">
-                                <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
-                                Kit WA
-                              </button>
-                              <button type="button" data-aff-edit="${a.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
-                                Edit
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      `;
-                    })
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-          `
-          }
-        </div>
-
-        <!-- Tabel Riwayat Mutasi Komisi & Pencairan -->
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="font-display font-bold text-base text-slate-900">Riwayat Mutasi Komisi &amp; Pencairan</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Tercatat otomatis setiap kali tenant referral didaftarkan, diperpanjang, atau lisensi white-label diaktifkan.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs">
-                ${[
-                  { id: 'all', label: 'Semua Sumber' },
-                  { id: 'subscription', label: 'Langganan (' + subCommCount + ')' },
-                  { id: 'whitelabel', label: 'Lisensi WL (' + wlCommCount + ')' },
-                ]
-                  .map(
-                    (f) => `
-                  <button type="button" data-comm-source-filter="${f.id}" class="px-2.5 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    STATE.commissionSourceFilter === f.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                  }">${f.label}</button>`
-                  )
-                  .join('')}
-              </div>
-              <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs">
-                ${[
-                  { id: 'all', label: 'Semua (' + commissions.length + ')' },
-                  { id: 'pending', label: 'Pending (' + pendingCommList.length + ')' },
-                  { id: 'paid', label: 'Lunas (' + paidCommList.length + ')' },
-                ]
-                  .map(
-                    (f) => `
-                  <button type="button" data-comm-filter="${f.id}" class="px-3 py-1.5 rounded-md font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    STATE.commissionFilter === f.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                  }">${f.label}</button>`
-                  )
-                  .join('')}
-              </div>
-            </div>
-          </div>
-
-          ${
-            filteredCommissions.length === 0
-              ? `<div class="p-8 text-center text-sm text-slate-500">Belum ada mutasi komisi pada filter ini.</div>`
-              : `
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  <tr>
-                    <th class="py-3 px-5">Tanggal</th>
-                    <th class="py-3 px-4">Mitra Affiliate</th>
-                    <th class="py-3 px-4">Tenant / Lisensi &amp; Jenis</th>
-                    <th class="py-3 px-4 text-right">Nilai Transaksi</th>
-                    <th class="py-3 px-4 text-right">Komisi</th>
-                    <th class="py-3 px-4">Status</th>
-                    <th class="py-3 px-5 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${filteredCommissions
-                    .map((c) => {
-                      const aff = affById[c.affiliate_id];
-                      const appShort = (BUKAS_CONFIG.appMeta[c.app_type] || {}).short || c.app_type;
-                      const isPaid = c.status === 'paid';
-                      const isWl = getCommissionSource(c) === 'whitelabel';
-                      const isFlat = c.commission_type === 'flat' || (!Number(c.commission_pct) && Number(c.commission_amount) > 0);
-                      return `
-                        <tr class="hover:bg-slate-50/70">
-                          <td class="py-3.5 px-5 font-mono text-xs text-slate-600 whitespace-nowrap">${formatDateID(c.created_at)}</td>
-                          <td class="py-3.5 px-4 whitespace-nowrap">
-                            <div class="font-semibold text-xs text-slate-900">${escapeHtml(aff ? aff.name : 'Mitra')}</div>
-                            <div class="font-mono text-[11px] text-slate-500">${escapeHtml(aff ? aff.code : '-')}</div>
-                          </td>
-                          <td class="py-3.5 px-4">
-                            <div class="font-semibold text-xs text-slate-900">${escapeHtml(c.tenant_name)}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">
-                              <span class="font-semibold ${isWl ? 'text-emerald-700' : 'text-cyan-700'}">${isWl ? 'Lisensi WL' : 'Langganan'}</span> · ${escapeHtml(appShort)} · ${escapeHtml(c.event_type)}
-                            </div>
-                          </td>
-                          <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">${formatRp(c.sale_amount)}</td>
-                          <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                            <div class="font-mono text-xs font-bold text-slate-900 tabular-nums">${formatRp(c.commission_amount)}</div>
-                            <div class="font-mono text-[11px] ${isWl ? 'text-emerald-700 font-semibold' : 'text-cyan-700 font-semibold'} tabular-nums">${isFlat ? (isWl ? 'Flat / Lisensi' : 'Flat / Transaksi') : c.commission_pct + '%'}</div>
-                          </td>
-                          <td class="py-3.5 px-4 whitespace-nowrap">
-                            <div class="text-xs font-semibold ${isPaid ? 'text-emerald-700' : 'text-amber-600'}">
-                              ${isPaid ? 'Lunas Dicairkan' : 'Pending Cair'}
-                            </div>
-                            ${
-                              isPaid && c.payout_ref
-                                ? `<div class="font-mono text-[11px] text-slate-400">${escapeHtml(c.payout_ref)}</div>`
-                                : ''
-                            }
-                          </td>
-                          <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                            ${
-                              isPaid
-                                ? `<span class="text-xs text-slate-400 font-mono">${formatDateID(c.paid_at)}</span>`
-                                : `<button type="button" data-comm-pay-one="${c.id}" class="px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors">Tandai Cair</button>`
-                            }
-                          </td>
-                        </tr>
-                      `;
-                    })
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-          `
-          }
-        </div>
-      `;
     } else if (tab === 'catalog') {
       const appItems = [
+        { key: 'ziswaf', label: 'mdigi ZISWAF & LAZ (PSAK 109)', desc: 'Akuntansi PSAK 109, Bukti Setor Zakat (BSZ), Kotak Infaq/KOIN (UPZIS), Database Muzakki NPWZ & Mustahik 8 Asnaf, Penyaluran 5 Pilar BAST A4, Wakaf & QRIS 0%' },
         { key: 'gereja', label: 'mdigi Manajemen Gereja & Jemaat (ChMS)', desc: 'Database Jemaat & KK, Jadwal Ibadah & Roster Pelayan (Musik/WL/Usher), Persembahan & Perpuluhan QRIS 0%, Warta Digital, Pokok Doa/Pastoral & Surat Gereja A4' },
-        { key: 'umroh', label: 'mdigi Travel Umroh & Tour Organizer', desc: 'Paket & Kloter Keberangkatan (Quad/Triple/Double), Manifest Jamaah A4, Checklist Paspor <7 Bln & Visa, Tabungan Cicilan QRIS 0%, Komisi Agen Syiar & Portal Jamaah' },
+        { key: 'umroh', label: 'mdigi Travel Umroh & Tour Organizer', desc: 'Paket & Kloter Keberangkatan (Quad/Triple/Double), Manifest Jamaah A4, Rooming List & Label Koper QR, Checklist Paspor <7 Bln & Visa, Tabungan Cicilan QRIS 0% & Portal Jamaah' },
         { key: 'petshop', label: 'mdigi Pet Shop, Grooming & Pet Hotel', desc: 'Kasir POS Pakan & Stok, Antrean Grooming 4 Tahap + Komisi Groomer, Denah Suite Pet Hotel + Laporan Harian WA, Jadwal Vaksin Anabul, QRIS 0% & Portal Pemilik' },
         { key: 'warga', label: 'mdigi Kas RT/RW & DKM Masjid', desc: 'Iuran Warga (IPL/Keamanan/Sampah) Batch 1-Klik, Data KK, Surat Pengantar A4, Kas DKM Masjid (4 Pos Dana), QRIS 0% & Portal Transparansi' },
         { key: 'gym', label: 'mdigi Gym, Fitness & Studio', desc: 'Check-In QR Member, Daily Pass, Paket Pilates/Yoga, Freeze Cuti, Jadwal Kelas Anti-Overbook, Personal Trainer & Portal Member' },
         { key: 'koperasi', label: 'mdigi Koperasi Simpan Pinjam', desc: 'Simpanan Pokok/Wajib/Sukarela, Pinjaman Flat & Menurun, Akad A4, Tagihan Angsuran QRIS 0%, Kalkulator SHU RAT & Portal Anggota' },
         { key: 'olahraga', label: 'mdigi Booking Lapangan', desc: 'Matriks Jadwal Padel/Badminton/Futsal Anti Double-Booking, Tarif Prime-Time, Member Kuota, Sewa Alat & Portal Pemain' },
-        { key: 'rtrwnet', label: 'mdigi Billing WiFi / RT-RW Net', desc: 'Pelanggan PPPoE, Tagihan Massal, Auto-Isolir + Script MikroTik, Voucher Hotspot, ODP & Portal Pelanggan' },
+        { key: 'rtrwnet', label: 'mdigi Billing WiFi / RT-RW Net', desc: 'Pelanggan PPPoE, Tagihan Massal, Auto-Isolir + Koneksi Langsung MikroTik REST API, Voucher Hotspot, ODP & Portal Pelanggan' },
         { key: 'kost', label: 'mdigi Kost & Kontrakan', desc: 'Denah Kamar, Tagihan Bulanan + Meteran kWh, Denda Telat, Deposit, Kontrak A4 & Portal Penghuni' },
         { key: 'caferesto', label: 'mdigi Cafe & Resto', desc: 'Kasir F&B POS, Denah Meja & Open Bill, QR Self-Order, Layar Dapur/Bar (KDS) & Stok Bahan Baku' },
         { key: 'eoffice', label: 'mdigi E-Office & Arsip', desc: 'Surat Masuk/Keluar, Penomoran Otomatis, Disposisi Digital, TTE QR Kop Surat, Arsip JRA & Notulen' },
@@ -7564,82 +5994,49 @@
         { key: 'barbershop', label: 'mdigi Barbershop & Salon', desc: 'Kasir Jasa + Produk Retail, Komisi Capster Terpisah & Booking Kursi' },
         { key: 'servishp', label: 'mdigi Servis HP & Elektronik', desc: 'Tanda Terima IMEI, ACC Biaya WA, Stok Sparepart, Garansi & Laba Bersih' },
         { key: 'rental', label: 'mdigi Rental & Sewa', desc: 'Anti Double-Booking, Jaminan KTP & Deposit, Denda Telat & ROI Unit' },
-        { key: 'sekolah', label: 'mdigi Sekolah', desc: 'SPP, Tabungan Siswa, Penggajian Guru & BKU' },
+        { key: 'sekolah', label: 'mdigi Sekolah', desc: 'SPP, PPDB Online, Tabungan Siswa, Penggajian Guru & BKU' },
         { key: 'bimbel', label: 'mdigi Bimbel & Kursus', desc: 'Absensi Potong Kuota, Paket Kursus & Honor Tentor' },
-        { key: 'pesantren', label: 'mdigi Pesantren & Tahfidz', desc: 'Syahriah, Mutaba\'ah Tahfidz, Uang Saku & Portal Wali' },
+        { key: 'pesantren', label: 'mdigi Pesantren & Tahfidz', desc: 'Syahriah, PPDB Online Santri, Mutaba\'ah Tahfidz, Uang Saku & Portal Wali' },
         { key: 'paud', label: 'mdigi PAUD & Daycare', desc: 'Buku Penghubung WA Ortu, Antar-Jemput Aman & SPP' },
         { key: 'percetakan', label: 'mdigi Percetakan', desc: 'Kalkulator Luas PxL, Tracking Produksi & Pelunasan DP' },
-        { key: 'toko', label: 'mdigi Toko Umum', desc: 'Kasir POS Cepat, Stok Barang & Laba Kotor' },
+        { key: 'toko', label: 'mdigi Toko Umum', desc: 'Kasir POS Cepat, Stok Opname, Stok Barang & Laba Kotor' },
         { key: 'laundry', label: 'mdigi Laundry', desc: 'Kasir Timbang Kiloan/Satuan, Parfum & Tracking Cucian' },
-        { key: 'apotek', label: 'mdigi Apotek', desc: 'Kasir Obat OTC & Resep Dokter, Batch & Peringatan ED' },
-        { key: 'klinik', label: 'mdigi Klinik & Bidan', desc: 'Antrean Pasien, Rekam Medis Ringan, Kontrol WA & Kasir' },
-        { key: 'bengkel', label: 'mdigi Bengkel', desc: 'Work Order No. Pol, Stok Sparepart, Mekanik & Garansi' },
+        { key: 'apotek', label: 'mdigi Apotek', desc: 'Kasir Obat OTC & Resep Dokter, Stok Opname, Batch & Peringatan ED' },
+        { key: 'klinik', label: 'mdigi Klinik & Bidan', desc: 'Antrean Pasien, Rekam Medis SOAP & ICD-10, Kontrol WA & Kasir' },
+        { key: 'bengkel', label: 'mdigi Bengkel', desc: 'Work Order No. Pol, Stok Opname & Sparepart, Mekanik & Garansi' },
       ];
-      const savedMonths = Math.max(0, 12 - yearlyMonths);
-      const currentTaxRate = platform.tax_rate === undefined || platform.tax_rate === null ? 11 : Number(platform.tax_rate);
-      const taxActiveNow = platform.tax_enabled !== false && currentTaxRate > 0;
 
       mainContentHtml = `
-        <!-- Form 1: Kebijakan PPN, Paket Tahunan & Akses Demo -->
+        <!-- Form 1: Kebijakan Cloud Sukarela & Akses Demo -->
         <form id="sa-pricing-policy-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h2 class="font-display font-bold text-base text-slate-900">Kebijakan PPN, Paket Tahunan &amp; Akses Demo</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Aturan pajak &amp; diskon tahunan berlaku otomatis di Landing Page, Modal Order, QRIS Dinamis, dan Paywall.</p>
+              <h2 class="font-display font-bold text-base text-slate-900">Kebijakan Cloud Pengabdian &amp; Akses Demo</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Langganan cloud menggunakan skema kontribusi sukarela 1 bulan (30 hari). Harga lisensi Beli Putus tetap diatur per aplikasi di bawah.</p>
             </div>
-            <div class="text-right font-mono text-xs text-slate-600 tabular-nums space-y-0.5">
-              <div>Rentang: <strong class="text-emerald-700">${escapeHtml(priceRangeFull)}/bln</strong></div>
-              <div>${taxActiveNow ? `PPN ${escapeHtml(String(currentTaxRate))}% Aktif` : 'PPN Nonaktif'}${savedMonths > 0 ? ` · Tahunan Hemat ${savedMonths} bln` : ''}</div>
+            <div class="text-right text-xs text-emerald-700 font-semibold space-y-0.5">
+              <div>Cloud: Sukarela / Seikhlasnya</div>
+              <div class="text-slate-500 font-normal">Durasi tetap: 1 Bulan (30 Hari)</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Hitungan Paket Tahunan</label>
-              <select name="yearly_months" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                ${[8, 9, 10, 11, 12]
-                  .map(
-                    (m) =>
-                      `<option value="${m}" ${yearlyMonths === m ? 'selected' : ''}>Bayar ${m} Bulan (${m < 12 ? 'Hemat ' + (12 - m) + ' Bulan' : 'Tanpa Diskon'})</option>`
-                  )
-                  .join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Pajak PPN (%)</label>
-              <input type="number" name="tax_rate" min="0" max="30" step="0.5" required value="${currentTaxRate}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              <p class="text-[11px] text-slate-500 mt-1">Default PPN Indonesia 11%.</p>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Masa Tenggang (Hari)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Masa Tenggang Pengingat (Hari)</label>
               <input type="number" name="warning_days" min="1" max="30" required value="${warningDays}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-              <p class="text-[11px] text-slate-500 mt-1">Banner muncul saat sisa ≤ hari ini.</p>
+              <p class="text-[11px] text-slate-500 mt-1">Banner pengingat perpanjangan bulanan muncul saat sisa masa aktif ≤ hari ini.</p>
             </div>
-          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-              <input type="checkbox" name="tax_enabled" ${platform.tax_enabled !== false ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
-              <div class="text-xs">
-                <div class="font-semibold text-slate-900">Terapkan PPN ${escapeHtml(String(currentTaxRate))}% pada Semua Pembayaran</div>
-                <div class="text-slate-500 mt-0.5">Otomatis ditambahkan ke checkout langganan, QRIS Dinamis, paywall perpanjangan &amp; pesan WA.</div>
-              </div>
-            </label>
-
-            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer mt-0.5">
               <input type="checkbox" name="demo_public_enabled" ${platform.demo_public_enabled !== false ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
               <div class="text-xs">
                 <div class="font-semibold text-slate-900">Aktifkan Tombol Demo Publik di Landing Page</div>
-                <div class="text-slate-500 mt-0.5">Jika nonaktif, pengunjung langsung diarahkan ke pendaftaran langganan tanpa demo publik.</div>
+                <div class="text-slate-500 mt-0.5">Pengunjung dapat mencoba langsung seluruh 29 aplikasi tanpa halaman login terlebih dahulu.</div>
               </div>
             </label>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
-            <button type="button" id="sa-sync-price-tenants-btn" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors">
-              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
-              <span>Sinkronkan ke ${tenants.length} Tenant</span>
-            </button>
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
             <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors">
               <i data-lucide="save" class="w-4 h-4 shrink-0"></i>
               <span>Simpan Kebijakan</span>
@@ -7647,11 +6044,11 @@
           </div>
         </form>
 
-        <!-- Form 2: Harga, Aktivasi & Tagline 27 Modul Vertikal -->
+        <!-- Form 2: Katalog, Visibilitas & Harga Lisensi Tetap 28 Aplikasi -->
         <form id="sa-catalog-apps-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="border-b border-slate-100 pb-4">
-            <h2 class="font-display font-bold text-base text-slate-900">Harga &amp; Katalog 27 Aplikasi Vertikal</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Atur harga langganan bulanan, harga beli putus per lisensi (White-Label), visibilitas di Landing Page, serta tagline singkat masing-masing aplikasi.</p>
+            <h2 class="font-display font-bold text-base text-slate-900">Katalog &amp; Harga Lisensi Tetap ${appItems.length} Aplikasi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Langganan cloud selalu berstatus <strong>Sukarela (1 Bulan)</strong>. Di sini Anda mengatur tarif tetap <strong>Beli Putus / Lisensi White-Label</strong>, visibilitas di Landing Page, dan tagline singkat.</p>
           </div>
 
           <div class="divide-y divide-slate-100">
@@ -7659,29 +6056,22 @@
               .map((item) => {
                 const isOn = enabledApps[item.key] !== false;
                 const currentTag = appTaglines[item.key] || item.desc;
-                const appPrice = getAppPrice(item.key, platform);
                 const appBuyout = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(item.key, platform) : 199000;
-                const appTax = calculateTax(appPrice, platform);
                 const countT = tenants.filter((t) => t.app_type === item.key).length;
                 return `
                   <div class="py-4 first:pt-0 last:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
-                    <div class="lg:col-span-3 flex items-start gap-3">
+                    <div class="lg:col-span-4 flex items-start gap-3">
                       <input type="checkbox" name="enabled_${item.key}" ${isOn ? 'checked' : ''} class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
                       <div class="min-w-0">
                         <div class="font-display font-bold text-sm text-slate-900">${escapeHtml(item.label)}</div>
-                        <div class="text-xs text-slate-500 mt-0.5">${countT} tenant · <strong class="${isOn ? 'text-emerald-700' : 'text-slate-400'}">${isOn ? 'Tampil' : 'Tersembunyi'}</strong></div>
+                        <div class="text-xs text-slate-500 mt-0.5">${countT} tenant · Cloud Sukarela · <strong class="${isOn ? 'text-emerald-700' : 'text-slate-400'}">${isOn ? 'Tampil' : 'Tersembunyi'}</strong></div>
                       </div>
                     </div>
-                    <div class="lg:col-span-2">
-                      <label class="block text-[11px] font-semibold text-slate-500 mb-1">Langganan / Bln (Rp)</label>
-                      <input type="number" name="price_${item.key}" min="1000" step="1000" required value="${appPrice}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-                      ${appTax.enabled ? `<div class="text-[10px] font-mono text-slate-500 mt-1 tabular-nums">+PPN = ${formatRp(appTax.total)}</div>` : ''}
-                    </div>
                     <div class="lg:col-span-3">
-                      <label class="block text-[11px] font-semibold text-emerald-700 mb-1">Beli Putus / Lisensi (Rp)</label>
+                      <label class="block text-[11px] font-semibold text-emerald-700 mb-1">Beli Putus / Lisensi Tetap (Rp)</label>
                       <input type="number" name="buyout_${item.key}" min="1000" step="1000" required value="${appBuyout}" class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/30 text-xs sm:text-sm font-mono font-bold text-emerald-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                     </div>
-                    <div class="lg:col-span-4">
+                    <div class="lg:col-span-5">
                       <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tagline Singkat pada Kartu Katalog</label>
                       <input type="text" name="tagline_${item.key}" value="${escapeHtml(currentTag)}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
                     </div>
@@ -7694,7 +6084,7 @@
           <div class="flex justify-end pt-3 border-t border-slate-100">
             <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-              Simpan Harga &amp; Katalog Aplikasi
+              Simpan Katalog &amp; Harga Lisensi
             </button>
           </div>
         </form>
@@ -7705,7 +6095,7 @@
         <form id="sa-platform-identity-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="border-b border-slate-100 pb-4">
             <h2 class="font-display font-bold text-base text-slate-900">Identitas Platform, Kontak Owner &amp; Pembayaran</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Digunakan sebagai tujuan order WhatsApp, pendaftaran mitra affiliate, rekening bank, dan QRIS Dinamis perpanjangan tenant.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Digunakan sebagai tujuan order WhatsApp, rekening bank, dan QRIS Dinamis kontribusi sukarela &amp; beli putus lisensi.</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -7726,7 +6116,7 @@
               <input type="email" name="owner_email" value="${escapeHtml(platform.owner_email || 'halo@mdigi.my.id')}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Rekening Bank Transfer Owner (Untuk Paywall &amp; Perpanjangan)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Rekening Bank Transfer Owner (Untuk Kontribusi Sukarela &amp; Lisensi)</label>
               <input type="text" name="owner_bank" required value="${escapeHtml(platform.owner_bank || BUKAS_CONFIG.ownerBank)}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500" />
             </div>
           </div>
@@ -7735,7 +6125,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <label class="block text-xs font-semibold text-slate-700">String QRIS Statis Owner (Standar EMVCo)</label>
-                <p class="text-[11px] text-slate-500">Unggah foto QRIS atau tempel string mentah untuk otomatis menghasilkan QRIS Dinamis saat tenant memperpanjang langganan.</p>
+                <p class="text-[11px] text-slate-500">Unggah foto QRIS atau tempel string mentah untuk otomatis menghasilkan QRIS Dinamis saat tenant mengirim kontribusi sukarela atau membeli lisensi.</p>
               </div>
               <div class="flex items-center gap-2">
                 <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-slate-100 cursor-pointer whitespace-nowrap shrink-0">
@@ -7784,7 +6174,7 @@
             </div>
             <div class="sm:col-span-8">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Pesan Pengumuman</label>
-              <textarea name="announcement_text" rows="3" placeholder="Contoh: Promo Paket Tahunan Hemat 2 Bulan berlaku untuk seluruh sekolah &amp; UMKM bulan ini!" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">${escapeHtml(platform.announcement_text || '')}</textarea>
+              <textarea name="announcement_text" rows="3" placeholder="Contoh: Seluruh 29 aplikasi mdigi kini menggunakan langganan sukarela seikhlasnya per bulan untuk perawatan server." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">${escapeHtml(platform.announcement_text || '')}</textarea>
             </div>
           </div>
 
@@ -7796,50 +6186,23 @@
           </div>
         </form>
 
-        <!-- Form 3: Sakelar ON/OFF Pendaftaran Program Affiliate -->
-        <div class="bg-white rounded-2xl border ${affSettings.registration_open !== false ? 'border-slate-200' : 'border-rose-200'} p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="font-display font-bold text-base text-slate-900">Pendaftaran Program Affiliate Publik</h2>
-                <span class="text-xs font-bold ${affSettings.registration_open !== false ? 'text-emerald-700' : 'text-rose-600'}">· ${affSettings.registration_open !== false ? 'ON (Dibuka)' : 'OFF (Ditutup)'}</span>
-              </div>
-              <p class="text-xs text-slate-500 leading-relaxed">
-                Matikan sakelar ini untuk menutup pendaftaran mitra affiliate baru di Landing Page saat kuota telah ditutup. Link referral mitra yang sudah aktif tetap berfungsi normal.
-              </p>
-            </div>
-            <button
-              type="button"
-              id="sa-platform-toggle-affiliate-btn"
-              role="switch"
-              aria-checked="${affSettings.registration_open !== false ? 'true' : 'false'}"
-              class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl border ${affSettings.registration_open !== false ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100/70' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'} transition-colors shrink-0 self-start sm:self-center"
-            >
-              <span class="text-xs font-bold whitespace-nowrap">${affSettings.registration_open !== false ? 'ON · Dibuka' : 'OFF · Ditutup'}</span>
-              <span class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${affSettings.registration_open !== false ? 'bg-emerald-600' : 'bg-slate-300'}">
-                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${affSettings.registration_open !== false ? 'translate-x-6' : 'translate-x-1'}"></span>
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Form 4: Kelola Rilis & Update Bulanan (Semua 28 Aplikasi) -->
+        <!-- Form 3: Kelola Rilis & Update Bulanan (Semua 29 Aplikasi) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-base text-slate-900">Catatan Rilis &amp; Update Bulanan (Versi, Fitur Baru &amp; Bug)</h2>
               <p class="text-xs text-slate-500 mt-0.5">
-                Tampil otomatis di semua 28 aplikasi untuk member langganan. Pemilik lisensi Standalone tetap di versi pembelian tanpa update bulanan.
+                Tampil otomatis di semua 29 aplikasi untuk member langganan. Pemilik lisensi Standalone tetap di versi pembelian tanpa update bulanan.
               </p>
             </div>
-            <span class="font-mono text-xs font-bold text-emerald-700">Versi Aktif: ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.8.0')}</span>
+            <span class="font-mono text-xs font-bold text-emerald-700">Versi Aktif: ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.10.0')}</span>
           </div>
 
           <form id="sa-release-note-form" class="space-y-3.5 pt-4 border-t border-slate-100">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-3">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Versi</label>
-                <input type="text" name="version" required placeholder="v2.9.0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input type="text" name="version" required placeholder="v2.10.0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div class="sm:col-span-3">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Rilis</label>
@@ -7852,7 +6215,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Cakupan Aplikasi</label>
-              <input type="text" name="scope" value="Semua 28 Aplikasi" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" name="scope" value="Semua 29 Aplikasi" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -7901,6 +6264,7 @@
     } else if (tab === 'roles') {
       const roleScopes = [
         { id: 'platform', label: 'Platform (Super Admin)', icon: 'shield' },
+        { id: 'ziswaf', label: 'mdigi ZISWAF & LAZ (PSAK 109)', icon: 'heart-handshake' },
         { id: 'gereja', label: 'mdigi Manajemen Gereja & Jemaat (ChMS)', icon: 'church' },
         { id: 'umroh', label: 'mdigi Travel Umroh & Tour Organizer', icon: 'plane' },
         { id: 'petshop', label: 'mdigi Pet Shop, Grooming & Pet Hotel', icon: 'paw-print' },
@@ -8085,7 +6449,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="border-b border-slate-100 pb-4">
             <h2 class="font-display font-bold text-base text-slate-900">Cadangan &amp; Pemulihan Database (JSON)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Ekspor seluruh data tenant, transaksi BKU, pengaturan platform, dan affiliate ke file JSON atau pulihkan kapan saja.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Ekspor seluruh data tenant, transaksi BKU, dan pengaturan platform ke file JSON atau pulihkan kapan saja.</p>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-slate-100 border-y border-slate-100 text-xs -mx-6">
@@ -8167,7 +6531,7 @@
           <div class="space-y-1 max-w-2xl">
             <h2 class="font-display font-bold text-base text-rose-800">Kosongkan Semua Data Transaksi</h2>
             <p class="text-xs text-slate-600 leading-relaxed">
-              Mengosongkan seluruh daftar tenant, pesanan masuk, mitra affiliate, komisi, lisensi white-label, dan statistik kunjungan menjadi 0 / Rp 0. Akun Owner &amp; pengaturan platform tetap aman.
+              Mengosongkan seluruh daftar tenant, pesanan masuk, lisensi white-label, dan statistik kunjungan menjadi 0 / Rp 0. Akun Owner &amp; pengaturan platform tetap aman.
             </p>
           </div>
           <button type="button" id="sa-system-reset-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition-colors whitespace-nowrap shrink-0">
@@ -8188,12 +6552,6 @@
             <i data-lucide="key-round" class="w-4 h-4"></i>
             Terbitkan Lisensi
           </button>`
-        : tab === 'affiliate' && canManageAff
-        ? `
-          <button type="button" id="sa-add-affiliate-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
-            <i data-lucide="user-plus" class="w-4 h-4"></i>
-            Tambah Mitra
-          </button>`
         : (tab === 'overview' || tab === 'tenants') && canManageTenants
         ? `
           <button type="button" id="sa-add-tenant-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
@@ -8210,11 +6568,6 @@
       ? `<button type="button" data-sa-quick-add-tenant class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm">
           <i data-lucide="plus" class="w-4 h-4"></i>
           Tambah Tenant Baru
-        </button>`
-      : canManageAff
-      ? `<button type="button" data-sa-tab="affiliate" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm">
-          <i data-lucide="wallet" class="w-4 h-4"></i>
-          Kelola Affiliate
         </button>`
       : '';
 
@@ -8358,14 +6711,14 @@
       const saOwnerAnalyticsEl = document.getElementById('sa-owner-visual-analytics-root');
       if (saOwnerAnalyticsEl && isAuthenticatedPlatformOwner()) {
         if (window.EnterpriseSuite && typeof window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard === 'function') {
-          window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(saOwnerAnalyticsEl, tenants, commissions);
+          window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(saOwnerAnalyticsEl, tenants, []);
         } else {
-          saOwnerAnalyticsEl.innerHTML = UI.renderBrandLoader('Memuat Analitik Platform...', 'Menyiapkan grafik MRR & performa tenant', { compact: true });
+          saOwnerAnalyticsEl.innerHTML = UI.renderBrandLoader('Memuat Analitik Platform...', 'Menyiapkan grafik aktivitas & performa tenant', { compact: true });
           ensureScriptLoaded('app-enterprise.js').then((ok) => {
             if (ok && STATE.mode === 'superadmin' && STATE.superAdminTab === 'overview') {
               const mount = document.getElementById('sa-owner-visual-analytics-root');
               if (mount && window.EnterpriseSuite && typeof window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard === 'function') {
-                window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(mount, API.getTenants(), API.getCommissions());
+                window.EnterpriseSuite.renderPlatformOwnerAnalyticsDashboard(mount, API.getTenants(), []);
                 refreshIcons();
               }
             }
@@ -8435,8 +6788,7 @@
             subdomain: slugSuggestion,
             app_type: ord.app_type || 'sekolah',
             admin_wa: ord.customer_wa || '',
-            duration_days: ord.plan_period === 'annual' ? 365 : 30,
-            referred_code: ord.ref_code || '',
+            duration_days: 30,
             orderId: ord.id,
           });
         });
@@ -8452,9 +6804,6 @@
             await ensureScriptLoaded('app-whitelabel.js');
           }
           if (ord && global.AppWhiteLabel && typeof global.AppWhiteLabel.openLicenseEditorModal === 'function') {
-            const matchedAff = ord.ref_code
-              ? API.getAffiliates().find((a) => a.status === 'active' && String(a.code || '').toUpperCase() === String(ord.ref_code).toUpperCase())
-              : null;
             const uCode = Math.max(0, Math.round(Number(ord.unique_code) || 0));
             const cleanBasePrice = Number(ord.base_amount) > 0 ? Number(ord.base_amount) : Math.max(0, (Number(ord.amount) || 0) - uCode);
             global.AppWhiteLabel.openLicenseEditorModal(null, {
@@ -8465,7 +6814,6 @@
                 buyer_name: ord.customer_name || ord.business_name || '',
                 buyer_wa: ord.customer_wa || '',
                 buyout_price: cleanBasePrice || undefined,
-                referred_by: matchedAff ? matchedAff.id : null,
                 license_tier: 'lifetime',
                 status: 'active',
               },
@@ -8708,27 +7056,7 @@
         const id = btn.getAttribute('data-sa-extend30');
         const updated = API.extendSubscription(id, 30);
         if (updated) {
-          const hasRec = updated.referred_code && API.getAffiliateSettings().commission_mode === 'recurring';
-          UI.toast(
-            `${updated.name} diperpanjang +30 hari (aktif s.d. ${formatDateID(updated.expired_date)})${hasRec ? ' + komisi affiliate dicatat.' : '.'}`,
-            'success'
-          );
-          renderAll();
-        }
-      });
-    });
-
-    root.querySelectorAll('[data-sa-extend365]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!requirePlatformAccess('tenants')) return;
-        const id = btn.getAttribute('data-sa-extend365');
-        const updated = API.extendSubscription(id, 365);
-        if (updated) {
-          const hasRec = updated.referred_code && API.getAffiliateSettings().commission_mode === 'recurring';
-          UI.toast(
-            `${updated.name} diperpanjang +1 Tahun (aktif s.d. ${formatDateID(updated.expired_date)})${hasRec ? ' + komisi affiliate dicatat.' : '.'}`,
-            'success'
-          );
+          UI.toast(`${updated.name} diperpanjang +30 hari (aktif s.d. ${formatDateID(updated.expired_date)}).`, 'success');
           renderAll();
         }
       });
@@ -8740,27 +7068,20 @@
         if (!t) return;
         const st = getTenantStatus(t);
         const appLabel = (BUKAS_CONFIG.appMeta[t.app_type] || {}).label || t.app_type;
-        const nom = Number(t.price_monthly) || getAppPrice(t.app_type, platform);
-        const nomMonthTax = calculateTax(nom, platform);
-        const nomYearTax = calculateTax(nom * yearlyMonths, platform);
         UI.openWaModal({
           phone: (t.settings && t.settings.admin_wa) || platform.owner_wa,
           recipientName: t.name,
-          title: 'Pengingat Perpanjangan Langganan Tenant',
+          title: 'Pengingat Perpanjangan Bulanan (Sukarela)',
           message: [
             `Halo Admin *${t.name}*,`,
             '',
-            `Kami dari *${platform.owner_name || 'mdigi.my.id'}* menginformasikan bahwa masa aktif aplikasi *${appLabel}* (${t.subdomain}.mdigi.my.id) saat ini berstatus *${st.label}* (berakhir ${formatDateID(t.expired_date)}).`,
+            `Kami dari *${platform.owner_name || 'mdigi.my.id'}* menginformasikan bahwa masa aktif bulanan aplikasi *${appLabel}* (${t.subdomain}.mdigi.my.id) saat ini berstatus *${st.label}* (berakhir ${formatDateID(t.expired_date)}).`,
             '',
-            nomMonthTax.enabled
-              ? `• Perpanjangan Bulanan: ${formatRp(nomMonthTax.subtotal)} + PPN ${nomMonthTax.rate}% (${formatRp(nomMonthTax.taxAmount)}) = *${formatRp(nomMonthTax.total)}*`
-              : `• Perpanjangan Bulanan: *${formatRp(nomMonthTax.total)}*`,
-            nomYearTax.enabled
-              ? `• Paket Tahunan: ${formatRp(nomYearTax.subtotal)} + PPN ${nomYearTax.rate}% (${formatRp(nomYearTax.taxAmount)}) = *${formatRp(nomYearTax.total)}*`
-              : `• Paket Tahunan: *${formatRp(nomYearTax.total)}*`,
-            `• Transfer ke: ${platform.owner_bank || BUKAS_CONFIG.ownerBank}`,
+            '• Periode Perpanjangan: *1 Bulan (+30 Hari)*',
+            '• Biaya Perawatan Website & Server: *Sukarela / Seikhlasnya* sesuai kemampuan',
+            `• Rekening Dukungan Server: ${platform.owner_bank || BUKAS_CONFIG.ownerBank}`,
             '',
-            'Balas pesan ini jika sudah melakukan transfer atau butuh QRIS Dinamis agar masa aktif langsung kami perpanjang. Terima kasih!',
+            'Silakan balas pesan ini untuk konfirmasi perpanjangan 1 bulan ke depan beserta kontribusi seikhlasnya. Semoga aplikasinya terus membawa manfaat!',
           ].join('\n'),
         });
       });
@@ -8831,242 +7152,6 @@
       });
     });
 
-    // Bindings: Affiliate Tab
-    const addAffBtn = document.getElementById('sa-add-affiliate-btn');
-    if (addAffBtn) {
-      addAffBtn.addEventListener('click', () => {
-        if (!requirePlatformAccess('affiliate')) return;
-        openAffiliateFormModal(null);
-      });
-    }
-    const emptyAddAffBtn = document.getElementById('sa-empty-add-aff-btn');
-    if (emptyAddAffBtn) {
-      emptyAddAffBtn.addEventListener('click', () => {
-        if (!requirePlatformAccess('affiliate')) return;
-        openAffiliateFormModal(null);
-      });
-    }
-
-    const handleAffiliateRegToggle = (permId) => {
-      if (!requirePlatformAccess(permId)) return;
-      const curOpen = API.getAffiliateSettings().registration_open !== false;
-      const updated = API.updateAffiliateSettings({ registration_open: !curOpen });
-      UI.toast(
-        updated.registration_open
-          ? 'Pendaftaran Program Affiliate DIBUKA (ON) di Landing Page.'
-          : 'Pendaftaran Program Affiliate DITUTUP (OFF) di Landing Page.',
-        updated.registration_open ? 'success' : 'warning'
-      );
-      renderSuperAdmin(root);
-      refreshIcons();
-    };
-
-    const toggleAffRegBtn = document.getElementById('sa-toggle-affiliate-reg-btn');
-    if (toggleAffRegBtn) {
-      toggleAffRegBtn.addEventListener('click', () => handleAffiliateRegToggle('affiliate'));
-    }
-
-    const platformToggleAffBtn = document.getElementById('sa-platform-toggle-affiliate-btn');
-    if (platformToggleAffBtn) {
-      platformToggleAffBtn.addEventListener('click', () => handleAffiliateRegToggle('platform'));
-    }
-
-    const subTypeSelect = document.getElementById('sa-sub-comm-type');
-    const subFlatField = document.getElementById('sa-sub-flat-field');
-    const subPctField = document.getElementById('sa-sub-pct-field');
-    if (subTypeSelect && subFlatField && subPctField) {
-      subTypeSelect.addEventListener('change', () => {
-        const isPct = subTypeSelect.value === 'percent';
-        subFlatField.classList.toggle('hidden', isPct);
-        subPctField.classList.toggle('hidden', !isPct);
-      });
-    }
-
-    const wlTypeSelect = document.getElementById('sa-wl-comm-type');
-    const wlFlatField = document.getElementById('sa-wl-flat-field');
-    const wlPctField = document.getElementById('sa-wl-pct-field');
-    if (wlTypeSelect && wlFlatField && wlPctField) {
-      wlTypeSelect.addEventListener('change', () => {
-        const isPct = wlTypeSelect.value === 'percent';
-        wlFlatField.classList.toggle('hidden', isPct);
-        wlPctField.classList.toggle('hidden', !isPct);
-      });
-    }
-
-    const subSettingsForm = document.getElementById('sa-aff-sub-settings-form');
-    if (subSettingsForm) {
-      subSettingsForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!requirePlatformAccess('affiliate')) return;
-        const fd = new FormData(subSettingsForm);
-        const rawSubFlat = Number(fd.get('subscription_commission_flat'));
-        const rawSubPct = Number(fd.get('default_commission_pct'));
-        const syncAll = fd.get('sync_all_sub') === 'on';
-        API.updateAffiliateSettings({
-          subscription_commission_enabled: fd.get('subscription_commission_enabled') === 'on',
-          subscription_commission_type: String(fd.get('subscription_commission_type') || 'flat'),
-          subscription_commission_flat: Number.isFinite(rawSubFlat) && rawSubFlat >= 0 ? Math.round(rawSubFlat) : 10000,
-          default_commission_pct: Number.isFinite(rawSubPct) && rawSubPct > 0 ? Math.min(80, Math.max(1, Math.round(rawSubPct))) : 20,
-          commission_mode: String(fd.get('commission_mode') || 'recurring'),
-          sync_scope: syncAll ? 'subscription' : undefined,
-        });
-        UI.toast(
-          syncAll
-            ? 'Pengaturan komisi langganan disimpan & diterapkan ke seluruh mitra.'
-            : 'Pengaturan komisi langganan berhasil diperbarui.',
-          'success'
-        );
-        renderSuperAdmin(root);
-        refreshIcons();
-      });
-    }
-
-    const wlSettingsForm = document.getElementById('sa-aff-wl-settings-form');
-    if (wlSettingsForm) {
-      wlSettingsForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!requirePlatformAccess('affiliate')) return;
-        const fd = new FormData(wlSettingsForm);
-        const rawWlFlat = Number(fd.get('whitelabel_commission_flat'));
-        const rawWlPct = Number(fd.get('whitelabel_commission_pct'));
-        const syncAll = fd.get('sync_all_wl') === 'on';
-        API.updateAffiliateSettings({
-          whitelabel_commission_enabled: fd.get('whitelabel_commission_enabled') === 'on',
-          whitelabel_commission_type: String(fd.get('whitelabel_commission_type') || 'flat'),
-          whitelabel_commission_flat: Number.isFinite(rawWlFlat) && rawWlFlat >= 0 ? Math.round(rawWlFlat) : 10000,
-          whitelabel_commission_pct: Number.isFinite(rawWlPct) && rawWlPct > 0 ? Math.min(80, Math.max(1, Math.round(rawWlPct))) : 10,
-          sync_scope: syncAll ? 'whitelabel' : undefined,
-        });
-        UI.toast(
-          syncAll
-            ? 'Pengaturan komisi jual lisensi disimpan & diterapkan ke seluruh mitra.'
-            : 'Pengaturan komisi jual lisensi White-Label berhasil diperbarui.',
-          'success'
-        );
-        renderSuperAdmin(root);
-        refreshIcons();
-      });
-    }
-
-    const generalAffForm = document.getElementById('sa-aff-general-settings-form');
-    if (generalAffForm) {
-      generalAffForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!requirePlatformAccess('affiliate')) return;
-        const fd = new FormData(generalAffForm);
-        API.updateAffiliateSettings({
-          min_payout: Math.max(0, Number(fd.get('min_payout')) || 0),
-          closed_message: String(fd.get('closed_message') || '').trim(),
-        });
-        UI.toast('Pengaturan umum pencairan & pendaftaran affiliate diperbarui.', 'success');
-        renderSuperAdmin(root);
-        refreshIcons();
-      });
-    }
-
-    const affSearchInput = document.getElementById('sa-aff-search');
-    if (affSearchInput) {
-      affSearchInput.addEventListener('input', () => {
-        STATE.affiliateSearch = affSearchInput.value;
-        const caret = affSearchInput.selectionStart;
-        renderSuperAdmin(root);
-        refreshIcons();
-        const nextInput = document.getElementById('sa-aff-search');
-        if (nextInput) {
-          nextInput.focus();
-          if (typeof caret === 'number') nextInput.setSelectionRange(caret, caret);
-        }
-      });
-    }
-
-    root.querySelectorAll('[data-aff-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.affiliateFilter = btn.getAttribute('data-aff-filter');
-        renderSuperAdmin(root);
-        refreshIcons();
-      });
-    });
-
-    root.querySelectorAll('[data-comm-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.commissionFilter = btn.getAttribute('data-comm-filter');
-        renderSuperAdmin(root);
-        refreshIcons();
-      });
-    });
-
-    root.querySelectorAll('[data-comm-source-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.commissionSourceFilter = btn.getAttribute('data-comm-source-filter');
-        renderSuperAdmin(root);
-        refreshIcons();
-      });
-    });
-
-    root.querySelectorAll('[data-aff-copy]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const url = btn.getAttribute('data-aff-copy');
-        copyTextToClipboard(url, `Link referral disalin: ${url}`);
-      });
-    });
-
-    root.querySelectorAll('[data-aff-test]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const code = btn.getAttribute('data-aff-test');
-        const tracked = API.trackAffiliateClick(code);
-        STATE.activeRefCode = code;
-        STATE.mode = 'landing';
-        renderAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        UI.toast(
-          tracked
-            ? `Simulasi link ?ref=${code} aktif (+1 klik tercatat untuk ${tracked.name}).`
-            : `Kode referral ${code} diaktifkan di Landing Page.`,
-          'success'
-        );
-      });
-    });
-
-    root.querySelectorAll('[data-aff-payout]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!requirePlatformAccess('affiliate')) return;
-        const affId = btn.getAttribute('data-aff-payout');
-        const aff = API.getAffiliate(affId);
-        if (!aff) return;
-        const pList = API.getCommissions().filter((c) => c.affiliate_id === affId && c.status === 'pending');
-        const pTotal = pList.reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
-        if (pTotal <= 0) return;
-        openAffiliatePayoutModal(aff, pTotal, pList.length);
-      });
-    });
-
-    root.querySelectorAll('[data-aff-kit]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const aff = API.getAffiliate(btn.getAttribute('data-aff-kit'));
-        if (aff) openAffiliatePromoKitModal(aff);
-      });
-    });
-
-    root.querySelectorAll('[data-aff-edit]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!requirePlatformAccess('affiliate')) return;
-        const aff = API.getAffiliate(btn.getAttribute('data-aff-edit'));
-        if (aff) openAffiliateFormModal(aff);
-      });
-    });
-
-    root.querySelectorAll('[data-comm-pay-one]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!requirePlatformAccess('affiliate')) return;
-        const updated = API.paySingleCommission(btn.getAttribute('data-comm-pay-one'));
-        if (updated) {
-          UI.toast(`Komisi ${formatRp(updated.commission_amount)} ditandai Lunas (${updated.payout_ref}).`, 'success');
-          renderSuperAdmin(root);
-          refreshIcons();
-        }
-      });
-    });
-
     // Bindings: Catalog & Pricing Policy Tab
     const pricingForm = document.getElementById('sa-pricing-policy-form');
     if (pricingForm) {
@@ -9075,24 +7160,10 @@
         if (!requirePlatformAccess('catalog')) return;
         const fd = new FormData(pricingForm);
         API.updatePlatformConfig({
-          yearly_months: Number(fd.get('yearly_months')) || 10,
-          tax_rate: fd.get('tax_rate') !== null ? Number(fd.get('tax_rate')) : 11,
-          tax_enabled: fd.get('tax_enabled') === 'on',
-          warning_days: Number(fd.get('warning_days')) || 5,
+          warning_days: Math.max(1, Math.min(20, Number(fd.get('warning_days')) || 5)),
           demo_public_enabled: fd.get('demo_public_enabled') === 'on',
         });
-        UI.toast('Kebijakan PPN, paket tahunan & mode demo berhasil disimpan.', 'success');
-        renderSuperAdmin(root);
-        refreshIcons();
-      });
-    }
-
-    const syncPriceBtn = document.getElementById('sa-sync-price-tenants-btn');
-    if (syncPriceBtn) {
-      syncPriceBtn.addEventListener('click', () => {
-        if (!requirePlatformAccess('catalog')) return;
-        const res = API.syncAllTenantsPrice();
-        UI.toast(`Harga per kategori aplikasi berhasil disinkronkan ke ${res.count} tenant.`, 'success');
+        UI.toast('Kebijakan pengingat bulanan & mode demo publik berhasil disimpan.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -9105,6 +7176,7 @@
         if (!requirePlatformAccess('catalog')) return;
         const fd = new FormData(catalogForm);
         const nextEnabled = {
+          ziswaf: fd.get('enabled_ziswaf') === 'on',
           gereja: fd.get('enabled_gereja') === 'on',
           umroh: fd.get('enabled_umroh') === 'on',
           petshop: fd.get('enabled_petshop') === 'on',
@@ -9138,37 +7210,8 @@
           UI.toast('Minimal 1 aplikasi vertikal harus tetap aktif.', 'error');
           return;
         }
-        const nextPrices = {
-          gereja: Number(fd.get('price_gereja')) || 29000,
-          umroh: Number(fd.get('price_umroh')) || 69000,
-          petshop: Number(fd.get('price_petshop')) || 49000,
-          warga: Number(fd.get('price_warga')) || 29000,
-          gym: Number(fd.get('price_gym')) || 49000,
-          koperasi: Number(fd.get('price_koperasi')) || 59000,
-          olahraga: Number(fd.get('price_olahraga')) || 49000,
-          rtrwnet: Number(fd.get('price_rtrwnet')) || 49000,
-          kost: Number(fd.get('price_kost')) || 49000,
-          caferesto: Number(fd.get('price_caferesto')) || 49000,
-          eoffice: Number(fd.get('price_eoffice')) || 59000,
-          hris: Number(fd.get('price_hris')) || 69000,
-          undangan: Number(fd.get('price_undangan')) || 39000,
-          tokoonline: Number(fd.get('price_tokoonline')) || 49000,
-          cucimobil: Number(fd.get('price_cucimobil')) || 49000,
-          barbershop: Number(fd.get('price_barbershop')) || 49000,
-          servishp: Number(fd.get('price_servishp')) || 49000,
-          rental: Number(fd.get('price_rental')) || 59000,
-          sekolah: Number(fd.get('price_sekolah')) || 29000,
-          bimbel: Number(fd.get('price_bimbel')) || 49000,
-          pesantren: Number(fd.get('price_pesantren')) || 69000,
-          paud: Number(fd.get('price_paud')) || 69000,
-          percetakan: Number(fd.get('price_percetakan')) || 49000,
-          toko: Number(fd.get('price_toko')) || 39000,
-          laundry: Number(fd.get('price_laundry')) || 49000,
-          apotek: Number(fd.get('price_apotek')) || 69000,
-          klinik: Number(fd.get('price_klinik')) || 69000,
-          bengkel: Number(fd.get('price_bengkel')) || 39000,
-        };
         const nextBuyoutPrices = {
+          ziswaf: Number(fd.get('buyout_ziswaf')) || 199000,
           gereja: Number(fd.get('buyout_gereja')) || 199000,
           umroh: Number(fd.get('buyout_umroh')) || 199000,
           petshop: Number(fd.get('buyout_petshop')) || 199000,
@@ -9199,6 +7242,7 @@
           bengkel: Number(fd.get('buyout_bengkel')) || 199000,
         };
         const nextTaglines = {
+          ziswaf: String(fd.get('tagline_ziswaf') || '').trim(),
           gereja: String(fd.get('tagline_gereja') || '').trim(),
           umroh: String(fd.get('tagline_umroh') || '').trim(),
           petshop: String(fd.get('tagline_petshop') || '').trim(),
@@ -9229,12 +7273,11 @@
           bengkel: String(fd.get('tagline_bengkel') || '').trim(),
         };
         API.updatePlatformConfig({
-          app_prices: nextPrices,
           app_buyout_prices: nextBuyoutPrices,
           enabled_apps: nextEnabled,
           app_taglines: nextTaglines,
         });
-        UI.toast('Harga langganan, harga beli putus & katalog 20 aplikasi berhasil diperbarui.', 'success');
+        UI.toast('Harga lisensi beli putus & katalog 29 aplikasi berhasil diperbarui.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -9248,7 +7291,8 @@
         if (!requirePlatformAccess('platform')) return;
         const fd = new FormData(identityForm);
         const qrisRaw = String(fd.get('owner_qris_static') || '').trim();
-        const testRes = QRISUtil.generateDynamicQRIS(qrisRaw, monthlyPrice);
+        const sampleQrisNominal = 20000;
+        const testRes = QRISUtil.generateDynamicQRIS(qrisRaw, sampleQrisNominal);
         if (testRes.error) {
           UI.toast('String QRIS Owner tidak valid: ' + testRes.error, 'error');
           return;
@@ -9289,14 +7333,11 @@
       testQrisBtn.addEventListener('click', () => {
         const ta = document.getElementById('sa-owner-qris-input');
         const qrisStr = ta ? ta.value.trim() : platform.owner_qris_static;
-        const testTax = calculateTax(monthlyPrice, platform);
+        const sampleQrisNominal = 20000;
         UI.openQrisModal({
           title: 'Uji QRIS Dinamis Owner',
-          subtitle: testTax.enabled
-            ? `Simulasi bulanan ${formatRp(testTax.subtotal)} + PPN ${testTax.rate}%`
-            : `Simulasi tagihan langganan bulanan (${formatRp(testTax.total)})`,
-          amount: testTax.total,
-          taxBreakdown: testTax,
+          subtitle: `Simulasi kontribusi sukarela perawatan server (${formatRp(sampleQrisNominal)})`,
+          amount: sampleQrisNominal,
           staticQris: qrisStr,
           merchantName: platform.owner_name || BUKAS_CONFIG.ownerName,
           bankAccount: platform.owner_bank || BUKAS_CONFIG.ownerBank,
@@ -9339,7 +7380,7 @@
         const version = String(fd.get('version') || '').trim();
         const date = String(fd.get('date') || todayISO()).trim();
         const title = String(fd.get('title') || '').trim();
-        const scope = String(fd.get('scope') || 'Semua 28 Aplikasi').trim();
+        const scope = String(fd.get('scope') || 'Semua 29 Aplikasi').trim();
         const newFeatures = String(fd.get('new_features') || '')
           .split(/\r?\n/)
           .map((s) => s.trim())
@@ -9366,7 +7407,7 @@
           app_version: version,
           release_notes: curNotes,
         });
-        UI.toast(`Rilis ${version} berhasil dipublikasikan ke seluruh 28 aplikasi!`, 'success');
+        UI.toast(`Rilis ${version} berhasil dipublikasikan ke seluruh 29 aplikasi!`, 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -9589,50 +7630,180 @@
      ======================================================================== */
   function openTenantRenewalModal(tenant) {
     const platform = API.getPlatformConfig();
-    const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : getAppPrice(tenant.app_type, platform);
-    const taxInfo = calculateTax(renewalNominal, platform);
     const uniqueCode = computeRenewalUniqueCode(tenant);
-    const exactTotal = taxInfo.total + uniqueCode;
     const appLabel = (BUKAS_CONFIG.appMeta[tenant.app_type] || {}).label || tenant.app_type;
+    const presets = [
+      { value: 10000, label: 'Rp 10rb' },
+      { value: 20000, label: 'Rp 20rb' },
+      { value: 30000, label: 'Rp 30rb' },
+      { value: 50000, label: 'Rp 50rb' },
+      { value: 100000, label: 'Rp 100rb' },
+    ];
+    let selectedNominal = 20000;
 
-    UI.openQrisModal({
-      title: `Perpanjangan Langganan — ${tenant.name}`,
-      subtitle: `${appLabel} · Langganan Penuh (+30 Hari)`,
-      merchantName: 'mdigi.my.id Subscription',
-      staticQris: platform.owner_qris_static,
-      baseAmount: taxInfo.total,
-      uniqueCode,
-      amount: exactTotal,
-      taxBreakdown: taxInfo,
-      waPhone: platform.owner_wa,
-      waName: platform.owner_name,
-      waMessage: [
-        `Halo *${platform.owner_name}*, saya ingin konfirmasi perpanjangan langganan:`,
-        '',
-        `• Tenant: *${tenant.name}* (${tenant.subdomain}.mdigi.my.id)`,
-        `• Aplikasi: ${appLabel} (Langganan Penuh)`,
-        `• Subtotal (+30 Hari): ${formatRp(taxInfo.subtotal)}`,
-        taxInfo.enabled ? `• PPN (${taxInfo.rate}%): ${formatRp(taxInfo.taxAmount)}` : '',
-        `• Kode Unik Pembayaran: *+${uniqueCode}*`,
-        `• Total Transfer/QRIS Exact: *${formatRp(exactTotal)}*`,
-        '',
-        'Mohon segera diperpanjang masa aktifnya. Terima kasih!',
-      ]
-        .filter(Boolean)
-        .join('\n'),
+    UI.openModal(`
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
+        <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Perpanjangan 1 Bulan (+30 Hari)</div>
+            <h3 class="font-display font-bold text-base text-white truncate mt-0.5">${escapeHtml(tenant.name)}</h3>
+            <p class="text-[11px] text-slate-300 truncate">${escapeHtml(appLabel)} · ${escapeHtml(tenant.subdomain)}.mdigi.my.id</p>
+          </div>
+          <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-300 hover:bg-white/10 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 leading-relaxed">
+            <strong>Niat Pengabdian Masyarakat:</strong> Perpanjangan bulanan bersifat <strong>sukarela / seikhlasnya</strong> untuk patungan biaya perawatan website &amp; server. Diperbarui setiap <strong>1 bulan sekali (+30 hari)</strong> sesuai kemampuan Anda.
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-800">Pilih Kontribusi Perawatan Server (1 Bulan)</label>
+            <div class="grid grid-cols-5 gap-1.5" id="renew-vol-presets">
+              ${presets
+                .map(
+                  (p) => `
+                <button type="button" data-renew-preset="${p.value}" class="px-2 py-2 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap ${
+                  p.value === selectedNominal
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'
+                }">${p.label}</button>`
+                )
+                .join('')}
+            </div>
+            <div class="flex items-center rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-white">
+              <span class="px-3 py-2.5 bg-slate-50 border-r border-slate-200 text-xs font-bold text-slate-500 shrink-0">Rp</span>
+              <input type="number" id="renew-vol-input" min="10000" max="100000000" step="1000" value="${selectedNominal}" class="w-full px-3 py-2.5 text-sm font-mono font-bold text-slate-900 focus:outline-none tabular-nums" placeholder="Minimal Rp 10.000 (seikhlasnya)" />
+            </div>
+          </div>
+
+          <div id="renew-qris-panel" class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-center space-y-2.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">QRIS Dinamis Kontribusi Sukarela</div>
+            <div id="renew-exact-amount" class="font-mono text-xl font-extrabold text-slate-900 tabular-nums">${formatRp(selectedNominal + uniqueCode)}</div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-900">
+              <span>Kode Unik:</span>
+              <span class="font-mono text-orange-700">+${escapeHtml(String(uniqueCode))}</span>
+            </div>
+            <div class="flex justify-center">
+              <div id="renew-qris-box" class="p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
+            </div>
+            <div id="renew-qris-meta" class="text-[11px] text-slate-500 leading-snug"></div>
+            <div class="pt-2 border-t border-slate-200 text-left text-xs">
+              <div class="text-slate-500">Atau Transfer Bank:</div>
+              <div class="font-mono font-semibold text-slate-900 mt-0.5">${escapeHtml(platform.owner_bank || BUKAS_CONFIG.ownerBank)}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col-reverse sm:flex-row gap-2.5 pt-2">
+            <button type="button" onclick="UI.closeModal()" class="w-full sm:w-28 min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap">Batal</button>
+            <button type="button" id="renew-confirm-wa-btn" class="w-full sm:flex-1 min-h-[46px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 shadow-sm transition-colors whitespace-nowrap">
+              <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+              <span id="renew-confirm-wa-label">Konfirmasi via WA</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `);
+
+    const volInput = document.getElementById('renew-vol-input');
+    const exactEl = document.getElementById('renew-exact-amount');
+    const qrisBox = document.getElementById('renew-qris-box');
+    const qrisMeta = document.getElementById('renew-qris-meta');
+
+    const syncRenewalUI = () => {
+      const cleanAmt = Math.max(0, Math.min(100000000, Math.round(Number(selectedNominal) || 0)));
+      selectedNominal = cleanAmt;
+      document.querySelectorAll('[data-renew-preset]').forEach((btn) => {
+        const val = Number(btn.getAttribute('data-renew-preset'));
+        const isAct = val === cleanAmt;
+        btn.className = `px-2 py-2 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap ${
+          isAct ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'
+        }`;
+      });
+      if (cleanAmt >= 10000) {
+        const exactTotal = cleanAmt + uniqueCode;
+        if (exactEl) exactEl.textContent = formatRp(exactTotal);
+        const qrRes = QRISUtil.generateDynamicQRIS(platform.owner_qris_static, exactTotal);
+        if (qrisBox) {
+          qrisBox.innerHTML = '';
+          if (!qrRes.error) {
+            QRISUtil.renderToElement(qrisBox, qrRes.payload, 180);
+          }
+        }
+        if (qrisMeta) {
+          qrisMeta.innerHTML = !qrRes.error
+            ? `Scan via Mobile Banking / E-Wallet. Pastikan 3 digit unik (<span class="font-mono font-bold text-orange-700">+${escapeHtml(String(uniqueCode))}</span>). CRC16: <span class="font-mono font-bold text-emerald-700">${escapeHtml(qrRes.checksum)}</span>`
+            : `<span class="text-rose-600">${escapeHtml(qrRes.error)}</span>`;
+        }
+      } else {
+        if (exactEl) exactEl.textContent = formatRp(cleanAmt);
+        if (qrisBox) qrisBox.innerHTML = '<div class="px-3 py-6 text-xs text-slate-500">Pilih atau isi nominal minimal Rp 10.000 untuk menampilkan QRIS.</div>';
+        if (qrisMeta) qrisMeta.textContent = '';
+      }
+    };
+
+    document.querySelectorAll('[data-renew-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedNominal = Number(btn.getAttribute('data-renew-preset')) || 20000;
+        if (volInput) volInput.value = String(selectedNominal);
+        syncRenewalUI();
+      });
     });
+
+    if (volInput) {
+      volInput.addEventListener('input', () => {
+        selectedNominal = Math.max(0, Math.min(100000000, Math.round(Number(volInput.value) || 0)));
+        syncRenewalUI();
+      });
+    }
+
+    const confirmBtn = document.getElementById('renew-confirm-wa-btn');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        const amt = Math.max(0, Math.min(100000000, Math.round(Number(selectedNominal) || 0)));
+        if (amt < 10000) {
+          UI.toast('Silakan pilih atau isi nominal kontribusi minimal Rp 10.000.', 'warning');
+          if (volInput) volInput.focus();
+          return;
+        }
+        const exactTotal = amt + uniqueCode;
+        UI.closeModal();
+        UI.openWaModal({
+          phone: platform.owner_wa,
+          recipientName: platform.owner_name,
+          title: 'Konfirmasi Perpanjangan 1 Bulan (+30 Hari)',
+          message: [
+            `Halo *${platform.owner_name}*, saya ingin konfirmasi perpanjangan bulanan (kontribusi sukarela perawatan server):`,
+            '',
+            `• Tenant: *${tenant.name}* (${tenant.subdomain}.mdigi.my.id)`,
+            `• Aplikasi: ${appLabel}`,
+            '• Periode: *1 Bulan (+30 Hari)*',
+            `• Kontribusi Sukarela: ${formatRp(amt)}`,
+            `• Kode Unik: *+${uniqueCode}*`,
+            `• Total Transfer/QRIS: *${formatRp(exactTotal)}*`,
+            '',
+            'Mohon diperpanjang masa aktifnya +30 hari. Terima kasih atas pengabdiannya!',
+          ].join('\n'),
+        });
+      });
+    }
+
+    syncRenewalUI();
   }
 
   function renderPaywallLock(root, tenant, status) {
     PWA.syncManifestForTenant(tenant);
     updateViewSeoMeta({ view: 'tenant-paywall', tenant });
     const platform = API.getPlatformConfig();
-    const renewalNominal = Number(tenant.price_monthly) > 0 ? Number(tenant.price_monthly) : getAppPrice(tenant.app_type, platform);
-    const taxInfo = calculateTax(renewalNominal, platform);
     const uniqueCode = computeRenewalUniqueCode(tenant);
-    const exactTotal = taxInfo.total + uniqueCode;
     const appLabel = (BUKAS_CONFIG.appMeta[tenant.app_type] || {}).label || tenant.app_type;
-    const qrisRes = QRISUtil.generateDynamicQRIS(platform.owner_qris_static, exactTotal);
+    const presets = [
+      { value: 10000, label: 'Rp 10rb' },
+      { value: 20000, label: 'Rp 20rb' },
+      { value: 30000, label: 'Rp 30rb' },
+      { value: 50000, label: 'Rp 50rb' },
+      { value: 100000, label: 'Rp 100rb' },
+    ];
+    let selectedNominal = 20000;
 
     root.innerHTML = `
       <div class="flex-1 bg-slate-100 flex items-center justify-center p-4 sm:p-8">
@@ -9644,7 +7815,7 @@
               </div>
               <div>
                 <div class="text-xs font-semibold uppercase tracking-wider text-rose-400">
-                  ${status.code === 'suspended' ? 'Akun Dikunci Sementara (Suspend)' : 'Masa Langganan Telah Berakhir'}
+                  ${status.code === 'suspended' ? 'Akun Dikunci Sementara (Suspend)' : 'Masa Aktif 1 Bulan Telah Berakhir'}
                 </div>
                 <h1 class="font-display font-bold text-lg text-white mt-0.5">${escapeHtml(tenant.name)}</h1>
               </div>
@@ -9652,54 +7823,55 @@
             <div class="flex items-center gap-3">
               <div class="text-right">
                 <div class="font-mono text-xs text-slate-300">${escapeHtml(tenant.subdomain)}.mdigi.my.id</div>
-                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(appLabel)} · Langganan Penuh</div>
+                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(appLabel)} · Sukarela 1 Bulan</div>
               </div>
               ${ThemeManager.renderToggleButton({ compact: true, onDark: true })}
             </div>
           </div>
 
-          <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             <div class="md:col-span-6 space-y-4">
               <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 leading-relaxed">
                 ${
                   status.code === 'suspended'
-                    ? 'Akses aplikasi sedang dikunci oleh Super Admin mdigi.my.id. Seluruh data keuangan, siswa, order, dan stok Anda tetap tersimpan aman.'
-                    : `Masa aktif langganan berakhir pada <strong>${formatDateID(tenant.expired_date)}</strong> (${Math.abs(status.days)} hari lalu). Seluruh data Anda aman dan akan langsung terbuka kembali setelah perpanjangan dikonfirmasi.`
+                    ? 'Akses aplikasi sedang dikunci sementara oleh Admin mdigi.my.id. Seluruh data keuangan, siswa, order, dan stok Anda tetap tersimpan aman.'
+                    : `Masa aktif bulanan berakhir pada <strong>${formatDateID(tenant.expired_date)}</strong> (${Math.abs(status.days)} hari lalu). Seluruh data Anda aman dan akan langsung terbuka kembali setelah perpanjangan 1 bulan (+30 hari) dikonfirmasi.`
                 }
               </div>
 
-              <div class="space-y-1.5 text-sm">
-                <div class="flex justify-between py-1.5 border-b border-slate-100">
-                  <span class="text-slate-500">Biaya Perpanjangan (+30 Hr)</span>
-                  <span class="font-mono font-semibold text-slate-800 tabular-nums">${formatRp(taxInfo.subtotal)}</span>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 leading-relaxed">
+                Biaya perawatan website &amp; server bersifat <strong>sukarela / seikhlasnya</strong> sesuai kemampuan Anda untuk periode <strong>1 bulan (30 hari)</strong>.
+              </div>
+
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-800">Nominal Kontribusi Perawatan Server</label>
+                <div class="grid grid-cols-5 gap-1.5">
+                  ${presets
+                    .map(
+                      (p) => `
+                    <button type="button" data-pw-preset="${p.value}" class="px-1.5 py-2 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap ${
+                      p.value === selectedNominal
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'
+                    }">${p.label}</button>`
+                    )
+                    .join('')}
                 </div>
-                ${
-                  taxInfo.enabled
-                    ? `
-                <div class="flex justify-between py-1.5 border-b border-slate-100">
-                  <span class="text-slate-500">PPN (${escapeHtml(String(taxInfo.rate))}%)</span>
-                  <span class="font-mono font-semibold text-slate-800 tabular-nums">${formatRp(taxInfo.taxAmount)}</span>
-                </div>`
-                    : ''
-                }
-                <div class="flex justify-between py-1.5 border-b border-slate-100">
-                  <span class="text-amber-800 font-medium">Kode Unik Identifikasi</span>
-                  <span class="font-mono font-bold text-orange-600 tabular-nums">+${formatRp(uniqueCode)}</span>
+                <div class="flex items-center rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-white">
+                  <span class="px-3 py-2 bg-slate-50 border-r border-slate-200 text-xs font-bold text-slate-500 shrink-0">Rp</span>
+                  <input type="number" id="paywall-vol-input" min="10000" max="100000000" step="1000" value="${selectedNominal}" placeholder="Minimal Rp 10.000 (seikhlasnya)" class="w-full px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none tabular-nums" />
                 </div>
-                <div class="flex justify-between py-2 border-b border-slate-200">
-                  <span class="font-bold text-slate-900">Total Bayar Exact</span>
-                  <span class="font-mono font-extrabold text-emerald-700 tabular-nums">${formatRp(exactTotal)}</span>
-                </div>
-                <div class="py-2 border-b border-slate-100">
-                  <div class="text-xs text-slate-500">Transfer Bank Owner mdigi.my.id</div>
-                  <div class="font-mono text-xs font-semibold text-slate-900 mt-1">${escapeHtml(platform.owner_bank)}</div>
-                </div>
+              </div>
+
+              <div class="py-2 border-y border-slate-100 text-xs">
+                <div class="text-slate-500">Transfer Bank Perawatan Server</div>
+                <div class="font-mono font-semibold text-slate-900 mt-1">${escapeHtml(platform.owner_bank)}</div>
               </div>
 
               <div class="space-y-2.5 pt-1">
                 <button type="button" id="paywall-wa-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors">
                   <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
-                  <span>Konfirmasi via WhatsApp</span>
+                  <span id="paywall-wa-label">Konfirmasi via WhatsApp</span>
                 </button>
                 <button type="button" id="paywall-goto-sa-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors">
                   <i data-lucide="shield" class="w-3.5 h-3.5 text-cyan-600 shrink-0"></i>
@@ -9708,24 +7880,17 @@
               </div>
             </div>
 
-            <div class="md:col-span-6 flex flex-col items-center text-center bg-slate-50 border border-slate-200 rounded-xl p-5">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">QRIS Dinamis Perpanjangan</div>
-              <div class="font-mono text-xl font-extrabold text-slate-900 tabular-nums mt-1">${formatRp(exactTotal)}</div>
-              <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-900">
-                <span>Kode Unik:</span>
-                <span class="font-mono text-orange-700">+${escapeHtml(String(uniqueCode))}</span>
+            <div class="md:col-span-6">
+              <div id="paywall-qris-panel" class="flex flex-col items-center text-center bg-slate-50 border border-slate-200 rounded-xl p-5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">QRIS Dinamis Sukarela (+30 Hr)</div>
+                <div id="paywall-exact-amount" class="font-mono text-xl font-extrabold text-slate-900 tabular-nums mt-1">${formatRp(selectedNominal + uniqueCode)}</div>
+                <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-900">
+                  <span>Kode Unik:</span>
+                  <span class="font-mono text-orange-700">+${escapeHtml(String(uniqueCode))}</span>
+                </div>
+                <div id="paywall-qris-box" class="mt-3 p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
+                <div id="paywall-qris-meta" class="mt-3 text-[11px] text-slate-500 leading-snug"></div>
               </div>
-              ${taxInfo.enabled ? `<div class="text-[11px] font-semibold text-emerald-700 mt-0.5">Termasuk PPN ${escapeHtml(String(taxInfo.rate))}% (${formatRp(taxInfo.taxAmount)})</div>` : ''}
-              <div id="paywall-qris-box" class="mt-3 p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
-              ${
-                !qrisRes.error
-                  ? `<div class="mt-3 text-[11px] text-slate-500 leading-snug">
-                      Scan via BCA, Mandiri, BRI, GoPay, OVO, DANA, atau ShopeePay.<br />
-                      Pastikan nominal sesuai 3 digit terakhir (<span class="font-mono font-bold text-orange-700">+${escapeHtml(String(uniqueCode))}</span>).<br />
-                      Checksum CRC16: <span class="font-mono font-bold text-emerald-700">${escapeHtml(qrisRes.checksum)}</span>
-                    </div>`
-                  : `<div class="mt-3 text-xs text-rose-600">${escapeHtml(qrisRes.error)}</div>`
-              }
             </div>
           </div>
         </div>
@@ -9734,31 +7899,86 @@
 
     refreshIcons();
 
-    if (!qrisRes.error) {
-      QRISUtil.renderToElement(document.getElementById('paywall-qris-box'), qrisRes.payload, 196);
+    const volInput = document.getElementById('paywall-vol-input');
+    const exactEl = document.getElementById('paywall-exact-amount');
+    const qrisBox = document.getElementById('paywall-qris-box');
+    const qrisMeta = document.getElementById('paywall-qris-meta');
+
+    const syncPaywallUI = () => {
+      const cleanAmt = Math.max(0, Math.min(100000000, Math.round(Number(selectedNominal) || 0)));
+      selectedNominal = cleanAmt;
+      root.querySelectorAll('[data-pw-preset]').forEach((btn) => {
+        const val = Number(btn.getAttribute('data-pw-preset'));
+        const isAct = val === cleanAmt;
+        btn.className = `px-1.5 py-2 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap ${
+          isAct ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'
+        }`;
+      });
+      if (cleanAmt >= 10000) {
+        const exactTotal = cleanAmt + uniqueCode;
+        if (exactEl) exactEl.textContent = formatRp(exactTotal);
+        const qrisRes = QRISUtil.generateDynamicQRIS(platform.owner_qris_static, exactTotal);
+        if (qrisBox) {
+          qrisBox.innerHTML = '';
+          if (!qrisRes.error) {
+            QRISUtil.renderToElement(qrisBox, qrisRes.payload, 196);
+          }
+        }
+        if (qrisMeta) {
+          qrisMeta.innerHTML = !qrisRes.error
+            ? `Scan via BCA, Mandiri, BRI, GoPay, OVO, DANA, atau ShopeePay.<br />Pastikan 3 digit unik (<span class="font-mono font-bold text-orange-700">+${escapeHtml(String(uniqueCode))}</span>).<br />Checksum CRC16: <span class="font-mono font-bold text-emerald-700">${escapeHtml(qrisRes.checksum)}</span>`
+            : `<span class="text-rose-600">${escapeHtml(qrisRes.error)}</span>`;
+        }
+      } else {
+        if (exactEl) exactEl.textContent = formatRp(cleanAmt);
+        if (qrisBox) qrisBox.innerHTML = '<div class="px-3 py-6 text-xs text-slate-500">Pilih atau isi nominal minimal Rp 10.000 untuk menampilkan QRIS.</div>';
+        if (qrisMeta) qrisMeta.textContent = '';
+      }
+    };
+
+    root.querySelectorAll('[data-pw-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedNominal = Number(btn.getAttribute('data-pw-preset')) || 20000;
+        if (volInput) volInput.value = String(selectedNominal);
+        syncPaywallUI();
+      });
+    });
+
+    if (volInput) {
+      volInput.addEventListener('input', () => {
+        selectedNominal = Math.max(0, Math.min(100000000, Math.round(Number(volInput.value) || 0)));
+        syncPaywallUI();
+      });
     }
+
+    syncPaywallUI();
 
     const waBtn = document.getElementById('paywall-wa-btn');
     if (waBtn) {
       waBtn.addEventListener('click', () => {
+        const amt = Math.max(0, Math.min(100000000, Math.round(Number(selectedNominal) || 0)));
+        if (amt < 10000) {
+          UI.toast('Silakan pilih atau isi nominal kontribusi minimal Rp 10.000.', 'warning');
+          if (volInput) volInput.focus();
+          return;
+        }
+        const exactTotal = amt + uniqueCode;
         UI.openWaModal({
           phone: platform.owner_wa,
           recipientName: platform.owner_name,
-          title: 'Konfirmasi Perpanjangan Akun Terkunci',
+          title: 'Konfirmasi Perpanjangan 1 Bulan (+30 Hari)',
           message: [
-            `Halo *${platform.owner_name}*, akun kami sedang terkunci / expired dan ingin perpanjang langganan:`,
+            `Halo *${platform.owner_name}*, akun kami perlu diperpanjang untuk 1 bulan ke depan (kontribusi sukarela perawatan server):`,
             '',
             `• Tenant: *${tenant.name}* (${tenant.subdomain}.mdigi.my.id)`,
-            `• Aplikasi: ${appLabel} (Langganan Penuh)`,
-            `• Subtotal (+30 Hari): ${formatRp(taxInfo.subtotal)}`,
-            taxInfo.enabled ? `• PPN (${taxInfo.rate}%): ${formatRp(taxInfo.taxAmount)}` : '',
-            `• Kode Unik Pembayaran: *+${uniqueCode}*`,
+            `• Aplikasi: ${appLabel}`,
+            '• Periode: *1 Bulan (+30 Hari)*',
+            `• Kontribusi Sukarela: ${formatRp(amt)}`,
+            `• Kode Unik: *+${uniqueCode}*`,
             `• Total Pembayaran Exact: *${formatRp(exactTotal)}*`,
             '',
-            'Saya sudah melakukan transfer / scan QRIS Dinamis. Mohon dibantu buka akses aplikasi. Terima kasih!',
-          ]
-            .filter(Boolean)
-            .join('\n'),
+            'Saya sudah melakukan transfer / scan QRIS Dinamis. Mohon dibantu buka kembali akses aplikasi. Terima kasih!',
+          ].join('\n'),
         });
       });
     }
@@ -9954,6 +8174,14 @@
       primaryIcon = 'users';
       counts.pastoral = (d.gereja_pastoral || []).filter((p) => p.status !== 'Selesai').length;
       counts.ibadah = (d.gereja_services || []).filter((s) => s.status !== 'Selesai').length;
+    } else if (app === 'ziswaf') {
+      primaryTab = 'penghimpunan';
+      primaryLabel = 'Terima ZISWAF';
+      primaryIcon = 'hand-coins';
+      counts.mustahik = (d.ziswaf_mustahik || []).filter((m) => m.survey_status === 'Menunggu Survei').length;
+      const curMonth = todayISO().slice(0, 7);
+      const pickedIds = new Set((d.ziswaf_koin_pickups || []).filter((p) => p.period_month === curMonth).map((p) => p.box_id));
+      counts.koin = (d.ziswaf_koin_boxes || []).filter((b) => b.status === 'Aktif' && !pickedIds.has(b.id)).length;
     }
     return { counts, primaryTab, primaryLabel, primaryIcon };
   }
@@ -11493,6 +9721,22 @@
           unit: s.location || 'Gedung Gereja',
         });
       });
+    } else if (appType === 'ziswaf') {
+      sectionTitle = 'Program Penyaluran & Transparansi ZISWAF (PSAK 109)';
+      ctaVerb = 'Tunaikan Zakat / Jemput Zakat via WA';
+      const cfg = d.ziswaf_config || {};
+      const totalIn = (d.ziswaf_collections || []).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const totalOut = (d.ziswaf_distributions || []).reduce((s, x) => s + Number(x.amount || 0), 0);
+      highlights.push(`${cfg.institution_type || 'Lembaga Amil Zakat'} · ${cfg.sk_number || ''}`);
+      highlights.push(`Total Penghimpunan: ${formatRp(totalIn)} · Tersalurkan: ${formatRp(totalOut)} · QRIS Dinamis 0% & BSZ Pengurang PPh`);
+      (d.ziswaf_distributions || []).slice(0, 6).forEach((x) => {
+        items.push({
+          name: `${x.program_name}`,
+          sub: `${formatDateID(x.dist_date)} · Pilar ${x.pillar} · Asnaf ${x.asnaf} · ${x.recipient_name}`,
+          price: Number(x.amount || 0),
+          unit: x.fund_pool || 'ZISWAF',
+        });
+      });
     }
 
     return {
@@ -12160,13 +10404,6 @@
       PWA.init();
       try {
         const params = new URLSearchParams(window.location.search);
-        const refParam = (params.get('ref') || '').trim().toUpperCase();
-        if (refParam) {
-          const matched = API.trackAffiliateClick(refParam);
-          if (matched) {
-            STATE.activeRefCode = matched.code;
-          }
-        }
         const qParam = (params.get('q') || '').trim();
         if (qParam) STATE.landingSearch = qParam;
         const catParam = (params.get('cat') || '').trim().toLowerCase();
@@ -12174,9 +10411,9 @@
           STATE.landingCategory = catParam;
         }
         const modeParam = (params.get('mode') || '').trim().toLowerCase();
-        if (modeParam === 'buyout' || modeParam === 'annual' || modeParam === 'monthly') {
+        if (modeParam === 'buyout' || modeParam === 'monthly') {
           STATE.pricingMode = modeParam;
-          STATE.pricingAnnual = modeParam === 'annual';
+          STATE.pricingAnnual = false;
         }
       } catch (e) {}
 

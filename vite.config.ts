@@ -41,6 +41,7 @@ const FULL_SCRIPT_ORDER = [
   'app-petshop.js',
   'app-umroh.js',
   'app-gereja.js',
+  'app-ziswaf.js',
   'app-whitelabel.js',
   'main.js',
 ];
@@ -218,7 +219,7 @@ export default defineConfig(() => {
           name: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM',
           short_name: 'mdigi.my.id',
           description:
-            '28 aplikasi Manajemen Gereja & Jemaat, Travel Umroh & Tour Organizer, Pet Shop, Grooming & Pet Hotel, Kas RT/RW & DKM Masjid, Gym & Pilates Studio, Koperasi Simpan Pinjam (KSP), Booking Lapangan Olahraga (Padel/Badminton/Futsal), Billing WiFi RT-RW Net, Kost & Kontrakan, Cafe & Resto POS, E-Office Persuratan & Arsip, HRIS Payroll, kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
+            '29 aplikasi ZISWAF & LAZ (PSAK 109), Manajemen Gereja & Jemaat, Travel Umroh & Tour Organizer, Pet Shop, Grooming & Pet Hotel, Kas RT/RW & DKM Masjid, Gym & Pilates Studio, Koperasi Simpan Pinjam (KSP), Booking Lapangan Olahraga (Padel/Badminton/Futsal), Billing WiFi RT-RW Net, Kost & Kontrakan, Cafe & Resto POS, E-Office Persuratan & Arsip, HRIS Payroll, kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
           theme_color: '#ea580c',
           background_color: '#f8fafc',
           display: 'standalone',
@@ -352,7 +353,7 @@ export default defineConfig(() => {
                 cacheName: 'mdigi-modules-v2-cache',
                 networkTimeoutSeconds: 3,
                 expiration: {
-                  maxEntries: 30,
+                  maxEntries: 40,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {

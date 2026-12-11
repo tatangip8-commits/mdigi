@@ -755,6 +755,38 @@
         });
     }
 
+    // 1L. LEMBAGA ZISWAF & LAZ (SURVEI MUSTAHIK & JEMPUT KOTAK INFAQ/KOIN)
+    else if (appType === 'ziswaf') {
+      (d.ziswaf_mustahik || [])
+        .filter((m) => m.survey_status === 'Menunggu Survei')
+        .forEach((m) => {
+          pushAlert({
+            id: `zis-mst-${m.id}`,
+            severity: 'warning',
+            category: 'Survei Mustahik (8 Asnaf)',
+            title: `Menunggu Survei: ${m.full_name} (${m.asnaf})`,
+            body: `${m.mustahik_no} · ${m.region || '-'} · ${m.survey_notes || 'Perlu verifikasi kelayakan mustahik.'}`,
+            tab: 'mustahik',
+          });
+        });
+
+      const curMonth = today.slice(0, 7);
+      const pickedIds = new Set(
+        (d.ziswaf_koin_pickups || []).filter((p) => p.period_month === curMonth).map((p) => p.box_id)
+      );
+      const unpicked = (d.ziswaf_koin_boxes || []).filter((b) => b.status === 'Aktif' && !pickedIds.has(b.id));
+      if (unpicked.length > 0) {
+        pushAlert({
+          id: `zis-koin-${curMonth}`,
+          severity: 'info',
+          category: 'Kotak Infaq / KOIN',
+          title: `${unpicked.length} Kotak Infaq belum dijemput (${curMonth})`,
+          body: `Contoh: ${unpicked.slice(0, 3).map((b) => `${b.box_code} (${b.holder_name})`).join(', ')}`,
+          tab: 'koin',
+        });
+      }
+    }
+
     // 2. HRIS, ABSENSI GPS & PAYROLL
     else if (appType === 'hris') {
       (d.hris_leaves || [])

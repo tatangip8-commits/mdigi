@@ -445,12 +445,48 @@
      ======================================================================== */
   const BUKAS_CONFIG = {
     brand: 'mdigi.my.id',
-    appVersion: 'v2.8.0',
+    appVersion: 'v2.10.0',
     ownerWa: '6285946000019',
     ownerName: 'Admin mdigi.my.id',
     ownerBank: 'BCA 8820-4451-90 a.n. PT Mdigi Solusi Digital',
     ownerQrisStatic: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_OWNER),
     defaultReleaseNotes: [
+      {
+        id: 'rel-2-10-0',
+        version: 'v2.10.0',
+        date: '2026-12-12',
+        title: 'Aplikasi Baru #29: mdigi ZISWAF & LAZ (Standar PSAK 109, BSZ, Koin Infaq & 8 Asnaf)',
+        scope: 'Semua 29 Aplikasi',
+        new_features: [
+          'Aplikasi baru #29 mdigi ZISWAF & LAZ untuk BAZNAS, LAZISNU, LAZISMU, UPZIS, DKM & Lembaga Filantropi Islam',
+          'Pemisahan Ledger Dana PSAK 109 (Dana Zakat, Infaq/Sedekah, Wakaf, DSKL & Hak Amil otomatis) + cetak Laporan Perubahan Dana A4',
+          'Bukti Setor Zakat (BSZ) pengurang PPh siap cetak A5/Thermal 58mm, QRIS Dinamis 0% & kirim WA 1-klik ke Muzakki',
+          'Gerakan Kotak Infaq / KOIN (ala Koin NU / UPZIS) per ranting & kolektor jemput bulanan otomatis masuk Dana Infaq',
+          'Database Muzakki (NPWZ), Mustahik 8 Asnaf + Survei Kelayakan, Penyaluran 5 Pilar + BAST A4, Sertifikat Wakaf A4 & Kalkulator Zakat',
+        ],
+        bug_fixes: [
+          'Penambahan tombol Fitur Aplikasi di kartu katalog & tombol Tutup di bagian bawah detail fitur aplikasi',
+          'Perbaikan konsistensi tombol di layar mobile pada modal detail & pembayaran',
+        ],
+      },
+      {
+        id: 'rel-2-9-0',
+        version: 'v2.9.0',
+        date: '2026-12-11',
+        title: 'Program Pengabdian Masyarakat — Kontribusi Sukarela 1 Bulan & 5 Fitur Spesialis Baru',
+        scope: 'Semua 28 Aplikasi',
+        new_features: [
+          'Langganan cloud 28 aplikasi kini sepenuhnya Sukarela / Seikhlasnya tiap 1 bulan (30 hari) untuk perawatan website & server',
+          'Modul Stok Opname fisik di aplikasi ritel, apotek, bengkel, toko online & pet shop',
+          'Koneksi langsung MikroTik REST API pada aplikasi Billing WiFi (RT/RW Net)',
+          'Standar ICD-10 & Rekam Medis SOAP pada aplikasi Klinik, Rooming List & Label Koper QR pada Travel Umroh, serta PPDB/PSB Online di Sekolah & Pesantren',
+          'Penyederhanaan sistem: penghapusan program affiliate dan penyeragaman masa aktif sukarela 1 bulan (30 hari); biaya lisensi Beli Putus White-Label tetap',
+        ],
+        bug_fixes: [
+          'Alur aktivasi dan perpanjangan bulanan kini lebih ringkas dengan QRIS Dinamis sesuai nominal seikhlasnya',
+          'Pembaruan skema database MySQL v2.9.0 agar lebih bersih dan ringan tanpa tabel komisi affiliate',
+        ],
+      },
       {
         id: 'rel-2-8-0',
         version: 'v2.8.0',
@@ -553,6 +589,7 @@
         petshop: base + '/src/assets/images/app_petshop_grooming_1796750026147.jpg',
         umroh: base + '/src/assets/images/app_umroh_travel_1796751028854.jpg',
         gereja: base + '/src/assets/images/gereja_catalog_thumb_1796781014243.jpg',
+        ziswaf: base + '/src/assets/images/ziswaf_catalog_thumb_1797020710075.jpg',
       };
     })(),
 
@@ -560,7 +597,7 @@
       sekolah: {
         label: 'mdigi Sekolah',
         short: 'Sekolah',
-        tagline: 'SPP, Tabungan Siswa, Penggajian Guru & BKU',
+        tagline: 'SPP, PPDB Online, Tabungan Siswa, Penggajian Guru & BKU',
         colorText: 'text-cyan-700',
         colorBg: 'bg-cyan-50',
         demoTenantId: 'tenant-sdit-alhikmah',
@@ -573,7 +610,7 @@
       percetakan: {
         label: 'mdigi Percetakan',
         short: 'Percetakan',
-        tagline: 'Kalkulator Luas PxL & Lembaran, Tracking Produksi, DP/Pelunasan',
+        tagline: 'Kalkulator Luas PxL & Lembaran, Tracking Produksi, Shift Kasir & DP/Pelunasan',
         colorText: 'text-emerald-700',
         colorBg: 'bg-emerald-50',
         demoTenantId: 'tenant-bintang-printing',
@@ -585,7 +622,7 @@
       toko: {
         label: 'mdigi Toko Umum',
         short: 'Toko Umum',
-        tagline: 'Kasir POS Cepat, Manajemen Stok & Modal, Laporan Laba Harian',
+        tagline: 'Kasir POS Cepat, Stok Opname, Barcode/QR, Shift Kasir & Laporan Laba Harian',
         colorText: 'text-slate-800',
         colorBg: 'bg-slate-100',
         demoTenantId: 'tenant-toko-berkah',
@@ -597,7 +634,7 @@
       laundry: {
         label: 'mdigi Laundry',
         short: 'Laundry',
-        tagline: 'Kasir Timbang Kiloan & Satuan, Tracking Cucian, Notifikasi WA Siap Ambil',
+        tagline: 'Kasir Timbang Kiloan & Satuan, Tracking 5 Tahap, Shift Kasir & WA Siap Ambil',
         colorText: 'text-sky-700',
         colorBg: 'bg-sky-50',
         demoTenantId: 'tenant-bersih-kilat',
@@ -609,7 +646,7 @@
       apotek: {
         label: 'mdigi Apotek',
         short: 'Apotek',
-        tagline: 'Kasir Obat Bebas & Resep Dokter, Pantau Batch & Kedaluwarsa (ED), Etiket WA',
+        tagline: 'Kasir Obat OTC & Resep, Stok Opname, Batch & Alert ED, Barcode & Etiket WA',
         colorText: 'text-teal-700',
         colorBg: 'bg-teal-50',
         demoTenantId: 'tenant-apotek-sehat',
@@ -621,7 +658,7 @@
       klinik: {
         label: 'mdigi Klinik & Bidan',
         short: 'Klinik & Bidan',
-        tagline: 'Antrean Pasien, Rekam Medis Ringan Dokter/Bidan, Jadwal Kontrol WA & Kasir',
+        tagline: 'Antrean Poli, Rekam Medis SOAP & ICD-10, Jadwal Kontrol WA & Kasir Medis',
         colorText: 'text-indigo-700',
         colorBg: 'bg-indigo-50',
         demoTenantId: 'tenant-klinik-bunda',
@@ -633,7 +670,7 @@
       bengkel: {
         label: 'mdigi Bengkel',
         short: 'Bengkel',
-        tagline: 'Kasir Work Order (No. Pol), Stok Sparepart & Oli, Tracking Mekanik & Garansi',
+        tagline: 'Work Order (No. Pol), Stok Opname Sparepart & Oli, Mekanik & Garansi Servis',
         colorText: 'text-amber-700',
         colorBg: 'bg-amber-50',
         demoTenantId: 'tenant-bengkel-maju',
@@ -657,7 +694,7 @@
       pesantren: {
         label: 'mdigi Pesantren & Tahfidz',
         short: 'Pesantren',
-        tagline: 'Syahriah Pondok, Buku Mutabaah Tahfidz, Uang Saku Cashless & Portal Wali Santri',
+        tagline: 'Syahriah Pondok, PSB Online, Mutabaah Tahfidz, Uang Saku Cashless & Portal Wali',
         colorText: 'text-emerald-700',
         colorBg: 'bg-emerald-50',
         demoTenantId: 'tenant-pondok-tahfidz',
@@ -694,7 +731,7 @@
       barbershop: {
         label: 'mdigi Barbershop & Salon',
         short: 'Barbershop',
-        tagline: 'Kasir Jasa + Produk Retail, Komisi Capster Terpisah, Booking Kursi & WA Repeat Order',
+        tagline: 'Kasir Jasa + Retail, Stok Opname Produk, Komisi Capster & Booking Kursi',
         colorText: 'text-amber-800',
         colorBg: 'bg-amber-50',
         demoTenantId: 'tenant-barber-raja',
@@ -706,7 +743,7 @@
       servishp: {
         label: 'mdigi Servis HP & Elektronik',
         short: 'Servis HP',
-        tagline: 'Terima Unit & IMEI, Konfirmasi Biaya WA, Stok Sparepart, Garansi & Laba Bersih Otomatis',
+        tagline: 'Terima Unit & IMEI, ACC Biaya WA, Stok Opname Sparepart, Garansi & Laba',
         colorText: 'text-cyan-700',
         colorBg: 'bg-cyan-50',
         demoTenantId: 'tenant-dokter-gadget',
@@ -730,7 +767,7 @@
       tokoonline: {
         label: 'mdigi Toko Online UMKM',
         short: 'Toko Online',
-        tagline: 'Etalase Web + Keranjang WA, Auto-Kompres WebP ≤60 KB, Mode CDN R2 & 0-EP Static JSON',
+        tagline: 'Etalase Web + Keranjang WA, Stok Opname, Auto-WebP ≤60 KB, Mode CDN R2 & 0-EP',
         colorText: 'text-emerald-700',
         colorBg: 'bg-emerald-50',
         demoTenantId: 'tenant-kopi-nusantara',
@@ -784,7 +821,7 @@
       caferesto: {
         label: 'mdigi Cafe & Resto',
         short: 'Cafe & Resto',
-        tagline: 'Kasir F&B POS, Denah Meja & Open Bill, QR Self-Order, Layar Dapur (KDS) & Stok Bahan',
+        tagline: 'Kasir F&B POS, Denah Meja & Open Bill, QR Self-Order, KDS & Stok Opname Bahan',
         icon: 'coffee',
         colorText: 'text-amber-700',
         colorBg: 'bg-amber-50',
@@ -812,7 +849,7 @@
       rtrwnet: {
         label: 'mdigi Billing WiFi / RT-RW Net',
         short: 'Billing WiFi',
-        tagline: 'Pelanggan PPPoE, Tagihan Bulanan, Auto-Isolir MikroTik, Voucher Hotspot, ODP & Portal Pelanggan',
+        tagline: 'Pelanggan PPPoE, MikroTik REST API & Auto-Isolir 1-Klik, Voucher Hotspot, ODP & Portal Pelanggan',
         icon: 'wifi',
         colorText: 'text-cyan-700',
         colorBg: 'bg-cyan-50',
@@ -882,7 +919,7 @@
       petshop: {
         label: 'mdigi Pet Shop, Grooming & Pet Hotel',
         short: 'Pet Shop',
-        tagline: 'Kasir POS Pakan & Stok, Antrean Grooming 4 Tahap + Komisi Groomer, Denah Kandang Pet Hotel + Laporan Harian Makan/Pup/Mood, Jadwal Vaksin & Portal Pemilik Anabul QRIS 0%',
+        tagline: 'Kasir POS & Stok Opname Pakan, Antrean Grooming 4 Tahap, Denah Pet Hotel + Laporan WA, Vaksin & QRIS 0%',
         icon: 'paw-print',
         colorText: 'text-emerald-700',
         colorBg: 'bg-emerald-50',
@@ -896,7 +933,7 @@
       umroh: {
         label: 'mdigi Travel Umroh & Tour Organizer',
         short: 'Travel Umroh',
-        tagline: 'Paket & Kloter Keberangkatan (Quad/Triple/Double), Manifest Jamaah A4, Checklist KTP/KK/Paspor <7 Bln/Vaksin/Visa/Koper, Tabungan Cicilan QRIS 0%, Komisi Agen Syiar & Portal Jamaah',
+        tagline: 'Paket & Kloter, Manifest A4, Rooming List & Label Koper QR, Checklist Paspor <7 Bln/Visa, Cicilan QRIS 0% & Agen',
         icon: 'plane',
         colorText: 'text-emerald-700',
         colorBg: 'bg-emerald-50',
@@ -921,6 +958,20 @@
           { id: 'jemaat', label: 'Portal Jemaat Digital' },
         ],
       },
+      ziswaf: {
+        label: 'mdigi ZISWAF & LAZ (Zakat, Infaq, Sedekah & Wakaf)',
+        short: 'ZISWAF & LAZ',
+        tagline: 'Ledger Pemisahan Dana PSAK 109, Bukti Setor Zakat (BSZ) Pengurang PPh, Gerakan Kotak Infaq / KOIN (UPZIS), Database Muzakki (NPWZ) & Mustahik 8 Asnaf + Survei, Penyaluran 5 Pilar (BAST A4), Sertifikat Wakaf & Kalkulator Zakat QRIS 0%',
+        icon: 'heart-handshake',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-laz-amanah',
+        roles: [
+          { id: 'amil', label: 'Ketua / Amil & Bendahara' },
+          { id: 'relawan', label: 'UPZIS / Kolektor Koin & Survei' },
+          { id: 'muzakki', label: 'Portal Muzakki & Transparansi' },
+        ],
+      },
     },
 
     seo: {
@@ -933,63 +984,63 @@
       privateRobots: 'noindex, nofollow',
       views: {
         landing: {
-          title: 'mdigi.my.id — Aplikasi Kasir POS, UMKM & Bisnis Siap Pakai',
+          title: 'mdigi.my.id — 29 Aplikasi Kasir POS, UMKM & Lembaga Siap Pakai',
           description:
-            '28 aplikasi kasir POS Android, HRIS payroll, booking padel, travel umroh, kost, WiFi RT/RW Net, gereja & UMKM. QRIS 0%, mulai 29rb/bln atau beli putus!',
+            '29 aplikasi kasir POS Android, Stok Opname, ZISWAF & LAZ PSAK 109, PPDB Online, Klinik SOAP ICD-10, Billing WiFi MikroTik REST API, Umroh Rooming QR, HRIS & Gereja. Kontribusi sukarela 1 bulan, QRIS 0% & opsi beli putus!',
           keywords:
-            'aplikasi kasir android terbaik, software pos gratis indonesia, aplikasi kasir bluetooth termurah, aplikasi kasir umkm qris 0 persen, aplikasi booking lapangan padel, aplikasi travel umroh ppiu, aplikasi manajemen gereja chms, aplikasi pengelola kost android, aplikasi billing rt rw net mikrotik, aplikasi pet shop grooming, aplikasi kas rt rw dkm masjid, aplikasi gym pilates, aplikasi koperasi ksp shu, software hris payroll pph 21 ter, aplikasi e-office disposisi tte qr, aplikasi beli putus white label, mdigi.my.id',
+            'aplikasi kasir android terbaik, software pos stok opname indonesia, aplikasi lembaga zakat ziswaf laz psak 109, aplikasi koin infaq lazisnu lazismu baznas, aplikasi ppdb online sekolah pesantren, aplikasi klinik rekam medis soap icd 10, aplikasi billing rt rw net mikrotik rest api, aplikasi travel umroh rooming list label koper qr, aplikasi booking lapangan padel, aplikasi manajemen gereja chms, aplikasi pengelola kost android, aplikasi kas rt rw dkm masjid, software hris payroll pph 21 ter, aplikasi beli putus white label, mdigi.my.id',
           canonicalPath: '/',
           ogType: 'website',
           imageKey: 'heroShowcase',
-          imageAlt: 'mdigi.my.id — 28 Aplikasi Kasir POS Android, HRIS Payroll, Booking Padel, Travel Umroh, Kost, RT/RW Net, Gereja & UMKM',
+          imageAlt: 'mdigi.my.id — 29 Aplikasi Kasir POS Android, ZISWAF & LAZ PSAK 109, Stok Opname, PPDB Online, Klinik SOAP ICD-10, WiFi MikroTik REST API, Travel Umroh & UMKM',
           robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         },
         landingCategories: {
           perkantoran: {
-            title: 'Aplikasi E-Office, HRIS Payroll, Koperasi, RT/RW & Gereja — mdigi.my.id',
+            title: 'Aplikasi ZISWAF & LAZ, E-Office, HRIS Payroll, Koperasi, RT/RW & Gereja — mdigi.my.id',
             description:
-              'Software E-Office persuratan & TTE QR, HRIS absensi GPS & payroll PPh 21 TER, Koperasi KSP SHU, Kas RT/RW & DKM Masjid, serta Manajemen Gereja ChMS.',
+              'Software Lembaga Zakat ZISWAF & LAZ (PSAK 109, BSZ, Koin Infaq, 8 Asnaf & Wakaf), E-Office TTE QR, HRIS PPh 21 TER, Koperasi KSP SHU, Kas RT/RW & DKM Masjid, serta Manajemen Gereja ChMS.',
             keywords:
-              'aplikasi e-office indonesia, software hris payroll umkm, absensi wajah gps, hitung pph 21 ter bpjs, aplikasi koperasi simpan pinjam ksp shu, aplikasi kas rt rw iuran warga ipl, aplikasi kas dkm masjid, aplikasi manajemen gereja chms, mdigi.my.id',
+              'aplikasi zakat infaq shadaqah wakaf, software lazisnu lazismu baznas psak 109, aplikasi koin infaq upzis, aplikasi e-office indonesia, software hris payroll umkm, aplikasi koperasi simpan pinjam ksp shu, aplikasi kas rt rw dkm masjid, aplikasi manajemen gereja chms, mdigi.my.id',
             imageKey: 'eoffice',
           },
           jasa: {
-            title: 'Aplikasi Booking Padel, Travel Umroh, Kost, WiFi & Jasa — mdigi.my.id',
+            title: 'Aplikasi WiFi MikroTik REST API, Umroh QR, Booking Padel, Kost & Jasa — mdigi.my.id',
             description:
-              'Aplikasi booking lapangan padel/futsal, travel umroh PPIU, pet shop & grooming, pengelola kost, billing WiFi RT/RW Net MikroTik, gym, rental, barbershop & servis HP.',
+              'Aplikasi billing WiFi RT/RW Net MikroTik REST API, travel umroh Rooming List & Label Koper QR, booking padel/futsal, pet shop stok opname, kost, gym, rental, barbershop & servis HP.',
             keywords:
-              'aplikasi booking lapangan padel, software sewa lapangan olahraga, aplikasi travel umroh ppiu, aplikasi pet shop grooming pet hotel, aplikasi pengelola kost android, aplikasi billing rt rw net mikrotik, aplikasi gym fitness pilates, aplikasi cuci mobil barbershop servis hp rental, mdigi.my.id',
+              'aplikasi billing rt rw net mikrotik rest api, aplikasi travel umroh rooming list label koper qr, aplikasi booking lapangan padel, aplikasi pet shop grooming pet hotel, aplikasi pengelola kost android, aplikasi gym fitness pilates, aplikasi cuci mobil barbershop servis hp rental, mdigi.my.id',
             imageKey: 'olahraga',
           },
           pendidikan: {
-            title: 'Aplikasi SPP Sekolah, Bimbel, Pesantren & PAUD — mdigi.my.id',
+            title: 'Aplikasi SPP & PPDB Online Sekolah, PSB Pesantren, Bimbel & PAUD — mdigi.my.id',
             description:
-              'Digitalisasi administrasi SPP sekolah, kuota pertemuan bimbel, syahriah & tahfidz pesantren, serta buku penghubung PAUD/Daycare dengan QRIS 0% potongan.',
+              'Digitalisasi administrasi SPP & PPDB Online sekolah, syahriah, tahfidz & PSB Online pesantren, kuota pertemuan bimbel, serta buku penghubung PAUD/Daycare dengan QRIS 0% potongan.',
             keywords:
-              'aplikasi spp sekolah, aplikasi pembayaran sekolah qris, aplikasi bimbel kursus, aplikasi pesantren tahfidz syahriah, aplikasi paud daycare, buku penghubung orang tua, mdigi.my.id',
+              'aplikasi spp sekolah ppdb online, aplikasi pembayaran sekolah qris, aplikasi pesantren tahfidz psb online, aplikasi bimbel kursus, aplikasi paud daycare, buku penghubung orang tua, mdigi.my.id',
             imageKey: 'sekolah',
           },
           kesehatan: {
-            title: 'Aplikasi Apotek & Klinik Bidan Online — mdigi.my.id',
+            title: 'Aplikasi Apotek Stok Opname & Klinik SOAP ICD-10 — mdigi.my.id',
             description:
-              'Atur stok obat batch & kedaluwarsa (ED), tebus resep, antrean poli, rekam medis ringan, dan pengingat kontrol pasien via WhatsApp untuk Apotek & Klinik.',
+              'Atur stok obat batch, ED & Stok Opname apotek, tebus resep, antrean poli, Rekam Medis SOAP & kode diagnosa ICD-10, serta pengingat kontrol pasien WA untuk Apotek & Klinik.',
             keywords:
-              'aplikasi apotek terbaik, aplikasi stok obat batch ed, aplikasi klinik bidan, rekam medis elektronik ringan, antrean poli pasien, kasir apotek qris, mdigi.my.id',
+              'aplikasi apotek stok opname terbaik, aplikasi stok obat batch ed, aplikasi klinik bidan soap icd 10, rekam medis elektronik klinik, antrean poli pasien, kasir apotek qris, mdigi.my.id',
             imageKey: 'bannerApotekKlinik',
           },
           retail: {
-            title: 'Aplikasi Kasir POS Cafe, Toko Online, Bengkel & Laundry — mdigi.my.id',
+            title: 'Aplikasi Kasir POS Stok Opname, Cafe KDS, Toko Online, Bengkel & Laundry — mdigi.my.id',
             description:
-              'Aplikasi kasir POS F&B cafe resto KDS, toko online UMKM WhatsApp, kasir toko retail bluetooth 58mm, bengkel work order, laundry kiloan & percetakan digital.',
+              'Aplikasi kasir POS Bluetooth 58mm/80mm, Stok Opname fisik, Shift Kasir, cafe resto KDS, toko online UMKM WhatsApp, bengkel work order, laundry kiloan & percetakan digital.',
             keywords:
-              'aplikasi kasir android terbaik, aplikasi kasir cafe resto kds, qr self order meja, aplikasi toko online umkm whatsapp, aplikasi kasir toko bluetooth 58mm, aplikasi bengkel work order, aplikasi laundry kiloan, aplikasi percetakan digital, qris 0 persen, mdigi.my.id',
+              'aplikasi kasir android stok opname, aplikasi kasir cafe resto kds, qr self order meja, aplikasi toko online umkm whatsapp, aplikasi kasir toko bluetooth 58mm 80mm, aplikasi bengkel work order, aplikasi laundry kiloan, aplikasi percetakan digital, qris 0 persen, mdigi.my.id',
             imageKey: 'caferesto',
           },
         },
         'platform-login': {
           title: 'Login Super Admin Platform — mdigi.my.id',
           description:
-            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog aplikasi, langganan, dan program affiliate.',
+            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog 28 aplikasi, kontribusi sukarela 1 bulan, dan lisensi White-Label.',
           keywords: 'login admin mdigi.my.id, panel super admin saas',
           canonicalPath: '/admin',
           ogType: 'website',
@@ -1000,7 +1051,7 @@
           title: 'Panel Super Admin — mdigi.my.id',
           titleWithTabTemplate: '{tabLabel} · Super Admin — mdigi.my.id',
           description:
-            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk pemantauan MRR, manajemen tenant aktif, pengaturan harga, dan komisi affiliate.',
+            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk manajemen tenant aktif, kontribusi sukarela perawatan server, katalog 28 aplikasi, dan lisensi White-Label.',
           keywords: 'dashboard super admin mdigi.my.id, manajemen tenant saas',
           canonicalPath: '/admin',
           ogType: 'website',
@@ -1009,8 +1060,7 @@
           tabs: {
             overview: 'Ringkasan Platform',
             tenants: 'Manajemen Tenant',
-            affiliate: 'Program Affiliate',
-            catalog: 'Katalog & Harga Aplikasi',
+            catalog: 'Katalog & Harga Lisensi',
             platform: 'Pengaturan Platform',
             roles: 'Role & Hak Akses',
             system: 'Backup & Sistem',
@@ -1059,13 +1109,13 @@
       apps: {
         sekolah: {
           titleSuffix: 'mdigi Sekolah',
-          defaultTitle: 'mdigi Sekolah — Aplikasi SPP, Tabungan & BKU',
+          defaultTitle: 'mdigi Sekolah — Aplikasi SPP, PPDB Online, Tabungan & BKU',
           descriptionTemplate:
-            'Kelola pembayaran SPP, tabungan siswa, penggajian guru, portal wali murid & BKU {tenantName} secara transparan dengan {appLabel} (QRIS 0% & cetak struk).',
+            'Kelola pembayaran SPP, PPDB Online, tabungan siswa, penggajian guru, portal wali murid & BKU {tenantName} secara transparan dengan {appLabel} (QRIS 0%, cetak Bluetooth & Export Excel).',
           loginDescriptionTemplate:
-            'Portal login Bendahara, Kepala Sekolah & Wali Murid {tenantName}. Cek tagihan SPP, tabungan siswa, dan laporan keuangan sekolah via {appLabel}.',
+            'Portal login Bendahara, Kepala Sekolah & Wali Murid {tenantName}. Cek tagihan SPP, PPDB Online, tabungan siswa, dan laporan keuangan sekolah via {appLabel}.',
           keywords:
-            'aplikasi spp sekolah, tabungan siswa, penggajian guru, buku kas umum sekolah, portal wali murid, {tenantName}, mdigi sekolah',
+            'aplikasi spp sekolah, ppdb online sekolah, tabungan siswa, penggajian guru, buku kas umum sekolah, portal wali murid, {tenantName}, mdigi sekolah',
           schemaCategory: 'EducationalApplication',
           imageKey: 'sekolah',
         },
@@ -1083,13 +1133,13 @@
         },
         pesantren: {
           titleSuffix: 'mdigi Pesantren & Tahfidz',
-          defaultTitle: 'mdigi Pesantren — Syahriah, Tahfidz & Uang Saku',
+          defaultTitle: 'mdigi Pesantren — Syahriah, PSB Online, Tahfidz & Uang Saku',
           descriptionTemplate:
-            'Digitalisasi syahriah pondok, buku mutabaah setoran tahfidz, dompet uang saku cashless & portal wali santri {tenantName} dengan {appLabel}.',
+            'Digitalisasi syahriah pondok, PSB Online santri baru, buku mutabaah setoran tahfidz, dompet uang saku cashless & portal wali santri {tenantName} dengan {appLabel}.',
           loginDescriptionTemplate:
-            'Portal login Pengasuh, Ustadz/Musyrif & Wali Santri {tenantName}. Pantau hafalan tahfidz, syahriah, dan saldo uang saku santri via {appLabel}.',
+            'Portal login Pengasuh, Ustadz/Musyrif & Wali Santri {tenantName}. Pantau hafalan tahfidz, PSB Online, syahriah, dan saldo uang saku santri via {appLabel}.',
           keywords:
-            'aplikasi pesantren, aplikasi tahfidz, pembayaran syahriah pondok, uang saku cashless santri, portal wali santri, {tenantName}, mdigi pesantren',
+            'aplikasi pesantren, psb online pesantren, aplikasi tahfidz, pembayaran syahriah pondok, uang saku cashless santri, portal wali santri, {tenantName}, mdigi pesantren',
           schemaCategory: 'EducationalApplication',
           imageKey: 'pesantren',
         },
@@ -1119,13 +1169,13 @@
         },
         toko: {
           titleSuffix: 'mdigi Toko Umum',
-          defaultTitle: 'mdigi Toko Umum — Kasir POS, Stok & Laba Rugi',
+          defaultTitle: 'mdigi Toko Umum — Kasir POS, Stok Opname & Laba Rugi',
           descriptionTemplate:
-            'Layani transaksi kasir POS cepat, pantau stok & HPP modal, cetak struk thermal 58mm, dan cek laba harian {tenantName} menggunakan {appLabel}.',
+            'Layani transaksi kasir POS cepat, Stok Opname fisik, Shift Kasir, scan barcode/QR, cetak Bluetooth 58mm/80mm, dan cek laba harian {tenantName} menggunakan {appLabel}.',
           loginDescriptionTemplate:
-            'Portal login Owner & Kasir {tenantName} ({appLabel}). Catat penjualan retail, stok barang, pembayaran QRIS 0%, dan laporan laba rugi harian.',
+            'Portal login Owner & Kasir {tenantName} ({appLabel}). Catat penjualan retail, stok opname barang, shift kasir, pembayaran QRIS 0%, dan laporan laba rugi harian.',
           keywords:
-            'aplikasi kasir toko, pos retail umkm, manajemen stok barang, cetak struk bluetooth 58mm, laporan laba rugi toko, {tenantName}, mdigi toko',
+            'aplikasi kasir toko, stok opname toko, pos retail umkm, manajemen stok barang, cetak struk bluetooth 58mm 80mm, laporan laba rugi toko, {tenantName}, mdigi toko',
           schemaCategory: 'BusinessApplication',
           imageKey: 'toko',
         },
@@ -1143,37 +1193,37 @@
         },
         apotek: {
           titleSuffix: 'mdigi Apotek',
-          defaultTitle: 'mdigi Apotek — Kasir Obat, Batch & Alert ED',
+          defaultTitle: 'mdigi Apotek — Kasir Obat, Stok Opname, Batch & Alert ED',
           descriptionTemplate:
-            'Kelola penjualan obat OTC & tebus resep dokter, pantau nomor batch & peringatan kedaluwarsa (ED), serta cetak etiket {tenantName} dengan {appLabel}.',
+            'Kelola penjualan obat OTC & tebus resep dokter, Stok Opname fisik obat, nomor batch & peringatan ED, serta cetak etiket {tenantName} dengan {appLabel}.',
           loginDescriptionTemplate:
-            'Portal login Apoteker & Kasir {tenantName} ({appLabel}) untuk transaksi obat bebas/resep, kontrol stok batch/ED, dan pembukuan apotek.',
+            'Portal login Apoteker & Kasir {tenantName} ({appLabel}) untuk transaksi obat bebas/resep, stok opname & batch/ED, dan pembukuan apotek.',
           keywords:
-            'aplikasi apotek, kasir obat resep otc, manajemen stok batch obat, alert kedaluwarsa obat ed, etiket obat, {tenantName}, mdigi apotek',
+            'aplikasi apotek, stok opname apotek, kasir obat resep otc, manajemen stok batch obat, alert kedaluwarsa obat ed, etiket obat, {tenantName}, mdigi apotek',
           schemaCategory: 'MedicalApplication',
           imageKey: 'apotek',
         },
         klinik: {
           titleSuffix: 'mdigi Klinik & Bidan',
-          defaultTitle: 'mdigi Klinik & Bidan — Antrean & Rekam Medis',
+          defaultTitle: 'mdigi Klinik & Bidan — Antrean, Rekam Medis SOAP & ICD-10',
           descriptionTemplate:
-            'Atur antrean poli pasien, rekam medis ringan dokter/bidan, pengingat jadwal kontrol via WhatsApp, dan kasir tindakan {tenantName} dengan {appLabel}.',
+            'Atur antrean poli pasien, Rekam Medis SOAP & kode diagnosa ICD-10, pengingat jadwal kontrol via WhatsApp, dan kasir tindakan {tenantName} dengan {appLabel}.',
           loginDescriptionTemplate:
-            'Portal login Dokter, Bidan & Admin Pendaftaran {tenantName} ({appLabel}) untuk mengelola antrean pasien, rekam medis, dan kasir klinik.',
+            'Portal login Dokter, Bidan & Admin Pendaftaran {tenantName} ({appLabel}) untuk mengelola antrean pasien, rekam medis SOAP ICD-10, dan kasir klinik.',
           keywords:
-            'aplikasi klinik bidan, antrean poli pasien, rekam medis ringan klinik, jadwal kontrol pasien wa, kasir tindakan medis, {tenantName}, mdigi klinik',
+            'aplikasi klinik bidan, rekam medis soap icd 10, antrean poli pasien, jadwal kontrol pasien wa, kasir tindakan medis, {tenantName}, mdigi klinik',
           schemaCategory: 'MedicalApplication',
           imageKey: 'klinik',
         },
         bengkel: {
           titleSuffix: 'mdigi Bengkel',
-          defaultTitle: 'mdigi Bengkel — Work Order, Sparepart & Mekanik',
+          defaultTitle: 'mdigi Bengkel — Work Order, Stok Opname Sparepart & Mekanik',
           descriptionTemplate:
-            'Catat Work Order servis (No. Polisi & KM), kelola stok sparepart/oli, tracking pengerjaan mekanik & garansi servis {tenantName} via {appLabel}.',
+            'Catat Work Order servis (No. Polisi & KM), Stok Opname sparepart/oli, tracking pengerjaan mekanik & garansi servis {tenantName} via {appLabel}.',
           loginDescriptionTemplate:
-            'Portal login Service Advisor & Mekanik {tenantName} ({appLabel}) untuk work order kendaraan, stok suku cadang, dan nota servis bengkel.',
+            'Portal login Service Advisor & Mekanik {tenantName} ({appLabel}) untuk work order kendaraan, stok opname suku cadang, dan nota servis bengkel.',
           keywords:
-            'aplikasi bengkel, kasir work order bengkel, stok sparepart dan oli, tracking servis mekanik, garansi bengkel motor mobil, {tenantName}, mdigi bengkel',
+            'aplikasi bengkel, stok opname sparepart bengkel, kasir work order bengkel, stok sparepart dan oli, tracking servis mekanik, garansi bengkel motor mobil, {tenantName}, mdigi bengkel',
           schemaCategory: 'BusinessApplication',
           imageKey: 'bengkel',
         },
@@ -1299,13 +1349,13 @@
         },
         rtrwnet: {
           titleSuffix: 'mdigi Billing WiFi RT-RW Net',
-          defaultTitle: 'mdigi Billing WiFi RT-RW Net — Tagihan PPPoE, Auto-Isolir MikroTik & Voucher',
+          defaultTitle: 'mdigi Billing WiFi RT-RW Net — MikroTik REST API, PPPoE & Voucher',
           descriptionTemplate:
-            'Portal billing WiFi {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Tagihan PPPoE otomatis, auto-isolir MikroTik, voucher hotspot & pembayaran QRIS 0%.',
+            'Portal billing WiFi {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Koneksi langsung MikroTik REST API, tagihan PPPoE, auto-isolir 1-klik, voucher hotspot & QRIS 0%.',
           loginDescriptionTemplate:
-            'Login Admin, Teknisi & Pelanggan {tenantName} ({appLabel}). Kelola pelanggan PPPoE, ODP, tiket gangguan LOS & tagihan WiFi.',
+            'Login Admin, Teknisi & Pelanggan {tenantName} ({appLabel}). Kelola pelanggan PPPoE, MikroTik REST API, ODP, tiket gangguan LOS & tagihan WiFi.',
           keywords:
-            'aplikasi billing rt rw net, software mikrotik hotspot voucher, billing wifi pppoe auto isolir, aplikasi isp lokal indonesia, {tenantName}, mdigi rtrwnet',
+            'aplikasi billing rt rw net, mikrotik rest api routeros v7, software mikrotik hotspot voucher, billing wifi pppoe auto isolir, aplikasi isp lokal indonesia, {tenantName}, mdigi rtrwnet',
           schemaCategory: 'BusinessApplication',
           imageKey: 'rtrwnet',
         },
@@ -1371,13 +1421,13 @@
         },
         umroh: {
           titleSuffix: 'mdigi Travel Umroh & Halal Tour',
-          defaultTitle: 'mdigi Travel Umroh PPIU — Manifest Jamaah A4, Cicilan QRIS 0% & Komisi Agen',
+          defaultTitle: 'mdigi Travel Umroh PPIU — Manifest A4, Rooming List, Label Koper QR & Cicilan QRIS 0%',
           descriptionTemplate:
-            'Portal jamaah {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Cek kloter keberangkatan, status paspor/visa, tabungan cicilan umroh QRIS 0% & jadwal manasik.',
+            'Portal jamaah {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Cek kloter keberangkatan, Rooming List hotel, Label Koper QR, status paspor/visa, tabungan cicilan umroh QRIS 0% & manasik.',
           loginDescriptionTemplate:
-            'Login Admin Travel, Agen & Jamaah {tenantName} ({appLabel}). Kelola paket umroh, manifest A4, dokumen visa & komisi syiar.',
+            'Login Admin Travel, Agen & Jamaah {tenantName} ({appLabel}). Kelola paket umroh, manifest A4, rooming list hotel, label koper QR, dokumen visa & komisi syiar.',
           keywords:
-            'software manajemen umroh, aplikasi travel haji dan umroh ppiu, aplikasi manifest jamaah umroh, tabungan cicilan umroh qris, erp biro perjalanan wisata, {tenantName}, mdigi umroh',
+            'software manajemen umroh, rooming list umroh, label koper qr umroh, aplikasi travel haji dan umroh ppiu, aplikasi manifest jamaah umroh, tabungan cicilan umroh qris, {tenantName}, mdigi umroh',
           schemaCategory: 'TravelApplication',
           imageKey: 'umroh',
         },
@@ -1392,6 +1442,18 @@
             'aplikasi manajemen gereja chms, software database jemaat kk baptis sidi, aplikasi persembahan perpuluhan qris gereja, jadwal pelayan ibadah warta jemaat, {tenantName}, mdigi gereja',
           schemaCategory: 'BusinessApplication',
           imageKey: 'gereja',
+        },
+        ziswaf: {
+          titleSuffix: 'mdigi ZISWAF & LAZ (PSAK 109)',
+          defaultTitle: 'mdigi ZISWAF & LAZ — Akuntansi PSAK 109, BSZ, Koin Infaq, 8 Asnaf & Wakaf QRIS 0%',
+          descriptionTemplate:
+            'Portal Muzakki & Transparansi Publik {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Kalkulator zakat nisab otomatis, bayar QRIS 0%, unduh BSZ & laporan dana PSAK 109.',
+          loginDescriptionTemplate:
+            'Login Amil, Kolektor UPZIS & Portal Muzakki {tenantName} ({appLabel}). Kelola penghimpunan BSZ, Koin Infaq, Mustahik 8 Asnaf, Penyaluran 5 Pilar & Wakaf.',
+          keywords:
+            'aplikasi lembaga zakat ziswaf, software lazisnu lazismu baznas, akuntansi zakat psak 109, bukti setor zakat bsz, aplikasi koin infaq upzis, database mustahik 8 asnaf, {tenantName}, mdigi ziswaf',
+          schemaCategory: 'FinanceApplication',
+          imageKey: 'ziswaf',
         },
       },
     },
@@ -1412,12 +1474,11 @@
           { id: 'finance', label: 'Staff Keuangan' },
         ],
         permissions: [
-          { id: 'overview', label: 'Ringkasan Platform & MRR', group: 'Operasional' },
+          { id: 'overview', label: 'Ringkasan Platform & Aktivitas', group: 'Operasional' },
           { id: 'visitors', label: 'Analitik Visitor Web & Trafik', group: 'Operasional' },
-          { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang, Kunci)', group: 'Operasional' },
+          { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang 30 Hr, Kunci)', group: 'Operasional' },
           { id: 'licenses', label: 'Paket Standalone White-Label & Lisensi', group: 'Operasional' },
-          { id: 'affiliate', label: 'Program Affiliate & Cairkan Komisi', group: 'Operasional' },
-          { id: 'catalog', label: 'Harga & Katalog 18 Aplikasi', group: 'Pengaturan' },
+          { id: 'catalog', label: 'Katalog & Harga Lisensi 28 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -1976,13 +2037,35 @@
         ],
         lockedCells: { majelis: ['pengaturan'], jemaat: ['portal'] },
       },
+      ziswaf: {
+        label: 'mdigi ZISWAF & LAZ (Zakat, Infaq, Sedekah & Wakaf)',
+        desc: 'Centang menu dan hak akses untuk Ketua/Amil & Bendahara, Kolektor UPZIS/Relawan Survei, serta Portal Muzakki & Transparansi Publik.',
+        roles: [
+          { id: 'amil', label: 'Ketua / Amil & Bendahara' },
+          { id: 'relawan', label: 'UPZIS / Kolektor Koin & Survei' },
+          { id: 'muzakki', label: 'Portal Muzakki & Transparansi' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard PSAK 109, Saldo 5 Pos Dana, Rasio ACR & Grafik 8 Asnaf', group: 'Menu' },
+          { id: 'penghimpunan', label: 'Penghimpunan ZISWAF, Split Hak Amil Otomatis, BSZ A5/58mm & QRIS 0%', group: 'Menu' },
+          { id: 'koin', label: 'Gerakan Kotak Infaq / KOIN (Master Kotak, Jemput Bulanan Kolektor UPZIS)', group: 'Menu' },
+          { id: 'mustahik', label: 'Database Muzakki (NPWZ) & Mustahik 8 Asnaf + Survei Kelayakan', group: 'Menu' },
+          { id: 'penyaluran', label: 'Penyaluran & Pendayagunaan 5 Pilar Program (Konsumtif/Produktif) + BAST A4', group: 'Menu' },
+          { id: 'wakaf', label: 'Manajemen Wakaf Uang & Aset Wakaf Produktif + Sertifikat Wakaf A4', group: 'Menu' },
+          { id: 'portal', label: 'Portal Muzakki (Kalkulator Zakat Nisab Otomatis, Cek NPWZ/BSZ & Transparansi)', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Sinkronisasi Mutasi ZISWAF', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil Lembaga/SK BAZNAS, Harga Emas Nisab, Hak Amil & QRIS Lembaga', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input BSZ, Jemput Koin, Verifikasi Mustahik, BAST & Sertifikat Wakaf', group: 'Hak Aksi' },
+        ],
+        lockedCells: { amil: ['pengaturan'], muzakki: ['portal'] },
+      },
     },
 
     defaultRolePermissions: {
       platform: {
-        owner: { overview: true, visitors: true, tenants: true, licenses: true, affiliate: true, catalog: true, platform: true, roles: true, system: true },
-        admin_ops: { overview: true, visitors: true, tenants: true, licenses: false, affiliate: true, catalog: true, platform: false, roles: false, system: false },
-        finance: { overview: true, visitors: true, tenants: false, licenses: false, affiliate: true, catalog: false, platform: false, roles: false, system: false },
+        owner: { overview: true, visitors: true, tenants: true, licenses: true, catalog: true, platform: true, roles: true, system: true },
+        admin_ops: { overview: true, visitors: true, tenants: true, licenses: false, catalog: true, platform: false, roles: false, system: false },
+        finance: { overview: true, visitors: true, tenants: false, licenses: false, catalog: false, platform: false, roles: false, system: false },
       },
       sekolah: {
         bendahara: { dashboard: true, spp: true, tabungan: true, gaji: true, wali: true, cashflow: true, settings: true, can_edit: true },
@@ -2111,165 +2194,170 @@
         pelayan: { dashboard: true, jemaat: true, ibadah: true, persembahan: false, warta: true, pastoral: true, portal: true, aruskas: false, pengaturan: false, can_edit: true },
         jemaat: { dashboard: false, jemaat: false, ibadah: false, persembahan: false, warta: false, pastoral: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
       },
+      ziswaf: {
+        amil: { dashboard: true, penghimpunan: true, koin: true, mustahik: true, penyaluran: true, wakaf: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        relawan: { dashboard: true, penghimpunan: true, koin: true, mustahik: true, penyaluran: true, wakaf: false, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        muzakki: { dashboard: false, penghimpunan: false, koin: false, mustahik: false, penyaluran: false, wakaf: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
     },
 
     pricing: {
       sekolah: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk PAUD, TK, SDIT, Madrasah hingga Yayasan',
         monthly: 29000,
         limit: 'Semua Fitur · Siswa Unlimited',
-        demoTitle: 'SDIT Al-Hikmah (5 siswa, 3 guru)',
+        demoTitle: 'SDIT Al-Hikmah (5 siswa, 3 guru, PPDB Online)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji tagih SPP 1-klik ke WA & QRIS Dinamis',
-          'Coba peran Bendahara, Kepala Sekolah & Wali Murid',
-          'Data simulasi aman untuk dicoba sepuasnya',
+          'Uji PPDB Online (formulir publik, bukti A5 & terima siswa 1-klik)',
+          'Uji tagih SPP 1-klik ke WA, QRIS Dinamis & cetak Bluetooth 58mm/80mm',
+          'Coba peran Bendahara, Kepala Sekolah & Portal Wali Murid',
         ],
         features: [
           'Jumlah siswa, kelas & transaksi tanpa batas (Unlimited) + Halaman Publik Sekolah',
-          'Tagihan SPP rutin & bebas + tagih 1-klik ke WhatsApp wali murid',
-          'Tabungan siswa terpisah, buku tabungan digital & cetak mutasi',
-          'Modul Penggajian Guru & Staf otomatis + Slip Gaji 58mm/A5',
-          'Portal Wali Murid cek NIS + bayar QRIS Dinamis 0% potongan',
-          'Notifikasi operasional otomatis tunggakan SPP & jatuh tempo tagihan (aktif di HP)',
-          'Buku Kas Umum (BKU) bisa dibuka offline, grafik Chart.js & akses Kepsek Read-Only',
+          'PPDB Online terpadu: formulir pendaftaran publik, cetak bukti A5, seleksi & konversi 1-klik ke siswa aktif',
+          'Tagihan SPP rutin & bebas + tagih 1-klik ke WhatsApp wali murid & bayar QRIS Dinamis 0% potongan',
+          'Tabungan siswa terpisah, buku tabungan digital & cetak mutasi + Modul Penggajian Guru & Slip 58mm/A5',
+          'Portal Wali Murid cek NIS + Notifikasi operasional otomatis tunggakan SPP & jatuh tempo (aktif di HP)',
+          'Cetak Struk Bluetooth Thermal 58mm/80mm, Export Laporan Excel/CSV, Import Data Massal & Audit Trail Staf',
+          'Buku Kas Umum (BKU) bisa dibuka offline, grafik Chart.js & akses Kepala Sekolah Read-Only',
         ],
       },
       percetakan: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk usaha digital printing, sablon & percetakan',
         monthly: 49000,
         limit: 'Semua Fitur · Unlimited Nota',
         demoTitle: 'Bintang Digital Printing (5 bahan, 4 order)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji kalkulator cetak per m² (P × L) & per lembar',
-          'Coba papan tracking produksi & pelunasan DP via QRIS',
-          'Uji peran Admin/Kasir dan Operator Produksi',
+          'Uji kalkulator cetak per m² (P × L), per lembar & pelunasan DP via QRIS',
+          'Coba papan tracking produksi, Shift Kasir & Buku Hutang/Piutang',
+          'Uji cetak Bluetooth 58mm/80mm, Export Excel & peran Operator Produksi',
         ],
         features: [
           'Nota order cetak tanpa batas + Etalase Katalog Publik untuk terima order online',
           'Kalkulator cetak otomatis per m² (P × L), per lembar/pcs & biaya finishing',
-          'Papan Tracking Produksi: Desain → Cetak → Siap Ambil → Selesai',
-          'Sistem DP (Uang Muka), pelunasan piutang & QRIS Dinamis 0% potongan',
-          'Notifikasi real-time order baru, antrean produksi & order siap diambil meski app ditutup',
-          'Kabari pelanggan 1-klik ke WhatsApp saat cetakan selesai + cetak nota 58mm/A5',
-          'Peran terpisah Admin/Kasir & Operator Produksi + Arus Kas BKU PDF (akses offline)',
+          'Papan Tracking Produksi (Desain → Cetak → Siap Ambil → Selesai) + kabari pelanggan 1-klik ke WA',
+          'Sistem DP, pelunasan piutang, Buku Hutang/Piutang terpusat & pembayaran QRIS Dinamis 0% potongan',
+          'Shift Kasir & Tutup Buku Harian + Cetak Nota Bluetooth Thermal 58mm/80mm & A5 PDF',
+          'Poin Member Loyalitas, Kode Voucher Diskon, Scanner QR Nota, Export/Import Excel & Audit Trail Staf',
+          'Peran terpisah Admin/Kasir & Operator Produksi + Arus Kas BKU akses offline & Web Push',
         ],
       },
       toko: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk toko sembako, warung, retail & minimarket',
         monthly: 39000,
         limit: 'Semua Fitur · Unlimited Produk & Stok',
-        demoTitle: 'Toko Sembako Berkah (8 produk, riwayat POS)',
+        demoTitle: 'Toko Sembako Berkah (8 produk, Stok Opname & POS)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji kasir POS cepat dengan diskon, tunai & QRIS Dinamis',
-          'Lihat pemotongan stok otomatis & estimasi laba kotor harian',
-          'Coba cetak struk Thermal 58mm & kirim struk ke WA',
+          'Uji kasir POS cepat + Scanner Barcode/QR (kamera HP & USB) & QRIS Dinamis',
+          'Coba Stok Opname fisik (hitung selisih & cetak berita acara A4/Excel) & Shift Kasir',
+          'Coba cetak struk Bluetooth Thermal 58mm/80mm & kirim struk ke WA',
         ],
         features: [
-          'Input produk, SKU, barcode & kategori tanpa batas (Unlimited) + Katalog Publik',
-          'Kasir POS cepat + hitung kembalian tunai, diskon & QRIS Dinamis 0% potongan',
-          'Pemotongan stok otomatis + notifikasi real-time stok kritis & habis di HP Owner',
-          'Pencatatan HPP harga modal & laporan laba kotor harian otomatis',
-          'Cetak struk Thermal Bluetooth 58mm, riwayat struk & kirim rincian ke WhatsApp',
-          'Pemisahan peran Owner/Admin & Kasir POS agar stok dan laporan laba tetap aman',
-          'Buku Kas Umum (BKU) dapat diakses offline & sinkron otomatis saat sinyal pulih',
+          'Input produk, SKU, barcode & kategori tanpa batas (Unlimited) + Halaman Katalog Publik',
+          'Kasir POS cepat + Scanner Barcode/QR (kamera HP & USB), diskon, voucher & QRIS Dinamis 0% potongan',
+          'Modul Stok Opname Fisik lengkap hitung selisih stok, nilai selisih & cetak Berita Acara A4/Excel',
+          'Pemotongan stok otomatis, alert stok kritis di HP Owner, HPP modal & laporan laba kotor harian',
+          'Shift Kasir & Tutup Buku Harian (rekonsiliasi laci & laporan WA Owner) + Cetak Bluetooth Thermal 58mm/80mm',
+          'Buku Hutang/Piutang kasbon, Poin Member Loyalitas, Export Laporan Excel/CSV, Import Massal & Audit Trail',
+          'Pemisahan peran Owner & Kasir POS + Buku Kas Umum (BKU) akses offline & auto-sinkron',
         ],
       },
       laundry: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk laundry kiloan, express, satuan & sepatu',
         monthly: 49000,
         limit: 'Semua Fitur · Unlimited Nota Cucian',
         demoTitle: 'Bersih Kilat Laundry (6 layanan, 4 nota)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji kasir timbang kiloan desimal & satuan dalam 1 nota',
-          'Coba tracking 5 tahap cucian & kabari WA siap ambil',
-          'Uji peran Kasir/Admin dan Operator Cuci & Setrika',
+          'Uji kasir timbang kiloan desimal & satuan dalam 1 nota + QRIS Dinamis',
+          'Coba tracking 5 tahap cucian, kabari WA siap ambil & Shift Kasir',
+          'Uji cetak Bluetooth 58mm/80mm, Member/Voucher & peran Operator Cuci',
         ],
         features: [
           'Nota cucian & daftar layanan tanpa batas (Unlimited) + Halaman Daftar Tarif Publik',
-          'Kasir timbang kiloan (desimal), satuan/pcs, ekspres & pilihan parfum',
-          'Tracking 5 tahap: Antrean → Cuci → Setrika → Siap Ambil → Selesai',
-          'Fleksibel bayar Lunas, DP, atau Bayar Saat Ambil dengan QRIS Dinamis 0% potongan',
-          'Notifikasi real-time cucian siap diambil & tenggat ekspres langsung ke HP Admin',
-          'Kabari pelanggan 1-klik ke WhatsApp saat cucian wangi & siap diambil',
-          'Cetak nota Thermal 58mm/A5, peran Operator terpisah & Arus Kas BKU akses offline',
+          'Kasir timbang kiloan (desimal), satuan/pcs, ekspres & pilihan parfum dengan QRIS Dinamis 0% potongan',
+          'Tracking 5 tahap (Antrean → Cuci → Setrika → Siap Ambil → Selesai) + kabari WA 1-klik siap ambil',
+          'Shift Kasir & Tutup Buku Harian + Cetak Nota Bluetooth Thermal 58mm/80mm & A5 PDF',
+          'Buku Hutang/Piutang (DP & bayar saat ambil), Poin Member Loyalitas & Kode Voucher Diskon',
+          'Scanner QR Nota, Export Laporan Excel/CSV, Import Data Massal & Audit Trail Aktivitas Staf',
+          'Notifikasi tenggat ekspres di HP, peran Operator terpisah & Arus Kas BKU akses offline',
         ],
       },
       apotek: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk apotek mandiri, toko obat & farmasi lokal',
         monthly: 69000,
         limit: 'Semua Fitur · Unlimited SKU Obat & Resep',
-        demoTitle: 'Apotek Sehat Sentosa (7 obat, alert ED & resep)',
+        demoTitle: 'Apotek Sehat Sentosa (7 obat, Stok Opname, ED & resep)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji kasir obat bebas (OTC) & tebus resep dokter + jasa racik',
-          'Pantau peringatan otomatis obat mendekati kedaluwarsa (ED)',
-          'Cetak struk 58mm + salinan resep A5 & kirim aturan pakai WA',
+          'Uji kasir OTC & tebus resep dokter + Scanner Barcode/QR & biaya tuslah',
+          'Coba Stok Opname fisik obat & pantau peringatan otomatis obat hampir ED',
+          'Cetak struk Bluetooth 58mm/80mm + Salinan Resep A5 & kirim etiket WA',
         ],
         features: [
-          'SKU obat, alkes & transaksi penjualan tanpa batas (Unlimited) + Katalog Publik',
-          'Mode kasir Penjualan Bebas (OTC) & Tebus Resep Dokter + biaya tuslah/embalase',
-          'Kontrol nomor batch + notifikasi otomatis obat hampir/lewat ED (≤90 hari) ke HP',
-          'Pemotongan stok otomatis, peringatan stok kritis, estimasi laba & QRIS Dinamis 0%',
-          'Cetak struk Thermal 58mm, Salinan Resep A5 & kirim etiket aturan pakai via WA',
-          'Peran terpisah Apoteker/Owner & Kasir TTK dengan kontrol hak akses ketat',
-          'Laporan penjualan & Buku Kas Umum (BKU) dapat diakses offline & cetak PDF',
+          'SKU obat, alkes & transaksi tanpa batas (Unlimited) + Katalog Publik & Scanner Barcode/QR',
+          'Mode kasir Penjualan Bebas (OTC) & Tebus Resep Dokter + biaya tuslah/embalase & QRIS Dinamis 0%',
+          'Modul Stok Opname Fisik Obat & Alkes + Berita Acara A4/Excel untuk audit stok berkala',
+          'Kontrol nomor batch + notifikasi otomatis obat hampir/lewat ED (≤90 hari) & stok kritis ke HP',
+          'Cetak Struk Bluetooth Thermal 58mm/80mm, Salinan Resep A5 & kirim etiket aturan pakai via WA',
+          'Shift Kasir & Tutup Buku Harian, Buku Hutang/Piutang PBF, Poin Member, Export/Import Excel & Audit Trail',
+          'Peran terpisah Apoteker/Owner & Kasir TTK + Buku Kas Umum (BKU) akses offline & cetak PDF',
         ],
       },
       klinik: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk klinik pratama, praktek dokter umum & bidan (PMB)',
         monthly: 69000,
         limit: 'Semua Fitur · Unlimited Pasien & Rekam Medis',
-        demoTitle: 'Klinik & PMB Bunda Sehat (4 pasien, antrean & RM)',
+        demoTitle: 'Klinik & PMB Bunda Sehat (Antrean, SOAP & ICD-10)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji pendaftaran antrean Poli Umum, KIA Bidan, KB & Imunisasi',
-          'Catat TTV, diagnosa, resep ringan & jadwal kontrol berikutnya',
-          'Cetak kwitansi medis 58mm/A5 & kirim pengingat kontrol WA',
+          'Uji Rekam Medis SOAP (S-O-A-P) & pencarian cepat kode diagnosa ICD-10',
+          'Cetak Resume Medis SOAP A5, kwitansi Bluetooth 58mm/80mm & jadwal kontrol WA',
+          'Uji pendaftaran antrean Poli Umum, KIA Bidan, KB, Imunisasi & kasir tindakan',
         ],
         features: [
-          'Database pasien (No. RM) & riwayat kunjungan tanpa batas + Info Layanan Publik',
+          'Database pasien (No. RM) & riwayat kunjungan tanpa batas + Halaman Info Layanan Publik',
           'Antrean pasien lintas Poli Umum, KIA/Bidan, KB & Imunisasi secara real-time',
-          'Rekam medis ringan lengkap (Keluhan, TTV, Diagnosa, Terapi & Peringatan Alergi)',
-          'Notifikasi otomatis pasien menunggu bayar, antrean masuk & jadwal kontrol hari ini',
-          'Kasir tindakan + obat klinik dengan QRIS Dinamis 0% potongan & cetak kwitansi A5',
-          'Pengingat jadwal kontrol pasien 1-klik ke WhatsApp untuk meningkatkan kunjungan ulang',
-          'Peran Dokter/Bidan Owner & Admin Pendaftaran + Arus Kas BKU akses offline',
+          'Rekam Medis SOAP terstruktur (Subjective, Objective/TTV, Assessment, Plan) & Standar Kode Diagnosa ICD-10',
+          'Cetak Resume Medis SOAP A5, peringatan alergi pasien & pengingat jadwal kontrol 1-klik ke WhatsApp',
+          'Kasir tindakan + obat klinik dengan QRIS Dinamis 0%, cetak Bluetooth Thermal 58mm/80mm & kwitansi A5',
+          'Shift Kasir & Tutup Buku Harian, Buku Hutang/Piutang, Export Laporan Excel/CSV, Import Massal & Audit Trail',
+          'Peran Dokter/Bidan Owner & Admin Pendaftaran + Notifikasi HP & Arus Kas BKU akses offline',
         ],
       },
       bengkel: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk bengkel motor, mobil, ganti oli & servis kendaraan',
         monthly: 39000,
         limit: 'Semua Fitur · Unlimited Work Order & Sparepart',
-        demoTitle: 'Bengkel Maju Jaya Motor (5 sparepart, 4 WO aktif)',
+        demoTitle: 'Bengkel Maju Jaya Motor (Stok Opname, 5 part & 4 WO)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji kasir Work Order (No. Polisi, KM, Mekanik, Jasa + Part)',
-          'Pantau tracking 5 tahap servis & kabari WA saat unit selesai',
-          'Cetak nota servis + garansi 58mm/A5 & pelunasan QRIS Dinamis',
+          'Uji kasir Work Order (No. Polisi, KM, Mekanik, Jasa + Sparepart)',
+          'Coba Stok Opname fisik sparepart/oli, tracking 5 tahap servis & kabari WA',
+          'Cetak nota servis Bluetooth 58mm/80mm + garansi A5 & QRIS Dinamis',
         ],
         features: [
           'Work Order (WO), jasa servis & stok sparepart tanpa batas + Halaman Publik Bengkel',
-          'Catat No. Polisi, tipe kendaraan, odometer KM, mekanik & masa garansi servis',
-          'Potong stok oli & sparepart otomatis saat Work Order dibuat + alert stok menipis',
-          'Tracking 5 tahap: Antrean → Cek → Kerja → Siap Ambil → Selesai',
-          'Notifikasi real-time progres Work Order, unit siap diambil & stok oli kritis di HP',
-          'Kabari pelanggan 1-klik ke WhatsApp saat unit selesai + QRIS Dinamis 0% & nota 58mm',
-          'Peran terpisah Admin/Service Advisor & Mekanik + Arus Kas BKU akses offline',
+          'Catat No. Polisi, tipe kendaraan, odometer KM, mekanik, garansi servis & tracking 5 tahap',
+          'Modul Stok Opname Fisik Sparepart & Oli lengkap hitung selisih & cetak Berita Acara A4/Excel',
+          'Potong stok sparepart otomatis saat WO dibuat + Scanner Barcode/QR & alert stok menipis di HP',
+          'Shift Kasir & Tutup Buku Harian, Buku Hutang/Piutang, Poin Member Pelanggan & Kode Voucher Diskon',
+          'Kabari pelanggan 1-klik ke WA saat unit selesai + QRIS Dinamis 0% & cetak Bluetooth Thermal 58mm/80mm',
+          'Export/Import Excel, Audit Trail Staf, peran Service Advisor & Mekanik + Arus Kas BKU akses offline',
         ],
       },
       bimbel: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk lembaga bimbel, les privat, kursus bahasa, coding & musik',
         monthly: 49000,
         limit: 'Semua Fitur · Siswa, Paket & Tentor Unlimited',
@@ -2278,42 +2366,42 @@
           'Langsung buka tanpa daftar & tanpa login',
           'Uji absen hadir yang otomatis memotong kuota paket pertemuan',
           'Kirim WA otomatis sisa kuota belajar & materi ke orang tua',
-          'Hitung & bayar honor tentor otomatis dari sesi mengajar ke BKU',
+          'Hitung honor tentor otomatis, Export Excel & cetak slip Bluetooth 58mm/80mm',
         ],
         features: [
-          'Sistem paket berbasis kuota (4x, 8x, 12x pertemuan) potong otomatis saat absen',
+          'Sistem paket berbasis kuota (4x, 8x, 12x pertemuan) potong otomatis saat absen & Halaman Publik program',
           'Notifikasi real-time siswa sisa kuota ≤2x / habis agar perpanjangan paket tepat waktu',
-          'Perpanjangan paket via Tunai, Transfer & QRIS Dinamis 0% potongan langsung ke rekening',
-          'Hitung honor tentor otomatis per sesi mengajar + cetak slip honor 58mm/A5 ke BKU',
-          'Kirim laporan materi & kehadiran belajar 1-klik ke WhatsApp orang tua',
-          'Halaman Publik daftar program kursus untuk mempermudah pendaftaran siswa baru',
+          'Perpanjangan paket via Tunai, Transfer & QRIS Dinamis 0% potongan + kirim laporan materi 1-klik ke WA',
+          'Hitung honor tentor otomatis per sesi mengajar + cetak slip honor Bluetooth 58mm/80mm & A5 ke BKU',
+          'Shift Kasir & Tutup Buku Harian, Buku Piutang cicilan kursus, Poin Member & Kode Voucher Diskon',
+          'Export Laporan Excel/CSV, Import Data Siswa Massal (CSV/Excel) & Audit Trail Aktivitas Staf',
           'Peran Owner/Admin & Tentor + Grafik Analitik Owner & Arus Kas BKU akses offline',
         ],
       },
       pesantren: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk pondok pesantren, rumah tahfidz, TPQ & boarding school',
         monthly: 69000,
         limit: 'Semua Fitur · Santri Unlimited + Portal Wali',
-        demoTitle: 'Pondok Tahfidz Al-Falah (5 santri, mutabaah & saku cashless)',
+        demoTitle: 'Pondok Tahfidz Al-Falah (PSB Online, Mutabaah & Cashless)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji Buku Mutabaah Tahfidz (Ziyadah/Murajaah) + kirim WA wali',
-          'Kelola dompet uang saku cashless santri terpisah dari kas pondok',
+          'Uji PSB Online (formulir calon santri, cetak bukti A5 & terima santri 1-klik)',
+          'Uji Buku Mutabaah Tahfidz (Ziyadah/Murajaah) & dompet uang saku cashless',
           'Uji Portal Wali Santri (cek NIS, bayar Syahriah QRIS 0% & cek hafalan)',
         ],
         features: [
-          'Loket Syahriah / SPP pondok & uang makan dengan QRIS Dinamis 0% potongan',
-          'Buku Mutabaah Tahfidz digital (Ziyadah, Murajaah, Juz, Halaman & Predikat)',
-          'Dompet uang saku cashless santri (top-up wali & jajan kantin aman terpisah dari kas)',
-          'Perizinan pulang/sakit santri + notifikasi real-time santri izin di luar pondok & tunggakan',
-          'Kirim surat izin resmi & laporan setoran hafalan 1-klik ke WhatsApp wali santri',
-          'Portal Wali Santri mandiri (cek NIS: tagihan, progres tahfidz & saldo uang saku)',
+          'Loket Syahriah / SPP pondok & uang makan dengan QRIS Dinamis 0% potongan & cetak Bluetooth 58mm/80mm',
+          'PSB Online terpadu: formulir pendaftaran santri baru, bukti daftar A5, seleksi & konversi 1-klik ke santri aktif',
+          'Buku Mutabaah Tahfidz digital (Ziyadah, Murajaah, Juz, Halaman & Predikat) + kirim laporan ke WA wali',
+          'Dompet uang saku cashless santri (top-up wali & jajan kantin aman terpisah dari kas pondok)',
+          'Perizinan pulang/sakit santri + cetak surat izin resmi & notifikasi real-time di HP pengurus',
+          'Portal Wali Santri mandiri (cek NIS: tagihan, tahfidz & saldo) + Export Excel/CSV, Import Massal & Audit Trail',
           'Peran Pengasuh/Bendahara, Ustadz/Musyrif & Wali + Arus Kas BKU akses offline',
         ],
       },
       paud: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk PAUD, Kelompok Bermain (KB), TK & Daycare (Penitipan Anak)',
         monthly: 69000,
         limit: 'Semua Fitur · Anak Didik Unlimited + Buku Penghubung',
@@ -2322,437 +2410,466 @@
           'Langsung buka tanpa daftar & tanpa login',
           'Isi Buku Penghubung Harian (mood, makan, tidur, suhu °C) & kirim WA',
           'Uji check-in/out antar-jemput dengan hitung denda telat otomatis',
-          'Kelola SPP, catering, info alergi anak & daftar penjemput resmi',
+          'Cetak kuitansi Bluetooth 58mm/80mm, Export Excel & kelola SPP catering',
         ],
         features: [
-          'Buku Penghubung Digital harian (mood, porsi makan, tidur siang, suhu °C & catatan)',
-          '1-klik kirim laporan perkembangan anak yang hangat ke WhatsApp orang tua',
-          'Absensi antar-jemput aman (catat pengantar, verifikasi penjemput resmi & denda telat)',
-          'Notifikasi real-time anak belum dijemput, keterlambatan jemput & tunggakan SPP/catering',
-          'Profil anak lengkap dengan peringatan alergi makanan/obat untuk keamanan kelas',
-          'Tagihan SPP, catering & denda otomatis via QRIS Dinamis 0% + cetak kuitansi resmi',
-          'Peran Kepala/Owner PAUD & Bunda Kelas + Grafik Analitik & BKU akses offline',
+          'Buku Penghubung Digital harian (mood, porsi makan, tidur siang, suhu °C) + kirim 1-klik ke WA orang tua',
+          'Absensi antar-jemput aman (catat pengantar, verifikasi penjemput resmi & hitung denda telat otomatis)',
+          'Notifikasi real-time anak belum dijemput, keterlambatan jemput & tunggakan SPP/catering di HP',
+          'Profil anak lengkap dengan peringatan alergi makanan/obat untuk keamanan aktivitas kelas',
+          'Tagihan SPP, catering & denda otomatis via QRIS Dinamis 0% + cetak kuitansi Bluetooth 58mm/80mm & A5',
+          'Rekap Kas Harian, Export Laporan Excel/CSV, Import Data Anak Massal & Audit Trail Aktivitas Staf',
+          'Peran Kepala/Owner PAUD & Bunda Kelas + Grafik Analitik & Buku Kas Umum (BKU) akses offline',
         ],
       },
       cucimobil: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk usaha cuci mobil hidrolik, steam motor, auto detailing & doorsmeer',
         monthly: 49000,
         limit: 'Semua Fitur · Kendaraan & Komisi Unlimited',
-        demoTitle: 'Kilat Doorsmeer & Auto Wash (4 pencuci, 5 antrean & kartu loyalitas)',
+        demoTitle: 'Kilat Doorsmeer & Auto Wash (4 pencuci, 5 antrean & loyalitas)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Uji kasir cepat berbasis Plat Nomor + deteksi kartu loyalitas 5x gratis 1x',
-          'Coba papan antrean 4 tahap & kabari pelanggan via WA saat mobil kinclong',
-          'Hitung & cairkan komisi tukang cuci (% atau flat/unit) langsung ke BKU',
+          'Uji kasir cepat Plat Nomor + deteksi kartu loyalitas 5x gratis 1x',
+          'Coba papan antrean 4 tahap, kabari WA siap ambil & Shift Kasir',
+          'Hitung komisi pencuci otomatis & cetak struk Bluetooth 58mm/80mm',
         ],
         features: [
           'Kasir masuk cepat berbasis Plat Nomor, ukuran kendaraan & add-on detailing/waxing',
-          'Kartu member loyalitas otomatis per plat nomor (Cuci 5x Gratis 1x tanpa kartu fisik)',
-          'Papan antrean 4 tahap real-time (Antre → Dicuci → Vakum/Wax → Siap Ambil)',
-          'Notifikasi real-time status antrean & kendaraan siap diambil langsung ke HP Kasir/Owner',
-          'Hitung komisi tukang cuci otomatis (% atau flat per unit) + cetak slip komisi ke BKU',
-          'Kabari pelanggan 1-klik ke WhatsApp saat kendaraan kinclong + QRIS Dinamis 0% & 58mm',
+          'Kartu member loyalitas otomatis per plat nomor (Cuci 5x Gratis 1x) + Poin Member & Kode Voucher Diskon',
+          'Papan antrean 4 tahap real-time (Antre → Dicuci → Vakum/Wax → Siap Ambil) + notifikasi WA 1-klik',
+          'Hitung komisi tukang cuci otomatis (% atau flat per unit) + cetak slip komisi langsung ke BKU',
+          'Shift Kasir & Tutup Buku Harian + Cetak Struk Bluetooth Thermal 58mm/80mm & QRIS Dinamis 0% potongan',
+          'Buku Hutang/Piutang langganan korporat, Scanner QR Nota, Export/Import Excel & Audit Trail Staf',
           'Peran Owner/Kasir & Tim Pencuci + Grafik Analitik Owner & Arus Kas BKU akses offline',
         ],
       },
       barbershop: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk barbershop modern, pangkas rambut, salon kecantikan, spa & refleksi',
         monthly: 49000,
         limit: 'Semua Fitur · Capster, Jasa & Produk Unlimited',
-        demoTitle: 'Raja Barbershop & Grooming (3 capster, jasa + pomade & antrean)',
+        demoTitle: 'Raja Barbershop & Grooming (Stok Opname, 3 capster & antrean)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
           'Uji kasir gabungan Jasa Cukur + Produk Pomade dengan potong stok otomatis',
-          'Lihat hitung komisi capster terpisah (% jasa vs % penjualan produk)',
-          'Coba booking antrean kursi & pengingat WA pelanggan yang belum balik ≥21 hari',
+          'Coba Stok Opname produk retail, komisi capster terpisah & Shift Kasir',
+          'Coba booking antrean kursi, cetak Bluetooth 58mm/80mm & WA repeat order',
         ],
         features: [
-          'Kasir gabungan Jasa Cukur/Treatment + Produk Retail (pomade, serum, clay, tonik)',
-          'Hitung komisi capster/terapis terpisah (% jasa vs % upsell produk) langsung ke BKU',
-          'Booking slot & antrean kursi per capster + Halaman Publik daftar harga & jadwal',
-          'Notifikasi real-time booking kursi masuk, antrean aktif & stok produk grooming menipis',
-          'Riwayat gaya potong pelanggan + pengingat WA repeat order otomatis (≥21 hari)',
-          'QRIS Dinamis 0% potongan, cetak struk Thermal 58mm & estimasi laba bersih harian',
+          'Kasir gabungan Jasa Cukur/Treatment + Produk Retail (pomade, serum, clay, tonik) & QRIS Dinamis 0%',
+          'Hitung komisi capster/terapis terpisah (% jasa vs % upsell produk) langsung tercatat ke BKU',
+          'Modul Stok Opname Fisik Produk Retail lengkap hitung selisih stok & cetak Berita Acara A4/Excel',
+          'Booking slot & antrean kursi per capster + Halaman Publik daftar harga & pengingat WA repeat order (≥21 hari)',
+          'Shift Kasir & Tutup Buku Harian + Cetak Struk Bluetooth Thermal 58mm/80mm & Scanner Barcode/QR',
+          'Poin Member Loyalitas, Kode Voucher Diskon, Buku Hutang/Piutang, Export/Import Excel & Audit Trail',
           'Peran Owner/Kasir & Capster/Terapis + Grafik Analitik Owner & BKU akses offline',
         ],
       },
       servishp: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk konter servis HP, laptop, komputer, AC & reparasi elektronik',
         monthly: 49000,
         limit: 'Semua Fitur · Tiket Servis, IMEI & Sparepart Unlimited',
-        demoTitle: 'Dokter Gadget & Laptop Care (3 teknisi, stok LCD/Baterai & garansi)',
+        demoTitle: 'Dokter Gadget & Laptop Care (Stok Opname, 3 teknisi & garansi)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
-          'Cetak Tanda Terima Servis 58mm/A5 lengkap dengan IMEI/SN & kelengkapan',
-          'Kirim persetujuan (ACC) estimasi biaya ke WA pelanggan sebelum pengerjaan',
-          'Hitung laba bersih otomatis (Biaya − Modal Sparepart − Komisi Teknisi)',
+          'Cetak Tanda Terima Servis Bluetooth 58mm/80mm & A5 lengkap IMEI/SN',
+          'Kirim konfirmasi ACC estimasi biaya ke WA & coba Stok Opname sparepart',
+          'Hitung laba bersih otomatis (Biaya − Modal Part − Komisi) & Shift Kasir',
         ],
         features: [
-          'Form terima servis lengkap (Merk/Tipe, IMEI/SN, keluhan, kelengkapan, pola & DP)',
-          'Papan progres 5 tahap + tombol WA minta ACC estimasi biaya & kabari unit selesai',
-          'Notifikasi real-time tiket menunggu ACC biaya, unit siap diambil & stok sparepart kritis',
-          'Manajemen stok sparepart (LCD, baterai, IC, SSD) potong otomatis per tiket servis',
-          'Kalkulator laba bersih & komisi teknisi otomatis langsung tercatat ke Buku Kas (BKU)',
-          'Pelacak masa garansi otomatis (7/14/30/90 hari) + QRIS Dinamis 0% & nota 58mm/A5',
-          'Peran Owner/Front Desk & Teknisi Servis + Grafik Analitik Owner & BKU akses offline',
+          'Form terima servis lengkap (Merk/Tipe, IMEI/SN, keluhan, kelengkapan, pola & DP) + Scanner Barcode/QR',
+          'Papan progres 5 tahap + tombol WA minta ACC estimasi biaya & kabari unit selesai 1-klik',
+          'Manajemen stok sparepart (LCD, baterai, IC, SSD) + Modul Stok Opname Fisik & Berita Acara A4/Excel',
+          'Kalkulator laba bersih & komisi teknisi otomatis langsung tercatat ke Buku Kas Umum (BKU)',
+          'Pelacak masa garansi otomatis (7/14/30/90 hari) + QRIS Dinamis 0% & cetak Bluetooth Thermal 58mm/80mm',
+          'Shift Kasir & Tutup Buku Harian, Buku Hutang/Piutang, Poin Member, Export/Import Excel & Audit Trail',
+          'Peran Owner/Front Desk & Teknisi Servis + Notifikasi HP & BKU akses offline',
         ],
       },
       rental: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk rental mobil/motor, sewa kamera, PlayStation, alat camping & tenda',
         monthly: 59000,
         limit: 'Semua Fitur · Unit Aset & Kontrak Sewa Unlimited',
-        demoTitle: 'Nusantara Rent Car & Gear (6 unit armada/kamera, anti double-booking)',
+        demoTitle: 'Nusantara Rent Car & Gear (6 unit, anti double-booking)',
         demoHighlights: [
           'Langsung buka tanpa daftar & tanpa login',
           'Uji validasi Anti Double-Booking yang menolak bentrok jadwal per unit',
           'Coba pengembalian unit dengan kalkulator denda telat & potong deposit otomatis',
-          'Pantau laporan ROI & frekuensi sewa tiap unit aset + pengingat WA jatuh tempo',
+          'Pantau laporan ROI unit, Shift Kasir & cetak kontrak Bluetooth 58mm/80mm',
         ],
         features: [
           'Kalender & validasi Anti Double-Booking otomatis agar 1 unit tidak ter-order 2 kali',
-          'Catat jaminan identitas (E-KTP/SIM/STNK), uang deposit & checklist kondisi unit',
-          'Notifikasi real-time unit terlambat kembali & jatuh tempo hari ini langsung ke HP',
-          'Kalkulator denda keterlambatan per jam otomatis + potong deposit & cetak kontrak 58mm',
-          'Laporan performa & ROI pendapatan per unit aset + tombol Mode Servis armada',
-          'Halaman Publik katalog armada/unit + pengingat WA jatuh tempo 1-klik & QRIS 0%',
+          'Catat jaminan identitas (E-KTP/SIM/STNK), uang deposit, checklist kondisi unit & Mode Servis armada',
+          'Kalkulator denda keterlambatan per jam otomatis + potong deposit & notifikasi unit terlambat di HP',
+          'Laporan performa & ROI pendapatan per unit aset + Halaman Publik katalog armada & QRIS Dinamis 0%',
+          'Shift Kasir & Tutup Buku Harian + Cetak Kontrak/Nota Bluetooth Thermal 58mm/80mm & pengingat WA 1-klik',
+          'Buku Hutang/Piutang sewa, Poin Member Pelanggan, Voucher Diskon, Export/Import Excel & Audit Trail',
           'Peran Owner/Admin & Petugas Serah-Terima + Grafik Analitik Owner & BKU akses offline',
         ],
       },
       tokoonline: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk toko online UMKM, brand lokal, kuliner kemasan, fashion & reseller',
         monthly: 49000,
         limit: 'Semua Fitur · Anti Penuh Storage & 0-EP Ready',
-        demoTitle: 'Kopi & Cemilan Nusantara Store (5 produk, etalase, auto-WebP & resi)',
+        demoTitle: 'Kopi & Cemilan Nusantara Store (Etalase, Stok Opname & Auto-WebP)',
         demoHighlights: [
           'Langsung buka tanpa daftar — coba peran Owner, CS & Etalase Pembeli',
-          'Uji belanja di Etalase: pilih varian, keranjang, ongkir otomatis & checkout WA/QRIS',
-          'Uji Auto-Kompresi Foto WebP (≤60 KB) di browser & Mode URL Cloudflare R2 (0 KB)',
-          'Download catalog.json (Static 0-EP Mode) & cetak label pengiriman 58mm',
+          'Uji belanja di Etalase: varian, keranjang, ongkir otomatis & checkout WA/QRIS',
+          'Coba Stok Opname katalog, Auto-Kompres WebP (≤60 KB) & Mode CDN R2',
+          'Download catalog.json (Static 0-EP) & cetak label Bluetooth 58mm/80mm',
         ],
         features: [
-          'Etalase Toko Online modern + filter kategori, varian, keranjang & pelacakan pesanan',
-          'Auto-Kompresi Foto ke WebP ≤60 KB langsung di browser (hemat hingga 98% storage)',
-          'Mode Link Gambar CDN / Cloudflare R2 (0 KB disk) + Export Static JSON (0 Entry Process)',
-          'Notifikasi real-time pesanan masuk baru, menunggu verifikasi bayar & stok produk menipis',
-          'Checkout QRIS Dinamis 0% potongan, Transfer Bank, COD & kirim order 1-klik ke WA',
-          'Pipeline Pesanan (Bayar → Packing → Input Resi WA → Selesai) + Cetak Label 58mm',
+          'Etalase Toko Online modern + filter kategori, varian, keranjang, voucher diskon & pelacakan pesanan',
+          'Auto-Kompresi Foto ke WebP ≤60 KB di browser + Mode Link CDN/R2 (0 KB) & Export Static JSON (0-EP)',
+          'Modul Stok Opname Fisik Katalog lengkap hitung selisih stok & cetak Berita Acara A4/Excel',
+          'Checkout QRIS Dinamis 0% potongan, Transfer Bank, COD & kirim order 1-klik ke WhatsApp',
+          'Pipeline Pesanan (Bayar → Packing → Input Resi WA → Selesai) + Cetak Label Bluetooth 58mm/80mm',
+          'Shift Kasir & Tutup Buku, Buku Hutang/Piutang reseller, Poin Member, Export/Import Excel & Audit Trail',
           'Potong stok otomatis, hitung laba HPP, Buku Kas Umum (BKU) akses offline & Grafik Owner',
         ],
       },
       undangan: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Wedding Organizer (WO), EO, Instansi Pemerintah/Dinas, Kampus & Pasangan Pengantin',
         monthly: 39000,
         limit: 'Semua Fitur · Tamu Unlimited & Unduh Gambar HD',
-        demoTitle: 'Raka & Nadia / Acara Resmi Instansi (Kartu Gambar PNG, QR Check-In & RSVP)',
+        demoTitle: 'Raka & Nadia / Acara Resmi Instansi (Kartu PNG, QR Check-In & RSVP)',
         demoHighlights: [
           'Unduh Kartu Undangan Gambar PNG/JPG per nama tamu — kirim WA aman tanpa link/APK',
-          'Bisa beralih 1-klik antara Mode Pernikahan Elegan & Mode Surat Resmi Instansi (Kop + No. Surat)',
-          'Pos Check-In QR & Penukaran Suvenir Hari-H + Ekspor CSV Manifes Katering',
-          'Halaman publik subdomain (?to=Nama+Tamu), Countdown, RSVP, Wishes Wall & Amplop QRIS 0%',
+          'Beralih 1-klik antara Mode Pernikahan Elegan & Mode Surat Resmi Instansi (Kop + No. Surat)',
+          'Pos Check-In QR & Penukaran Suvenir Hari-H + Ekspor Excel/CSV Manifes Katering',
+          'Halaman publik subdomain (?to=Nama+Tamu), RSVP, Wishes Wall & Amplop QRIS 0%',
         ],
         features: [
           'Studio Kartu Undangan Gambar HD (1080×1440 & Story) anti-phishing tanpa harus klik link',
           '2 Mode Instan: Pernikahan (4 tema premium) & Acara Resmi Instansi (Kop Surat, No. Surat, NIP)',
-          'Generator Teks WA Aman Tanpa Link + Impor Massal Tamu & Unduh Gambar PNG per Tamu',
-          'Pos Check-In QR Hari-H, tanda VIP/Nomor Meja & pelacak pengambilan suvenir/seminar kit',
-          'Notifikasi real-time konfirmasi kehadiran (RSVP) baru & pantauan tamu VIP belum check-in',
-          'Halaman Publik Subdomain (?to=Nama+Tamu), Countdown, Google Maps, Simpan Kalender (.ics)',
-          'Amplop Digital QRIS Dinamis 0% + Galeri Auto-Kompres WebP ≤60 KB & Static JSON 0-EP',
+          'Generator Teks WA Aman Tanpa Link + Import Massal Daftar Tamu (CSV/Excel) & Unduh PNG per Tamu',
+          'Pos Check-In QR Hari-H via kamera HP, tanda VIP/Nomor Meja & pelacak pengambilan suvenir/seminar kit',
+          'Halaman Publik Subdomain (?to=Nama+Tamu), Countdown, Google Maps, Simpan Kalender (.ics) & RSVP live',
+          'Amplop Digital QRIS Dinamis 0%, Galeri Auto-Kompres WebP ≤60 KB, Export Excel & Audit Trail Panitia',
+          'Cetak Bukti/Struk Bluetooth Thermal 58mm/80mm, notifikasi RSVP baru & mode offline stabil',
         ],
       },
       hris: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk PT, CV, Kantor Cabang, Startup, Pabrik, Agensi & UMKM Berkembang',
         monthly: 69000,
         limit: 'Semua Fitur · Karyawan Unlimited & Payroll Otomatis',
-        demoTitle: 'PT Nusantara Karya Mandiri (6 karyawan, 3 divisi, GPS Geofence & Payroll PPh 21 TER)',
+        demoTitle: 'PT Nusantara Karya Mandiri (6 karyawan, GPS Geofence & Payroll PPh 21 TER)',
         demoHighlights: [
           'Uji Absensi Online GPS/Geofencing (radius meter) + Swafoto + deteksi telat otomatis',
           'Approval Cuti Tahunan (potong kuota otomatis), Izin, Sakit & Lembur PP 35/2021',
           'Hitung Payroll otomatis: BPJS Kesehatan 1%/4%, BPJS TK (JHT+JP) & PPh 21 TER (PP 58/2023)',
-          'Cetak Slip Gaji A4/A5/58mm, kirim ringkasan via WA & catat gaji otomatis ke Buku Kas (BKU)',
+          'Cetak Slip Gaji A4/A5/Bluetooth 58mm, Export Excel Payroll & catat otomatis ke BKU',
         ],
         features: [
           'Absensi Online GPS Geofencing (Haversine) + Swafoto + mode WFO, WFH & Dinas Luar',
           'Approval Cuti Tahunan (saldo cuti live), Izin, Sakit & Lembur terhubung langsung ke Payroll',
-          'Notifikasi real-time pengajuan cuti/lembur menunggu ACC, keterlambatan & kontrak PKWT habis',
           'Mesin Payroll Indonesia: Gaji Pokok, Tunjangan, Lembur PP 35/2021, BPJS Kes/TK & PPh 21 TER',
           'Bayar Gaji 1-Klik langsung tercatat sebagai pengeluaran di Buku Kas Umum (BKU)',
-          'Cetak Slip Gaji Profesional (A4/A5/Thermal 58mm), kirim via WhatsApp & Ekspor CSV Payroll',
-          'Database Karyawan PKWT/PKWTT, Shift Kerja & Portal Karyawan Mandiri (ESS) installable di HP',
+          'Cetak Slip Gaji Profesional (A4/A5/Bluetooth Thermal 58mm & 80mm) + kirim ringkasan via WhatsApp',
+          'Export Laporan Excel (.xls)/CSV, Import Data Karyawan Massal & Audit Trail Perubahan Data HRD',
+          'Database Karyawan PKWT/PKWTT, notifikasi kontrak habis & Portal Karyawan Mandiri (ESS) installable di HP',
         ],
       },
       eoffice: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk PT, CV, Instansi, Yayasan, Sekolah, Klinik, BUMN & Kantor Cabang',
         monthly: 59000,
         limit: 'Semua Fitur · Surat, Disposisi & Arsip Unlimited',
-        demoTitle: 'PT Sinergi Karya Nusantara (Surat Masuk/Keluar, Disposisi, TTE QR & Arsip JRA)',
+        demoTitle: 'PT Sinergi Karya Nusantara (Surat, Disposisi, TTE QR & Arsip JRA)',
         demoHighlights: [
           'Coba Buku Agenda Surat Masuk dengan nomor agenda otomatis & unggah foto scan',
           'Buat Surat Keluar dari 6 template resmi + generator nomor surat bulan Romawi otomatis',
           'Setujui surat dengan Tanda Tangan Elektronik QR (TTE) & cetak Kop Surat Resmi A4',
-          'Terbitkan Lembar Disposisi Digital, pantau Arsip JRA & kelola Notulen Rapat (MoM)',
+          'Terbitkan Lembar Disposisi Digital, Export Excel Agenda & Audit Trail persuratan',
         ],
         features: [
           'Buku Agenda Surat Masuk & Keluar dengan penomoran otomatis (Kode/Unit/Bulan Romawi/Tahun)',
           '6 Template Naskah Resmi Siap Pakai (SK, Surat Tugas, Undangan, Penawaran, Keterangan, Nota Dinas)',
           'Alur Approval Pimpinan & Tanda Tangan Elektronik QR Verifikasi + Cetak Kop Surat Resmi A4',
           'Lembar Disposisi Digital dengan instruksi, tenggat, tracking progres staf & pengingat WhatsApp',
-          'Notifikasi real-time surat masuk baru, disposisi mendekati tenggat, antrean TTE & retensi JRA',
-          'Arsip Digital Terklasifikasi (000–600), pemetaan rak fisik & pengingat Jadwal Retensi (JRA)',
-          'Notulen Rapat (MoM) dengan checklist Action Items, Memo Internal & Buku Kas Sekretariat',
+          'Arsip Digital Terklasifikasi (000–600), pemetaan rak fisik & pengingat Jadwal Retensi (JRA) di HP',
+          'Notulen Rapat (MoM) dengan Action Items, Export Laporan Excel/CSV, Import Massal & Audit Trail Staf',
+          'Buku Kas Sekretariat akses offline, Cetak Tanda Terima Bluetooth 58mm/80mm & hak akses Multi-Role',
         ],
       },
       caferesto: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Coffee Shop, Cafe, Restoran, Rumah Makan, Angkringan Modern & Bistro',
         monthly: 49000,
         limit: 'Semua Fitur · Meja, Menu & Transaksi Unlimited',
-        demoTitle: 'Kopi & Bistro Senja (7 Meja, 8 Menu, KDS Bar/Dapur, QR Self-Order & Stok Bahan)',
+        demoTitle: 'Kopi & Bistro Senja (7 Meja, KDS, QR Self-Order & Stok Opname)',
         demoHighlights: [
           'Uji Kasir F&B POS lengkap varian Hot/Ice, Sugar/Pedas, Topping, PB1/Service & Split Bill',
-          'Kelola Denah Meja per zona Indoor/Outdoor/VIP dengan Open Bill & pelunasan QRIS 0%',
-          'Pantau antrean Layar Dapur & Barista (KDS) terpisah antara station Bar Kopi & Dapur',
-          'Cetak Kartu QR Self-Order Meja & coba simulasi pesan mandiri pelanggan langsung ke KDS',
+          'Kelola Denah Meja per zona dengan Open Bill, Layar Dapur/Barista (KDS) & QR Self-Order',
+          'Coba Stok Opname bahan baku dapur, Shift Kasir & cetak Bluetooth Thermal 58mm/80mm',
+          'Uji Poin Member, Kode Voucher Diskon, Export Excel & pelunasan QRIS 0%',
         ],
         features: [
           'Kasir F&B POS super cepat: Dine-In, Takeaway & Delivery lengkap varian, topping & catatan dapur',
-          'Denah Meja interaktif (Indoor, Outdoor, VIP) dengan Open Bill, Split Bill & gabung tagihan',
-          'Layar Dapur & Barista (KDS) real-time terpisah Bar Kopi vs Dapur + cetak tiket pesanan 58mm',
-          'QR Self-Order Meja siap cetak (A5) agar pelanggan bisa pesan langsung dari kursi tanpa antre',
-          'Auto-potong Stok Bahan Baku berbasis resep (gram/ml/porsi) lengkap notifikasi bahan kritis',
-          'Kalkulator PB1 Pajak Restoran, Service Charge, Diskon, WiFi di struk thermal 58mm & kirim WA',
-          'Pembayaran QRIS Dinamis 0% potongan & pencatatan otomatis ke Buku Kas Umum (BKU)',
+          'Denah Meja interaktif (Indoor, Outdoor, VIP) dengan Open Bill, Split Bill & QR Self-Order Meja (A5)',
+          'Layar Dapur & Barista (KDS) real-time terpisah Bar Kopi vs Dapur + cetak tiket Bluetooth 58mm/80mm',
+          'Auto-potong Stok Bahan Baku berbasis resep + Modul Stok Opname Fisik Bahan & Berita Acara A4/Excel',
+          'Kalkulator PB1 Pajak Restoran, Service Charge, WiFi di struk thermal, QRIS Dinamis 0% & kirim WA',
+          'Shift Kasir & Tutup Buku Harian, Buku Hutang/Piutang supplier, Poin Member, Voucher & Audit Trail',
+          'Export/Import Excel, notifikasi bahan kritis di HP & pencatatan otomatis ke Buku Kas Umum (BKU)',
         ],
       },
       kost: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Pemilik Kos Eksklusif, Kos Mahasiswa/Karyawan, Kontrakan Petak & Coliving',
         monthly: 49000,
         limit: 'Semua Fitur · Kamar, Penghuni & Tagihan Unlimited',
-        demoTitle: 'Kost Eksklusif Harmoni (8 Kamar, Meteran Listrik kWh, Deposit & Portal Penghuni)',
+        demoTitle: 'Kost Eksklusif Harmoni (8 Kamar, Meteran Listrik kWh, Deposit & Portal)',
         demoHighlights: [
           'Pantau Denah Kamar per lantai (Terisi, Kosong, Perbaikan) & proses Check-In / Check-Out cepat',
           'Terbitkan tagihan bulanan massal 1-klik + kalkulator meteran listrik kWh & denda telat otomatis',
-          'Kirim tagihan ke WhatsApp penghuni, terima QRIS Dinamis 0% & cetak Kwitansi 58mm / Kontrak A4',
-          'Coba Portal Penghuni Mandiri untuk cek tagihan berdasarkan kode kamar & lapor kerusakan',
+          'Kirim tagihan ke WA penghuni, terima QRIS 0% & cetak Kwitansi Bluetooth 58mm/80mm / Kontrak A4',
+          'Coba Portal Penghuni Mandiri, Buku Piutang & Export Laporan Excel/CSV',
         ],
         features: [
           'Denah Kamar & Unit Kontrakan per lantai/blok dengan status real-time & pencatatan angka kWh',
           'Generator Tagihan Sewa Bulanan massal + kalkulator listrik (kWh), air, WiFi & denda keterlambatan',
           'Pengingat jatuh tempo otomatis (H-3 & lewat tempo) dengan kirim rincian tagihan 1-klik ke WA',
           'Manajemen Penghuni lengkap NIK/KTP, kontak darurat, deposit jaminan & cetak Surat Kontrak A4',
-          'Proses Check-Out otomatis menghitung potongan kerusakan & pengembalian deposit ke Buku Kas',
-          'Tiket Laporan Kerusakan / Maintenance (catat biaya perbaikan ke BKU) & Portal Penghuni Mandiri',
-          'Pembayaran QRIS Dinamis 0% potongan, kwitansi thermal 58mm & Buku Kas Umum (BKU) otomatis',
+          'Check-Out otomatis hitung potongan kerusakan & pengembalian deposit + Tiket Maintenance ke BKU',
+          'Pembayaran QRIS Dinamis 0%, cetak Kwitansi Bluetooth 58mm/80mm, Shift Kasir & Buku Piutang Sewa',
+          'Portal Penghuni Mandiri + Export Laporan Excel/CSV, Import Data Massal & Audit Trail Aktivitas Staf',
         ],
       },
       rtrwnet: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Pengusaha RT-RW Net, ISP Lokal FTTH/Wireless & Pengelola WiFi Voucher Hotspot',
         monthly: 49000,
         limit: 'Semua Fitur · Pelanggan, ODP & Voucher Unlimited',
-        demoTitle: 'Nusantara Net RT-RW (6 Pelanggan PPPoE, Auto-Isolir MikroTik, 3 ODP & Voucher Hotspot)',
+        demoTitle: 'Nusantara Net RT-RW (MikroTik REST API, PPPoE, 3 ODP & Voucher)',
         demoHighlights: [
-          'Terbitkan tagihan bulanan massal 1-klik + Auto-Isolir pelanggan telat lengkap script MikroTik',
-          'Terima pembayaran Tunai/Transfer/QRIS 0% — otomatis buka isolir & masuk ke Buku Kas (BKU)',
-          'Generate batch Voucher Hotspot (siap cetak 58mm & export script MikroTik Hotspot)',
-          'Pantau kapasitas port ODP, kelola tiket LOS Merah & coba Portal Pelanggan Mandiri',
+          'Uji Koneksi Langsung MikroTik REST API (RouterOS v7): Test Koneksi, Sinkron PPPoE & Isolir 1-Klik',
+          'Terbitkan tagihan bulanan massal 1-klik + Auto-Isolir & fallback script Winbox siap tempel',
+          'Terima pembayaran Tunai/Transfer/QRIS 0% — otomatis buka isolir & cetak Bluetooth 58mm/80mm',
+          'Generate batch Voucher Hotspot, pantau port ODP, tiket LOS Merah & Portal Pelanggan',
         ],
         features: [
+          'Koneksi Langsung MikroTik REST API (RouterOS v7): Test Koneksi, Sinkron Secret PPPoE, Isolir & Buka Isolir 1-klik',
           'Manajemen Pelanggan PPPoE/Hotspot lengkap ID Pelanggan, paket Mbps, ODP/Port, SN ONT & status isolir',
-          'Generator Tagihan Bulanan Massal 1-klik + tombol Auto-Isolir pelanggan melewati masa tenggang',
-          'Generator Script MikroTik Terminal siap tempel (Winbox) untuk isolir, buka isolir & import voucher hotspot',
+          'Generator Tagihan Bulanan Massal 1-klik + fallback Script MikroTik Terminal (Winbox) siap tempel',
           'Pembayaran Tunai, Transfer & QRIS Dinamis 0% potongan — otomatis buka isolir & tercatat di BKU',
-          'Cetak Struk Thermal 58mm / Nota A5 & kirim tagihan atau notifikasi isolir 1-klik ke WhatsApp',
-          'Master Paket Bandwidth, Monitoring Kapasitas Port ODP/AP & Generator Batch Voucher Hotspot',
-          'Tiket Gangguan Teknisi (LOS Merah, lambat, biaya material ke BKU) & Portal Cek Tagihan Mandiri Pelanggan',
+          'Cetak Struk Bluetooth Thermal 58mm/80mm / Nota A5 & kirim tagihan atau info isolir 1-klik ke WhatsApp',
+          'Monitoring Kapasitas Port ODP/AP, Generator Batch Voucher Hotspot & Tiket Gangguan Teknisi (LOS Merah)',
+          'Shift Kolektor/Kasir, Buku Piutang, Export Laporan Excel/CSV, Import Massal, Audit Trail & Portal Pelanggan',
         ],
       },
       olahraga: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Pengelola Lapangan Padel, GOR Badminton, Futsal, Mini Soccer, Tenis & Sport Center',
         monthly: 49000,
         limit: 'Semua Fitur · Lapangan, Booking & Member Unlimited',
-        demoTitle: 'Nusantara Padel & Sport Arena (5 Lapangan Padel/Badminton/Futsal, Member Kuota & Portal Pemain)',
+        demoTitle: 'Nusantara Padel & Sport Arena (5 Lapangan, Member Kuota & Portal)',
         demoHighlights: [
           'Matriks jadwal lapangan per jam dengan proteksi Anti Double-Booking & tarif Reguler vs Prime-Time',
-          'Terima DP atau Pelunasan via Tunai/Transfer/QRIS 0% — langsung masuk BKU & cetak struk 58mm',
-          'Kelola Member Klub paket kuota jam (otomatis potong kuota saat booking) & top-up 1-klik',
-          'Kasir sewa alat (raket padel, bola, shuttlecock, rompi) & Portal Booking Mandiri untuk pemain',
+          'Terima DP atau Pelunasan via Tunai/Transfer/QRIS 0% — langsung masuk BKU & cetak Bluetooth 58mm/80mm',
+          'Kelola Member Klub paket kuota jam, Shift Kasir & Kasir Sewa Alat (raket padel, bola, rompi)',
+          'Portal Booking Mandiri pemain, Kode Voucher Diskon & Export Laporan Excel/CSV',
         ],
         features: [
-          'Matriks Jadwal Lapangan per Jam visual dengan validasi Anti Double-Booking & kalkulasi otomatis Reguler vs Prime-Time',
-          'Manajemen Booking lengkap DP / Pelunasan via Tunai, Transfer & QRIS Dinamis 0% (otomatis tercatat di BKU)',
-          'Cetak Bukti Booking Thermal 58mm / Nota A5 & kirim Konfirmasi atau Pengingat Jadwal H-2 Jam via WhatsApp 1-klik',
+          'Matriks Jadwal Lapangan per Jam visual dengan validasi Anti Double-Booking & tarif Reguler vs Prime-Time',
+          'Manajemen Booking lengkap DP / Pelunasan via Tunai, Transfer & QRIS Dinamis 0% (otomatis ke BKU)',
+          'Cetak Bukti Booking Bluetooth Thermal 58mm/80mm / Nota A5 & kirim pengingat jadwal H-2 Jam via WA 1-klik',
           'Manajemen Member Rutin Klub & Paket Kuota Jam (auto-potong jam saat booking & tombol top-up kuota)',
-          'Master Lapangan (Padel, Badminton, Futsal, Mini Soccer, Tenis) + status Maintenance + Kasir Sewa Alat & Kantin Mini',
-          'Portal Booking Mandiri Pemain: cek slot kosong real-time, pesan lapangan langsung & bayar DP QRIS 0%',
+          'Master Lapangan (Padel, Badminton, Futsal, Mini Soccer, Tenis) + Mode Maintenance & Kasir Sewa Alat',
+          'Shift Kasir & Tutup Buku Harian, Buku Piutang DP, Poin Member, Voucher Diskon, Export Excel & Audit Trail',
+          'Portal Booking Mandiri Pemain: cek slot kosong real-time, pesan lapangan & bayar DP QRIS 0%',
         ],
       },
       koperasi: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Koperasi Simpan Pinjam (KSP), Koperasi Karyawan, Koperasi Desa Merah Putih & Credit Union',
         monthly: 59000,
         limit: 'Semua Fitur · Anggota, Simpanan & Pinjaman Unlimited',
-        demoTitle: 'KSP Sejahtera Bersama (5 Anggota, Simpanan Pokok/Wajib/Sukarela, Pinjaman Flat/Menurun & Kalkulator SHU RAT)',
+        demoTitle: 'KSP Sejahtera Bersama (Simpanan, Pinjaman Flat/Anuitas & SHU RAT)',
         demoHighlights: [
-          'Catat Simpanan Pokok, Wajib (Batch 1-Klik bulanan) & Sukarela dengan validasi tarik & bukti cetak 58mm/A5',
-          'Simulasi pinjaman Flat vs Menurun/Anuitas, biaya provisi, approval pencairan & cetak Akad Pinjaman A4',
+          'Catat Simpanan Pokok, Wajib (Batch 1-Klik) & Sukarela + bukti cetak Bluetooth 58mm/80mm & A5',
+          'Simulasi pinjaman Flat vs Menurun/Anuitas, biaya provisi, approval & cetak Akad Pinjaman A4',
           'Tagihan angsuran bulanan dengan denda telat otomatis, bayar QRIS 0% & pengingat WA 1-klik',
-          'Kalkulator Pembagian SHU Tahunan (Jasa Modal + Jasa Usaha) siap cetak RAT & Portal Anggota Mandiri',
+          'Kalkulator Pembagian SHU Tahunan siap cetak RAT, Export Excel & Portal Anggota Mandiri',
         ],
         features: [
-          'Buku Simpanan Anggota terpisah (Pokok, Wajib & Sukarela) lengkap tombol Setor Simpanan Wajib Massal 1-Klik',
+          'Buku Simpanan Anggota terpisah (Pokok, Wajib & Sukarela) lengkap Setor Simpanan Wajib Massal 1-Klik',
           'Pengajuan Pinjaman dengan Kalkulator Bunga Flat vs Menurun/Anuitas, Provisi, Agunan & Approval Pengurus',
-          'Cetak Surat Akad Pinjaman A4 beserta jadwal cicilan bulanan + pencatatan otomatis pencairan & provisi ke BKU',
-          'Penagihan Angsuran Bulanan otomatis hitung denda telat harian, bayar Tunai/Transfer/QRIS 0% & Kwitansi Thermal 58mm',
-          'Kalkulator Pembagian SHU RAT (Jasa Modal Simpanan + Jasa Usaha Pinjaman) proporsional per anggota siap cetak A4',
-          'Portal Anggota Mandiri (cek saldo simpanan, mutasi terakhir, bayar angsuran QRIS 0% & estimasi SHU tahunan)',
+          'Cetak Surat Akad Pinjaman A4 beserta jadwal cicilan bulanan + pencatatan otomatis pencairan ke BKU',
+          'Penagihan Angsuran Bulanan otomatis hitung denda telat harian, QRIS 0% & Kwitansi Bluetooth 58mm/80mm',
+          'Kalkulator Pembagian SHU RAT (Jasa Modal + Jasa Usaha) proporsional per anggota siap cetak A4 & Excel',
+          'Rekap Kas Teller Harian, Export Laporan Excel (.xls)/CSV, Import Anggota Massal & Audit Trail Pengurus',
+          'Portal Anggota Mandiri (cek saldo simpanan, mutasi terakhir, bayar angsuran QRIS 0% & estimasi SHU)',
         ],
       },
       gym: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Gym Modern, Reformer Pilates Studio, Yoga Studio, Zumba, CrossFit & Sanggar Senam',
         monthly: 49000,
         limit: 'Semua Fitur · Member, Kelas & Personal Trainer Unlimited',
-        demoTitle: 'Pulse Fitness & Pilates Studio (5 Member, 4 Paket, 3 Coach & Jadwal Kelas Pilates/Yoga/HIIT)',
+        demoTitle: 'Pulse Fitness & Pilates Studio (Check-In QR, Kelas & Personal Trainer)',
         demoHighlights: [
-          'Pos Check-In cepat validasi status Aktif/Freeze/Expired + auto-potong kuota kelas & Kasir Daily Pass',
-          'Paket membership bulanan & kuota visit (Pilates 10x, Yoga Unlimited), fitur Freeze Cuti & Perpanjang 1-Klik',
+          'Pos Check-In cepat validasi status Aktif/Freeze/Expired + Scanner QR & Kasir Daily Pass',
+          'Paket membership bulanan & kuota visit (Pilates 10x, Yoga Unlimited), Freeze Cuti & Perpanjang 1-Klik',
           'Jadwal kelas studio (Pilates Reformer, Yoga, HIIT) dengan kapasitas slot anti-overbook',
-          'Personal Trainer (PT) catat 1-klik sesi selesai, hitung komisi otomatis & Portal Member Digital',
+          'Personal Trainer (PT) catat sesi, hitung komisi, Shift Kasir & Portal Member Digital',
         ],
         features: [
-          'Check-In Cepat Member dengan validasi status Aktif/Freeze/Expired, potong kuota visit otomatis & Kasir Daily Pass',
-          'Manajemen Member & Katalog Paket (Bulanan Unlimited, Paket 10x Pilates/Yoga, Paket PT) + Freeze/Unfreeze Cuti',
-          'Jadwal Kelas Studio harian lengkap slot kapasitas anti-overbook untuk Reformer Pilates, Yoga, Zumba & HIIT',
-          'Modul Personal Trainer (PT): pantau sisa sesi klien, catat latihan selesai & bayar komisi trainer langsung ke BKU',
-          'Pembayaran Tunai, Transfer & QRIS Dinamis 0% potongan + cetak Struk 58mm/Nota A5 & pengingat WA H-7 otomatis',
-          'Portal Member Mandiri: Kartu Member Digital, cek masa aktif/kuota sesi PT & perpanjang paket via QRIS 0%',
+          'Check-In Cepat Member via Scanner QR dengan validasi Aktif/Freeze/Expired, potong kuota & Daily Pass',
+          'Manajemen Member & Katalog Paket (Bulanan Unlimited, 10x Pilates/Yoga, Paket PT) + Freeze/Unfreeze Cuti',
+          'Jadwal Kelas Studio harian lengkap slot kapasitas anti-overbook untuk Reformer Pilates, Yoga & HIIT',
+          'Modul Personal Trainer (PT): pantau sisa sesi klien, catat latihan selesai & bayar komisi ke BKU',
+          'QRIS Dinamis 0% potongan, cetak Struk Bluetooth Thermal 58mm/80mm & pengingat WA H-7 otomatis',
+          'Shift Kasir & Tutup Buku, Buku Piutang cicilan, Poin Member, Voucher Diskon, Export Excel & Audit Trail',
+          'Portal Member Mandiri: Kartu Member Digital QR, cek masa aktif/kuota PT & perpanjang via QRIS 0%',
         ],
       },
       warga: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Pengurus RT/RW, Paguyuban Cluster Perumahan, Desa & DKM Masjid / Musholla',
         monthly: 29000,
         limit: 'Semua Fitur · KK/Rumah, Iuran, Surat & Kas DKM Unlimited',
-        demoTitle: 'Paguyuban RT 05 / RW 02 & DKM Al-Ikhlas (6 KK, Iuran IPL, Surat Pengantar A4 & 4 Pos Dana DKM)',
+        demoTitle: 'Paguyuban RT 05 / RW 02 & DKM Al-Ikhlas (Iuran IPL, Surat A4 & Kas DKM)',
         demoHighlights: [
-          'Terbitkan tagihan iuran bulanan massal 1-klik (Keamanan + Sampah + Kas RT), bayar QRIS 0% & tagih WA',
+          'Terbitkan tagihan iuran bulanan massal 1-klik (Keamanan + Sampah + Kas RT), QRIS 0% & tagih WA',
           'Buku Induk KK/Rumah & Surat Pengantar RT/RW (Domisili, KTP/KK, SKTM, Nikah) siap cetak A4',
-          'Kas DKM Masjid terpisah 4 pos dana (Operasional, Pembangunan, Yatim/Sosial & Qurban) + bukti 58mm/A5',
-          'Portal Transparansi Warga: cek iuran per Blok/Rumah, lihat saldo kas real-time & Kotak Infaq QRIS 0%',
+          'Kas DKM Masjid terpisah 4 pos dana + bukti terima Bluetooth 58mm/80mm & Export Excel',
+          'Portal Transparansi Warga: cek iuran per Blok/Rumah, saldo kas real-time & Kotak Infaq QRIS 0%',
         ],
         features: [
           'Generate Tagihan Iuran Warga (IPL, Keamanan, Sampah, Kas RT) Massal 1-Klik tiap bulan tanpa dobel tagih',
-          'Terima pembayaran iuran via Tunai, Transfer & QRIS Dinamis 0% potongan + cetak Kwitansi 58mm/A5 & tagih WA',
-          'Buku Induk KK & Rumah (Pemilik, Kontrak, Kosong) lengkap jumlah jiwa, nomor KK & kontak WhatsApp warga',
-          'Surat Pengantar RT/RW resmi dengan penomoran otomatis & cetak A4 + Papan Pengumuman siap bagikan ke Grup WA',
-          'Kas DKM Masjid terpisah per amanah pos dana (Kotak Jumat, Pembangunan, Yatim & Qurban) + bukti terima donasi',
-          'Portal Transparansi Warga mandiri: cek iuran per nomor rumah, lihat laporan kas terbuka & Kotak Infaq QRIS 0%',
+          'Terima pembayaran iuran via Tunai, Transfer & QRIS Dinamis 0% + cetak Kwitansi Bluetooth 58mm/80mm & tagih WA',
+          'Buku Induk KK & Rumah (Pemilik, Kontrak, Kosong) lengkap jumlah jiwa, nomor KK & kontak WA warga',
+          'Surat Pengantar RT/RW resmi penomoran otomatis & cetak A4 + Papan Pengumuman siap bagikan ke Grup WA',
+          'Kas DKM Masjid terpisah per amanah pos dana (Kotak Jumat, Pembangunan, Yatim & Qurban) + tanda terima',
+          'Rekap Kas Harian, Export Laporan Excel (.xls)/CSV, Import Data Warga Massal & Audit Trail Pengurus',
+          'Portal Transparansi Warga mandiri: cek iuran per nomor rumah, lihat laporan kas terbuka & Infaq QRIS 0%',
         ],
       },
       petshop: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Pet Shop, Salon Grooming Kucing/Anjing, Pet Hotel & Cat Boarding Modern',
         monthly: 49000,
-        limit: 'Semua Fitur · Produk, Anabul, Antrean Grooming & Suite Hotel Unlimited',
-        demoTitle: 'Paws & Whiskers Pet Care & Hotel (6 Produk, 5 Anabul, 4 Grooming & 6 Suite Hotel)',
+        limit: 'Semua Fitur · Produk, Anabul, Grooming & Hotel Unlimited',
+        demoTitle: 'Paws & Whiskers Pet Care (Stok Opname, Grooming & Pet Hotel)',
         demoHighlights: [
-          'Kasir POS pakan, pasir, vitamin & snack dengan potong stok otomatis, alert stok minim & hitung laba bersih',
-          'Antrean Grooming 4 tahap (Antre → Mandi → Siap Jemput → Selesai) + kirim WA siap jemput & rekap komisi groomer',
-          'Denah Suite Pet Hotel (Tersedia/Terisi/Sterilisasi), catatan harian makan/pup/mood ke WA pemilik & pelunasan QRIS 0%',
-          'Profil Anabul, catatan alergi, pengingat jadwal vaksin WA & Portal Pemilik Anabul real-time',
+          'Kasir POS pakan, pasir & vitamin + Scanner Barcode/QR & Stok Opname fisik',
+          'Antrean Grooming 4 tahap + kirim WA siap jemput & rekap komisi groomer',
+          'Denah Suite Pet Hotel, laporan harian makan/pup/mood ke WA & pelunasan QRIS 0%',
+          'Shift Kasir, cetak Bluetooth 58mm/80mm, jadwal vaksin WA & Portal Pemilik Anabul',
         ],
         features: [
-          'Kasir POS Pet Shop lengkap manajemen stok pakan/pasir/vitamin, harga modal, laba otomatis & struk thermal 58mm',
-          'Papan Antrean Grooming 4 tahap dengan perhitungan komisi groomer otomatis & notifikasi WA Siap Jemput 1-klik',
-          'Denah Kandang & Suite Pet Hotel (Kucing/Anjing), hitung tarif per malam + DP + denda telat jemput otomatis',
-          'Buku Laporan Harian Pet Hotel (Nafsu Makan, Pup/Pipis, Mood & Catatan) langsung kirim ke WhatsApp pemilik anabul',
-          'Database Profil Anabul (ras, berat badan, alergi grooming) + Pengingat otomatis jadwal vaksin tahunan via WA',
-          'Portal Pemilik Anabul mandiri: cek progres grooming live, baca laporan harian hotel & bayar sisa via QRIS 0%',
+          'Kasir POS Pet Shop + Scanner Barcode/QR, harga modal, laba otomatis & cetak Bluetooth Thermal 58mm/80mm',
+          'Modul Stok Opname Fisik Pakan, Pasir & Vitamin lengkap hitung selisih & cetak Berita Acara A4/Excel',
+          'Papan Antrean Grooming 4 tahap dengan perhitungan komisi groomer otomatis & notifikasi WA Siap Jemput',
+          'Denah Kandang & Suite Pet Hotel (Kucing/Anjing) + Buku Laporan Harian Makan/Pup/Mood langsung kirim WA',
+          'Database Profil Anabul (ras, berat badan, alergi grooming) + Pengingat otomatis jadwal vaksin via WA',
+          'Shift Kasir & Tutup Buku Harian, Buku Hutang/Piutang, Poin Member, Voucher, Export Excel & Audit Trail',
+          'Portal Pemilik Anabul mandiri: cek progres grooming live, laporan harian hotel & bayar QRIS 0%',
         ],
       },
       umroh: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Biro Travel Umroh PPIU, Penyelenggara Haji Khusus, KBIHU & Halal Tour Organizer',
         monthly: 69000,
-        limit: 'Semua Fitur · Paket Kloter, Manifest Jamaah, Kwitansi & Mitra Agen Unlimited',
-        demoTitle: 'Al-Haramain Safar Tour & Umroh (3 Kloter, 6 Jamaah, 2 Agen Syiar & Jadwal Manasik)',
+        limit: 'Semua Fitur · Kloter, Rooming, Label QR & Agen Unlimited',
+        demoTitle: 'Al-Haramain Safar Umroh (Rooming List, Label Koper QR & Cicilan)',
         demoHighlights: [
-          'Manajemen Paket & Kloter Keberangkatan lengkap harga Quad/Triple/Double, kuota seat, hotel Makkah-Madinah & brosur WA 1-klik',
-          'Manifest Jamaah A4 + Checklist dokumen KTP/KK/Paspor/Vaksin, peringatan otomatis Paspor < 7 Bulan, status Visa & Koper',
-          'Tabungan Umroh, DP, Cicilan & Pelunasan QRIS Dinamis 0% potongan lengkap cetak Kwitansi A5/58mm & masuk BKU otomatis',
-          'Perhitungan komisi Mitra Agen Syiar per pax, pencairan fee ke BKU, Jadwal Manasik & Portal Jamaah Mandiri cek nomor registrasi',
+          'Kelola Paket & Kloter (Quad/Triple/Double), Manifest A4 & Rooming List hotel Makkah–Madinah',
+          'Cetak Massal Label Koper QR Jamaah siap tempel + Checklist paspor <7 bulan, vaksin & visa',
+          'Tabungan Umroh, DP & Cicilan QRIS Dinamis 0% + Kwitansi Bluetooth 58mm/80mm & A5',
+          'Komisi Mitra Agen Syiar otomatis, Export Excel Manifest & Portal Jamaah Mandiri',
         ],
         features: [
-          'Kelola Paket Umroh Reguler, VIP, Umroh Plus Turki, Haji Khusus & Halal Tour dengan kuota seat dan harga Quad/Triple/Double',
-          'Manifest Keberangkatan & Rooming List A4 siap cetak untuk maskapai, hotel, imigrasi, dan pembimbing (Muthawwif)',
-          'Checklist kelengkapan berkas 1-klik (KTP, KK, Paspor, Vaksin Meningitis) + deteksi otomatis masa berlaku paspor < 7 bulan',
-          'Tracking progres Visa (Belum → Proses → Terbit) & serah terima Perlengkapan/Koper jamaah dengan pengingat WA 1-klik',
-          'Pencatatan DP, Tabungan Cicilan & Pelunasan via QRIS Dinamis 0% potongan, Transfer Bank atau Tunai + Kwitansi A5/58mm',
-          'Manajemen Mitra Agen Syiar, akumulasi komisi otomatis per jamaah, pencairan fee ke Buku Kas Umum (BKU) & Portal Jamaah',
+          'Kelola Paket Umroh Reguler, VIP, Umroh Plus, Haji Khusus & Halal Tour (kuota seat & harga Quad/Triple/Double)',
+          'Rooming List Hotel interaktif (atur kamar Makkah–Madinah) & Manifest Keberangkatan A4 siap cetak',
+          'Cetak Massal Label Koper QR Jamaah (nama, kloter, nomor kamar, kontak Muthawwif & QR verifikasi)',
+          'Checklist berkas 1-klik (KTP, KK, Paspor, Vaksin) + deteksi otomatis masa berlaku paspor < 7 bulan & status Visa',
+          'Tabungan Cicilan, DP & Pelunasan QRIS Dinamis 0% + Kwitansi Bluetooth Thermal 58mm/80mm & A5 otomatis ke BKU',
+          'Manajemen Mitra Agen Syiar, Buku Piutang cicilan, Export Laporan Excel/CSV, Import Jamaah & Audit Trail',
+          'Jadwal Manasik & Portal Jamaah Mandiri cek nomor registrasi, progres paspor/visa & pembayaran QRIS 0%',
         ],
       },
       gereja: {
-        plan: 'Langganan Penuh',
+        plan: 'Kontribusi Sukarela',
         audience: 'Untuk Gereja Protestan, Katolik, Pantekosta, Karismatik, Persekutuan Doa & Komisi Pemuda/Sekolah Minggu',
         monthly: 29000,
-        limit: 'Semua Fitur · Data Jemaat, KK, Jadwal Ibadah, Persembahan & Warta Digital Unlimited',
-        demoTitle: 'GKI Kasih Karunia (6 Jemaat/KK, 3 Jadwal Ibadah, Persembahan QRIS 0% & Warta Digital)',
+        limit: 'Semua Fitur · Data Jemaat, KK, Ibadah & Persembahan Unlimited',
+        demoTitle: 'GKI Kasih Karunia (Jemaat/KK, Roster Pelayan, QRIS 0% & Warta)',
         demoHighlights: [
-          'Database Jemaat & Keluarga (KK), wilayah/komsel, status baptis/sidi, deteksi ulang tahun + ucapan WA 1-klik & cetak Surat Gereja A4',
-          'Jadwal Ibadah Raya & Sekolah Minggu lengkap Roster Pelayan (Pengkhotbah, WL, Musik, Usher, Multimedia), WA reminder & cetak A4',
-          'Transparansi Persembahan Ibadah, Perpuluhan, Diakonia & Dana Pembangunan via QRIS Dinamis 0% otomatis masuk Buku Kas Umum (BKU)',
-          'Warta Jemaat Digital paperless, Renungan, antrean Pokok Doa & Kunjungan Pastoral, serta Portal Jemaat Mandiri langsung dari HP',
+          'Database Jemaat & KK, wilayah/komsel, baptis/sidi, ulang tahun WA 1-klik & cetak Surat Gereja A4',
+          'Jadwal Ibadah & Roster Pelayan (Pengkhotbah, WL, Musik, Usher, Multimedia), WA reminder & cetak A4',
+          'Transparansi Persembahan, Perpuluhan & Diakonia QRIS 0% + bukti Bluetooth 58mm/80mm & Export Excel',
+          'Warta Jemaat Digital paperless, Pokok Doa & Pastoral, serta Portal Jemaat Mandiri di HP',
         ],
         features: [
-          'Database Jemaat & Keluarga (KK) lengkap pembagian wilayah/komsel, status Baptis/Sidi, bidang pelayanan & pengingat ulang tahun otomatis',
-          'Jadwal Ibadah Raya, Pemuda & Sekolah Minggu lengkap Roster Pelayan (Pengkhotbah, WL, Musik, Usher, Multimedia) + rekap kehadiran',
-          'Pencatatan Persembahan, Perpuluhan, Dana Pembangunan & Diakonia via QRIS Dinamis 0% potongan lengkap tanda terima 58mm/A5',
-          'Warta Jemaat Digital & Renungan Mingguan paperless yang langsung tampil di Portal Jemaat dan siap dibagikan ke grup WA 1-klik',
-          'Layanan Pastoral & Pokok Doa (kunjungan sakit/duka, pendaftaran baptis/katekisasi/nikah) + cetak Surat Keterangan Jemaat A4',
-          'Portal Jemaat Mandiri di HP Android & iPhone: baca warta, cek jadwal ibadah, kirim pokok doa & persembahan QRIS 0%',
+          'Database Jemaat & Keluarga (KK) lengkap pembagian wilayah/komsel, status Baptis/Sidi & pengingat ulang tahun WA',
+          'Jadwal Ibadah Raya, Pemuda & Sekolah Minggu lengkap Roster Pelayan (Pengkhotbah, WL, Musik, Usher, Multimedia)',
+          'Pencatatan Persembahan, Perpuluhan, Dana Pembangunan & Diakonia QRIS 0% + tanda terima Bluetooth 58mm/80mm & A5',
+          'Warta Jemaat Digital & Renungan Mingguan paperless yang langsung tampil di Portal Jemaat & kirim ke grup WA',
+          'Layanan Pastoral & Pokok Doa (kunjungan sakit/duka, baptis/katekisasi/nikah) + cetak Surat Gereja A4',
+          'Rekap Kas Bendahara Harian, Export Laporan Excel (.xls)/CSV, Import Data Jemaat Massal & Audit Trail Majelis',
+          'Portal Jemaat Mandiri di HP Android & iPhone: baca warta, cek jadwal ibadah, kirim pokok doa & QRIS 0%',
+        ],
+      },
+      ziswaf: {
+        plan: 'Kontribusi Sukarela',
+        audience: 'Untuk LAZISNU, LAZISMU, BAZNAS/UPZ, UPZIS Ranting, DKM Masjid, Yayasan Yatim & Lembaga Filantropi Islam',
+        monthly: 29000,
+        limit: 'Semua Fitur · Muzakki, Mustahik 8 Asnaf, Kotak Koin & BSZ Unlimited',
+        demoTitle: 'LAZIS Amanah Umat (PSAK 109, BSZ, Koin Infaq, 8 Asnaf & Wakaf)',
+        demoHighlights: [
+          'Ledger pemisahan dana PSAK 109 otomatis (Zakat, Infaq, Wakaf, DSKL & Hak Amil) + cetak Laporan Perubahan Dana A4',
+          'Cetak Bukti Setor Zakat (BSZ) pengurang PPh A5/Bluetooth 58mm, QRIS Dinamis 0% & kirim WA Muzakki',
+          'Gerakan Kotak Infaq / KOIN per rumah/ranting & jemput bulanan kolektor UPZIS otomatis masuk Dana Infaq',
+          'Database Muzakki (NPWZ), Mustahik 8 Asnaf + survei, Penyaluran 5 Pilar (BAST A4), Sertifikat Wakaf & Kalkulator Zakat',
+        ],
+        features: [
+          'Akuntansi Pemisahan Dana PSAK 109 (Dana Zakat, Infaq/Sedekah, Wakaf, DSKL & Hak Amil otomatis) + Laporan A4',
+          'Penghimpunan Zakat (Profesi/Maal/Fitrah/Emas/Perdagangan), Infaq, Fidyah & Wakaf Uang dengan QRIS Dinamis 0%',
+          'Bukti Setor Zakat (BSZ) bernomor resmi (pengurang PPh UU 23/2011) cetak A5 & Bluetooth Thermal 58mm/80mm + WA 1-klik',
+          'Gerakan Kotak Infaq / KOIN (ala Koin NU / UPZIS): master kotak per warga/ranting, penjemputan kolektor & rekap bulanan',
+          'Database Muzakki (NPWZ otomatis) & Mustahik terklasifikasi 8 Asnaf (Fakir s.d. Ibnu Sabil) lengkap status survei kelayakan',
+          'Penyaluran & Pendayagunaan 5 Pilar Program (Pendidikan, Kesehatan, Ekonomi UMKM, Dakwah, Kemanusiaan) + cetak BAST A4',
+          'Manajemen Wakaf Uang & Aset Wakaf Produktif (cetak Sertifikat Wakaf A4) + Portal Muzakki & Kalkulator Zakat Nisab Otomatis',
         ],
       },
     },
 
     faqs: [
       {
-        q: 'Apakah aplikasi bisa diinstall di HP Android dan iPhone seperti aplikasi asli?',
-        a: 'Bisa! Seluruh 18 aplikasi mdigi.my.id dibangun dengan teknologi Progressive Web App (PWA) modern. Cukup klik tombol "Pasang App" di Chrome Android atau "Tambahkan ke Layar Utama" di Safari iPhone/iPad agar aplikasi tampil layar penuh dengan ikon sendiri di HP—jauh lebih ringan daripada aplikasi konvensional, sekaligus tetap dapat dibuka dari tablet dan laptop.',
+        q: 'Mengapa langganan 29 aplikasi mdigi.my.id bersifat sukarela / seikhlasnya?',
+        a: 'mdigi.my.id lahir dari niat tulus pengabdian masyarakat. Kami melihat banyak UMKM, sekolah, pesantren, lembaga ZISWAF/LAZ, masjid, gereja, klinik, dan pengurus warga yang sangat membutuhkan pencatatan digital rapi namun terbebani biaya aplikasi bulanan yang mahal. Karena itu, tidak ada patokan tarif bulanan—Anda cukup berkontribusi sukarela seikhlasnya setiap 1 bulan sekali untuk membantu biaya perawatan website, domain, dan server agar layanan ini terus hidup untuk semua.',
       },
       {
-        q: 'Apakah notifikasi operasional tetap aktif meskipun aplikasi sedang ditutup?',
-        a: 'Ya! Semua aplikasi dilengkapi Pusat Notifikasi Operasional & Service Worker Web Push. Setelah Anda mengaktifkan izin notifikasi, pemberitahuan status penting—seperti pesanan baru, cucian/servis siap diambil, stok menipis, obat mendekati ED, pengajuan cuti, hingga disposisi surat & TTE—akan tetap muncul di layar HP Android, iPhone (iOS 16.4+ yang dipasang ke Layar Utama), maupun laptop walaupun tab aplikasi sedang ditutup.',
+        q: 'Bagaimana aturan masa aktif kontribusi sukarela? Apakah ada paket tahunan?',
+        a: 'Masa aktif kontribusi sukarela hanya tersedia 1 periode, yaitu 1 bulan (30 hari), sehingga konfirmasi dan kontribusi sukarela dilakukan setiap sebulan sekali sesuai kemampuan Anda tanpa dikurangi satu pun fitur. Data Anda tidak pernah dihapus bila masa aktif habis—cukup perpanjang kembali untuk 30 hari berikutnya.',
+      },
+      {
+        q: 'Apakah tersedia paket Beli Putus (White-Label) untuk dipasang di hosting & domain sendiri?',
+        a: 'Tersedia! Bagi instansi, usaha, atau konsultan yang ingin memiliki aplikasi secara mandiri di domain & hosting sendiri tanpa perpanjangan bulanan, tersedia Lisensi Standalone White-Label dengan biaya lisensi tetap (Rp 199.000 / lisensi, 1x bayar) lengkap dengan merek/logo sendiri, Web Installer 1 Klik, dan kunci aktivasi resmi.',
+      },
+      {
+        q: 'Apakah aplikasi bisa diinstall di HP Android dan iPhone seperti aplikasi asli?',
+        a: 'Bisa! Seluruh 29 aplikasi mdigi.my.id dibangun dengan teknologi Progressive Web App (PWA) modern. Cukup klik tombol "Pasang App" di Chrome Android atau "Tambahkan ke Layar Utama" di Safari iPhone/iPad agar aplikasi tampil layar penuh dengan ikon sendiri di HP, sekaligus tetap nyaman dibuka dari tablet dan laptop.',
       },
       {
         q: 'Apakah mdigi.my.id memotong uang dari pembayaran QRIS pelanggan saya?',
-        a: 'Tidak sama sekali (0% potongan dari mdigi.my.id). Anda cukup memasukkan gambar QRIS statis milik rekening sekolah atau usaha Anda sendiri. mdigi.my.id mengubahnya secara otomatis menjadi QRIS Dinamis sesuai nominal tagihan menggunakan standar CRC16-CCITT, sehingga dana masuk 100% langsung ke rekening Anda.',
+        a: 'Tidak sama sekali (0% potongan dari mdigi.my.id). Anda cukup memasukkan gambar QRIS statis milik rekening sekolah, masjid, atau usaha Anda sendiri. mdigi.my.id mengubahnya otomatis menjadi QRIS Dinamis sesuai nominal tagihan menggunakan standar CRC16-CCITT sehingga dana masuk 100% langsung ke rekening Anda.',
       },
       {
         q: 'Apakah laporan keuangan tetap bisa dibuka saat internet mati (offline)?',
-        a: 'Ya! Berkat caching PWA & Background Sync, laporan keuangan (Arus Kas / BKU) yang telah dimuat tetap dapat dibuka meski koneksi internet terputus, lalu otomatis tersinkronisasi kembali ketika perangkat kembali online.',
-      },
-      {
-        q: 'Bagaimana jika langganan habis? Apakah data usaha saya hilang?',
-        a: 'Data Anda tetap aman tersimpan. Jika masa aktif berakhir, aplikasi hanya menampilkan layar kunci perpanjangan sementara. Begitu Anda memperpanjang langganan melalui Admin mdigi.my.id, seluruh data transaksi, stok, arsip, dan BKU langsung terbuka kembali utuh.',
+        a: 'Ya! Berkat caching PWA & penyimpanan lokal yang disinkronkan ke server, laporan keuangan (Arus Kas / BKU) yang telah dimuat tetap dapat dibuka saat koneksi internet terputus, lalu otomatis tersinkronisasi kembali ketika perangkat kembali online.',
       },
       {
         q: 'Bisakah Owner atau Pimpinan memantau laporan tanpa takut salah klik?',
-        a: 'Bisa. Setiap aplikasi mendukung pemisahan peran (Multi-Role RBAC) seperti Owner/Pimpinan, Admin/Kasir, Operator/Teknisi, hingga mode Read-Only khusus pantau laporan & grafik PDF tanpa risiko mengubah atau menghapus transaksi.',
-      },
-      {
-        q: 'Apakah tersedia paket beli putus (White-Label) tanpa biaya langganan bulanan?',
-        a: 'Tersedia! Anda bisa membeli lisensi Standalone White-Label sekali bayar (Rp 199.000 per lisensi untuk semua aplikasi) tanpa biaya langganan bulanan. Anda akan mendapatkan paket aplikasi khusus 1 modul terpilih dengan logo & domain sendiri, tetap mendukung install PWA Android/iPhone & notifikasi Web Push, lengkap dengan Web Installer 1 Klik & kunci aktivasi lisensi resmi.',
+        a: 'Bisa. Setiap aplikasi mendukung pemisahan peran (Multi-Role RBAC) seperti Owner/Pimpinan, Admin/Kasir, Operator/Teknisi, hingga mode pantau laporan & grafik PDF tanpa risiko mengubah atau menghapus transaksi.',
       },
     ],
   };
@@ -2778,36 +2895,39 @@
         owner_email: 'halo@mdigi.my.id',
         owner_bank: BUKAS_CONFIG.ownerBank,
         owner_qris_static: BUKAS_CONFIG.ownerQrisStatic,
-        price_monthly: 29000,
+        subscription_mode: 'voluntary',
+        subscription_duration_days: 30,
+        price_monthly: 0,
         app_prices: {
-          sekolah: 29000,
-          percetakan: 49000,
-          toko: 39000,
-          laundry: 49000,
-          apotek: 69000,
-          klinik: 69000,
-          bengkel: 39000,
-          bimbel: 49000,
-          pesantren: 69000,
-          paud: 69000,
-          cucimobil: 49000,
-          barbershop: 49000,
-          servishp: 49000,
-          rental: 59000,
-          tokoonline: 49000,
-          undangan: 39000,
-          hris: 69000,
-          eoffice: 59000,
-          caferesto: 49000,
-          kost: 49000,
-          rtrwnet: 49000,
-          olahraga: 49000,
-          koperasi: 59000,
-          gym: 49000,
-          warga: 29000,
-          petshop: 49000,
-          umroh: 69000,
-          gereja: 29000,
+          sekolah: 0,
+          percetakan: 0,
+          toko: 0,
+          laundry: 0,
+          apotek: 0,
+          klinik: 0,
+          bengkel: 0,
+          bimbel: 0,
+          pesantren: 0,
+          paud: 0,
+          cucimobil: 0,
+          barbershop: 0,
+          servishp: 0,
+          rental: 0,
+          tokoonline: 0,
+          undangan: 0,
+          hris: 0,
+          eoffice: 0,
+          caferesto: 0,
+          kost: 0,
+          rtrwnet: 0,
+          olahraga: 0,
+          koperasi: 0,
+          gym: 0,
+          warga: 0,
+          petshop: 0,
+          umroh: 0,
+          gereja: 0,
+          ziswaf: 0,
         },
         app_buyout_prices: {
           sekolah: 199000,
@@ -2838,10 +2958,10 @@
           petshop: 199000,
           umroh: 199000,
           gereja: 199000,
+          ziswaf: 199000,
         },
-        yearly_months: 10,
-        tax_enabled: true,
-        tax_rate: 11,
+        tax_enabled: false,
+        tax_rate: 0,
         warning_days: 5,
         demo_public_enabled: true,
         announcement_enabled: false,
@@ -2876,6 +2996,7 @@
           petshop: true,
           umroh: true,
           gereja: true,
+          ziswaf: true,
         },
         app_taglines: {
           sekolah: BUKAS_CONFIG.appMeta.sekolah.tagline,
@@ -2906,6 +3027,7 @@
           petshop: BUKAS_CONFIG.appMeta.petshop.tagline,
           umroh: BUKAS_CONFIG.appMeta.umroh.tagline,
           gereja: BUKAS_CONFIG.appMeta.gereja.tagline,
+          ziswaf: BUKAS_CONFIG.appMeta.ziswaf.tagline,
         },
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
         app_version: BUKAS_CONFIG.appVersion,
@@ -2916,191 +3038,9 @@
           users: [],
         },
       },
-      affiliate_settings: {
-        // Pengaturan Komisi Langganan (SaaS / Aplikasi Bulanan & Tahunan)
-        subscription_commission_enabled: true,
-        subscription_commission_type: 'flat', // 'flat' | 'percent'
-        subscription_commission_flat: 10000,
-        default_commission_pct: 20,
-        commission_mode: 'recurring', // 'recurring' | 'first_only'
-        // Pengaturan Komisi Jual Lisensi White-Label (Beli Putus)
-        whitelabel_commission_enabled: true,
-        whitelabel_commission_type: 'flat', // 'flat' | 'percent'
-        whitelabel_commission_flat: 10000,
-        whitelabel_commission_pct: 10,
-        // Pengaturan Umum Pencairan & Pendaftaran
-        min_payout: 50000,
-        registration_open: true,
-        closed_message: '',
-        commission_flat_10k_v1: true,
-      },
-      affiliates: [
-        {
-          id: 'aff-rizky',
-          name: 'Rizky Pratama',
-          code: 'RIZKYPRO',
-          wa: '6281234001122',
-          bank: 'BCA 5210-8834-11 a.n. Rizky Pratama',
-          subscription_commission_type: 'flat',
-          subscription_commission_flat: 10000,
-          commission_pct: 20,
-          whitelabel_commission_type: 'flat',
-          whitelabel_commission_flat: 10000,
-          whitelabel_commission_pct: 10,
-          status: 'active',
-          clicks: 54,
-          joined_at: offsetDateISO(-55),
-          note: 'Konsultan IT & Operator Yayasan Bekasi',
-        },
-        {
-          id: 'aff-sari',
-          name: 'Sari Wulandari',
-          code: 'SARIUMKM',
-          wa: '6281355667788',
-          bank: 'BRI 0421-01-007721-50-2 a.n. Sari Wulandari',
-          subscription_commission_type: 'flat',
-          subscription_commission_flat: 10000,
-          commission_pct: 20,
-          whitelabel_commission_type: 'flat',
-          whitelabel_commission_flat: 10000,
-          whitelabel_commission_pct: 10,
-          status: 'active',
-          clicks: 38,
-          joined_at: offsetDateISO(-38),
-          note: 'Mentor Komunitas UMKM & Percetakan Bandung',
-        },
-        {
-          id: 'aff-dedi',
-          name: 'Dedi Kurniawan',
-          code: 'DEDISALES',
-          wa: '6281577889900',
-          bank: 'Mandiri 132-00-4455667-8 a.n. Dedi Kurniawan',
-          subscription_commission_type: 'flat',
-          subscription_commission_flat: 10000,
-          commission_pct: 20,
-          whitelabel_commission_type: 'flat',
-          whitelabel_commission_flat: 10000,
-          whitelabel_commission_pct: 10,
-          status: 'active',
-          clicks: 19,
-          joined_at: offsetDateISO(-21),
-          note: 'Sales Lapangan Toko & Sekolah Depok',
-        },
-      ],
-      affiliate_commissions: [
-        {
-          id: 'comm-1',
-          affiliate_id: 'aff-rizky',
-          tenant_id: 'tenant-sdit-alhikmah',
-          tenant_name: 'SDIT Al-Hikmah',
-          app_type: 'sekolah',
-          event_type: 'Closing Baru (1 Tahun)',
-          commission_type: 'flat',
-          sale_amount: 290000,
-          commission_pct: 0,
-          commission_amount: 10000,
-          status: 'paid',
-          created_at: offsetDateISO(-45),
-          paid_at: offsetDateISO(-30),
-          payout_ref: 'TRF-AFF-001',
-        },
-        {
-          id: 'comm-2',
-          affiliate_id: 'aff-rizky',
-          tenant_id: 'tenant-bersih-kilat',
-          tenant_name: 'Bersih Kilat Laundry',
-          app_type: 'laundry',
-          event_type: 'Closing Baru (1 Tahun)',
-          commission_type: 'flat',
-          sale_amount: 290000,
-          commission_pct: 0,
-          commission_amount: 10000,
-          status: 'pending',
-          created_at: offsetDateISO(-10),
-          paid_at: null,
-          payout_ref: '',
-        },
-        {
-          id: 'comm-3',
-          affiliate_id: 'aff-rizky',
-          tenant_id: 'tenant-sdit-alhikmah',
-          tenant_name: 'SDIT Al-Hikmah',
-          app_type: 'sekolah',
-          event_type: 'Perpanjangan +30 Hari',
-          commission_type: 'flat',
-          sale_amount: 29000,
-          commission_pct: 0,
-          commission_amount: 10000,
-          status: 'pending',
-          created_at: offsetDateISO(-3),
-          paid_at: null,
-          payout_ref: '',
-        },
-        {
-          id: 'comm-4',
-          affiliate_id: 'aff-sari',
-          tenant_id: 'tenant-bintang-printing',
-          tenant_name: 'Bintang Digital Printing',
-          app_type: 'percetakan',
-          event_type: 'Closing Baru (1 Tahun)',
-          commission_type: 'flat',
-          sale_amount: 290000,
-          commission_pct: 0,
-          commission_amount: 10000,
-          status: 'paid',
-          created_at: offsetDateISO(-28),
-          paid_at: offsetDateISO(-14),
-          payout_ref: 'TRF-AFF-002',
-        },
-        {
-          id: 'comm-5',
-          affiliate_id: 'aff-sari',
-          tenant_id: 'tenant-toko-berkah',
-          tenant_name: 'Toko Sembako Berkah',
-          app_type: 'toko',
-          event_type: 'Closing Baru (1 Bulan)',
-          commission_type: 'flat',
-          sale_amount: 29000,
-          commission_pct: 0,
-          commission_amount: 10000,
-          status: 'pending',
-          created_at: offsetDateISO(-8),
-          paid_at: null,
-          payout_ref: '',
-        },
-        {
-          id: 'comm-6',
-          affiliate_id: 'aff-sari',
-          tenant_id: 'tenant-bintang-printing',
-          tenant_name: 'Bintang Digital Printing',
-          app_type: 'percetakan',
-          event_type: 'Perpanjangan +1 Tahun',
-          commission_type: 'flat',
-          sale_amount: 290000,
-          commission_pct: 0,
-          commission_amount: 10000,
-          status: 'pending',
-          created_at: offsetDateISO(-2),
-          paid_at: null,
-          payout_ref: '',
-        },
-        {
-          id: 'comm-7',
-          affiliate_id: 'aff-dedi',
-          tenant_id: 'tenant-paud-ceria',
-          tenant_name: 'PAUD Ceria',
-          app_type: 'sekolah',
-          event_type: 'Closing Baru (1 Bulan)',
-          commission_type: 'flat',
-          sale_amount: 29000,
-          commission_pct: 0,
-          commission_amount: 10000,
-          status: 'paid',
-          created_at: offsetDateISO(-35),
-          paid_at: offsetDateISO(-20),
-          payout_ref: 'TRF-AFF-003',
-        },
-      ],
+      affiliate_settings: {},
+      affiliates: [],
+      affiliate_commissions: [],
       tenants: [
         /* ---------------- TENANT 1: SDIT AL-HIKMAH (Sekolah - Aktif) ---------------- */
         {
@@ -6734,6 +6674,91 @@
             ],
           },
         },
+        /* ---------------- TENANT 29: LAZIS AMANAH UMAT (ZISWAF & LAZ - Aktif) ---------------- */
+        {
+          id: 'tenant-laz-amanah',
+          name: 'LAZIS Amanah Umat',
+          subdomain: 'laz-amanah',
+          app_type: 'ziswaf',
+          plan: 'Kontribusi Sukarela (1 Bulan)',
+          price_monthly: 0,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-35),
+          settings: {
+            address: 'Jl. KH. Ahmad Dahlan No. 29, Kota Bekasi, Jawa Barat',
+            admin_wa: '6281288007799',
+            bank_account: 'BSI 7120-9988-01 a.n. LAZIS Amanah Umat (Rekening Zakat)',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin – Sabtu: 08:00 – 16:30 WIB (Jemput Zakat 24 Jam)',
+            public_bio: 'Lembaga Amil Zakat, Infaq, Shadaqah & Wakaf Amanah — Mengelola dana umat secara transparan sesuai PSAK 109 & 8 Asnaf.',
+            public_page_enabled: true,
+            footer_note: 'Jazakumullahu Khairan Katsiran — LAZIS Amanah Umat.',
+          },
+          cashflow: [
+            { id: 'cf-zis-1', date: d6, type: 'in', category: 'Dana Zakat', desc: 'Zakat Maal / Tabungan — H. Irfan Hakim (BSZ-2026-0001)', amount: 12500000, ref: 'BSZ-2026-0001' },
+            { id: 'cf-zis-2', date: d4, type: 'in', category: 'Dana Zakat', desc: 'Zakat Penghasilan / Profesi — dr. Hj. Nabila Putri (BSZ-2026-0002)', amount: 3200000, ref: 'BSZ-2026-0002' },
+            { id: 'cf-zis-3', date: d2, type: 'in', category: 'Dana Infaq/Sedekah', desc: 'Setoran Kotak Infaq / KOIN Ranting 01 & 02 (BSZ-2026-0003)', amount: 4650000, ref: 'BSZ-2026-0003' },
+            { id: 'cf-zis-4', date: d1, type: 'in', category: 'Dana Wakaf', desc: 'Wakaf Uang Produktif — PT Berkah Mandiri (BSZ-2026-0004)', amount: 15000000, ref: 'BSZ-2026-0004' },
+            { id: 'cf-zis-5', date: d2, type: 'out', category: 'Penyaluran Dana Zakat', desc: 'Beasiswa Santri & Yatim Dhuafa — 15 Siswa (BAST-2026-001)', amount: 6000000, ref: 'BAST-2026-001' },
+            { id: 'cf-zis-6', date: d1, type: 'out', category: 'Penyaluran Dana Zakat', desc: 'Modal Usaha Gerobak UMKM Dhuafa — Ibu Siti Aminah (BAST-2026-002)', amount: 3500000, ref: 'BAST-2026-002' },
+            { id: 'cf-zis-7', date: d0, type: 'out', category: 'Penyaluran Dana Infaq/Sedekah', desc: 'Bantuan Layanan Ambulans & Tebus Obat Dhuafa (BAST-2026-003)', amount: 1800000, ref: 'BAST-2026-003' },
+          ],
+          data: {
+            ziswaf_config: {
+              institution_type: 'Lembaga Amil Zakat (LAZ / UPZIS)',
+              sk_number: 'SK Operasional LAZ/UPZIS No. 114/ZISWAF/2026',
+              chairman_name: 'KH. Ahmad Fauzi, Lc.',
+              treasurer_name: 'H. Ridwan Kamiluddin, SE',
+              gold_price_gram: 1450000,
+              fitrah_rice_kg: 2.5,
+              fitrah_nominal: 45000,
+              amil_pct_zakat: 12.5,
+              amil_pct_infaq: 20,
+              wa_footer: 'Jazakumullahu Khairan Katsiran. Semoga harta yang ditunaikan menjadi pembersih jiwa dan pembawa keberkahan.',
+            },
+            ziswaf_muzakki: [
+              { id: 'mzk-1', npwz: 'NPWZ-2026-0001', full_name: 'H. Irfan Hakim', phone_wa: '6281234562001', muzakki_type: 'Perorangan', region: 'Bekasi Timur', join_date: d12 },
+              { id: 'mzk-2', npwz: 'NPWZ-2026-0002', full_name: 'dr. Hj. Nabila Putri', phone_wa: '6281234562002', muzakki_type: 'Perorangan', region: 'Bekasi Selatan', join_date: d9 },
+              { id: 'mzk-3', npwz: 'NPWZ-2026-0003', full_name: 'PT Berkah Mandiri Sejahtera', phone_wa: '6281234562003', muzakki_type: 'Instansi / Perusahaan', region: 'Kawasan Industri Cikarang', join_date: d6 },
+              { id: 'mzk-4', npwz: 'NPWZ-2026-0004', full_name: 'UPZ Masjid Al-Ikhlas RW 05', phone_wa: '6281234562004', muzakki_type: 'UPZ / Masjid / Ranting', region: 'Ranting 01 - Margahayu', join_date: d4 },
+            ],
+            ziswaf_mustahik: [
+              { id: 'mst-1', mustahik_no: 'MST-2026-001', full_name: 'Ibu Siti Aminah', nik: '3275014502790002', region: 'Kel. Margahayu RW 03', asnaf: 'Miskin', dependents: 4, monthly_income: 850000, survey_status: 'Terverifikasi', survey_notes: 'Janda 3 anak sekolah, layak terima modal usaha gorengan & sembako.', created_at: d9 },
+              { id: 'mst-2', mustahik_no: 'MST-2026-002', full_name: 'Bapak Kakek Darmo', nik: '3275011207510001', region: 'Kel. Duren Jaya RW 07', asnaf: 'Fakir', dependents: 2, monthly_income: 350000, survey_status: 'Terverifikasi', survey_notes: 'Lansia tidak mampu bekerja, perlu santunan pangan bulanan.', created_at: d6 },
+              { id: 'mst-3', mustahik_no: 'MST-2026-003', full_name: 'Ust. Muhammad Iqbal (Guru Ngaji)', nik: '3275021905880004', region: 'Ranting 02 - Jatiasih', asnaf: 'Fisabilillah', dependents: 5, monthly_income: 1200000, survey_status: 'Terverifikasi', survey_notes: 'Pengajar TPQ gratis untuk 45 anak dhuafa.', created_at: d4 },
+              { id: 'mst-4', mustahik_no: 'MST-2026-004', full_name: 'Bapak Hendra Kusuma', nik: '3275032109820007', region: 'Bekasi Utara RW 04', asnaf: 'Gharimin', dependents: 3, monthly_income: 1500000, survey_status: 'Menunggu Survei', survey_notes: 'Terlilit biaya rawat inap rumah sakit anak di ICU.', created_at: d1 },
+              { id: 'mst-5', mustahik_no: 'MST-2026-005', full_name: 'Sdr. Daniel Ramadhan', nik: '3275040804950003', region: 'Bekasi Barat', asnaf: 'Muallaf', dependents: 1, monthly_income: 1100000, survey_status: 'Terverifikasi', survey_notes: 'Pembinaan keislaman & dukungan kemandirian kerja.', created_at: d2 },
+            ],
+            ziswaf_collections: [
+              { id: 'col-1', bsz_no: 'BSZ-2026-0001', trans_date: d6, muzakki_id: 'mzk-1', muzakki_name: 'H. Irfan Hakim', muzakki_npwz: 'NPWZ-2026-0001', phone_wa: '6281234562001', fund_pool: 'Dana Zakat', sub_type: 'Zakat Maal / Tabungan', amount: 12500000, amil_share: 1562500, net_fund: 10937500, method: 'Transfer Bank Syariah', program_note: 'Zakat Maal Haul 1447H', collector: 'H. Ridwan Kamiluddin, SE' },
+              { id: 'col-2', bsz_no: 'BSZ-2026-0002', trans_date: d4, muzakki_id: 'mzk-2', muzakki_name: 'dr. Hj. Nabila Putri', muzakki_npwz: 'NPWZ-2026-0002', phone_wa: '6281234562002', fund_pool: 'Dana Zakat', sub_type: 'Zakat Penghasilan / Profesi', amount: 3200000, amil_share: 400000, net_fund: 2800000, method: 'QRIS Dinamis 0%', program_note: 'Zakat Profesi bulanan', collector: 'H. Ridwan Kamiluddin, SE' },
+              { id: 'col-3', bsz_no: 'BSZ-2026-0003', trans_date: d2, muzakki_id: 'mzk-4', muzakki_name: 'UPZ Masjid Al-Ikhlas RW 05', muzakki_npwz: 'NPWZ-2026-0004', phone_wa: '6281234562004', fund_pool: 'Dana Infaq/Sedekah', sub_type: 'Setoran Kotak Infaq / KOIN', amount: 4650000, amil_share: 930000, net_fund: 3720000, method: 'Tunai / Jemput Zakat', program_note: 'Rekap Koin Infaq Ranting 01 & 02', collector: 'Ust. Syahrul (UPZIS)' },
+              { id: 'col-4', bsz_no: 'BSZ-2026-0004', trans_date: d1, muzakki_id: 'mzk-3', muzakki_name: 'PT Berkah Mandiri Sejahtera', muzakki_npwz: 'NPWZ-2026-0003', phone_wa: '6281234562003', fund_pool: 'Dana Wakaf', sub_type: 'Wakaf Uang Produktif', amount: 15000000, amil_share: 0, net_fund: 15000000, method: 'Transfer Bank Syariah', program_note: 'Wakaf Uang Pengembangan Kios Produktif', collector: 'KH. Ahmad Fauzi, Lc.' },
+              { id: 'col-5', bsz_no: 'BSZ-2026-0005', trans_date: d0, muzakki_id: '', muzakki_name: 'Ibu Hj. Fatimah', muzakki_npwz: '', phone_wa: '6281234562099', fund_pool: 'Dana Sosial/DSKL', sub_type: 'Fidyah', amount: 900000, amil_share: 0, net_fund: 900000, method: 'QRIS Dinamis 0%', program_note: 'Fidyah 30 hari lansia', collector: 'H. Ridwan Kamiluddin, SE' },
+            ],
+            ziswaf_koin_boxes: [
+              { id: 'box-1', box_code: 'KOIN-0001', holder_name: 'Kel. H. Slamet Rahardjo', phone_wa: '6281234563001', region: 'Ranting 01 - Margahayu', collector_name: 'Ust. Syahrul', status: 'Aktif', installed_date: d12, total_collected: 285000, last_pickup_date: d2 },
+              { id: 'box-2', box_code: 'KOIN-0002', holder_name: 'Warung Berkah Ibu Tini', phone_wa: '6281234563002', region: 'Ranting 01 - Margahayu', collector_name: 'Ust. Syahrul', status: 'Aktif', installed_date: d12, total_collected: 420000, last_pickup_date: d2 },
+              { id: 'box-3', box_code: 'KOIN-0003', holder_name: 'Kel. Bpk. Agus Widodo', phone_wa: '6281234563003', region: 'Ranting 02 - Jatiasih', collector_name: 'Sdr. Fahmi', status: 'Aktif', installed_date: d9, total_collected: 165000, last_pickup_date: '' },
+              { id: 'box-4', box_code: 'KOIN-0004', holder_name: 'Apotek & Klinik Insani', phone_wa: '6281234563004', region: 'Ranting 02 - Jatiasih', collector_name: 'Sdr. Fahmi', status: 'Aktif', installed_date: d9, total_collected: 510000, last_pickup_date: '' },
+            ],
+            ziswaf_koin_pickups: [
+              { id: 'knp-1', receipt_no: 'KNP-2026-0001', box_id: 'box-1', box_code: 'KOIN-0001', holder_name: 'Kel. H. Slamet Rahardjo', region: 'Ranting 01 - Margahayu', collector_name: 'Ust. Syahrul', pickup_date: d2, period_month: m, amount: 135000, notes: 'Dihitung bersama keluarga' },
+              { id: 'knp-2', receipt_no: 'KNP-2026-0002', box_id: 'box-2', box_code: 'KOIN-0002', holder_name: 'Warung Berkah Ibu Tini', region: 'Ranting 01 - Margahayu', collector_name: 'Ust. Syahrul', pickup_date: d2, period_month: m, amount: 215000, notes: 'Kotak kasir warung' },
+            ],
+            ziswaf_distributions: [
+              { id: 'dst-1', bast_no: 'BAST-2026-001', dist_date: d2, fund_pool: 'Dana Zakat', pillar: 'Pendidikan', dist_type: 'Konsumtif', asnaf: 'Fisabilillah', mustahik_id: 'mst-3', recipient_name: '15 Santri Yatim & TPQ Ust. Iqbal', beneficiaries_count: 15, amount: 6000000, program_name: 'Beasiswa Santri & Kafalah Guru Ngaji', officer_name: 'KH. Ahmad Fauzi, Lc.', notes: 'Diserahkan di Masjid Al-Ikhlas' },
+              { id: 'dst-2', bast_no: 'BAST-2026-002', dist_date: d1, fund_pool: 'Dana Zakat', pillar: 'Ekonomi / UMKM', dist_type: 'Produktif / Modal Usaha', asnaf: 'Miskin', mustahik_id: 'mst-1', recipient_name: 'Ibu Siti Aminah', beneficiaries_count: 4, amount: 3500000, program_name: 'Gerobak UMKM & Modal Usaha Dhuafa', officer_name: 'Ust. Syahrul', notes: 'Pendampingan usaha bulanan tanpa bunga' },
+              { id: 'dst-3', bast_no: 'BAST-2026-003', dist_date: d0, fund_pool: 'Dana Infaq/Sedekah', pillar: 'Kesehatan', dist_type: 'Konsumtif', asnaf: 'Fakir', mustahik_id: 'mst-2', recipient_name: 'Bapak Kakek Darmo & Dhuafa RW 07', beneficiaries_count: 6, amount: 1800000, program_name: 'Layanan Ambulans Gratis & Tebus Obat', officer_name: 'Sdr. Fahmi', notes: 'Didanai dari hasil Koin Infaq warga' },
+            ],
+            ziswaf_wakaf: [
+              { id: 'wkf-1', cert_no: 'WKF-2026-001', wakaf_date: d12, wakif_name: 'PT Berkah Mandiri Sejahtera', wakif_phone: '6281234562003', wakaf_type: 'Wakaf Produktif (Kebun/Kios/Usaha)', nazhir_name: 'LAZIS Amanah Umat', asset_desc: '2 Unit Kios Minimarket Wakaf Produktif', nominal_value: 15000000, annual_yield: 2400000, mauquf_alaih: 'Beasiswa Yatim & Operasional Ambulans Gratis', status: 'Aktif Produktif' },
+              { id: 'wkf-2', cert_no: 'WKF-2026-002', wakaf_date: d6, wakif_name: 'Keluarga Besar Alm. H. Abdul Majid', wakif_phone: '6281234562088', wakaf_type: 'Wakaf Melalui Uang (Masjid/Sumur/Sekolah)', nazhir_name: 'LAZIS Amanah Umat', asset_desc: 'Sumur Bor & Tempat Wudhu Pesantren Tahfidz', nominal_value: 22000000, annual_yield: 0, mauquf_alaih: 'Air Bersih 180 Santri & Warga Sekitar', status: 'Aktif Produktif' },
+            ],
+          },
+        },
       ],
       standalone_licenses: [
         {
@@ -7601,7 +7626,7 @@
           }
         });
 
-        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja'];
+        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf'];
         const cleanTenants = [];
         const seenSubs = new Set();
         for (let i = 0; i < parsed.tenants.length; i++) {
@@ -8371,6 +8396,28 @@
           gereja_bulletins: [],
           gereja_pastoral: [],
         };
+      } else if (app_type === 'ziswaf') {
+        appData = {
+          ziswaf_config: {
+            institution_type: 'Lembaga Amil Zakat / UPZIS / BAZ',
+            sk_number: 'SK Operasional LAZ / UPZIS',
+            chairman_name: 'Ketua Lembaga',
+            treasurer_name: 'Bendahara / Amil',
+            gold_price_gram: 1450000,
+            fitrah_rice_kg: 2.5,
+            fitrah_nominal: 45000,
+            amil_pct_zakat: 12.5,
+            amil_pct_infaq: 20,
+            wa_footer: `Jazakumullahu Khairan Katsiran — ${name}.`,
+          },
+          ziswaf_muzakki: [],
+          ziswaf_mustahik: [],
+          ziswaf_collections: [],
+          ziswaf_koin_boxes: [],
+          ziswaf_koin_pickups: [],
+          ziswaf_distributions: [],
+          ziswaf_wakaf: [],
+        };
       } else {
         appData = {
           products: [
@@ -8381,24 +8428,15 @@
         };
       }
 
-      const aff = referred_by
-        ? (db.affiliates || []).find((a) => a.id === referred_by || a.code === String(referred_by).toUpperCase())
-        : null;
-      const days = Number(duration_days) || 30;
-
-      const pc = db.platform_config || {};
-      const globalMonthly = getAppPrice(app_type, pc);
-      const yearlyMonths = Number(pc.yearly_months) || 10;
-
+      // Langganan sukarela hanya memiliki 1 periode aktif: 1 bulan (30 hari)
+      const days = 30;
       const newTenant = {
         id,
         name: name.trim(),
         subdomain: cleanSub,
         app_type,
-        plan: matched.plan,
-        price_monthly: globalMonthly,
-        referred_by: aff ? aff.id : '',
-        referred_code: aff ? aff.code : '',
+        plan: 'Kontribusi Sukarela (1 Bulan)',
+        price_monthly: 0,
         expired_date: offsetDateISO(days),
         suspended: false,
         created_at: todayISO(),
@@ -8416,34 +8454,6 @@
       };
 
       db.tenants.push(newTenant);
-
-      // Catat komisi affiliate langganan otomatis saat closing tenant baru (terpisah dari komisi lisensi White-Label)
-      if (aff && aff.status === 'active') {
-        const isYear = days >= 365;
-        const saleAmount = isYear ? globalMonthly * yearlyMonths : globalMonthly;
-        const calc = this.calculateAffiliateCommission('subscription', aff, saleAmount, db.affiliate_settings);
-        if (calc.enabled && calc.amount > 0) {
-          if (!Array.isArray(db.affiliate_commissions)) db.affiliate_commissions = [];
-          db.affiliate_commissions.unshift({
-            id: 'comm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-            affiliate_id: aff.id,
-            tenant_id: newTenant.id,
-            tenant_name: newTenant.name,
-            app_type: newTenant.app_type,
-            event_type: isYear ? 'Closing Langganan (1 Tahun)' : 'Closing Langganan (1 Bulan)',
-            commission_source: 'subscription',
-            commission_type: calc.type,
-            sale_amount: saleAmount,
-            commission_pct: calc.type === 'percent' ? calc.pct : 0,
-            commission_amount: calc.amount,
-            status: 'pending',
-            created_at: todayISO(),
-            paid_at: null,
-            payout_ref: '',
-          });
-        }
-      }
-
       this._write(db);
       return newTenant;
     },
@@ -8457,46 +8467,13 @@
       now.setHours(12, 0, 0, 0);
       const currentExp = new Date(tenant.expired_date + 'T12:00:00');
       const base = currentExp > now ? currentExp : now;
-      base.setDate(base.getDate() + addDays);
+      // Perpanjangan kontribusi sukarela tetap 1 bulan (30 hari)
+      const safeDays = Math.min(30, Math.max(1, Number(addDays) || 30));
+      base.setDate(base.getDate() + safeDays);
       tenant.expired_date = base.toISOString().slice(0, 10);
+      tenant.plan = 'Kontribusi Sukarela (1 Bulan)';
+      tenant.price_monthly = 0;
       tenant.suspended = false;
-
-      // Catat komisi recurring affiliate langganan otomatis jika komisi langganan & mode recurring aktif
-      const affSettings = db.affiliate_settings || {};
-      const yearlyMonths = Number((db.platform_config || {}).yearly_months) || 10;
-      if (
-        tenant.referred_by &&
-        affSettings.subscription_commission_enabled !== false &&
-        (affSettings.commission_mode || 'recurring') === 'recurring'
-      ) {
-        const aff = (db.affiliates || []).find((a) => a.id === tenant.referred_by && a.status === 'active');
-        if (aff) {
-          const isYear = addDays >= 365;
-          const monthlyPrice = Number(tenant.price_monthly) || getAppPrice(tenant.app_type, db.platform_config);
-          const saleAmount = isYear ? monthlyPrice * yearlyMonths : monthlyPrice;
-          const calc = this.calculateAffiliateCommission('subscription', aff, saleAmount, affSettings);
-          if (calc.enabled && calc.amount > 0) {
-            if (!Array.isArray(db.affiliate_commissions)) db.affiliate_commissions = [];
-            db.affiliate_commissions.unshift({
-              id: 'comm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-              affiliate_id: aff.id,
-              tenant_id: tenant.id,
-              tenant_name: tenant.name,
-              app_type: tenant.app_type,
-              event_type: isYear ? 'Perpanjangan Langganan +1 Tahun' : 'Perpanjangan Langganan +30 Hari',
-              commission_source: 'subscription',
-              commission_type: calc.type,
-              sale_amount: saleAmount,
-              commission_pct: calc.type === 'percent' ? calc.pct : 0,
-              commission_amount: calc.amount,
-              status: 'pending',
-              created_at: todayISO(),
-              paid_at: null,
-              payout_ref: '',
-            });
-          }
-        }
-      }
 
       this._write(db);
       return tenant;
@@ -8937,18 +8914,10 @@
         clean.logo_url = sanitizeLogoUrl(clean.logo_url);
       }
 
-      // Resolve affiliate referral if provided (by affiliate id or referral code)
-      const refInput = String(clean.referred_by || clean.referred_code || '').trim();
-      const refAff = refInput
-        ? (db.affiliates || []).find((a) => a.id === refInput || String(a.code || '').toUpperCase() === refInput.toUpperCase())
-        : null;
-      if (refAff) {
-        clean.referred_by = refAff.id;
-        clean.referred_code = refAff.code;
-      } else if ('referred_by' in clean && !clean.referred_by) {
-        clean.referred_by = null;
-        clean.referred_code = '';
-      }
+      delete clean.referred_by;
+      delete clean.referred_code;
+      delete clean.affiliate_commission_recorded;
+      delete clean.affiliate_commission_amount;
 
       if (!clean.id) {
         clean.id = clean.license_id || 'lic-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
@@ -8964,49 +8933,6 @@
       } else {
         db.standalone_licenses[idx] = Object.assign({}, db.standalone_licenses[idx], clean);
         saved = db.standalone_licenses[idx];
-      }
-
-      // Auto-record white-label license affiliate commission (terpisah dari komisi langganan SaaS) once when license is active
-      if (saved && saved.status === 'active' && saved.referred_by) {
-        const aff = (db.affiliates || []).find((a) => a.id === saved.referred_by && a.status === 'active');
-        if (!Array.isArray(db.affiliate_commissions)) db.affiliate_commissions = [];
-        const alreadyRecorded =
-          Boolean(saved.affiliate_commission_recorded) ||
-          db.affiliate_commissions.some(
-            (c) =>
-              c &&
-              c.license_id &&
-              ((saved.id && c.license_id === saved.id) || (saved.license_id && c.license_id === saved.license_id))
-          );
-        if (aff && !alreadyRecorded) {
-          const saleAmount = Number(saved.buyout_price) || 0;
-          const calc = this.calculateAffiliateCommission('whitelabel', aff, saleAmount, db.affiliate_settings);
-          if (calc.enabled && calc.amount > 0) {
-            db.affiliate_commissions.unshift({
-              id: 'comm-wl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-              affiliate_id: aff.id,
-              tenant_id: saved.source_tenant_id || null,
-              license_id: saved.id,
-              tenant_name: `${saved.brand_name || saved.buyer_name || 'Klien White-Label'} (${saved.license_id || saved.domain})`,
-              app_type: saved.app_type,
-              event_type:
-                calc.type === 'percent'
-                  ? `Penjualan Lisensi White-Label (${calc.pct}%)`
-                  : 'Penjualan Lisensi White-Label (Flat/Lisensi)',
-              commission_source: 'whitelabel',
-              commission_type: calc.type,
-              sale_amount: saleAmount,
-              commission_pct: calc.type === 'percent' ? calc.pct : 0,
-              commission_amount: calc.amount,
-              status: 'pending',
-              created_at: todayISO(),
-              paid_at: null,
-              payout_ref: '',
-            });
-            saved.affiliate_commission_recorded = true;
-            saved.affiliate_commission_amount = calc.amount;
-          }
-        }
       }
 
       this._write(db);
@@ -10290,7 +10216,7 @@
       const netSaldo = totalIn - totalOut;
       const latestRunning = withBalance.length ? withBalance[withBalance.length - 1].running_balance : 0;
 
-      const nonProfitTypes = new Set(['gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi']);
+      const nonProfitTypes = new Set(['ziswaf', 'gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi']);
       const fallbackIsNonProfit = nonProfitTypes.has(tenant && tenant.app_type);
       const dp =
         global.EnterpriseSuite && typeof global.EnterpriseSuite.getDomainProfile === 'function'
@@ -11513,25 +11439,25 @@
 
   function getAppPrice(appKey, cfg) {
     const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
+    // Mode pengabdian masyarakat: langganan bulanan bersifat sukarela / seikhlasnya (Rp 0 dasar)
+    if (platformCfg.subscription_mode !== 'fixed') return 0;
     const map = platformCfg.app_prices || {};
     if (appKey && Number(map[appKey]) > 0) return Math.round(Number(map[appKey]));
-    const def = BUKAS_CONFIG.pricing[appKey];
-    if (def && Number(def.monthly) > 0) return Math.round(Number(def.monthly));
-    return Math.round(Number(platformCfg.price_monthly) || 29000);
+    return Math.max(0, Math.round(Number(platformCfg.price_monthly) || 0));
   }
 
   function getAppBuyoutPrice(appKey, cfg) {
     const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
     const map = platformCfg.app_buyout_prices || {};
     if (appKey && Number(map[appKey]) > 0) return Math.round(Number(map[appKey]));
-    return 199000;
+    return Math.round(Number(platformCfg.price_buyout) || 199000);
   }
 
   function calculateTax(subtotal, cfg) {
     const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
     const base = Math.max(0, Math.round(Number(subtotal) || 0));
-    const rawRate = platformCfg.tax_rate === undefined || platformCfg.tax_rate === null ? 11 : Number(platformCfg.tax_rate);
-    const enabled = platformCfg.tax_enabled !== false && Number.isFinite(rawRate) && rawRate > 0;
+    const rawRate = platformCfg.tax_rate === undefined || platformCfg.tax_rate === null ? 0 : Number(platformCfg.tax_rate);
+    const enabled = platformCfg.tax_enabled === true && Number.isFinite(rawRate) && rawRate > 0;
     const rate = enabled ? Math.min(30, Math.max(0, Math.round(rawRate * 100) / 100)) : 0;
     const taxAmount = enabled ? Math.round((base * rate) / 100) : 0;
     const total = base + taxAmount;
