@@ -7253,6 +7253,11 @@
       return getDemoSandboxTenants().find((t) => String(t.subdomain || '').trim().toLowerCase() === slug) || null;
     },
 
+    getDemoSandboxTenantByApp(appType) {
+      const list = getDemoSandboxTenants();
+      return list.find((t) => t.app_type === appType) || list[0] || null;
+    },
+
     getPlatformAuth() {
       const pc = this.getPlatformConfig() || {};
       const auth = pc.auth && typeof pc.auth === 'object' ? pc.auth : { initialized: false, users: [] };
@@ -8693,6 +8698,7 @@
       whitelabel_commission_type,
       whitelabel_commission_flat,
       whitelabel_commission_pct,
+      status,
       note,
     }) {
       const db = this._read();
@@ -8744,7 +8750,7 @@
           Number.isFinite(parsedWlPct) && parsedWlPct > 0
             ? Math.min(80, Math.max(1, Math.round(parsedWlPct)))
             : aset.whitelabel_commission_pct,
-        status: 'active',
+        status: status === 'inactive' ? 'inactive' : 'active',
         clicks: 0,
         joined_at: todayISO(),
         note: String(note || '').trim(),
@@ -11121,10 +11127,10 @@
       // Delete subdomain login user
       if (!readOnly) {
         container.querySelectorAll('[data-del-tenant-user]').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const uid = btn.getAttribute('data-del-tenant-user');
-            const res = API.deleteTenantUser(tenant.id, uid);
-            if (res.error) {
+            const res = await API.deleteTenantUser(tenant.id, uid);
+            if (res && res.error) {
               UI.toast(res.error, 'error');
               return;
             }

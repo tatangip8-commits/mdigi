@@ -425,6 +425,7 @@
     const sourceTenant =
       (lic.source_tenant_id && API.getTenant(lic.source_tenant_id)) ||
       API.getTenants().find((t) => t.app_type === lic.app_type) ||
+      (typeof API.getDemoSandboxTenantByApp === 'function' ? API.getDemoSandboxTenantByApp(lic.app_type) : null) ||
       API.getTenants()[0];
     const previewTenant = sourceTenant ? JSON.parse(JSON.stringify(sourceTenant)) : null;
     if (previewTenant) {
@@ -657,23 +658,27 @@
           <div class="pt-3 border-t border-slate-100 space-y-2">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Subdomain Terdaftar (Halaman Publik / Login)</div>
             <div class="space-y-1.5 max-h-56 overflow-y-auto">
-              ${tenants
-                .map((t) => {
-                  const meta = BUKAS_CONFIG.appMeta[t.app_type] || BUKAS_CONFIG.appMeta.sekolah;
-                  return `
-                    <div class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors">
-                      <button type="button" data-pick-subdomain-public="${escapeHtml(t.subdomain)}" class="min-w-0 flex-1 text-left">
-                        <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.name)}</div>
-                        <div class="font-mono text-[11px] text-cyan-700 truncate">${escapeHtml(t.subdomain)}.mdigi.my.id · ${escapeHtml(meta.short)}</div>
-                      </button>
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-pick-subdomain-public="${escapeHtml(t.subdomain)}" class="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold hover:bg-emerald-100" title="Buka Halaman Publik / Etalase">Publik</button>
-                        <button type="button" data-pick-subdomain="${escapeHtml(t.subdomain)}" class="px-2 py-1 rounded-md bg-white text-slate-700 border border-slate-200 text-[11px] font-semibold hover:bg-slate-100" title="Login Admin / Staf">Login</button>
-                      </div>
-                    </div>
-                  `;
-                })
-                .join('')}
+              ${
+                tenants.length === 0
+                  ? `<div class="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">Belum ada subdomain pelanggan yang aktif. Gunakan tombol <strong class="text-slate-700">Coba Demo</strong> di katalog untuk mencoba aplikasi gratis.</div>`
+                  : tenants
+                      .map((t) => {
+                        const meta = BUKAS_CONFIG.appMeta[t.app_type] || BUKAS_CONFIG.appMeta.sekolah;
+                        return `
+                          <div class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors">
+                            <button type="button" data-pick-subdomain-public="${escapeHtml(t.subdomain)}" class="min-w-0 flex-1 text-left">
+                              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.name)}</div>
+                              <div class="font-mono text-[11px] text-cyan-700 truncate">${escapeHtml(t.subdomain)}.mdigi.my.id · ${escapeHtml(meta.short)}</div>
+                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button type="button" data-pick-subdomain-public="${escapeHtml(t.subdomain)}" class="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold hover:bg-emerald-100" title="Buka Halaman Publik / Etalase">Publik</button>
+                              <button type="button" data-pick-subdomain="${escapeHtml(t.subdomain)}" class="px-2 py-1 rounded-md bg-white text-slate-700 border border-slate-200 text-[11px] font-semibold hover:bg-slate-100" title="Login Admin / Staf">Login</button>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join('')
+              }
             </div>
           </div>
         </form>
@@ -2398,7 +2403,11 @@
         }
         if (nextMode === 'tenant-login') {
           const t = API.getTenant(STATE.tenantId) || API.getTenants()[0];
-          openTenantLogin(t ? t.subdomain : '');
+          if (!t) {
+            UI.toast('Belum ada tenant terdaftar. Tambahkan tenant pertama terlebih dahulu.', 'info');
+            return;
+          }
+          openTenantLogin(t.subdomain);
           return;
         }
         if (nextMode === 'tenant') {
@@ -2407,9 +2416,7 @@
             openTenantDemo(t.id);
             return;
           }
-          STATE.mode = 'tenant-login';
-          syncUrlForState(false);
-          renderAll();
+          UI.toast('Belum ada tenant terdaftar. Tambahkan tenant pertama melalui tombol Tambah Tenant.', 'info');
           return;
         }
         STATE.requestedSubdomain = '';
@@ -3343,7 +3350,7 @@
         });
       });
 
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (API.getAffiliateSettings().registration_open === false) {
           UI.toast('Pendaftaran Program Affiliate sedang ditutup.', 'warning');
@@ -3361,21 +3368,33 @@
         const bank = String(fd.get('bank') || '').trim();
         const note = String(fd.get('note') || '').trim();
 
+        let registeredCode = '';
+        if (window.CloudSync && typeof window.CloudSync.submitAffiliateApplication === 'function') {
+          const saved = await window.CloudSync.submitAffiliateApplication({ name, wa, bank, note });
+          if (saved && saved.ok && saved.code) {
+            registeredCode = saved.code;
+          }
+        }
+
         const msg = [
           'Halo Admin *mdigi.my.id*, saya ingin mendaftar menjadi *Mitra Affiliate*:',
           '',
           `• Nama: *${name}*`,
+          registeredCode ? `• Kode Referral Diajukan: *${registeredCode}* (menunggu aktivasi Admin)` : '',
           `• No. WA: ${wa}`,
           `• Rekening Pencairan: ${bank}`,
           note ? `• Rencana Promosi: ${note}` : '',
           '• Persetujuan: Menyetujui Syarat & Ketentuan Mitra Affiliate mdigi.my.id',
           '',
-          'Mohon dibantu pembuatan kode & link referral affiliate saya. Terima kasih!',
+          'Mohon dibantu aktivasi kode & link referral affiliate saya. Terima kasih!',
         ]
           .filter(Boolean)
           .join('\n');
 
         UI.closeModal();
+        if (registeredCode) {
+          UI.toast(`Pendaftaran Mitra tercatat (Kode ${registeredCode}). Lanjutkan konfirmasi ke WA Admin.`, 'success');
+        }
         UI.openWaModal({
           phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
           recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
@@ -4852,7 +4871,8 @@
   /* ========================================================================
      3. BAGIAN B — PANEL SUPER ADMIN OWNER (mdigi.my.id + PROGRAM AFFILIATE)
      ======================================================================== */
-  function openCreateTenantModal() {
+  function openCreateTenantModal(prefill) {
+    const pre = prefill && typeof prefill === 'object' ? prefill : {};
     const platform = API.getPlatformConfig();
     const yearlyMonths = Number(platform.yearly_months) || 10;
     const pSekolah = getAppPrice('sekolah', platform);
@@ -4983,17 +5003,34 @@
 
     const appSelect = document.getElementById('sa-new-app-type');
     const durSelect = document.getElementById('sa-new-duration-days');
+    const syncDurationLabels = () => {
+      if (!appSelect || !durSelect) return;
+      const chosenPrice = getAppPrice(appSelect.value, platform);
+      if (durSelect.options[0]) durSelect.options[0].textContent = `30 Hari (${formatRp(chosenPrice)})`;
+      if (durSelect.options[1]) durSelect.options[1].textContent = `365 Hari / 1 Tahun (${formatRp(chosenPrice * yearlyMonths)})`;
+    };
     if (appSelect && durSelect) {
-      appSelect.addEventListener('change', () => {
-        const chosenPrice = getAppPrice(appSelect.value, platform);
-        if (durSelect.options[0]) durSelect.options[0].textContent = `30 Hari (${formatRp(chosenPrice)})`;
-        if (durSelect.options[1]) durSelect.options[1].textContent = `365 Hari / 1 Tahun (${formatRp(chosenPrice * yearlyMonths)})`;
-      });
+      appSelect.addEventListener('change', syncDurationLabels);
     }
 
     const form = document.getElementById('sa-create-tenant-form');
     if (form) {
-      form.addEventListener('submit', (e) => {
+      if (pre.name && form.elements.name) form.elements.name.value = String(pre.name);
+      if (pre.app_type && appSelect && Array.from(appSelect.options).some((o) => o.value === pre.app_type)) {
+        appSelect.value = pre.app_type;
+      }
+      if (pre.duration_days && durSelect) {
+        durSelect.value = Number(pre.duration_days) >= 365 ? '365' : '30';
+      }
+      if (pre.admin_wa && form.elements.admin_wa) form.elements.admin_wa.value = String(pre.admin_wa);
+      if (pre.subdomain && form.elements.subdomain) form.elements.subdomain.value = String(pre.subdomain);
+      if (pre.referred_code && form.elements.referred_by) {
+        const matchedAff = activeAffiliates.find((a) => String(a.code || '').toUpperCase() === String(pre.referred_code).toUpperCase());
+        if (matchedAff) form.elements.referred_by.value = matchedAff.id;
+      }
+      syncDurationLabels();
+
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(form);
         const refId = String(fd.get('referred_by') || '');
@@ -5005,6 +5042,9 @@
           duration_days: Number(fd.get('duration_days') || 30),
           referred_by: refId,
         });
+        if (pre.orderId && window.CloudSync && typeof window.CloudSync.updateOrderStatus === 'function') {
+          await window.CloudSync.updateOrderStatus('order', pre.orderId, 'aktif');
+        }
         UI.closeModal();
         UI.toast(
           created.referred_code
@@ -6275,7 +6315,22 @@
                                     ${escapeHtml(appName)} · ${escapeHtml(typeLabel)} · <span class="font-mono font-semibold text-slate-800">${formatRp(Number(ord.amount) || 0)}</span> · WA ${escapeHtml(ord.customer_wa || '-')}
                                   </div>
                                 </div>
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                  ${
+                                    ord.order_type !== 'buyout' && ord.status !== 'aktif' && ord.status !== 'batal' && canManageTenants
+                                      ? `<button type="button" data-sa-activate-order="${escapeHtml(ord.id)}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition-colors">Aktifkan</button>`
+                                      : ''
+                                  }
+                                  ${
+                                    ord.order_type === 'buyout' && ord.status !== 'aktif' && ord.status !== 'batal' && canManageLicenses
+                                      ? `<button type="button" data-sa-activate-buyout="${escapeHtml(ord.id)}" class="px-2 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-bold hover:bg-orange-700 transition-colors">Lisensi</button>`
+                                      : ''
+                                  }
+                                  ${
+                                    ord.customer_wa
+                                      ? `<button type="button" data-sa-wa-order="${escapeHtml(ord.id)}" class="px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold hover:bg-emerald-100 transition-colors">WA</button>`
+                                      : ''
+                                  }
                                   <select data-sa-order-status="${escapeHtml(ord.id)}" data-sa-order-kind="order" class="text-[11px] font-semibold rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-700">
                                     ${['baru', 'menunggu_bayar', 'lunas', 'aktif', 'batal']
                                       .map((st) => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st.replace('_', ' ')}</option>`)
@@ -6302,11 +6357,18 @@
                                 <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(req.requester_name || '-')} · ${escapeHtml(req.plan_pref || '')}</div>
                                 <div class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHtml(req.features || '')}</div>
                               </div>
-                              <select data-sa-order-status="${escapeHtml(req.id)}" data-sa-order-kind="custom_request" class="text-[11px] font-semibold rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-700 shrink-0">
-                                ${['baru', 'dihubungi', 'diproses', 'selesai']
-                                  .map((st) => `<option value="${st}" ${req.status === st ? 'selected' : ''}>${st}</option>`)
-                                  .join('')}
-                              </select>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                ${
+                                  req.requester_wa
+                                    ? `<button type="button" data-sa-wa-custom="${escapeHtml(req.id)}" class="px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold hover:bg-emerald-100 transition-colors">WA</button>`
+                                    : ''
+                                }
+                                <select data-sa-order-status="${escapeHtml(req.id)}" data-sa-order-kind="custom_request" class="text-[11px] font-semibold rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-700 shrink-0">
+                                  ${['baru', 'dihubungi', 'diproses', 'selesai']
+                                    .map((st) => `<option value="${st}" ${req.status === st ? 'selected' : ''}>${st}</option>`)
+                                    .join('')}
+                                </select>
+                              </div>
                             </div>
                           `)
                           .join('')
@@ -8117,6 +8179,79 @@
           }
         });
       });
+
+      const cachedInbox = window.CloudSync && typeof window.CloudSync.getInboxCache === 'function'
+        ? window.CloudSync.getInboxCache()
+        : { orders: [], custom_requests: [] };
+      root.querySelectorAll('[data-sa-activate-order]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ordId = btn.getAttribute('data-sa-activate-order');
+          const ord = (cachedInbox.orders || []).find((o) => o.id === ordId);
+          if (!ord) return;
+          const slugSuggestion = String(ord.business_name || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 32);
+          openCreateTenantModal({
+            name: ord.business_name || '',
+            subdomain: slugSuggestion,
+            app_type: ord.app_type || 'sekolah',
+            admin_wa: ord.customer_wa || '',
+            duration_days: ord.plan_period === 'annual' ? 365 : 30,
+            referred_code: ord.ref_code || '',
+            orderId: ord.id,
+          });
+        });
+      });
+      root.querySelectorAll('[data-sa-activate-buyout]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          STATE.superAdminTab = 'licenses';
+          renderSuperAdmin(root);
+          refreshIcons();
+          UI.toast('Silakan terbitkan lisensi White-Label pada tab Lisensi di bawah.', 'info');
+        });
+      });
+      root.querySelectorAll('[data-sa-wa-order]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ordId = btn.getAttribute('data-sa-wa-order');
+          const ord = (cachedInbox.orders || []).find((o) => o.id === ordId);
+          if (!ord) return;
+          const appName = (BUKAS_CONFIG.appMeta[ord.app_type] && BUKAS_CONFIG.appMeta[ord.app_type].label) || ord.app_type || 'mdigi';
+          UI.openWaModal({
+            phone: ord.customer_wa,
+            recipientName: ord.business_name || ord.customer_name || 'Calon Pelanggan',
+            title: 'Follow-Up Pesanan ' + (ord.order_code || ''),
+            message: [
+              `Halo Kak *${ord.business_name || ord.customer_name || ''}*,`,
+              '',
+              `Terima kasih sudah memesan *${appName}* di *${platform.brand_name || 'mdigi.my.id'}* (Kode: *${ord.order_code || ord.id}*).`,
+              `Nominal: *${formatRp(Number(ord.amount) || 0)}*.`,
+              '',
+              'Apakah ada yang bisa kami bantu untuk proses pembayaran atau aktivasi subdomain Anda?',
+            ].join('\n'),
+          });
+        });
+      });
+      root.querySelectorAll('[data-sa-wa-custom]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const reqId = btn.getAttribute('data-sa-wa-custom');
+          const req = (cachedInbox.custom_requests || []).find((r) => r.id === reqId);
+          if (!req) return;
+          UI.openWaModal({
+            phone: req.requester_wa,
+            recipientName: req.requester_name || 'Pemohon Custom',
+            title: 'Follow-Up Request Aplikasi Custom',
+            message: [
+              `Halo Kak *${req.requester_name || ''}*,`,
+              '',
+              `Kami dari tim *${platform.brand_name || 'mdigi.my.id'}* menindaklanjuti permintaan aplikasi custom Anda: *${req.app_idea || ''}*.`,
+              '',
+              'Mari kita diskusikan detail alur fitur dan estimasi waktunya. Kapan waktu yang nyaman untuk berdiskusi?',
+            ].join('\n'),
+          });
+        });
+      });
     }
 
     if (tab === 'visitors') {
@@ -9063,11 +9198,11 @@
     }
 
     root.querySelectorAll('[data-del-platform-user]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         if (!requirePlatformAccess('roles', { ownerOnly: true })) return;
         const uid = btn.getAttribute('data-del-platform-user');
-        const res = API.deletePlatformUser(uid);
-        if (res.error) {
+        const res = await API.deletePlatformUser(uid);
+        if (res && res.error) {
           UI.toast(res.error, 'error');
           return;
         }
@@ -10341,18 +10476,22 @@
             </div>
             <div class="space-y-2 text-left pt-2 border-t border-slate-100">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pilih Subdomain Terdaftar</div>
-              ${allTenants
-                .map(
-                  (t) => `
-                <button type="button" data-switch-sub-login="${escapeHtml(t.subdomain)}" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/40 text-left transition-colors">
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.name)}</div>
-                    <div class="font-mono text-[11px] text-cyan-700 truncate">${escapeHtml(t.subdomain)}.mdigi.my.id</div>
-                  </div>
-                  <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                </button>`
-                )
-                .join('')}
+              ${
+                allTenants.length === 0
+                  ? `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3.5 py-4 text-center text-xs text-slate-500">Belum ada subdomain pelanggan yang terdaftar saat ini.</div>`
+                  : allTenants
+                      .map(
+                        (t) => `
+                      <button type="button" data-switch-sub-login="${escapeHtml(t.subdomain)}" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/40 text-left transition-colors">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.name)}</div>
+                          <div class="font-mono text-[11px] text-cyan-700 truncate">${escapeHtml(t.subdomain)}.mdigi.my.id</div>
+                        </div>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                      </button>`
+                      )
+                      .join('')
+              }
             </div>
             <button type="button" id="tl-notfound-home" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors">
               Kembali ke Landing Page mdigi.my.id

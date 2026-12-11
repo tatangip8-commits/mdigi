@@ -504,19 +504,28 @@ function stripSensitiveAuthFromState(array $state): array
         ];
     }
     if (isset($state['tenants']) && is_array($state['tenants'])) {
+        $sanitizeUsers = static function ($list): array {
+            return array_map(static function ($u) {
+                return [
+                    'id' => $u['id'] ?? '',
+                    'username' => $u['username'] ?? '',
+                    'name' => $u['name'] ?? '',
+                    'role' => $u['role'] ?? 'admin',
+                    'created_at' => $u['created_at'] ?? '',
+                ];
+            }, is_array($list) ? $list : []);
+        };
         foreach ($state['tenants'] as $idx => $t) {
             if (isset($t['auth']['users']) && is_array($t['auth']['users'])) {
                 $state['tenants'][$idx]['auth'] = [
                     'initialized' => !empty($t['auth']['initialized']) && count($t['auth']['users']) > 0,
-                    'users' => array_map(static function ($u) {
-                        return [
-                            'id' => $u['id'] ?? '',
-                            'username' => $u['username'] ?? '',
-                            'name' => $u['name'] ?? '',
-                            'role' => $u['role'] ?? 'admin',
-                            'created_at' => $u['created_at'] ?? '',
-                        ];
-                    }, $t['auth']['users']),
+                    'users' => $sanitizeUsers($t['auth']['users']),
+                ];
+            }
+            if (isset($t['settings']['auth']['users']) && is_array($t['settings']['auth']['users'])) {
+                $state['tenants'][$idx]['settings']['auth'] = [
+                    'initialized' => !empty($t['settings']['auth']['initialized']) && count($t['settings']['auth']['users']) > 0,
+                    'users' => $sanitizeUsers($t['settings']['auth']['users']),
                 ];
             }
         }
@@ -851,6 +860,125 @@ switch ($action) {
         sendJson(201, ['ok' => true, 'id' => $id]);
 
     // ------------------------------------------------------------------------
+    // 3B. PENDAFTARAN MITRA AFFILIATE DARI LANDING PAGE (STATUS PENDING REVIEW)
+    // ------------------------------------------------------------------------
+    case 'submit_affiliate':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        if (!checkRateLimit($pdo, 'aff_reg:' . getClientIp(), 10, 600)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak percobaan pendaftaran. Coba beberapa menit lagi.']);
+        }
+        $body = readJsonBody();
+        $name = mb_substr(trim((string) ($body['name'] ?? '')), 0, 150);
+        $wa = normalizePhone((string) ($body['wa'] ?? ''));
+        $bank = mb_substr(trim((string) ($body['bank'] ?? '')), 0, 255);
+        $note = mb_substr(trim((string) ($body['note'] ?? '')), 0, 500);
+
+        if ($name === '' || $wa === '' || $bank === '') {
+            sendJson(400, ['ok' => false, 'error' => 'Nama lengkap, nomor WhatsApp, dan rekening pencairan wajib diisi.']);
+        }
+
+        // Periksa apakah pendaftaran affiliate sedang dibuka di konfigurasi platform
+        $blobRow = $pdo->query('SELECT `payload_json` FROM `platform_state_blobs` WHERE `id` = 1 LIMIT 1')->fetch();
+        $blobState = ($blobRow && !empty($blobRow['payload_json'])) ? json_decode((string) $blobRow['payload_json'], true) : null;
+        if (!is_array($blobState)) {
+            $blobState = [
+                'platform_config' => [],
+                'tenants' => [],
+                'affiliates' => [],
+                'affiliate_commissions' => [],
+                'standalone_licenses' => [],
+                'web_analytics' => getEmptyWebAnalytics(),
+            ];
+        }
+        $affSettings = isset($blobState['affiliate_settings']) && is_array($blobState['affiliate_settings']) ? $blobState['affiliate_settings'] : [];
+        if (array_key_exists('registration_open', $affSettings) && $affSettings['registration_open'] === false) {
+            sendJson(403, ['ok' => false, 'error' => 'Pendaftaran Program Affiliate sedang ditutup.']);
+        }
+
+        $subType = (($affSettings['subscription_commission_type'] ?? 'flat') === 'percent') ? 'percent' : 'flat';
+        $subFlat = max(0, (int) ($affSettings['subscription_commission_flat'] ?? 10000));
+        $subPct = max(1, min(80, (int) ($affSettings['default_commission_pct'] ?? 20)));
+        $wlType = (($affSettings['whitelabel_commission_type'] ?? 'flat') === 'percent') ? 'percent' : 'flat';
+        $wlFlat = max(0, (int) ($affSettings['whitelabel_commission_flat'] ?? 10000));
+        $wlPct = max(1, min(80, (int) ($affSettings['whitelabel_commission_pct'] ?? 10)));
+
+        $prefix = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $name));
+        $prefix = substr($prefix !== '' ? $prefix : 'MITRA', 0, 6);
+        $code = $prefix . strtoupper(bin2hex(random_bytes(2)));
+        $chkCode = $pdo->prepare('SELECT COUNT(*) FROM `affiliates` WHERE `code` = ?');
+        for ($try = 0; $try < 5; $try++) {
+            $chkCode->execute([$code]);
+            if ((int) $chkCode->fetchColumn() === 0) {
+                break;
+            }
+            $code = $prefix . strtoupper(bin2hex(random_bytes(2)));
+        }
+
+        $affId = 'aff-' . bin2hex(random_bytes(8));
+        $joinedAt = date('Y-m-d');
+        $pdo->beginTransaction();
+        try {
+            $insAff = $pdo->prepare("
+                INSERT INTO `affiliates` (
+                  `id`, `name`, `code`, `wa`, `bank`,
+                  `subscription_commission_type`, `subscription_commission_flat`, `commission_pct`,
+                  `whitelabel_commission_type`, `whitelabel_commission_flat`, `whitelabel_commission_pct`,
+                  `status`, `clicks`, `note`, `joined_at`
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inactive', 0, ?, ?)
+            ");
+            $insAff->execute([
+                $affId, $name, $code, $wa, $bank,
+                $subType, $subFlat, $subPct,
+                $wlType, $wlFlat, $wlPct,
+                $note !== '' ? ('[Pendaftaran Web] ' . $note) : '[Pendaftaran Web] Menunggu verifikasi Owner',
+                $joinedAt,
+            ]);
+
+            if (!isset($blobState['affiliates']) || !is_array($blobState['affiliates'])) {
+                $blobState['affiliates'] = [];
+            }
+            array_unshift($blobState['affiliates'], [
+                'id' => $affId,
+                'name' => $name,
+                'code' => $code,
+                'wa' => $wa,
+                'bank' => $bank,
+                'subscription_commission_type' => $subType,
+                'subscription_commission_flat' => $subFlat,
+                'commission_pct' => $subPct,
+                'whitelabel_commission_type' => $wlType,
+                'whitelabel_commission_flat' => $wlFlat,
+                'whitelabel_commission_pct' => $wlPct,
+                'status' => 'inactive',
+                'clicks' => 0,
+                'note' => $note !== '' ? ('[Pendaftaran Web] ' . $note) : '[Pendaftaran Web] Menunggu verifikasi Owner',
+                'joined_at' => $joinedAt,
+            ]);
+            $nextJson = json_encode(stripSensitiveAuthFromState($blobState), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($nextJson !== false) {
+                $pdo->prepare("
+                    INSERT INTO `platform_state_blobs` (`id`, `payload_json`, `version`)
+                    VALUES (1, ?, 1)
+                    ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
+                ")->execute([$nextJson]);
+            }
+            $pdo->commit();
+            sendJson(201, [
+                'ok' => true,
+                'id' => $affId,
+                'code' => $code,
+                'status' => 'inactive',
+            ]);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            sendJson(500, ['ok' => false, 'error' => 'Gagal menyimpan pendaftaran mitra affiliate.']);
+        }
+
+    // ------------------------------------------------------------------------
     // 4. AKTIVASI OWNER PERTAMA KALI (/admin) — ATOMIK 1 KALI
     // ------------------------------------------------------------------------
     case 'platform_claim':
@@ -1031,6 +1159,38 @@ switch ($action) {
             'initialized' => count($platformUsers) > 0,
             'users' => $platformUsers,
         ];
+
+        // Hydrate daftar user nyata tiap tenant dari tabel tenant_users (tanpa hash/salt password)
+        if (isset($state['tenants']) && is_array($state['tenants']) && count($state['tenants']) > 0) {
+            $tuRows = $pdo->query('SELECT `tenant_id`, `id`, `username`, `name`, `role`, `created_at` FROM `tenant_users` WHERE `is_active` = 1 ORDER BY `created_at` ASC')->fetchAll();
+            $tuByTenant = [];
+            foreach ($tuRows as $tu) {
+                $tidKey = (string) $tu['tenant_id'];
+                if (!isset($tuByTenant[$tidKey])) {
+                    $tuByTenant[$tidKey] = [];
+                }
+                $tuByTenant[$tidKey][] = [
+                    'id' => $tu['id'],
+                    'username' => $tu['username'],
+                    'name' => $tu['name'],
+                    'role' => $tu['role'],
+                    'created_at' => $tu['created_at'],
+                ];
+            }
+            foreach ($state['tenants'] as $idx => $t) {
+                $tidKey = (string) ($t['id'] ?? '');
+                $realUsers = $tuByTenant[$tidKey] ?? [];
+                $authObj = [
+                    'initialized' => count($realUsers) > 0,
+                    'users' => $realUsers,
+                ];
+                $state['tenants'][$idx]['auth'] = $authObj;
+                if (!isset($state['tenants'][$idx]['settings']) || !is_array($state['tenants'][$idx]['settings'])) {
+                    $state['tenants'][$idx]['settings'] = [];
+                }
+                $state['tenants'][$idx]['settings']['auth'] = $authObj;
+            }
+        }
 
         $orders = $pdo->query('SELECT * FROM `platform_orders` ORDER BY `created_at` DESC LIMIT 200')->fetchAll();
         $customRequests = $pdo->query('SELECT * FROM `platform_custom_app_requests` ORDER BY `created_at` DESC LIMIT 200')->fetchAll();
@@ -1276,6 +1436,92 @@ switch ($action) {
         sendJson(200, ['ok' => true]);
 
     // ------------------------------------------------------------------------
+    // 7B. KELOLA AKUN STAF SUPERADMIN / PLATFORM (KHUSUS ROLE OWNER)
+    // ------------------------------------------------------------------------
+    case 'platform_user_create':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $admin = requirePlatformSession($pdo);
+        if (($admin['role'] ?? '') !== 'owner') {
+            sendJson(403, ['ok' => false, 'error' => 'Hanya Owner / Super Admin yang berhak menambah akun staf platform.']);
+        }
+        $body = readJsonBody();
+        $username = normalizeUsername((string) ($body['username'] ?? ''));
+        $name = mb_substr(trim((string) ($body['name'] ?? '')), 0, 120);
+        $role = trim((string) ($body['role'] ?? 'admin_ops'));
+        $password = (string) ($body['password'] ?? '');
+
+        if (strlen($username) < 3 || strlen($username) > 120) {
+            sendJson(400, ['ok' => false, 'error' => 'Username/email minimal 3 karakter.']);
+        }
+        if ($name === '') {
+            sendJson(400, ['ok' => false, 'error' => 'Nama pengguna wajib diisi.']);
+        }
+        if (!in_array($role, ['owner', 'admin_ops', 'finance'], true)) {
+            sendJson(400, ['ok' => false, 'error' => 'Role platform tidak valid.']);
+        }
+        if (strlen(trim($password)) < 6 || strlen($password) > 128) {
+            sendJson(400, ['ok' => false, 'error' => 'Kata sandi harus 6–128 karakter.']);
+        }
+
+        $chk = $pdo->prepare('SELECT COUNT(*) FROM `platform_users` WHERE `username` = ?');
+        $chk->execute([$username]);
+        if ((int) $chk->fetchColumn() > 0) {
+            sendJson(409, ['ok' => false, 'error' => 'Username "' . $username . '" sudah terdaftar.']);
+        }
+
+        $userId = 'pu-' . bin2hex(random_bytes(8));
+        $pw = hashNewPassword($password);
+        $pdo->prepare("
+            INSERT INTO `platform_users` (`id`, `name`, `username`, `password_hash`, `password_salt`, `role`, `is_active`)
+            VALUES (?, ?, ?, ?, ?, ?, 1)
+        ")->execute([$userId, $name, $username, $pw['hash'], $pw['salt'], $role]);
+
+        sendJson(201, [
+            'ok' => true,
+            'user' => [
+                'id' => $userId,
+                'username' => $username,
+                'name' => $name,
+                'role' => $role,
+                'created_at' => date('Y-m-d'),
+            ],
+        ]);
+
+    case 'platform_user_delete':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $admin = requirePlatformSession($pdo);
+        if (($admin['role'] ?? '') !== 'owner') {
+            sendJson(403, ['ok' => false, 'error' => 'Hanya Owner / Super Admin yang berhak menghapus akun staf platform.']);
+        }
+        $body = readJsonBody();
+        $userId = mb_substr(trim((string) ($body['user_id'] ?? '')), 0, 64);
+        if ($userId === '') {
+            sendJson(400, ['ok' => false, 'error' => 'ID pengguna tidak valid.']);
+        }
+        if ($userId === (string) $admin['id']) {
+            sendJson(400, ['ok' => false, 'error' => 'Anda tidak dapat menghapus akun yang sedang aktif digunakan.']);
+        }
+        $stmtTarget = $pdo->prepare('SELECT `id`, `role` FROM `platform_users` WHERE `id` = ? LIMIT 1');
+        $stmtTarget->execute([$userId]);
+        $target = $stmtTarget->fetch();
+        if (!$target) {
+            sendJson(404, ['ok' => false, 'error' => 'Akun tidak ditemukan.']);
+        }
+        if ($target['role'] === 'owner') {
+            $ownerCount = (int) $pdo->query("SELECT COUNT(*) FROM `platform_users` WHERE `role` = 'owner' AND `is_active` = 1")->fetchColumn();
+            if ($ownerCount <= 1) {
+                sendJson(400, ['ok' => false, 'error' => 'Minimal harus tersisa 1 akun Owner / Super Admin.']);
+            }
+        }
+        $pdo->prepare('DELETE FROM `platform_sessions` WHERE `user_id` = ?')->execute([$userId]);
+        $pdo->prepare('DELETE FROM `platform_users` WHERE `id` = ?')->execute([$userId]);
+        sendJson(200, ['ok' => true]);
+
+    // ------------------------------------------------------------------------
     // 8. AKTIVASI & LOGIN TENANT (LINTAS PERANGKAT KASIR / STAF / OWNER)
     // ------------------------------------------------------------------------
     case 'tenant_claim':
@@ -1404,6 +1650,10 @@ switch ($action) {
             }
         }
 
+        $tuStmt = $pdo->prepare('SELECT `id`, `username`, `name`, `role`, `created_at` FROM `tenant_users` WHERE `tenant_id` = ? AND `is_active` = 1 ORDER BY `created_at` ASC');
+        $tuStmt->execute([$tenantId]);
+        $tenantUsersList = $tuStmt->fetchAll();
+
         sendJson(200, [
             'ok' => true,
             'token' => $token,
@@ -1413,6 +1663,7 @@ switch ($action) {
                 'name' => $user['name'],
                 'role' => $user['role'],
             ],
+            'tenant_users' => $tenantUsersList,
             'tenant_data' => $tenantData,
             'version' => $blobRow ? (int) $blobRow['version'] : 0,
         ]);
@@ -1470,6 +1721,99 @@ switch ($action) {
             ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
         ");
         $stmt->execute([$tenantId, $json]);
+        sendJson(200, ['ok' => true]);
+
+    // ------------------------------------------------------------------------
+    // 9B. KELOLA AKUN STAF / KASIR TENANT (SYNC KE TABEL tenant_users)
+    // ------------------------------------------------------------------------
+    case 'tenant_user_create':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $body = readJsonBody();
+        $tenantId = mb_substr(trim((string) ($body['tenant_id'] ?? '')), 0, 64);
+        $username = normalizeUsername((string) ($body['username'] ?? ''));
+        $name = mb_substr(trim((string) ($body['name'] ?? '')), 0, 120);
+        $role = preg_replace('/[^a-zA-Z0-9_-]/', '', trim((string) ($body['role'] ?? 'admin')));
+        $role = mb_substr($role ?: 'admin', 0, 40);
+        $password = (string) ($body['password'] ?? '');
+
+        if ($tenantId === '') {
+            sendJson(400, ['ok' => false, 'error' => 'tenant_id wajib diisi.']);
+        }
+        requireTenantOrPlatformSession($pdo, $tenantId);
+
+        if (strlen($username) < 3 || strlen($username) > 120) {
+            sendJson(400, ['ok' => false, 'error' => 'Username/email minimal 3 karakter.']);
+        }
+        if ($name === '') {
+            sendJson(400, ['ok' => false, 'error' => 'Nama pengguna wajib diisi.']);
+        }
+        if (strlen(trim($password)) < 6 || strlen($password) > 128) {
+            sendJson(400, ['ok' => false, 'error' => 'Kata sandi harus 6–128 karakter.']);
+        }
+
+        $chkTenant = $pdo->prepare('SELECT `id` FROM `tenants` WHERE `id` = ? LIMIT 1');
+        $chkTenant->execute([$tenantId]);
+        if (!$chkTenant->fetch()) {
+            sendJson(404, ['ok' => false, 'error' => 'Tenant tidak ditemukan di database.']);
+        }
+
+        $chkDup = $pdo->prepare('SELECT COUNT(*) FROM `tenant_users` WHERE `tenant_id` = ? AND `username` = ?');
+        $chkDup->execute([$tenantId, $username]);
+        if ((int) $chkDup->fetchColumn() > 0) {
+            sendJson(409, ['ok' => false, 'error' => 'Username "' . $username . '" sudah terdaftar di subdomain ini.']);
+        }
+
+        $userId = 'tu-' . bin2hex(random_bytes(8));
+        $pw = hashNewPassword($password);
+        $pdo->prepare("
+            INSERT INTO `tenant_users` (`id`, `tenant_id`, `name`, `username`, `password_hash`, `password_salt`, `role`, `is_active`)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+        ")->execute([$userId, $tenantId, $name, $username, $pw['hash'], $pw['salt'], $role]);
+        $pdo->prepare('UPDATE `tenants` SET `auth_initialized` = 1 WHERE `id` = ?')->execute([$tenantId]);
+
+        sendJson(201, [
+            'ok' => true,
+            'user' => [
+                'id' => $userId,
+                'username' => $username,
+                'name' => $name,
+                'role' => $role,
+                'created_at' => date('Y-m-d'),
+            ],
+        ]);
+
+    case 'tenant_user_delete':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $body = readJsonBody();
+        $tenantId = mb_substr(trim((string) ($body['tenant_id'] ?? '')), 0, 64);
+        $userId = mb_substr(trim((string) ($body['user_id'] ?? '')), 0, 64);
+        if ($tenantId === '' || $userId === '') {
+            sendJson(400, ['ok' => false, 'error' => 'tenant_id dan user_id wajib diisi.']);
+        }
+        $sessionCtx = requireTenantOrPlatformSession($pdo, $tenantId);
+        if ($sessionCtx['scope'] === 'tenant' && (string) ($sessionCtx['user']['id'] ?? '') === $userId) {
+            sendJson(400, ['ok' => false, 'error' => 'Anda tidak dapat menghapus akun yang sedang aktif login.']);
+        }
+
+        $stmtTarget = $pdo->prepare('SELECT `id`, `role` FROM `tenant_users` WHERE `id` = ? AND `tenant_id` = ? LIMIT 1');
+        $stmtTarget->execute([$userId, $tenantId]);
+        $target = $stmtTarget->fetch();
+        if (!$target) {
+            sendJson(404, ['ok' => false, 'error' => 'Akun pengguna tenant tidak ditemukan.']);
+        }
+
+        $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM `tenant_users` WHERE `tenant_id` = ? AND `is_active` = 1');
+        $cntStmt->execute([$tenantId]);
+        if ((int) $cntStmt->fetchColumn() <= 1) {
+            sendJson(400, ['ok' => false, 'error' => 'Minimal harus tersisa 1 akun aktif pada subdomain ini.']);
+        }
+
+        $pdo->prepare('DELETE FROM `tenant_sessions` WHERE `user_id` = ? AND `tenant_id` = ?')->execute([$userId, $tenantId]);
+        $pdo->prepare('DELETE FROM `tenant_users` WHERE `id` = ? AND `tenant_id` = ?')->execute([$userId, $tenantId]);
         sendJson(200, ['ok' => true]);
 
     default:

@@ -508,19 +508,19 @@
         const unitLabel = document.getElementById('calc-unit-label');
         const areaWrap = document.getElementById('calc-area-fields');
         if (mode === 'area') {
-          btnArea.className = 'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors bg-white text-slate-900 shadow-sm whitespace-nowrap shrink-0';
-          btnSheet.className = 'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors text-slate-600 whitespace-nowrap shrink-0';
-          unitLabel.textContent = 'm²';
-          lengthEl.parentElement.classList.remove('hidden');
-          widthEl.parentElement.classList.remove('hidden');
-          areaWrap.className = 'grid grid-cols-3 gap-3';
+          if (btnArea) btnArea.className = 'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors bg-white text-slate-900 shadow-sm whitespace-nowrap shrink-0';
+          if (btnSheet) btnSheet.className = 'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors text-slate-600 whitespace-nowrap shrink-0';
+          if (unitLabel) unitLabel.textContent = 'm²';
+          if (lengthEl && lengthEl.parentElement) lengthEl.parentElement.classList.remove('hidden');
+          if (widthEl && widthEl.parentElement) widthEl.parentElement.classList.remove('hidden');
+          if (areaWrap) areaWrap.className = 'grid grid-cols-3 gap-3';
         } else {
-          btnSheet.className = 'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors bg-white text-slate-900 shadow-sm whitespace-nowrap shrink-0';
-          btnArea.className = 'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors text-slate-600 whitespace-nowrap shrink-0';
-          unitLabel.textContent = 'lembar/pcs';
-          lengthEl.parentElement.classList.add('hidden');
-          widthEl.parentElement.classList.add('hidden');
-          areaWrap.className = 'grid grid-cols-1 gap-3';
+          if (btnSheet) btnSheet.className = 'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors bg-white text-slate-900 shadow-sm whitespace-nowrap shrink-0';
+          if (btnArea) btnArea.className = 'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors text-slate-600 whitespace-nowrap shrink-0';
+          if (unitLabel) unitLabel.textContent = 'lembar/pcs';
+          if (lengthEl && lengthEl.parentElement) lengthEl.parentElement.classList.add('hidden');
+          if (widthEl && widthEl.parentElement) widthEl.parentElement.classList.add('hidden');
+          if (areaWrap) areaWrap.className = 'grid grid-cols-1 gap-3';
         }
         recalc();
       };

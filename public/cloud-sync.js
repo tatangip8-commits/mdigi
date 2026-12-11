@@ -336,7 +336,10 @@
         const db = API._read();
         const tObj = (db.tenants || []).find((t) => t.id === tenantId);
         if (tObj) {
-          tObj.auth = { initialized: true, users: [res.user] };
+          const nextAuth = { initialized: true, users: [res.user] };
+          tObj.auth = nextAuth;
+          if (!tObj.settings || typeof tObj.settings !== 'object') tObj.settings = {};
+          tObj.settings.auth = nextAuth;
           API._writeRaw(db);
           scheduleServerSync(db);
         }
@@ -364,9 +367,157 @@
         if (res.tenant_data) {
           applyTenantDataToLocalCache(tenantId, res.tenant_data);
         }
+        if (Array.isArray(res.tenant_users)) {
+          const db = API._read();
+          const tObj = (db.tenants || []).find((t) => t.id === tenantId);
+          if (tObj) {
+            const nextAuth = { initialized: true, users: res.tenant_users };
+            tObj.auth = nextAuth;
+            if (!tObj.settings || typeof tObj.settings !== 'object') tObj.settings = {};
+            tObj.settings.auth = nextAuth;
+            API._writeRaw(db);
+          }
+        }
         return { ok: true, user: res.user };
       } catch (e) {
         return { error: 'Gagal menghubungi server login database.' };
+      }
+    };
+
+    const origCreatePlatformUser = API.createPlatformUser.bind(API);
+    API.createPlatformUser = async function ({ username, name, role, password }) {
+      if (MODE !== 'mysql') {
+        return origCreatePlatformUser({ username, name, role, password });
+      }
+      if (!PLATFORM_TOKEN) {
+        return { error: 'Sesi Owner diperlukan. Silakan login kembali di /admin.' };
+      }
+      try {
+        const res = await apiRequest('platform_user_create', {
+          method: 'POST',
+          token: PLATFORM_TOKEN,
+          body: { username, name, role, password },
+        });
+        if (!res || !res.ok) {
+          return { error: (res && res.error) || 'Gagal menambah akun staf platform di server.' };
+        }
+        const db = API._read();
+        if (!db.platform_config) db.platform_config = {};
+        if (!db.platform_config.auth || !Array.isArray(db.platform_config.auth.users)) {
+          db.platform_config.auth = { initialized: true, users: [] };
+        }
+        db.platform_config.auth.users.push(res.user);
+        db.platform_config.auth.initialized = true;
+        API._writeRaw(db);
+        return { ok: true, user: res.user };
+      } catch (e) {
+        return { error: 'Gagal menghubungi server database.' };
+      }
+    };
+
+    const origDeletePlatformUser = API.deletePlatformUser.bind(API);
+    API.deletePlatformUser = async function (userId) {
+      if (MODE !== 'mysql') {
+        return origDeletePlatformUser(userId);
+      }
+      if (!PLATFORM_TOKEN) {
+        return { error: 'Sesi Owner diperlukan. Silakan login kembali di /admin.' };
+      }
+      try {
+        const res = await apiRequest('platform_user_delete', {
+          method: 'POST',
+          token: PLATFORM_TOKEN,
+          body: { user_id: userId },
+        });
+        if (!res || !res.ok) {
+          return { error: (res && res.error) || 'Gagal menghapus akun platform di server.' };
+        }
+        const db = API._read();
+        if (db.platform_config && db.platform_config.auth && Array.isArray(db.platform_config.auth.users)) {
+          db.platform_config.auth.users = db.platform_config.auth.users.filter((u) => u.id !== userId);
+          API._writeRaw(db);
+        }
+        return { ok: true };
+      } catch (e) {
+        return { error: 'Gagal menghubungi server database.' };
+      }
+    };
+
+    const origCreateTenantUser = API.createTenantUser.bind(API);
+    API.createTenantUser = async function (tenantId, { username, name, role, password }) {
+      if (MODE !== 'mysql') {
+        return origCreateTenantUser(tenantId, { username, name, role, password });
+      }
+      const token = TENANT_TOKENS[tenantId] || PLATFORM_TOKEN;
+      if (!token) {
+        return { error: 'Sesi login diperlukan untuk menambah akun staf usaha.' };
+      }
+      try {
+        const res = await apiRequest('tenant_user_create', {
+          method: 'POST',
+          token,
+          body: { tenant_id: tenantId, username, name, role, password },
+        });
+        if (!res || !res.ok) {
+          return { error: (res && res.error) || 'Gagal menambah akun staf di server.' };
+        }
+        const db = API._read();
+        const tObj = (db.tenants || []).find((t) => t.id === tenantId);
+        if (tObj) {
+          if (!tObj.settings || typeof tObj.settings !== 'object') tObj.settings = {};
+          const curUsers = (tObj.settings.auth && Array.isArray(tObj.settings.auth.users))
+            ? tObj.settings.auth.users.slice()
+            : (tObj.auth && Array.isArray(tObj.auth.users))
+              ? tObj.auth.users.slice()
+              : [];
+          curUsers.push(res.user);
+          const nextAuth = { initialized: true, users: curUsers };
+          tObj.auth = nextAuth;
+          tObj.settings.auth = nextAuth;
+          API._writeRaw(db);
+        }
+        return { ok: true, user: res.user };
+      } catch (e) {
+        return { error: 'Gagal menghubungi server database.' };
+      }
+    };
+
+    const origDeleteTenantUser = API.deleteTenantUser.bind(API);
+    API.deleteTenantUser = async function (tenantId, userId) {
+      if (MODE !== 'mysql') {
+        return origDeleteTenantUser(tenantId, userId);
+      }
+      const token = TENANT_TOKENS[tenantId] || PLATFORM_TOKEN;
+      if (!token) {
+        return { error: 'Sesi login diperlukan untuk menghapus akun staf usaha.' };
+      }
+      try {
+        const res = await apiRequest('tenant_user_delete', {
+          method: 'POST',
+          token,
+          body: { tenant_id: tenantId, user_id: userId },
+        });
+        if (!res || !res.ok) {
+          return { error: (res && res.error) || 'Gagal menghapus akun staf di server.' };
+        }
+        const db = API._read();
+        const tObj = (db.tenants || []).find((t) => t.id === tenantId);
+        if (tObj) {
+          const curUsers = (tObj.settings && tObj.settings.auth && Array.isArray(tObj.settings.auth.users))
+            ? tObj.settings.auth.users
+            : (tObj.auth && Array.isArray(tObj.auth.users))
+              ? tObj.auth.users
+              : [];
+          const nextUsers = curUsers.filter((u) => u.id !== userId);
+          const nextAuth = { initialized: nextUsers.length > 0, users: nextUsers };
+          tObj.auth = nextAuth;
+          if (!tObj.settings || typeof tObj.settings !== 'object') tObj.settings = {};
+          tObj.settings.auth = nextAuth;
+          API._writeRaw(db);
+        }
+        return { ok: true };
+      } catch (e) {
+        return { error: 'Gagal menghubungi server database.' };
       }
     };
   }
@@ -522,6 +673,33 @@
         return res && res.ok ? { ok: true, id: res.id, mode: 'mysql' } : { ok: false, error: (res && res.error) || 'Gagal mengirim request.' };
       } catch (e) {
         return { ok: false, error: 'Koneksi bermasalah.' };
+      }
+    },
+
+    async submitAffiliateApplication(payload) {
+      if (MODE !== 'mysql') {
+        if (global.API && typeof global.API.createAffiliate === 'function') {
+          const created = global.API.createAffiliate({
+            name: payload.name,
+            wa: payload.wa,
+            bank: payload.bank,
+            note: payload.note ? '[Pendaftaran Web] ' + payload.note : '[Pendaftaran Web] Menunggu verifikasi Owner',
+            status: 'inactive',
+          });
+          return { ok: true, id: created.id, code: created.code, status: created.status, mode: 'local' };
+        }
+        return { ok: true, mode: 'local' };
+      }
+      try {
+        const res = await apiRequest('submit_affiliate', {
+          method: 'POST',
+          body: payload,
+        });
+        return res && res.ok
+          ? { ok: true, id: res.id, code: res.code, status: res.status || 'inactive', mode: 'mysql' }
+          : { ok: false, error: (res && res.error) || 'Gagal mencatat pendaftaran affiliate.' };
+      } catch (e) {
+        return { ok: false, error: 'Koneksi ke server bermasalah.' };
       }
     },
 
