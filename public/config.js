@@ -7024,19 +7024,27 @@
       return this._read();
     },
 
-    resetDemo() {
-      const prevAuth =
-        MEMORY_FALLBACK_DB &&
-        MEMORY_FALLBACK_DB.platform_config &&
-        MEMORY_FALLBACK_DB.platform_config.auth
-          ? MEMORY_FALLBACK_DB.platform_config.auth
+    resetDemo(opts) {
+      const prevConfig =
+        MEMORY_FALLBACK_DB && MEMORY_FALLBACK_DB.platform_config && typeof MEMORY_FALLBACK_DB.platform_config === 'object'
+          ? MEMORY_FALLBACK_DB.platform_config
+          : null;
+      const prevAffSettings =
+        MEMORY_FALLBACK_DB && MEMORY_FALLBACK_DB.affiliate_settings && typeof MEMORY_FALLBACK_DB.affiliate_settings === 'object'
+          ? MEMORY_FALLBACK_DB.affiliate_settings
           : null;
       const clean = createEmptyProductionDatabase();
-      if (prevAuth) {
-        clean.platform_config.auth = prevAuth;
+      if (prevConfig) {
+        clean.platform_config = Object.assign({}, clean.platform_config, prevConfig);
+      }
+      if (prevAffSettings) {
+        clean.affiliate_settings = Object.assign({}, clean.affiliate_settings, prevAffSettings);
       }
       DEMO_SANDBOX_TENANTS = null;
       purgeLegacyLocalStorage();
+      if (opts && opts.skipServerSync && typeof this._writeRaw === 'function') {
+        return this._writeRaw(clean);
+      }
       return this._write(clean);
     },
 

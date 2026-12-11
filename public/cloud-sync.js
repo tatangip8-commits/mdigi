@@ -44,6 +44,7 @@
     const headers = { Accept: 'application/json' };
     if (opts.token) {
       headers.Authorization = 'Bearer ' + opts.token;
+      headers['X-Mdigi-Token'] = opts.token;
     }
     let body;
     if (opts.body !== undefined) {
@@ -425,19 +426,31 @@
     },
 
     async resetCleanServer() {
-      if (MODE !== 'mysql' || !PLATFORM_TOKEN) {
+      if (SYNC_TIMER) {
+        clearTimeout(SYNC_TIMER);
+        SYNC_TIMER = null;
+      }
+      if (MODE !== 'mysql') {
+        INBOX_CACHE = { orders: [], custom_requests: [], loadedAt: Date.now() };
         return { ok: true, mode: 'local' };
+      }
+      if (!PLATFORM_TOKEN) {
+        return { ok: false, error: 'Sesi login Owner sudah habis. Silakan muat ulang dan login kembali di /admin.' };
       }
       try {
         const res = await apiRequest('platform_reset_clean', {
           method: 'POST',
           token: PLATFORM_TOKEN,
+          body: { confirm: true },
         });
         if (res && res.ok) {
           INBOX_CACHE = { orders: [], custom_requests: [], loadedAt: Date.now() };
           return { ok: true, mode: 'mysql' };
         }
-        return { ok: false, error: (res && res.error) || 'Gagal mengosongkan database server.' };
+        return {
+          ok: false,
+          error: (res && res.error) || (res && res.nonJson ? 'Respons server tidak valid (periksa api.php di cPanel).' : 'Gagal mengosongkan database server.'),
+        };
       } catch (e) {
         return { ok: false, error: 'Koneksi ke server database gagal.' };
       }

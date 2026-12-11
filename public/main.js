@@ -2213,28 +2213,36 @@
       confirmBtn.addEventListener('click', async () => {
         confirmBtn.disabled = true;
         confirmBtn.textContent = 'Mengosongkan...';
-        if (window.CloudSync && typeof window.CloudSync.resetCleanServer === 'function' && window.CloudSync.isMySQLActive()) {
-          const srvRes = await window.CloudSync.resetCleanServer();
-          if (srvRes && !srvRes.ok) {
-            confirmBtn.disabled = false;
-            confirmBtn.textContent = 'Ya, Kosongkan Data';
-            UI.toast(srvRes.error || 'Gagal mengosongkan database server.', 'error');
-            return;
+        try {
+          const isMySql = Boolean(window.CloudSync && typeof window.CloudSync.isMySQLActive === 'function' && window.CloudSync.isMySQLActive());
+          if (window.CloudSync && typeof window.CloudSync.resetCleanServer === 'function') {
+            const srvRes = await window.CloudSync.resetCleanServer();
+            if (srvRes && !srvRes.ok) {
+              confirmBtn.disabled = false;
+              confirmBtn.textContent = 'Ya, Kosongkan Data';
+              UI.toast(srvRes.error || 'Gagal mengosongkan database server.', 'error');
+              return;
+            }
           }
+          API.resetDemo({ skipServerSync: isMySql });
+          SESSION.tenantUsers = {};
+          STATE.tenantId = '';
+          STATE.activeTab = 'dashboard';
+          STATE.activeRefCode = '';
+          STATE.superAdminSearch = '';
+          STATE.affiliateSearch = '';
+          STATE.affiliateFilter = 'all';
+          STATE.commissionFilter = 'all';
+          STATE.commissionSourceFilter = 'all';
+          syncUrlForState(true);
+          UI.closeModal();
+          UI.toast('Seluruh data transaksi, tenant, affiliate & pengunjung berhasil dikosongkan ke 0.', 'success');
+          renderAll();
+        } catch (err) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Ya, Kosongkan Data';
+          UI.toast((err && err.message) || 'Terjadi kesalahan saat mengosongkan data.', 'error');
         }
-        API.resetDemo();
-        STATE.tenantId = '';
-        STATE.activeTab = 'dashboard';
-        STATE.activeRefCode = '';
-        STATE.superAdminSearch = '';
-        STATE.affiliateSearch = '';
-        STATE.affiliateFilter = 'all';
-        STATE.commissionFilter = 'all';
-        STATE.commissionSourceFilter = 'all';
-        syncUrlForState(true);
-        UI.closeModal();
-        UI.toast('Seluruh data transaksi & tenant berhasil dikosongkan ke 0.', 'success');
-        renderAll();
       });
     }
   }
@@ -2372,9 +2380,9 @@
             `
               : ''
           }
-          <button type="button" id="sim-reset-btn" title="Kembalikan data dummy awal & program affiliate" class="${resetBtnCls}">
+          <button type="button" id="sim-reset-btn" title="Kosongkan semua data transaksi, tenant & affiliate ke 0" class="${resetBtnCls}">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            <span class="hidden md:inline">Reset Demo</span>
+            <span class="hidden md:inline">Kosongkan Data</span>
           </button>
         </div>
       </div>
@@ -7873,17 +7881,17 @@
           </form>
         </div>
 
-        <!-- Zona Reset Pabrik -->
+        <!-- Zona Kosongkan Data -->
         <div class="bg-white rounded-2xl border border-rose-200 p-6 flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1 max-w-2xl">
-            <h2 class="font-display font-bold text-base text-rose-800">Reset Pabrik Data Demo</h2>
+            <h2 class="font-display font-bold text-base text-rose-800">Kosongkan Semua Data Transaksi</h2>
             <p class="text-xs text-slate-600 leading-relaxed">
-              Mengembalikan seluruh konfigurasi platform, daftar tenant, transaksi kas, dan program affiliate ke kondisi seed awal. Gunakan jika ingin memulai pengujian bersih dari nol.
+              Mengosongkan seluruh daftar tenant, pesanan masuk, mitra affiliate, komisi, lisensi white-label, dan statistik kunjungan menjadi 0 / Rp 0. Akun Owner &amp; pengaturan platform tetap aman.
             </p>
           </div>
           <button type="button" id="sa-system-reset-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700 transition-colors whitespace-nowrap shrink-0">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-            Reset ke Setelan Awal
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            Kosongkan Data ke 0
           </button>
         </div>
       `;
@@ -9161,8 +9169,8 @@
     const sysResetBtn = document.getElementById('sa-system-reset-btn');
     if (sysResetBtn) {
       sysResetBtn.addEventListener('click', () => {
-        if (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'system')) {
-          UI.toast('Akses ditolak: izin sistem diperlukan untuk mereset data.', 'error');
+        if (!isAuthenticatedPlatformOwner() && (!SESSION.platformUser || !API.hasPermission('platform', STATE.platformRole, 'system'))) {
+          UI.toast('Akses ditolak: izin sistem diperlukan untuk mengosongkan data.', 'error');
           return;
         }
         openResetDemoModal();

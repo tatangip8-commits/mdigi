@@ -79,7 +79,8 @@ function getBearerToken(): string
         $headers = apache_request_headers();
         if (is_array($headers)) {
             foreach ($headers as $k => $v) {
-                if (strtolower((string) $k) === 'authorization') {
+                $lk = strtolower((string) $k);
+                if ($lk === 'authorization') {
                     $header = (string) $v;
                     break;
                 }
@@ -88,6 +89,24 @@ function getBearerToken(): string
     }
     if (preg_match('/^\s*Bearer\s+([A-Za-z0-9\-_\.]{32,256})\s*$/i', $header, $m)) {
         return $m[1];
+    }
+    // Fallback header khusus cPanel/FastCGI yang kadang menghapus header Authorization
+    $custom = '';
+    if (!empty($_SERVER['HTTP_X_MDIGI_TOKEN'])) {
+        $custom = trim((string) $_SERVER['HTTP_X_MDIGI_TOKEN']);
+    } elseif (function_exists('apache_request_headers')) {
+        $headers = apache_request_headers();
+        if (is_array($headers)) {
+            foreach ($headers as $k => $v) {
+                if (strtolower((string) $k) === 'x-mdigi-token') {
+                    $custom = trim((string) $v);
+                    break;
+                }
+            }
+        }
+    }
+    if ($custom !== '' && preg_match('/^[A-Za-z0-9\-_\.]{32,256}$/', $custom)) {
+        return $custom;
     }
     return '';
 }
@@ -1142,34 +1161,89 @@ switch ($action) {
             sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
         }
         requirePlatformSession($pdo);
-        $pdo->beginTransaction();
+        // Ambil platform_config & affiliate_settings yang sudah ada agar pengaturan Owner tidak ikut terhapus
+        $existingConfig = [];
+        $existingAffSettings = null;
         try {
-            $tablesToClear = [
-                'platform_state_blobs',
-                'tenant_state_blobs',
-                'tenant_sessions',
-                'tenant_users',
-                'affiliate_commissions',
-                'affiliates',
-                'standalone_licenses',
-                'platform_orders',
-                'platform_custom_app_requests',
-                'tenants',
-            ];
+            $oldBlob = $pdo->query('SELECT `payload_json` FROM `platform_state_blobs` WHERE `id` = 1 LIMIT 1')->fetch();
+            if ($oldBlob && !empty($oldBlob['payload_json'])) {
+                $oldDecoded = json_decode((string) $oldBlob['payload_json'], true);
+                if (is_array($oldDecoded)) {
+                    if (isset($oldDecoded['platform_config']) && is_array($oldDecoded['platform_config'])) {
+                        $existingConfig = $oldDecoded['platform_config'];
+                    }
+                    if (isset($oldDecoded['affiliate_settings']) && is_array($oldDecoded['affiliate_settings'])) {
+                        $existingAffSettings = $oldDecoded['affiliate_settings'];
+                    }
+                }
+            }
+        } catch (Throwable $ignore) {}
+
+        $tablesToClear = [
+            'platform_state_blobs',
+            'tenant_state_blobs',
+            'tenant_sessions',
+            'tenant_users',
+            'affiliate_commissions',
+            'affiliates',
+            'standalone_licenses',
+            'platform_orders',
+            'platform_custom_app_requests',
+            'platform_web_visitor_events',
+            'platform_web_visitor_regions',
+            'platform_web_visitor_pages',
+            'platform_web_visitor_daily',
+            'tenants',
+        ];
+
+        $clearedTables = [];
+        try {
+            $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
             foreach ($tablesToClear as $tbl) {
                 try {
                     $pdo->exec("DELETE FROM `$tbl`");
+                    $clearedTables[] = $tbl;
                 } catch (Throwable $ignore) {
-                    // Lewati jika tabel opsional belum ada
+                    // Lewati jika tabel opsional belum ada pada instalasi lama
                 }
             }
-            $pdo->commit();
-            sendJson(200, ['ok' => true]);
-        } catch (Throwable $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+
+            // Tulis blob state bersih (0 tenant, 0 transaksi, 0 affiliate, 0 visitor) dengan akun Owner nyata
+            $platformUsers = $pdo->query('SELECT `id`, `username`, `name`, `role`, `created_at` FROM `platform_users` WHERE `is_active` = 1 ORDER BY `created_at` ASC')->fetchAll();
+            $existingConfig['auth'] = [
+                'initialized' => count($platformUsers) > 0,
+                'users' => $platformUsers,
+            ];
+            $cleanState = [
+                'platform_config' => $existingConfig,
+                'tenants' => [],
+                'affiliates' => [],
+                'affiliate_commissions' => [],
+                'standalone_licenses' => [],
+                'web_analytics' => getEmptyWebAnalytics(),
+            ];
+            if ($existingAffSettings !== null) {
+                $cleanState['affiliate_settings'] = $existingAffSettings;
             }
+            $cleanJson = json_encode(stripSensitiveAuthFromState($cleanState), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($cleanJson !== false) {
+                $pdo->prepare("
+                    INSERT INTO `platform_state_blobs` (`id`, `payload_json`, `version`)
+                    VALUES (1, ?, 1)
+                    ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
+                ")->execute([$cleanJson]);
+            }
+
+            sendJson(200, [
+                'ok' => true,
+                'cleared_tables' => count($clearedTables),
+            ]);
+        } catch (Throwable $e) {
             sendJson(500, ['ok' => false, 'error' => 'Gagal mengosongkan data transaksi di MySQL.']);
+        } finally {
+            try {
+                $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+            } catch (Throwable $ignore) {}
         }
 
     // ------------------------------------------------------------------------
