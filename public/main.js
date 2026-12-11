@@ -566,6 +566,21 @@
       const matchedTenant = API.getTenantBySubdomain(sub);
       if (matchedTenant) {
         STATE.tenantId = matchedTenant.id;
+        // Demo aplikasi tidak pernah menampilkan halaman login atau aktivasi akun
+        if (matchedTenant._isDemoSandbox) {
+          const demoRole = getDefaultRoleForApp(matchedTenant.app_type);
+          SESSION.tenantUsers[matchedTenant.id] = {
+            id: 'demo-' + matchedTenant.id,
+            username: 'demo@' + matchedTenant.subdomain + '.mdigi.my.id',
+            name: 'Pengguna Demo',
+            role: demoRole,
+            isDemo: true,
+          };
+          STATE.role = demoRole;
+          STATE.mode = 'tenant';
+          ensureValidRoleAndTab(matchedTenant);
+          return;
+        }
         const explicitLogin = isTenantLoginPath();
         const tSession = SESSION.tenantUsers[matchedTenant.id];
         if (explicitLogin) {
@@ -634,9 +649,33 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function isDemoTenantSession(tenant) {
+    if (!tenant) return false;
+    if (tenant._isDemoSandbox) return true;
+    const sess = SESSION.tenantUsers && SESSION.tenantUsers[tenant.id];
+    return Boolean(sess && sess.isDemo);
+  }
+
+  function returnToMdigiLanding(tenantIdToClear) {
+    if (tenantIdToClear && SESSION.tenantUsers && SESSION.tenantUsers[tenantIdToClear] && SESSION.tenantUsers[tenantIdToClear].isDemo) {
+      delete SESSION.tenantUsers[tenantIdToClear];
+    }
+    STATE.mode = 'landing';
+    STATE.requestedSubdomain = '';
+    STATE.mobileNavOpen = false;
+    syncUrlForState(false);
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function openTenantLogin(subdomainSlug, pushHistory) {
     const cleanSlug = AuthUtil.validateSubdomainSlug(subdomainSlug);
     const matched = cleanSlug ? API.getTenantBySubdomain(cleanSlug) : API.getTenant(STATE.tenantId) || API.getTenants()[0];
+    // Demo aplikasi langsung masuk ke dasbor demo tanpa halaman login/aktivasi akun
+    if (matched && matched._isDemoSandbox && !isStandaloneMode()) {
+      openTenantDemo(matched.id);
+      return;
+    }
     STATE.requestedSubdomain = cleanSlug || (matched ? matched.subdomain : '');
     if (matched) {
       STATE.tenantId = matched.id;
@@ -10020,8 +10059,18 @@
       window.AppPowerTools.hasUnreadRelease()
     );
 
+    const isDemoWorkspace = !isWhiteLabelStandalone && isDemoTenantSession(tenant);
+
     const sidebarFooterHtml = `
       <div class="space-y-2">
+        ${
+          isDemoWorkspace
+            ? `<button type="button" data-demo-back-home class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Kembali ke mdigi.my.id</span>
+              </button>`
+            : ''
+        }
         ${
           PWA.isInstalled()
             ? ''
@@ -10047,6 +10096,14 @@
                   <button type="button" data-open-changelog class="font-mono text-[11px] font-semibold text-slate-600 hover:text-slate-900">${escapeHtml(latestVerStr)}</button>
                 </div>
               </div>`
+            : isDemoWorkspace
+              ? `<div class="rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 py-2.5 space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-700">Mode Demo Interaktif</span>
+                    <button type="button" data-open-changelog class="font-mono text-[11px] font-bold text-slate-600 hover:text-orange-600">${escapeHtml(latestVerStr)}${hasUnreadUpdate ? ' •' : ''}</button>
+                  </div>
+                  <div class="text-[11px] text-slate-500 leading-snug">Coba seluruh menu tanpa login.</div>
+                </div>`
             : status.code === 'warning'
               ? `<div class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 space-y-2">
                   <div class="flex items-center justify-between gap-2 text-xs">
@@ -10247,10 +10304,18 @@
               }
               ${window.AppNotifications ? window.AppNotifications.renderBellButton(tenant) : ''}
               ${ThemeManager.renderToggleButton()}
-              <button type="button" id="tenant-logout-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 hover:text-rose-700 transition-colors whitespace-nowrap shrink-0" title="Keluar akun">
-                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">Keluar</span>
-              </button>
+              ${
+                isDemoWorkspace
+                  ? `<button type="button" id="tenant-back-home-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0" title="Kembali ke mdigi.my.id">
+                      <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                      <span class="sm:hidden">mdigi</span>
+                      <span class="hidden sm:inline">Kembali ke mdigi.my.id</span>
+                    </button>`
+                  : `<button type="button" id="tenant-logout-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 hover:text-rose-700 transition-colors whitespace-nowrap shrink-0" title="Keluar akun">
+                      <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                      <span class="hidden sm:inline">Keluar</span>
+                    </button>`
+              }
             </div>
           </header>
 
@@ -10401,9 +10466,19 @@
       window.AppNotifications.syncTenant(tenant);
     }
 
+    root.querySelectorAll('[data-demo-back-home], #tenant-back-home-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        returnToMdigiLanding(tenant.id);
+      });
+    });
+
     const tenantLogoutBtn = document.getElementById('tenant-logout-btn');
     if (tenantLogoutBtn) {
       tenantLogoutBtn.addEventListener('click', () => {
+        if (isDemoWorkspace) {
+          returnToMdigiLanding(tenant.id);
+          return;
+        }
         delete SESSION.tenantUsers[tenant.id];
         if (window.CloudSync && typeof window.CloudSync.logoutTenant === 'function') {
           window.CloudSync.logoutTenant(tenant.id);
@@ -10756,6 +10831,12 @@
           renderAll();
         });
       }
+      return;
+    }
+
+    // Demo aplikasi tidak boleh menampilkan halaman login atau aktivasi akun
+    if (tenant && tenant._isDemoSandbox && !getStandaloneConfig()) {
+      openTenantDemo(tenant.id);
       return;
     }
 
@@ -11462,9 +11543,11 @@
           tenant.name.slice(0, 2).toUpperCase()
         )}</div>`;
 
+    const isDemoPublic = !isWlStandalone && isDemoTenantSession(tenant);
+
     const publicHeaderHtml = `
       <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
           <div class="flex items-center gap-3 min-w-0">
             ${logoHtml}
             <div class="min-w-0">
@@ -11473,19 +11556,25 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             ${
-              waLink && !status.locked
-                ? `<a href="${escapeHtml(waLink)}" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap">
-                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                    WhatsApp
-                  </a>`
-                : ''
+              isDemoPublic
+                ? `<button type="button" id="tp-back-mdigi-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span class="sm:hidden">mdigi</span>
+                    <span class="hidden sm:inline">Kembali ke mdigi.my.id</span>
+                  </button>`
+                : waLink && !status.locked
+                  ? `<a href="${escapeHtml(waLink)}" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap">
+                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                      WhatsApp
+                    </a>`
+                  : ''
             }
             ${ThemeManager.renderToggleButton()}
-            <button type="button" id="tp-admin-auth-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
-              <i data-lucide="${hasActiveSession ? 'layout-dashboard' : 'log-in'}" class="w-3.5 h-3.5"></i>
-              <span>${hasActiveSession ? 'Masuk Dasbor' : 'Login Admin'}</span>
+            <button type="button" id="tp-admin-auth-btn" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+              <i data-lucide="${isDemoPublic || hasActiveSession ? 'layout-dashboard' : 'log-in'}" class="w-3.5 h-3.5"></i>
+              <span>${isDemoPublic ? 'Dasbor Demo' : hasActiveSession ? 'Masuk Dasbor' : 'Login Admin'}</span>
             </button>
           </div>
         </div>
@@ -11501,9 +11590,14 @@
             <span class="font-mono">${escapeHtml(publicHostDisplay)}</span>
             ${s.operating_hours ? `<span>·</span><span>${escapeHtml(s.operating_hours)}</span>` : ''}
           </div>
-          <div class="flex items-center gap-4">
-            <button type="button" id="tp-footer-login-btn" class="font-semibold text-slate-700 hover:text-emerald-700">Login Staf / Owner (/login)</button>
-            ${hidePlatformBrand ? '' : '<button type="button" id="tp-footer-mdigi-btn" class="text-slate-400 hover:text-slate-700">Ditenagai <strong>mdigi.my.id</strong></button>'}
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            ${
+              isDemoPublic
+                ? `<button type="button" id="tp-footer-login-btn" class="font-semibold text-slate-700 hover:text-emerald-700">Buka Dasbor Demo</button>
+                   <button type="button" id="tp-footer-mdigi-btn" class="font-semibold text-orange-700 hover:text-orange-800">Kembali ke mdigi.my.id</button>`
+                : `<button type="button" id="tp-footer-login-btn" class="font-semibold text-slate-700 hover:text-emerald-700">Login Staf / Owner (/login)</button>
+                   ${hidePlatformBrand ? '' : '<button type="button" id="tp-footer-mdigi-btn" class="text-slate-400 hover:text-slate-700">Ditenagai <strong>mdigi.my.id</strong></button>'}`
+            }
           </div>
         </div>
       </footer>
@@ -11786,10 +11880,16 @@
     }
 
     // Bind header & footer navigation buttons
+    const backMdigiBtn = document.getElementById('tp-back-mdigi-btn');
+    if (backMdigiBtn) {
+      backMdigiBtn.addEventListener('click', () => returnToMdigiLanding(tenant.id));
+    }
     const adminBtn = document.getElementById('tp-admin-auth-btn');
     if (adminBtn) {
       adminBtn.addEventListener('click', () => {
-        if (hasActiveSession) {
+        if (isDemoPublic) {
+          openTenantDemo(tenant.id);
+        } else if (hasActiveSession) {
           STATE.mode = 'tenant';
           STATE.tenantId = tenant.id;
           STATE.role = SESSION.tenantUsers[tenant.id].role || getDefaultRoleForApp(tenant.app_type);
@@ -11803,20 +11903,21 @@
     }
     const lockedLoginBtn = document.getElementById('tp-locked-login-btn');
     if (lockedLoginBtn) {
-      lockedLoginBtn.addEventListener('click', () => openTenantLogin(tenant.subdomain));
+      lockedLoginBtn.addEventListener('click', () => {
+        if (isDemoPublic) openTenantDemo(tenant.id);
+        else openTenantLogin(tenant.subdomain);
+      });
     }
     const footerLoginBtn = document.getElementById('tp-footer-login-btn');
     if (footerLoginBtn) {
-      footerLoginBtn.addEventListener('click', () => openTenantLogin(tenant.subdomain));
+      footerLoginBtn.addEventListener('click', () => {
+        if (isDemoPublic) openTenantDemo(tenant.id);
+        else openTenantLogin(tenant.subdomain);
+      });
     }
     const footerMdigiBtn = document.getElementById('tp-footer-mdigi-btn');
     if (footerMdigiBtn) {
-      footerMdigiBtn.addEventListener('click', () => {
-        STATE.mode = 'landing';
-        STATE.requestedSubdomain = '';
-        syncUrlForState(false);
-        renderAll();
-      });
+      footerMdigiBtn.addEventListener('click', () => returnToMdigiLanding(tenant.id));
     }
   }
 
@@ -11990,6 +12091,7 @@
     openTenantDemo,
     openTenantPublic,
     openTenantLogin,
+    returnToLanding: returnToMdigiLanding,
     openPlatformAdmin,
     setActiveTab,
     getActiveActor() {

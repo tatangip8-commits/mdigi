@@ -10964,6 +10964,30 @@
             }
           </form>
 
+          ${
+            tenant && tenant._isDemoSandbox
+              ? `
+          <!-- 5. Mode Demo Interaktif -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base text-slate-900">5. Pratinjau Halaman Publik &amp; Mode Demo</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Pengelolaan akun login staf &amp; aktivasi subdomain aktif otomatis setelah Anda berlangganan atau memiliki lisensi sendiri.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button type="button" id="tenant-open-public-page-btn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">
+                  <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
+                  <span>Halaman Publik</span>
+                </button>
+                <button type="button" id="tenant-demo-back-mdigi-btn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                  <i data-lucide="arrow-left" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Kembali ke mdigi.my.id</span>
+                </button>
+              </div>
+            </div>
+          </div>
+              `
+              : `
           <!-- 5. Akun Login Subdomain -->
           <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -11055,6 +11079,8 @@
                 : ''
             }
           </div>
+              `
+          }
           ${global.EnterpriseSuite ? global.EnterpriseSuite.renderBackupSyncSectionHtml(tenant, readOnly) : ''}
         </div>
       `;
@@ -11193,6 +11219,16 @@
         openSubPublicBtn.addEventListener('click', () => {
           if (global.BukasApp && typeof global.BukasApp.openTenantPublic === 'function') {
             global.BukasApp.openTenantPublic(tenant.subdomain);
+          }
+        });
+      }
+
+      // Demo return to landing page button
+      const demoBackMdigiBtn = document.getElementById('tenant-demo-back-mdigi-btn');
+      if (demoBackMdigiBtn) {
+        demoBackMdigiBtn.addEventListener('click', () => {
+          if (global.BukasApp && typeof global.BukasApp.returnToLanding === 'function') {
+            global.BukasApp.returnToLanding(tenant.id);
           }
         });
       }
