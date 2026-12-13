@@ -19,6 +19,18 @@ DirectoryIndex index.html
   # Lindungi file konfigurasi database, lock, log, backup, git & skema SQL dari akses publik
   RewriteRule ^(\.env|\.git|config-db(\.example)?\.php|\.installed\.lock|.*\.(sql|bak|log|ini|sh))$ - [F,L,NC]
 
+  # Dynamic OpenGraph & Social Preview (Facebook, WhatsApp, Telegram, X, LinkedIn)
+  # Wajib dijalankan sebelum aturan -f/-d karena "/" adalah direktori nyata.
+  RewriteCond %{REQUEST_URI} ^/(index\.html)?$ [NC]
+  RewriteCond %{QUERY_STRING} (^|&)(demo|app|artikel|subdomain|sub|s)=[^&]+ [NC]
+  RewriteRule ^ og-render.php [L,QSA]
+
+  RewriteRule ^(demo|s)/[^/]+(/login)?/?$ og-render.php [L,QSA]
+
+  RewriteCond %{HTTP_HOST} ^(?!www\.)([a-z0-9-]+)\.mdigi\.my\.id$ [NC]
+  RewriteCond %{REQUEST_URI} ^/(login/?)?$ [NC]
+  RewriteRule ^ og-render.php [L,QSA]
+
   # Layani file & direktori nyata secara langsung
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
@@ -27,7 +39,7 @@ DirectoryIndex index.html
   # Jangan ubah aset hilang (.js/.css/gambar/manifest) menjadi HTML agar tidak terjadi layar putih
   RewriteRule \.(js|mjs|css|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|json|webmanifest)$ - [R=404,L,NC]
 
-  # Arahkan semua rute SPA (/admin, /login, /s/<subdomain>) ke index.html
+  # Arahkan semua rute SPA (/admin, /login, dll) ke index.html
   RewriteRule ^ index.html [L]
 </IfModule>
 
@@ -48,7 +60,7 @@ DirectoryIndex index.html
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "^(index\.html|sw\.js|registerSW\.js|manifest\.webmanifest|api\.php)$">
+  <FilesMatch "^(index\.html|og-render\.php|sw\.js|registerSW\.js|manifest\.webmanifest|api\.php)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"

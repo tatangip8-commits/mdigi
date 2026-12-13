@@ -1142,6 +1142,35 @@
 
     if (view === 'landing') {
       const baseView = viewsCfg.landing || {};
+      let requestedAppKey = '';
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const candidate = String(sp.get('app') || '').trim().toLowerCase();
+        if (candidate && BUKAS_CONFIG && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[candidate]) {
+          requestedAppKey = candidate;
+        }
+      } catch (_e) {
+        requestedAppKey = '';
+      }
+      if (requestedAppKey) {
+        const appMeta = BUKAS_CONFIG.appMeta[requestedAppKey];
+        const appSeo = appsCfg[requestedAppKey] || {};
+        const origin = resolveSeoOrigin();
+        const appCanonical = `${origin}${getAppBasePath()}/?app=${encodeURIComponent(requestedAppKey)}`;
+        syncSeoMeta({
+          title: appSeo.defaultTitle || `${appMeta.label} Gratis Coba — ${siteName}`,
+          description: trimSeoText(`Demo GRATIS & fitur lengkap ${appMeta.label}. ${appMeta.tagline || ''}`, 160),
+          keywords: appSeo.keywords || baseView.keywords,
+          canonical: appCanonical,
+          robots: baseView.robots || seoCfg.defaultRobots,
+          ogType: 'website',
+          image: appSeo.imageKey || requestedAppKey,
+          imageAlt: `${appMeta.label} — Demo Gratis di ${siteName}`,
+          siteName,
+          jsonLd: null,
+        });
+        return;
+      }
       const catView = category && category !== 'all' && viewsCfg.landingCategories ? viewsCfg.landingCategories[category] : null;
       syncSeoMeta({
         title: (catView && catView.title) || baseView.title,
