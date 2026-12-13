@@ -131,12 +131,31 @@
     if (hostSub) return hostSub;
     try {
       const params = new URLSearchParams(window.location.search);
-      const qSub = AuthUtil.validateSubdomainSlug(params.get('subdomain') || params.get('sub') || '');
+      const qSub = AuthUtil.validateSubdomainSlug(params.get('subdomain') || params.get('sub') || params.get('s') || '');
       if (qSub) return qSub;
       const path = stripBasePath(window.location.pathname).replace(/\/+$/, '');
       const m = path.match(/^\/(?:s|subdomain|tenant)\/([a-z0-9-]+)(?:\/login)?$/i);
       if (m && m[1]) {
         return AuthUtil.validateSubdomainSlug(m[1]);
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function detectDemoAppFromLocation() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qDemo = String(params.get('demo') || '').trim().toLowerCase();
+      if (qDemo && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[qDemo]) {
+        return qDemo;
+      }
+      const path = stripBasePath(window.location.pathname).replace(/\/+$/, '');
+      const m = path.match(/^\/demo\/([a-z0-9_-]+)$/i);
+      if (m && m[1]) {
+        const slug = String(m[1]).trim().toLowerCase();
+        if (BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[slug]) {
+          return slug;
+        }
       }
     } catch (e) {}
     return '';
@@ -526,6 +545,8 @@
         const sub = STATE.requestedSubdomain || (activeT && activeT.subdomain) || '';
         if (hostSub) {
           targetUrl = base + (STATE.mode === 'tenant-login' ? '/login' : '/');
+        } else if (STATE.mode === 'tenant' && activeT && activeT._isDemoSandbox && activeT.app_type) {
+          targetUrl = base + '/?demo=' + encodeURIComponent(activeT.app_type);
         } else if (sub) {
           targetUrl =
             base +
@@ -559,6 +580,30 @@
       // Never allow /admin, superadmin, or multi-app landing in Standalone Mode
       STATE.mode = isTenantLoginPath() ? 'tenant-login' : 'tenant';
       return;
+    }
+
+    const demoAppKey = detectDemoAppFromLocation();
+    if (demoAppKey) {
+      const platform = API.getPlatformConfig();
+      if (platform.demo_public_enabled !== false) {
+        const demoTenant = API.getDemoSandboxTenantByApp(demoAppKey);
+        if (demoTenant) {
+          const demoRole = getDefaultRoleForApp(demoTenant.app_type);
+          STATE.tenantId = demoTenant.id;
+          STATE.requestedSubdomain = demoTenant.subdomain;
+          SESSION.tenantUsers[demoTenant.id] = {
+            id: 'demo-' + demoTenant.id,
+            username: 'demo@' + demoTenant.subdomain + '.mdigi.my.id',
+            name: 'Pengguna Demo',
+            role: demoRole,
+            isDemo: true,
+          };
+          STATE.role = demoRole;
+          STATE.mode = 'tenant';
+          ensureValidRoleAndTab(demoTenant);
+          return;
+        }
+      }
     }
 
     const sub = detectSubdomainFromLocation();
@@ -2144,10 +2189,15 @@
 
     const base = getPublicShareUrl();
     if (tenant && opts.shareTenantPublic && !isDemoTenantSession(tenant) && tenant.subdomain) {
-      return `${base}?s=${encodeURIComponent(tenant.subdomain)}`;
+      return `${base}?subdomain=${encodeURIComponent(tenant.subdomain)}`;
     }
     const safeKey = String(appKey || (tenant && tenant.app_type) || 'sekolah');
-    return `${base}?app=${encodeURIComponent(safeKey)}#pilihan-aplikasi`;
+    const platform = API.getPlatformConfig();
+    const demoEnabled = platform.demo_public_enabled !== false;
+    if (opts.shareMode === 'detail' || !demoEnabled) {
+      return `${base}?app=${encodeURIComponent(safeKey)}`;
+    }
+    return `${base}?demo=${encodeURIComponent(safeKey)}`;
   }
 
   function buildAppSharePresets(appKey, tenant, shareUrl, options) {
@@ -2213,10 +2263,20 @@
       ];
     }
 
-    // Mode 2: Berbagi Aplikasi Spesifik mdigi.my.id (Katalog / Detail Fitur / Demo)
+    // Mode 2: Berbagi Aplikasi Spesifik (Langsung ke Demo Aplikasi atau Detail Fitur)
     const appTitle = meta.label || 'Aplikasi mdigi.my.id';
     const audience = (plan && plan.audience) || `Untuk ${meta.short}`;
     const shortSummary = topFeatures[0] || meta.short || 'Aplikasi kasir & pembukuan siap pakai';
+    const isDirectDemo = opts.shareMode !== 'detail';
+    const ctaWa = isDirectDemo
+      ? `👉 Buka langsung aplikasi *${appTitle}* (Demo Gratis tanpa login):\n${shareUrl}`
+      : `👉 Lihat detail lengkap fitur *${appTitle}* di sini:\n${shareUrl}`;
+    const ctaFb = isDirectDemo
+      ? `Buka langsung aplikasi & coba demo gratis tanpa login:\n${shareUrl}`
+      : `Cek detail fitur & harga aplikasi ini:\n${shareUrl}`;
+    const ctaIg = isDirectDemo
+      ? `Buka langsung demo gratis 👉 ${shareUrl}`
+      : `Cek detail fitur lengkap 👉 ${shareUrl}`;
 
     return [
       {
@@ -2226,8 +2286,8 @@
         text:
           `Rekomendasi *${appTitle}* (${audience}) 👇\n\n` +
           `${featureBullets}\n\n` +
-          `🌱 Program pengabdian masyarakat *mdigi.my.id*: pakai cloud dengan *kontribusi sukarela / seikhlasnya* per 1 bulan untuk perawatan server, atau opsi *Beli Putus White-Label* domain sendiri.\n\n` +
-          `Coba Demo Gratis tanpa login di sini:\n${shareUrl}`,
+          `🌱 Program pengabdian masyarakat: pakai cloud dengan *kontribusi sukarela / seikhlasnya* per 1 bulan untuk perawatan server, atau opsi *Beli Putus White-Label* domain sendiri.\n\n` +
+          ctaWa,
       },
       {
         id: 'fb',
@@ -2240,7 +2300,7 @@
           `• Langganan cloud: Kontribusi Sukarela / Seikhlasnya tiap 1 bulan (pengabdian masyarakat untuk perawatan server)\n` +
           `• Opsi Beli Putus White-Label: 1x bayar untuk domain & merek sendiri\n` +
           `• QRIS Dinamis 0% potongan & cetak struk Bluetooth 58mm / A4\n\n` +
-          `Cek detail fitur & coba demo gratis langsung tanpa login:\n${shareUrl}`,
+          ctaFb,
       },
       {
         id: 'ig',
@@ -2250,14 +2310,14 @@
           `Butuh ${appTitle}? Sekarang makin mudah & ringan di HP! ✨\n\n` +
           `${featureBullets}\n\n` +
           `Dibangun dari niat pengabdian masyarakat — kontribusi sukarela tiap 1 bulan untuk perawatan server, atau beli putus white-label.\n\n` +
-          `Cek fitur & demo gratis 👉 ${shareUrl}\n\n` +
+          `${ctaIg}\n\n` +
           `#${cleanTag} #aplikasiumkm #mdigi #pengabdianmasyarakat #qris`,
       },
       {
         id: 'x',
         label: 'X / Telegram',
         badge: 'Ringkas & Padat',
-        text: `${appTitle}: ${shortSummary.slice(0, 120)}. Kontribusi sukarela / 1 bln & QRIS 0%. Coba demo gratis 👉 ${shareUrl}`,
+        text: `${appTitle}: ${shortSummary.slice(0, 120)}. Kontribusi sukarela / 1 bln & QRIS 0%. Buka langsung 👉 ${shareUrl}`,
       },
     ];
   }
@@ -2270,13 +2330,18 @@
     const standaloneCfg = getStandaloneConfig();
     const isWl = Boolean(standaloneCfg);
     const isCustomerTenant = Boolean(tenant && !isDemoTenantSession(tenant));
+    const platform = API.getPlatformConfig();
+    const demoEnabled = platform.demo_public_enabled !== false;
 
-    let shareTargetMode = opts.defaultTarget || (isWl || (isCustomerTenant && opts.fromPublic) ? 'tenant' : 'app');
+    let shareTargetMode =
+      opts.defaultTarget ||
+      (isWl || (isCustomerTenant && opts.fromPublic) ? 'tenant' : demoEnabled ? 'demo' : 'detail');
 
     const renderShareDialog = () => {
       const shareTenantPublic = isWl || (isCustomerTenant && shareTargetMode === 'tenant');
-      const shareUrl = getAppShareUrl(resolvedKey, tenant, { shareTenantPublic });
-      const presets = buildAppSharePresets(resolvedKey, tenant, shareUrl, { shareTenantPublic });
+      const shareMode = shareTargetMode === 'detail' || !demoEnabled ? 'detail' : 'demo';
+      const shareUrl = getAppShareUrl(resolvedKey, tenant, { shareTenantPublic, shareMode });
+      const presets = buildAppSharePresets(resolvedKey, tenant, shareUrl, { shareTenantPublic, shareMode });
       let activePresetId = presets[0].id;
       const modalTitle = isWl
         ? `Bagikan ${standaloneCfg.brand_name || (tenant && tenant.name) || meta.label}`
@@ -2285,7 +2350,9 @@
           : `Bagikan ${meta.label}`;
       const modalSubtitle = isWl || shareTenantPublic
         ? 'Bagikan link halaman resmi & informasi layanan ke WhatsApp atau media sosial.'
-        : 'Bagikan detail fitur & demo aplikasi ini ke WhatsApp, Facebook, Telegram, X, Threads, atau LinkedIn.';
+        : shareMode === 'demo'
+          ? `Link langsung membuka aplikasi ${meta.label} (Demo Gratis tanpa login) — siap kirim ke WhatsApp & sosmed.`
+          : `Link langsung menuju detail fitur & harga khusus ${meta.label}.`;
 
       UI.openModal(`
         <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden my-auto">
@@ -2311,12 +2378,23 @@
                 <button type="button" data-share-target="tenant" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                   shareTargetMode === 'tenant' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }">Halaman ${escapeHtml(tenant.name.slice(0, 18))}</button>
-                <button type="button" data-share-target="app" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
-                  shareTargetMode === 'app' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }">Info ${escapeHtml(meta.label.slice(0, 18))}</button>
+                <button type="button" data-share-target="${demoEnabled ? 'demo' : 'detail'}" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  shareTargetMode !== 'tenant' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }">Link ${escapeHtml(meta.label.slice(0, 18))}</button>
               </div>
             `
-                : ''
+                : !isWl && demoEnabled
+                  ? `
+              <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1">
+                <button type="button" data-share-target="demo" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  shareMode === 'demo' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }">Langsung ke Aplikasi</button>
+                <button type="button" data-share-target="detail" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  shareMode === 'detail' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }">Detail Fitur &amp; Harga</button>
+              </div>
+            `
+                  : ''
             }
 
             <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
@@ -12298,8 +12376,13 @@
         if (window.CloudSync && typeof window.CloudSync.bootstrap === 'function') {
           window.CloudSync.bootstrap().then((info) => {
             if (info && info.mode === 'mysql') {
+              const modalEl = document.getElementById('modal-root');
+              const hadOpenModal = Boolean(modalEl && modalEl.innerHTML.trim().length > 0);
               resolveRouteFromLocation();
               renderAll();
+              if (pendingSharedAppKey && STATE.mode === 'landing' && hadOpenModal) {
+                openAppQuickViewModal(pendingSharedAppKey);
+              }
             }
           });
         }
