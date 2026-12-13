@@ -787,6 +787,139 @@
       }
     }
 
+    // 1M. PAMSIMAS / HIPPAM AIR DESA
+    else if (appType === 'pamsimas') {
+      const unpaid = (d.pamsimas_readings || []).filter((r) => r.status !== 'Lunas');
+      unpaid.slice(0, 5).forEach((r) => {
+        const cust = (d.pamsimas_customers || []).find((c) => c.id === r.customer_id);
+        pushAlert({
+          id: `pam-unp-${r.id}`,
+          severity: Number(r.late_fee || 0) > 0 ? 'critical' : 'warning',
+          category: 'Tagihan Air Belum Lunas',
+          title: `${r.sr_no} · ${r.customer_name} (${formatRp(r.total)})`,
+          body: `Periode ${r.period} · Pakai ${r.usage_m3} m³ · ${r.block || '-'}`,
+          tab: 'tagihan',
+          waPhone: (cust && cust.phone_wa) || '',
+          waName: r.customer_name,
+          waMessage: `Halo Bpk/Ibu *${r.customer_name}* (${r.sr_no}), tagihan air bersih *${tenant.name}* periode *${r.period}* pemakaian *${r.usage_m3} m³* sebesar *${formatRp(r.total)}* belum lunas. Mohon segera diselesaikan. Terima kasih.`,
+        });
+      });
+    }
+
+    // 1N. AGEN BRILINK & KONTER PPOB
+    else if (appType === 'brilink') {
+      (d.brilink_wallets || [])
+        .filter((w) => Number(w.balance || 0) < 2000000)
+        .forEach((w) => {
+          pushAlert({
+            id: `bri-low-${w.id}`,
+            severity: Number(w.balance || 0) < 500000 ? 'critical' : 'warning',
+            category: 'Saldo Kantong Rendah',
+            title: `${w.name} tersisa ${formatRp(w.balance)}`,
+            body: `Segera lakukan Balancing / Mutasi Saldo agar layanan tarik tunai atau transfer tidak terhenti.`,
+            tab: 'kantong',
+          });
+        });
+    }
+
+    // 1O. BANK SAMPAH DIGITAL (BSU / BSI)
+    else if (appType === 'banksampah') {
+      const readyStock = (d.bs_categories || []).filter((c) => Number(c.stock_kg || 0) >= 25);
+      if (readyStock.length > 0) {
+        const totalKg = readyStock.reduce((s, c) => s + Number(c.stock_kg || 0), 0);
+        pushAlert({
+          id: `bs-stk-${today}`,
+          severity: 'info',
+          category: 'Stok Gudang Siap Jual',
+          title: `${readyStock.length} jenis sampah (${totalKg.toFixed(1)} kg) siap dijual ke pengepul/BSI`,
+          body: `Terbanyak: ${readyStock.slice(0, 3).map((c) => `${c.name} (${c.stock_kg} ${c.unit || 'kg'})`).join(', ')}`,
+          tab: 'pengepul',
+        });
+      }
+    }
+
+    // 1P. CATERING, NASI BOX & BAKERY PO
+    else if (appType === 'catering') {
+      (d.cat_orders || [])
+        .filter((o) => o.status !== 'Selesai')
+        .forEach((o) => {
+          const remDays = daysBetween(today, o.delivery_date);
+          const sisa = Math.max(0, Number(o.total || 0) - Number(o.dp_paid || 0));
+          if (remDays !== null && remDays >= 0 && remDays <= 2) {
+            pushAlert({
+              id: `cat-po-${o.id}`,
+              severity: remDays === 0 ? 'critical' : 'warning',
+              category: remDays === 0 ? 'Jadwal Kirim Hari Ini' : `Jadwal Kirim H-${remDays}`,
+              title: `${o.po_no}: ${o.qty}x ${o.menu_name}`,
+              body: `${o.customer_name} · Jam ${o.delivery_time || '-'} · Status: ${o.status}${sisa > 0 ? ` · Sisa pelunasan ${formatRp(sisa)}` : ' · Lunas'}`,
+              tab: 'pesanan',
+              waPhone: o.phone_wa || '',
+              waName: o.customer_name,
+              waMessage: `Halo *${o.customer_name}*, pesanan catering *${o.po_no}* (${o.qty}x ${o.menu_name}) di *${tenant.name}* dijadwalkan kirim ${o.delivery_date} pukul ${o.delivery_time || '-'}.${sisa > 0 ? ` Sisa pelunasan: *${formatRp(sisa)}*.` : ' Status pembayaran: LUNAS.'}`,
+            });
+          }
+        });
+    }
+
+    // 1Q. KONTRAKTOR, PROYEK & RAB
+    else if (appType === 'kontraktor') {
+      (d.knt_termins || [])
+        .filter((t) => t.status !== 'Lunas')
+        .forEach((t) => {
+          const prj = (d.knt_projects || []).find((p) => p.id === t.project_id);
+          const remDays = daysBetween(today, t.due_date);
+          if (remDays !== null && remDays <= 5) {
+            pushAlert({
+              id: `knt-trm-${t.id}`,
+              severity: remDays < 0 ? 'critical' : 'warning',
+              category: 'Invoice Termin Proyek',
+              title: `${t.inv_no} · ${t.title} (${formatRp(t.amount)})`,
+              body: `${prj ? prj.name : '-'} · Jatuh tempo ${t.due_date}`,
+              tab: 'termin',
+              waPhone: (prj && prj.client_wa) || '',
+              waName: (prj && prj.client_name) || '',
+              waMessage: `Halo *${(prj && prj.client_name) || 'Bapak/Ibu'}*, invoice termin *${t.inv_no}* (${t.title}) proyek *${(prj && prj.name) || ''}* senilai *${formatRp(t.amount)}* jatuh tempo ${t.due_date}. Terima kasih.`,
+            });
+          }
+        });
+    }
+
+    // 1R. DEPOT AIR GALON & PANGKALAN GAS LPG
+    else if (appType === 'galongas') {
+      const target = (d.gg_config && Number(d.gg_config.loyalty_target)) || 10;
+      (d.gg_customers || [])
+        .filter((c) => Number(c.loyalty_stamps || 0) >= target)
+        .forEach((c) => {
+          pushAlert({
+            id: `gg-loy-${c.id}`,
+            severity: 'info',
+            category: 'Kupon Gratis Siap Klaim',
+            title: `${c.name} sudah ${c.loyalty_stamps}/${target} kupon (GRATIS 1x isi!)`,
+            body: `${c.address || '-'} · Info pelanggan untuk klaim bonus isi ulang gratis.`,
+            tab: 'pelanggan',
+            waPhone: c.phone_wa || '',
+            waName: c.name,
+            waMessage: `Halo *${c.name}*! Selamat, kupon isi ulang galon Anda di *${tenant.name}* sudah terkumpul *${c.loyalty_stamps}/${target}*. Anda berhak klaim *GRATIS 1x isi ulang galon* pada pesanan berikutnya!`,
+          });
+        });
+
+      (d.gg_customers || [])
+        .filter((c) => Number(c.debt || 0) > 0)
+        .forEach((c) => {
+          pushAlert({
+            id: `gg-debt-${c.id}`,
+            severity: 'warning',
+            category: 'Piutang / Kasbon Warung',
+            title: `${c.name} · Kasbon ${formatRp(c.debt)}`,
+            body: `Pinjam wadah: ${c.borrowed_galon || 0} Galon, ${c.borrowed_lpg3 || 0} LPG 3kg, ${c.borrowed_lpg12 || 0} LPG 12kg.`,
+            tab: 'wadah',
+            waPhone: c.phone_wa || '',
+            waName: c.name,
+            waMessage: `Halo *${c.name}*, pengingat tagihan kasbon galon/gas di *${tenant.name}* sebesar *${formatRp(c.debt)}*. Terima kasih.`,
+          });
+        });
+    }
+
     // 2. HRIS, ABSENSI GPS & PAYROLL
     else if (appType === 'hris') {
       (d.hris_leaves || [])

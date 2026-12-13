@@ -51,7 +51,7 @@ register_shutdown_function(static function (): void {
     }
 });
 
-const API_VERSION = 'v2.10.0';
+const API_VERSION = 'v2.12.0';
 const MAX_BODY_BYTES = 4194304; // 4 MB max JSON payload
 const SESSION_TTL_HOURS = 24;
 const ALLOWED_APPS = [
@@ -59,6 +59,7 @@ const ALLOWED_APPS = [
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
     'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost',
     'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf',
+    'pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas',
 ];
 
 function sendJson(int $status, array $payload): void

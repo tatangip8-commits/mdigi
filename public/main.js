@@ -1841,6 +1841,12 @@
     const pUmroh = getAppPrice('umroh', platform);
     const pGereja = getAppPrice('gereja', platform);
     const pZiswaf = getAppPrice('ziswaf', platform);
+    const pPamsimas = getAppPrice('pamsimas', platform);
+    const pBrilink = getAppPrice('brilink', platform);
+    const pBanksampah = getAppPrice('banksampah', platform);
+    const pCatering = getAppPrice('catering', platform);
+    const pKontraktor = getAppPrice('kontraktor', platform);
+    const pGalongas = getAppPrice('galongas', platform);
     const pToko = getAppPrice('toko', platform);
     const pBengkel = getAppPrice('bengkel', platform);
     const pPercetakan = getAppPrice('percetakan', platform);
@@ -1871,6 +1877,12 @@
       pUmroh,
       pGereja,
       pZiswaf,
+      pPamsimas,
+      pBrilink,
+      pBanksampah,
+      pCatering,
+      pKontraktor,
+      pGalongas,
       pToko,
       pBengkel,
       pPercetakan,
@@ -1884,22 +1896,22 @@
         label: 'WhatsApp / Status WA',
         badge: 'Berbagi Kebaikan',
         text:
-          `Masih catat kasir, pembukuan UMKM, sekolah, pesantren, lembaga ZISWAF/LAZ, masjid, gereja, klinik, atau kost secara manual? 😊\n\n` +
-          `Ada *mdigi.my.id* — 29 aplikasi siap pakai yang dibangun dengan niat *pengabdian masyarakat*.\n` +
+          `Masih catat kasir, pembukuan UMKM, PAMSIMAS air desa, Agen BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, sekolah, pesantren, ZISWAF/LAZ, masjid, gereja, klinik, atau kost secara manual? 😊\n\n` +
+          `Ada *mdigi.my.id* — 35 aplikasi siap pakai yang dibangun dengan niat *pengabdian masyarakat*.\n` +
           `✅ Biaya langganan cloud *sukarela / seikhlasnya* tiap 1 bulan (murni patungan perawatan website & server)\n` +
           `✅ QRIS Dinamis *0% potongan* (uang 100% langsung masuk rekening usaha/lembaga sendiri)\n` +
           `✅ Cetak struk Bluetooth 58mm, laporan A4, kirim nota & tagihan langsung via WA\n` +
           `✅ Tersedia juga opsi Beli Putus White-Label (domain & merek sendiri)\n\n` +
-          `👇 Coba Demo Gratis 29 aplikasi langsung tanpa login:\n${shareUrl}`,
+          `👇 Coba Demo Gratis 35 aplikasi langsung tanpa login:\n${shareUrl}`,
       },
       {
         id: 'fb',
         label: 'Facebook / Grup UMKM',
         badge: 'Cocok Share ke Grup',
         text:
-          `[INFO BERMANFAAT: 29 APLIKASI UMKM, ZISWAF/LAZ, SEKOLAH, PESANTREN, MASJID, GEREJA, KLINIK & KOST — KONTRIBUSI SUKARELA]\n\n` +
-          `Untuk rekan-rekan pelaku UMKM, amil ZISWAF/LAZ, pengurus RT/RW, DKM masjid, gereja, sekolah, pesantren, klinik, kost, atau usaha jasa yang ingin pembukuannya makin rapi tanpa terbebani biaya aplikasi mahal:\n\n` +
-          `mdigi.my.id menyediakan 29 aplikasi web siap pakai (ringan di HP Android/iPhone & laptop) dengan niat pengabdian masyarakat:\n` +
+          `[INFO BERMANFAAT: 35 APLIKASI UMKM, PAMSIMAS, BRILINK, BANK SAMPAH, CATERING, KONTRAKTOR, GALON/GAS, ZISWAF/LAZ & SEKOLAH — KONTRIBUSI SUKARELA]\n\n` +
+          `Untuk rekan-rekan pelaku UMKM, agen BRILink, pengurus PAMSIMAS/HIPPAM, Bank Sampah, usaha catering, kontraktor, depot galon/gas, amil ZISWAF/LAZ, pengurus RT/RW, DKM masjid, gereja, sekolah, pesantren, klinik, atau kost yang ingin pembukuannya makin rapi tanpa terbebani biaya aplikasi mahal:\n\n` +
+          `mdigi.my.id menyediakan 35 aplikasi web siap pakai (ringan di HP Android/iPhone & laptop) dengan niat pengabdian masyarakat:\n` +
           `• Biaya langganan cloud: Sukarela / Seikhlasnya tiap 1 bulan sekali untuk perawatan server & website\n` +
           `• Opsi Beli Putus White-Label: 1x bayar lisensi tetap untuk domain & merek sendiri\n` +
           `• QRIS Dinamis 0% potongan — uang langsung masuk rekening sendiri\n` +
@@ -1912,7 +1924,7 @@
         label: 'Instagram / Threads',
         badge: 'Caption Feed & Reels',
         text:
-          `29 aplikasi UMKM, ZISWAF & LAZ, sekolah, pesantren, masjid, gereja, klinik, kost & jasa — kontribusi sukarela / seikhlasnya tiap 1 bulan untuk perawatan server! 🌱\n\n` +
+          `35 aplikasi UMKM, PAMSIMAS, Agen BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, ZISWAF & LAZ, sekolah, pesantren, klinik & kost — kontribusi sukarela / seikhlasnya tiap 1 bulan untuk perawatan server! 🌱\n\n` +
           `Dibangun dari niat pengabdian masyarakat agar usaha kecil dan lembaga makin rapi tanpa terbebani biaya langganan mahal. Sudah QRIS 0% potongan & bisa cetak struk Bluetooth.\n\n` +
           `Coba Demo Gratis tanpa login di 👉 ${shareUrl}\n\n` +
           `#pengabdianmasyarakat #aplikasikasir #umkmindonesia #aplikasiumkm #mdigi`,
@@ -1922,7 +1934,7 @@
         label: 'X / Telegram',
         badge: 'Ringkas & Padat',
         text:
-          `29 aplikasi kasir POS, ZISWAF/LAZ, UMKM, sekolah, pesantren, masjid, gereja, klinik & kost dengan skema kontribusi sukarela/seikhlasnya tiap 1 bulan untuk perawatan server (QRIS 0%). Coba demo gratis 👉 ${shareUrl}`,
+          `35 aplikasi kasir POS, PAMSIMAS, BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, ZISWAF/LAZ, sekolah, klinik & kost dengan skema kontribusi sukarela/seikhlasnya tiap 1 bulan (QRIS 0%). Coba demo gratis 👉 ${shareUrl}`,
       },
     ];
   }
@@ -2108,7 +2120,7 @@
       nativeBtn.addEventListener('click', () => {
         navigator
           .share({
-            title: '29 Aplikasi UMKM & Lembaga (Kontribusi Sukarela) — mdigi.my.id',
+            title: '35 Aplikasi UMKM & Lembaga (Demo Gratis & Sukarela) — mdigi.my.id',
             text: ta ? ta.value : presets[0].text,
             url: shareUrl,
           })
@@ -2768,7 +2780,7 @@
 
               <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
                 <button type="button" data-art-go-home="top" class="hover:text-slate-900 transition-colors whitespace-nowrap">Beranda</button>
-                <button type="button" data-art-go-home="pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap">Katalog 29 Aplikasi</button>
+                <button type="button" data-art-go-home="pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap">Katalog 35 Aplikasi</button>
                 <button type="button" data-art-go-home="artikel-panduan" class="text-slate-900 font-semibold whitespace-nowrap">Semua Artikel</button>
                 <button type="button" data-art-go-home="white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap">Paket &amp; Lisensi</button>
               </nav>
@@ -3059,6 +3071,12 @@
     umroh: 'app-umroh.js',
     gereja: 'app-gereja.js',
     ziswaf: 'app-ziswaf.js',
+    pamsimas: 'app-pamsimas.js',
+    brilink: 'app-brilink.js',
+    banksampah: 'app-banksampah.js',
+    catering: 'app-catering.js',
+    kontraktor: 'app-kontraktor.js',
+    galongas: 'app-galongas.js',
     percetakan: 'app-percetakan.js',
     laundry: 'app-laundry.js',
     apotek: 'app-apotek.js',
@@ -3093,6 +3111,12 @@
     'app-umroh.js': () => Boolean(global.AppUmroh),
     'app-gereja.js': () => Boolean(global.AppGereja),
     'app-ziswaf.js': () => Boolean(global.AppZiswaf),
+    'app-pamsimas.js': () => Boolean(global.AppPamsimas),
+    'app-brilink.js': () => Boolean(global.AppBrilink),
+    'app-banksampah.js': () => Boolean(global.AppBanksampah),
+    'app-catering.js': () => Boolean(global.AppCatering),
+    'app-kontraktor.js': () => Boolean(global.AppKontraktor),
+    'app-galongas.js': () => Boolean(global.AppGalongas),
     'app-percetakan.js': () => Boolean(global.AppPercetakan),
     'app-laundry.js': () => Boolean(global.AppLaundry),
     'app-apotek.js': () => Boolean(global.AppApotek),
@@ -3230,6 +3254,12 @@
     if (appType === 'umroh') return global.AppUmroh;
     if (appType === 'gereja') return global.AppGereja;
     if (appType === 'ziswaf') return global.AppZiswaf;
+    if (appType === 'pamsimas') return global.AppPamsimas;
+    if (appType === 'brilink') return global.AppBrilink;
+    if (appType === 'banksampah') return global.AppBanksampah;
+    if (appType === 'catering') return global.AppCatering;
+    if (appType === 'kontraktor') return global.AppKontraktor;
+    if (appType === 'galongas') return global.AppGalongas;
     if (appType === 'percetakan') return global.AppPercetakan;
     if (appType === 'laundry') return global.AppLaundry;
     if (appType === 'apotek') return global.AppApotek;
@@ -4617,8 +4647,14 @@
     updateViewSeoMeta({ view: 'landing', category: STATE.landingCategory });
 
     const platform = API.getPlatformConfig();
-    const allAppKeys = ['ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeys = ['pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas', 'ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const enabledAppsMap = platform.enabled_apps || {
+      pamsimas: true,
+      brilink: true,
+      banksampah: true,
+      catering: true,
+      kontraktor: true,
+      galongas: true,
       ziswaf: true,
       gereja: true,
       umroh: true,
@@ -4673,6 +4709,60 @@
     const isBuyout = pricingMode === 'buyout';
 
     const allProducts = [
+      {
+        key: 'pamsimas',
+        categoryGroup: 'perkantoran',
+        categoryLabel: 'Air Desa, PAMSIMAS & HIPPAM',
+        isNew: true,
+        title: 'mdigi PAMSIMAS & Air Desa (HIPPAM)',
+        shortSpec: 'Catat meteran air m³ di HP, tarif progresif 3 blok otomatis, tagihan WA 1-klik, struk Bluetooth 58mm & QRIS 0%',
+        demoId: 'tenant-pamsimas-tirta-mandiri',
+      },
+      {
+        key: 'brilink',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Agen BRILink, PPOB & Konter Pulsa',
+        isNew: true,
+        title: 'mdigi Agen BRILink & Konter PPOB',
+        shortSpec: 'Pantau saldo Laci Tunai vs EDC/Bank/E-Wallet, tarif admin otomatis, tutup shift anti selisih & cetak struk 58mm',
+        demoId: 'tenant-brilink-berkah-jaya',
+      },
+      {
+        key: 'banksampah',
+        categoryGroup: 'perkantoran',
+        categoryLabel: 'Bank Sampah Digital (BSU / BSI)',
+        isNew: true,
+        title: 'mdigi Bank Sampah Digital (BSU/BSI)',
+        shortSpec: 'Timbang pilah sampah, buku tabungan nasabah otomatis, tarik tunai/tukar sembako, stok gudang & laba pengepul',
+        demoId: 'tenant-banksampah-hijau-lestari',
+      },
+      {
+        key: 'catering',
+        categoryGroup: 'retail',
+        categoryLabel: 'Catering, Nasi Box, Bakery PO & MBG',
+        isNew: true,
+        title: 'mdigi Catering, Nasi Box & Bakery PO',
+        shortSpec: 'Jadwal PO & pelunasan DP, daftar belanja pasar otomatis dari resep HPP, papan dapur & cetak surat jalan A4',
+        demoId: 'tenant-catering-dapur-nusantara',
+      },
+      {
+        key: 'kontraktor',
+        categoryGroup: 'jasa',
+        categoryLabel: 'Kontraktor, Proyek, RAB & Tukang',
+        isNew: true,
+        title: 'mdigi Kas Proyek, Kontraktor & RAB',
+        shortSpec: 'Kontrol serapan RAB vs realisasi, invoice termin proyek A4, absen & potong kasbon tukang mingguan otomatis',
+        demoId: 'tenant-kontraktor-karya-bangun',
+      },
+      {
+        key: 'galongas',
+        categoryGroup: 'retail',
+        categoryLabel: 'Depot Air Galon RO & Pangkalan Gas LPG',
+        isNew: true,
+        title: 'mdigi Depot Air Galon & Pangkalan Gas',
+        shortSpec: 'Stok isi vs kosong, pantau pinjaman galon/tabung LPG di pelanggan, kupon 10x gratis 1x, kurir & harga grosir',
+        demoId: 'tenant-galongas-tirta-segar',
+      },
       {
         key: 'ziswaf',
         categoryGroup: 'perkantoran',
@@ -6079,6 +6169,12 @@
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Aplikasi</label>
               <select name="app_type" id="sa-new-app-type" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="pamsimas">mdigi PAMSIMAS &amp; Air Desa (HIPPAM)</option>
+                <option value="brilink">mdigi Agen BRILink &amp; Konter PPOB</option>
+                <option value="banksampah">mdigi Bank Sampah Digital (BSU/BSI)</option>
+                <option value="catering">mdigi Catering, Nasi Box &amp; Bakery PO</option>
+                <option value="kontraktor">mdigi Kas Proyek, Kontraktor &amp; RAB</option>
+                <option value="galongas">mdigi Depot Air Galon &amp; Pangkalan Gas</option>
                 <option value="ziswaf">mdigi ZISWAF &amp; LAZ (PSAK 109)</option>
                 <option value="gereja">mdigi Manajemen Gereja &amp; Jemaat</option>
                 <option value="umroh">mdigi Travel Umroh &amp; Tour</option>
@@ -6184,7 +6280,7 @@
     const enriched = tenants.map((t) => ({ tenant: t, status: getTenantStatus(t) }));
     const storageStats = API.getStorageStats();
 
-    const allAppKeysSA = ['ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeysSA = ['pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas', 'ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const allBuyoutPricesSA = allAppKeysSA.map((k) =>
       typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(k, platform) : 199000
     );
@@ -6192,6 +6288,12 @@
     const warningDays = Number(platform.warning_days) || 5;
     const priceRangeShort = 'Sukarela / 1 Bln';
     const enabledApps = platform.enabled_apps || {
+      pamsimas: true,
+      brilink: true,
+      banksampah: true,
+      catering: true,
+      kontraktor: true,
+      galongas: true,
       ziswaf: true,
       gereja: true,
       umroh: true,
@@ -6228,6 +6330,12 @@
 
     const activeItems = enriched.filter((x) => !x.status.locked);
     const totalMrr = activeItems.reduce((sum, x) => sum + Number(x.tenant.price_monthly || 0), 0);
+    const activePamsimas = activeItems.filter((x) => x.tenant.app_type === 'pamsimas').length;
+    const activeBrilink = activeItems.filter((x) => x.tenant.app_type === 'brilink').length;
+    const activeBanksampah = activeItems.filter((x) => x.tenant.app_type === 'banksampah').length;
+    const activeCatering = activeItems.filter((x) => x.tenant.app_type === 'catering').length;
+    const activeKontraktor = activeItems.filter((x) => x.tenant.app_type === 'kontraktor').length;
+    const activeGalongas = activeItems.filter((x) => x.tenant.app_type === 'galongas').length;
     const activeZiswaf = activeItems.filter((x) => x.tenant.app_type === 'ziswaf').length;
     const activeGereja = activeItems.filter((x) => x.tenant.app_type === 'gereja').length;
     const activeUmroh = activeItems.filter((x) => x.tenant.app_type === 'umroh').length;
@@ -6327,9 +6435,9 @@
         label: 'Konten & Pengaturan',
         items: [
           { id: 'articles', label: 'Artikel & Blog SEO', shortLabel: 'Artikel', icon: 'newspaper', count: String((API.getArticles ? API.getArticles(true) : []).length), countTone: '' },
-          { id: 'catalog', label: 'Katalog & Lisensi', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/${Object.keys(BUKAS_CONFIG.appMeta || {}).length || 29}`, countTone: '' },
+          { id: 'catalog', label: 'Katalog & Lisensi', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/${Object.keys(BUKAS_CONFIG.appMeta || {}).length || 35}`, countTone: '' },
           { id: 'platform', label: 'QRIS & Identitas', shortLabel: 'QRIS', icon: 'sliders-horizontal', count: '', countTone: '' },
-          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: String((Object.keys(BUKAS_CONFIG.appMeta || {}).length || 29) + 1), countTone: '' },
+          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: String((Object.keys(BUKAS_CONFIG.appMeta || {}).length || 35) + 1), countTone: '' },
           { id: 'system', label: 'Backup, FAQ & Reset', shortLabel: 'Sistem', icon: 'database', count: '', countTone: '' },
         ],
       },
@@ -6354,7 +6462,7 @@
     const tab = allowedTabs.includes(STATE.superAdminTab) ? STATE.superAdminTab : allowedTabs[0];
     STATE.superAdminTab = tab;
 
-    const totalVerticalApps = Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28;
+    const totalVerticalApps = Object.keys(BUKAS_CONFIG.appMeta || {}).length || 35;
     const pageHeaderMeta = {
       overview: {
         title: 'Beranda Owner',
@@ -6374,7 +6482,7 @@
       },
       articles: {
         title: 'Artikel & Blog SEO',
-        desc: 'Tulis & kelola artikel panduan SEO untuk menarik pengunjung organik Google ke demo gratis 29 aplikasi',
+        desc: 'Tulis & kelola artikel panduan SEO untuk menarik pengunjung organik Google ke demo gratis 35 aplikasi',
       },
       catalog: {
         title: 'Katalog & Harga Lisensi',
@@ -6471,6 +6579,12 @@
     // Build main viewport content per active menu
     let mainContentHtml = '';
     const appDist = [
+      { key: 'pamsimas', label: 'PAMSIMAS', fullLabel: 'mdigi PAMSIMAS & Air Desa (HIPPAM)', active: activePamsimas, total: enriched.filter((x) => x.tenant.app_type === 'pamsimas').length },
+      { key: 'brilink', label: 'Agen BRILink', fullLabel: 'mdigi Agen BRILink & Konter PPOB', active: activeBrilink, total: enriched.filter((x) => x.tenant.app_type === 'brilink').length },
+      { key: 'banksampah', label: 'Bank Sampah', fullLabel: 'mdigi Bank Sampah Digital (BSU/BSI)', active: activeBanksampah, total: enriched.filter((x) => x.tenant.app_type === 'banksampah').length },
+      { key: 'catering', label: 'Catering PO', fullLabel: 'mdigi Catering, Nasi Box & Bakery PO', active: activeCatering, total: enriched.filter((x) => x.tenant.app_type === 'catering').length },
+      { key: 'kontraktor', label: 'Kontraktor RAB', fullLabel: 'mdigi Kas Proyek, Kontraktor & RAB', active: activeKontraktor, total: enriched.filter((x) => x.tenant.app_type === 'kontraktor').length },
+      { key: 'galongas', label: 'Galon & Gas', fullLabel: 'mdigi Depot Air Galon & Pangkalan Gas', active: activeGalongas, total: enriched.filter((x) => x.tenant.app_type === 'galongas').length },
       { key: 'ziswaf', label: 'ZISWAF & LAZ', fullLabel: 'mdigi ZISWAF & LAZ (PSAK 109)', active: activeZiswaf, total: enriched.filter((x) => x.tenant.app_type === 'ziswaf').length },
       { key: 'gereja', label: 'Gereja & Jemaat', fullLabel: 'mdigi Manajemen Gereja & Jemaat (ChMS)', active: activeGereja, total: enriched.filter((x) => x.tenant.app_type === 'gereja').length },
       { key: 'umroh', label: 'Travel Umroh', fullLabel: 'mdigi Travel Umroh & Tour Organizer', active: activeUmroh, total: enriched.filter((x) => x.tenant.app_type === 'umroh').length },
@@ -7048,6 +7162,12 @@
               <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
                 ${[
                   { id: 'all', label: 'Semua (' + tenants.length + ')' },
+                  { id: 'pamsimas', label: 'PAMSIMAS' },
+                  { id: 'brilink', label: 'Agen BRILink' },
+                  { id: 'banksampah', label: 'Bank Sampah' },
+                  { id: 'catering', label: 'Catering PO' },
+                  { id: 'kontraktor', label: 'Kontraktor' },
+                  { id: 'galongas', label: 'Galon & Gas' },
                   { id: 'ziswaf', label: 'ZISWAF & LAZ' },
                   { id: 'gereja', label: 'Gereja & Jemaat' },
                   { id: 'umroh', label: 'Travel Umroh' },
@@ -7184,6 +7304,12 @@
       `;
     } else if (tab === 'catalog') {
       const appItems = [
+        { key: 'pamsimas', label: 'mdigi PAMSIMAS & Air Desa (HIPPAM)', desc: 'Catat meteran air m³ di HP, tarif progresif 3 blok otomatis, tagihan WA 1-klik, cetak struk Bluetooth 58mm & QRIS 0%' },
+        { key: 'brilink', label: 'mdigi Agen BRILink & Konter PPOB', desc: 'Pantau saldo Laci Tunai vs EDC/Bank/E-Wallet, tarif admin otomatis, tutup shift anti selisih, mutasi saldo & cetak struk 58mm' },
+        { key: 'banksampah', label: 'mdigi Bank Sampah Digital (BSU/BSI)', desc: 'Timbang pilah sampah, buku tabungan nasabah otomatis, tarik tunai/tukar sembako, stok gudang & rekap jual ke pengepul/BSI' },
+        { key: 'catering', label: 'mdigi Catering, Nasi Box & Bakery PO', desc: 'Jadwal PO & pelunasan DP, daftar belanja pasar otomatis dari resep HPP, papan dapur produksi, QRIS 0% & cetak surat jalan A4' },
+        { key: 'kontraktor', label: 'mdigi Kas Proyek, Kontraktor & RAB', desc: 'Kontrol serapan RAB vs realisasi, invoice termin proyek A4, belanja material, absen & potong kasbon tukang mingguan otomatis' },
+        { key: 'galongas', label: 'mdigi Depot Air Galon & Pangkalan Gas', desc: 'Stok isi vs wadah kosong, pantau pinjaman galon/tabung LPG di pelanggan, kupon 10x gratis 1x, kurir & harga grosir warung' },
         { key: 'ziswaf', label: 'mdigi ZISWAF & LAZ (PSAK 109)', desc: 'Akuntansi PSAK 109, Bukti Setor Zakat (BSZ), Kotak Infaq/KOIN (UPZIS), Database Muzakki NPWZ & Mustahik 8 Asnaf, Penyaluran 5 Pilar BAST A4, Wakaf & QRIS 0%' },
         { key: 'gereja', label: 'mdigi Manajemen Gereja & Jemaat (ChMS)', desc: 'Database Jemaat & KK, Jadwal Ibadah & Roster Pelayan (Musik/WL/Usher), Persembahan & Perpuluhan QRIS 0%, Warta Digital, Pokok Doa/Pastoral & Surat Gereja A4' },
         { key: 'umroh', label: 'mdigi Travel Umroh & Tour Organizer', desc: 'Paket & Kloter Keberangkatan (Quad/Triple/Double), Manifest Jamaah A4, Rooming List & Label Koper QR, Checklist Paspor <7 Bln & Visa, Tabungan Cicilan QRIS 0% & Portal Jamaah' },
@@ -7240,7 +7366,7 @@
               <input type="checkbox" name="demo_public_enabled" ${platform.demo_public_enabled !== false ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
               <div class="text-xs">
                 <div class="font-semibold text-slate-900">Aktifkan Tombol Demo Publik di Landing Page</div>
-                <div class="text-slate-500 mt-0.5">Pengunjung dapat mencoba langsung seluruh 29 aplikasi tanpa halaman login terlebih dahulu.</div>
+                <div class="text-slate-500 mt-0.5">Pengunjung dapat mencoba langsung seluruh 35 aplikasi tanpa halaman login terlebih dahulu.</div>
               </div>
             </label>
           </div>
@@ -7383,7 +7509,7 @@
             </div>
             <div class="sm:col-span-8">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Pesan Pengumuman</label>
-              <textarea name="announcement_text" rows="3" placeholder="Contoh: Seluruh 29 aplikasi mdigi kini menggunakan langganan sukarela seikhlasnya per bulan untuk perawatan server." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">${escapeHtml(platform.announcement_text || '')}</textarea>
+              <textarea name="announcement_text" rows="3" placeholder="Contoh: Seluruh 35 aplikasi mdigi kini menggunakan langganan sukarela seikhlasnya per bulan untuk perawatan server." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">${escapeHtml(platform.announcement_text || '')}</textarea>
             </div>
           </div>
 
@@ -7395,23 +7521,23 @@
           </div>
         </form>
 
-        <!-- Form 3: Kelola Rilis & Update Bulanan (Semua 29 Aplikasi) -->
+        <!-- Form 3: Kelola Rilis & Update Bulanan (Semua 35 Aplikasi) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-base text-slate-900">Catatan Rilis &amp; Update Bulanan (Versi, Fitur Baru &amp; Bug)</h2>
               <p class="text-xs text-slate-500 mt-0.5">
-                Tampil otomatis di semua 29 aplikasi untuk member langganan. Pemilik lisensi Standalone tetap di versi pembelian tanpa update bulanan.
+                Tampil otomatis di semua 35 aplikasi untuk member langganan. Pemilik lisensi Standalone tetap di versi pembelian tanpa update bulanan.
               </p>
             </div>
-            <span class="font-mono text-xs font-bold text-emerald-700">Versi Aktif: ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.10.0')}</span>
+            <span class="font-mono text-xs font-bold text-emerald-700">Versi Aktif: ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.12.0')}</span>
           </div>
 
           <form id="sa-release-note-form" class="space-y-3.5 pt-4 border-t border-slate-100">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-3">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Versi</label>
-                <input type="text" name="version" required placeholder="v2.10.0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input type="text" name="version" required placeholder="v2.12.0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div class="sm:col-span-3">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Rilis</label>
@@ -7424,7 +7550,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Cakupan Aplikasi</label>
-              <input type="text" name="scope" value="Semua 29 Aplikasi" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" name="scope" value="Semua 35 Aplikasi" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -7473,6 +7599,12 @@
     } else if (tab === 'roles') {
       const roleScopes = [
         { id: 'platform', label: 'Platform (Super Admin)', icon: 'shield' },
+        { id: 'pamsimas', label: 'mdigi PAMSIMAS & Air Desa (HIPPAM)', icon: 'droplets' },
+        { id: 'brilink', label: 'mdigi Agen BRILink & Konter PPOB', icon: 'landmark' },
+        { id: 'banksampah', label: 'mdigi Bank Sampah Digital (BSU/BSI)', icon: 'recycle' },
+        { id: 'catering', label: 'mdigi Catering, Nasi Box & Bakery PO', icon: 'utensils' },
+        { id: 'kontraktor', label: 'mdigi Kas Proyek, Kontraktor & RAB', icon: 'hard-hat' },
+        { id: 'galongas', label: 'mdigi Depot Air Galon & Pangkalan Gas', icon: 'flame' },
         { id: 'ziswaf', label: 'mdigi ZISWAF & LAZ (PSAK 109)', icon: 'heart-handshake' },
         { id: 'gereja', label: 'mdigi Manajemen Gereja & Jemaat (ChMS)', icon: 'church' },
         { id: 'umroh', label: 'mdigi Travel Umroh & Tour Organizer', icon: 'plane' },
@@ -8497,6 +8629,12 @@
         if (!requirePlatformAccess('catalog')) return;
         const fd = new FormData(catalogForm);
         const nextEnabled = {
+          pamsimas: fd.get('enabled_pamsimas') === 'on',
+          brilink: fd.get('enabled_brilink') === 'on',
+          banksampah: fd.get('enabled_banksampah') === 'on',
+          catering: fd.get('enabled_catering') === 'on',
+          kontraktor: fd.get('enabled_kontraktor') === 'on',
+          galongas: fd.get('enabled_galongas') === 'on',
           ziswaf: fd.get('enabled_ziswaf') === 'on',
           gereja: fd.get('enabled_gereja') === 'on',
           umroh: fd.get('enabled_umroh') === 'on',
@@ -8532,6 +8670,12 @@
           return;
         }
         const nextBuyoutPrices = {
+          pamsimas: Number(fd.get('buyout_pamsimas')) || 199000,
+          brilink: Number(fd.get('buyout_brilink')) || 199000,
+          banksampah: Number(fd.get('buyout_banksampah')) || 199000,
+          catering: Number(fd.get('buyout_catering')) || 199000,
+          kontraktor: Number(fd.get('buyout_kontraktor')) || 199000,
+          galongas: Number(fd.get('buyout_galongas')) || 199000,
           ziswaf: Number(fd.get('buyout_ziswaf')) || 199000,
           gereja: Number(fd.get('buyout_gereja')) || 199000,
           umroh: Number(fd.get('buyout_umroh')) || 199000,
@@ -8563,6 +8707,12 @@
           bengkel: Number(fd.get('buyout_bengkel')) || 199000,
         };
         const nextTaglines = {
+          pamsimas: String(fd.get('tagline_pamsimas') || '').trim(),
+          brilink: String(fd.get('tagline_brilink') || '').trim(),
+          banksampah: String(fd.get('tagline_banksampah') || '').trim(),
+          catering: String(fd.get('tagline_catering') || '').trim(),
+          kontraktor: String(fd.get('tagline_kontraktor') || '').trim(),
+          galongas: String(fd.get('tagline_galongas') || '').trim(),
           ziswaf: String(fd.get('tagline_ziswaf') || '').trim(),
           gereja: String(fd.get('tagline_gereja') || '').trim(),
           umroh: String(fd.get('tagline_umroh') || '').trim(),
@@ -8598,7 +8748,7 @@
           enabled_apps: nextEnabled,
           app_taglines: nextTaglines,
         });
-        UI.toast('Harga lisensi beli putus & katalog 29 aplikasi berhasil diperbarui.', 'success');
+        UI.toast('Harga lisensi beli putus & katalog 35 aplikasi berhasil diperbarui.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -8701,7 +8851,7 @@
         const version = String(fd.get('version') || '').trim();
         const date = String(fd.get('date') || todayISO()).trim();
         const title = String(fd.get('title') || '').trim();
-        const scope = String(fd.get('scope') || 'Semua 29 Aplikasi').trim();
+        const scope = String(fd.get('scope') || 'Semua 35 Aplikasi').trim();
         const newFeatures = String(fd.get('new_features') || '')
           .split(/\r?\n/)
           .map((s) => s.trim())
@@ -8728,7 +8878,7 @@
           app_version: version,
           release_notes: curNotes,
         });
-        UI.toast(`Rilis ${version} berhasil dipublikasikan ke seluruh 29 aplikasi!`, 'success');
+        UI.toast(`Rilis ${version} berhasil dipublikasikan ke seluruh 35 aplikasi!`, 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -9724,6 +9874,39 @@
       const curMonth = todayISO().slice(0, 7);
       const pickedIds = new Set((d.ziswaf_koin_pickups || []).filter((p) => p.period_month === curMonth).map((p) => p.box_id));
       counts.koin = (d.ziswaf_koin_boxes || []).filter((b) => b.status === 'Aktif' && !pickedIds.has(b.id)).length;
+    } else if (app === 'pamsimas') {
+      primaryTab = 'catat';
+      primaryLabel = 'Catat Meter';
+      primaryIcon = 'gauge';
+      counts.tagihan = (d.pamsimas_readings || []).filter((r) => r.status !== 'Lunas').length;
+    } else if (app === 'brilink') {
+      primaryTab = 'loket';
+      primaryLabel = 'Loket Transaksi';
+      primaryIcon = 'arrow-left-right';
+      counts.kantong = (d.brilink_wallets || []).filter((w) => Number(w.balance || 0) < 2000000).length;
+    } else if (app === 'banksampah') {
+      primaryTab = 'timbang';
+      primaryLabel = 'Timbang Setor';
+      primaryIcon = 'scale';
+      counts.pengepul = (d.bs_categories || []).filter((c) => Number(c.stock_kg || 0) >= 25).length;
+    } else if (app === 'catering') {
+      primaryTab = 'pesanan';
+      primaryLabel = 'Pesanan PO';
+      primaryIcon = 'calendar-clock';
+      counts.pesanan = (d.cat_orders || []).filter((o) => o.status !== 'Selesai').length;
+      counts.produksi = (d.cat_orders || []).filter((o) => o.delivery_date === todayISO() && o.status !== 'Selesai').length;
+    } else if (app === 'kontraktor') {
+      primaryTab = 'termin';
+      primaryLabel = 'Invoice Termin';
+      primaryIcon = 'file-text';
+      counts.termin = (d.knt_termins || []).filter((t) => t.status !== 'Lunas').length;
+      counts.tukang = (d.knt_workers || []).filter((w) => Number(w.kasbon || 0) > 0).length;
+    } else if (app === 'galongas') {
+      primaryTab = 'kasir';
+      primaryLabel = 'Kasir & Antar';
+      primaryIcon = 'shopping-cart';
+      counts.kasir = (d.gg_orders || []).filter((o) => o.delivery_status !== 'Selesai').length;
+      counts.wadah = (d.gg_customers || []).filter((c) => Number(c.borrowed_galon || 0) + Number(c.borrowed_lpg3 || 0) + Number(c.borrowed_lpg12 || 0) > 0).length;
     }
     return { counts, primaryTab, primaryLabel, primaryIcon };
   }
@@ -11288,6 +11471,87 @@
           sub: `${formatDateID(x.dist_date)} · Pilar ${x.pillar} · Asnaf ${x.asnaf} · ${x.recipient_name}`,
           price: Number(x.amount || 0),
           unit: x.fund_pool || 'ZISWAF',
+        });
+      });
+    } else if (appType === 'pamsimas') {
+      sectionTitle = 'Golongan Tarif Air Bersih PAMSIMAS / HIPPAM';
+      ctaVerb = 'Cek Tagihan Air / Daftar Sambungan via WA';
+      const totalSR = (d.pamsimas_customers || []).length;
+      highlights.push(`${totalSR} Sambungan Rumah (SR) aktif · Pembayaran QRIS Dinamis 0% & Loket Desa`);
+      highlights.push(`Catat meteran transparan per m³ dengan rincian blok tarif dan struk resmi`);
+      (d.pamsimas_tariffs || []).slice(0, 6).forEach((tr) => {
+        items.push({
+          name: `${tr.name} (${tr.code})`,
+          sub: `Blok 1 (0–${tr.tier1_max} m³): ${formatRp(tr.tier1_rate)}/m³ · Blok 2: ${formatRp(tr.tier2_rate)}/m³ · Abonemen ${formatRp(tr.admin_fee)}`,
+          price: Number(tr.tier1_rate || 0),
+          unit: 'per m³',
+        });
+      });
+    } else if (appType === 'brilink') {
+      sectionTitle = 'Daftar Layanan & Tarif Admin Loket BRILink / PPOB';
+      ctaVerb = 'Tanya Layanan / Transfer via WA';
+      highlights.push(`Tarik Tunai, Setor Tunai, Transfer Semua Bank, Top-Up E-Wallet, Token PLN & BPJS`);
+      highlights.push(`Struk transaksi resmi thermal 58mm & konfirmasi WhatsApp instan`);
+      (d.brilink_fee_rules || []).slice(0, 6).forEach((r) => {
+        items.push({
+          name: `Nominal ${r.label}`,
+          sub: `Tarik Tunai / Transfer Antar Bank & E-Wallet · Proses cepat & aman`,
+          price: Number(r.customer_fee || 0),
+          unit: 'biaya admin',
+        });
+      });
+    } else if (appType === 'banksampah') {
+      sectionTitle = 'Daftar Harga Beli Sampah Terpilah (BSU / BSI)';
+      ctaVerb = 'Daftar Nasabah / Jadwal Setor via WA';
+      const totalNasabah = (d.bs_members || []).length;
+      highlights.push(`${totalNasabah} Nasabah aktif · Saldo tabungan dapat ditarik tunai atau ditukar sembako`);
+      highlights.push(`Pilah sampah dari rumah, timbang transparan & cek saldo tabungan kapan saja`);
+      (d.bs_categories || []).slice(0, 8).forEach((c) => {
+        items.push({
+          name: `${c.name} (${c.code})`,
+          sub: `Harga terima nasabah per ${c.unit || 'kg'} · Stok gudang saat ini: ${c.stock_kg || 0} ${c.unit || 'kg'}`,
+          price: Number(c.buy_price || 0),
+          unit: `per ${c.unit || 'kg'}`,
+        });
+      });
+    } else if (appType === 'catering') {
+      sectionTitle = 'Daftar Paket Catering, Nasi Box, Tumpeng & Snack Box';
+      ctaVerb = 'Pesan PO Catering / Tanya Menu via WA';
+      highlights.push(`Menerima PO Nasi Box Kantoran, Aqiqah, Tumpeng, Snack Box & Dapur MBG`);
+      highlights.push(`Pembayaran DP / Pelunasan praktis lewat QRIS Dinamis 0% atau Transfer Bank`);
+      (d.cat_menus || []).slice(0, 8).forEach((mn) => {
+        items.push({
+          name: `${mn.name}`,
+          sub: `Kategori ${mn.category} · Higienis, halal & tepat waktu sesuai jadwal acara`,
+          price: Number(mn.price || 0),
+          unit: 'per porsi/paket',
+        });
+      });
+    } else if (appType === 'kontraktor') {
+      sectionTitle = 'Portofolio Proyek & Layanan Konstruksi / Renovasi';
+      ctaVerb = 'Konsultasi RAB & Survei Lokasi via WA';
+      highlights.push(`Transparansi RAB, progres mingguan & invoice termin resmi A4`);
+      highlights.push(`Melayani bangun rumah, renovasi ruko, kanopi & pekerjaan interior`);
+      (d.knt_projects || []).slice(0, 6).forEach((p) => {
+        items.push({
+          name: `${p.name}`,
+          sub: `Lokasi: ${p.location || '-'} · Progres: ${p.progress_pct || 0}% · Status: ${p.status}`,
+          price: Number(p.contract_value || 0),
+          unit: p.code || 'Proyek',
+        });
+      });
+    } else if (appType === 'galongas') {
+      sectionTitle = 'Daftar Harga Air Galon Isi Ulang & Gas LPG Antar Cepat';
+      ctaVerb = 'Pesan Antar Galon / Gas via WA';
+      const target = (d.gg_config && d.gg_config.loyalty_target) || 10;
+      highlights.push(`Promo Kupon Loyalitas: ${target}x isi ulang air galon GRATIS 1x isi!`);
+      highlights.push(`Tersedia harga eceran rumah tangga & harga grosir khusus warung/kantor`);
+      (d.gg_products || []).slice(0, 8).forEach((p) => {
+        items.push({
+          name: `${p.name}`,
+          sub: `Harga Warung/Grosir: ${formatRp(p.price_warung)} · Ready ${p.stock_full || 0} unit siap antar`,
+          price: Number(p.price_retail || 0),
+          unit: 'eceran',
         });
       });
     }

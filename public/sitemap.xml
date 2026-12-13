@@ -8,7 +8,7 @@
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://mdigi.my.id/src/assets/images/hero_mdigi_showcase_1796887418688.jpg</image:loc>
-      <image:title>mdigi.my.id — Aplikasi Kasir POS Gratis Coba &amp; 29 Aplikasi UMKM, ZISWAF LAZ &amp; Lembaga</image:title>
+      <image:title>mdigi.my.id — Aplikasi Kasir POS Gratis Coba &amp; 35 Aplikasi UMKM, PAMSIMAS, Agen BRILink, Bank Sampah, Catering, Kontraktor, Galon Gas &amp; Lembaga</image:title>
     </image:image>
   </url>
   <url>
@@ -47,6 +47,12 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url><loc>https://mdigi.my.id/?app=pamsimas</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?app=brilink</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?app=banksampah</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?app=catering</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?app=kontraktor</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?app=galongas</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mdigi.my.id/?app=ziswaf</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://mdigi.my.id/?app=gereja</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mdigi.my.id/?app=umroh</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
@@ -76,6 +82,12 @@
   <url><loc>https://mdigi.my.id/?app=barbershop</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://mdigi.my.id/?app=servishp</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://mdigi.my.id/?app=rental</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=aplikasi-pamsimas-hippam-gratis-catat-meter-air-desa</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=aplikasi-pembukuan-agen-brilink-konter-pulsa-gratis</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=aplikasi-bank-sampah-digital-gratis-tabungan-nasabah</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=aplikasi-usaha-catering-nasi-box-bakery-po-gratis</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=aplikasi-kas-proyek-kontraktor-rab-kasbon-tukang-gratis</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=aplikasi-depot-air-galon-isi-ulang-pangkalan-gas-lpg-gratis</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mdigi.my.id/?artikel=cara-memilih-aplikasi-kasir-pos-gratis-android-umkm</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://mdigi.my.id/?artikel=panduan-akuntansi-ziswaf-psak-109-laz-baznas-lazisnu</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://mdigi.my.id/?artikel=cara-stok-opname-toko-dan-apotek-anti-selisih</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>

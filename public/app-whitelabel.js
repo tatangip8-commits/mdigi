@@ -42,6 +42,12 @@
     umroh: 'app-umroh.js',
     gereja: 'app-gereja.js',
     ziswaf: 'app-ziswaf.js',
+    pamsimas: 'app-pamsimas.js',
+    brilink: 'app-brilink.js',
+    banksampah: 'app-banksampah.js',
+    catering: 'app-catering.js',
+    kontraktor: 'app-kontraktor.js',
+    galongas: 'app-galongas.js',
   };
 
   const APP_KEY_PREFIX = {
@@ -67,6 +73,12 @@
     umroh: 'UMRH',
     gereja: 'GRJA',
     ziswaf: 'ZISW',
+    pamsimas: 'PAMS',
+    brilink: 'BRLK',
+    banksampah: 'BSMP',
+    catering: 'CATR',
+    kontraktor: 'KNTR',
+    galongas: 'GLGS',
     bimbel: 'BMBL',
     pesantren: 'PSNT',
     paud: 'PAUD',
@@ -3183,6 +3195,204 @@ CREATE TABLE IF NOT EXISTS \`ziswaf_wakaf\` (
   PRIMARY KEY (\`id\`),
   UNIQUE KEY \`uq_st_ziswaf_cert\` (\`cert_no\`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    pamsimas: `CREATE TABLE IF NOT EXISTS \`pamsimas_tariffs\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(20) NOT NULL,
+  \`name\` VARCHAR(120) NOT NULL,
+  \`admin_fee\` BIGINT NOT NULL DEFAULT 0,
+  \`tier1_max\` INT NOT NULL DEFAULT 10,
+  \`tier1_rate\` BIGINT NOT NULL DEFAULT 2000,
+  \`tier2_max\` INT NOT NULL DEFAULT 20,
+  \`tier2_rate\` BIGINT NOT NULL DEFAULT 2500,
+  \`tier3_rate\` BIGINT NOT NULL DEFAULT 3500,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`pamsimas_customers\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`sr_no\` VARCHAR(40) NOT NULL,
+  \`full_name\` VARCHAR(150) NOT NULL,
+  \`block\` VARCHAR(100) NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`tariff_code\` VARCHAR(20) NOT NULL DEFAULT 'RT',
+  \`last_meter\` INT NOT NULL DEFAULT 0,
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Aktif',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_pam_sr\` (\`sr_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`pamsimas_readings\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`bill_no\` VARCHAR(40) NOT NULL,
+  \`period\` VARCHAR(10) NOT NULL,
+  \`customer_id\` VARCHAR(64) NOT NULL,
+  \`sr_no\` VARCHAR(40) NOT NULL,
+  \`customer_name\` VARCHAR(150) NOT NULL,
+  \`prev_meter\` INT NOT NULL DEFAULT 0,
+  \`curr_meter\` INT NOT NULL DEFAULT 0,
+  \`usage_m3\` INT NOT NULL DEFAULT 0,
+  \`total\` BIGINT NOT NULL DEFAULT 0,
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Belum Lunas',
+  \`read_date\` DATE NOT NULL,
+  \`paid_date\` DATE NULL,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_pam_bill\` (\`bill_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    brilink: `CREATE TABLE IF NOT EXISTS \`brilink_wallets\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(120) NOT NULL,
+  \`type\` VARCHAR(30) NOT NULL,
+  \`account_no\` VARCHAR(80) NULL,
+  \`balance\` BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`brilink_transactions\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`ref_no\` VARCHAR(40) NOT NULL,
+  \`trans_date\` DATE NOT NULL,
+  \`service_type\` VARCHAR(60) NOT NULL,
+  \`customer_name\` VARCHAR(150) NULL,
+  \`target_info\` VARCHAR(180) NULL,
+  \`wallet_id\` VARCHAR(64) NOT NULL,
+  \`nominal\` BIGINT NOT NULL DEFAULT 0,
+  \`customer_fee\` BIGINT NOT NULL DEFAULT 0,
+  \`bank_cost\` BIGINT NOT NULL DEFAULT 0,
+  \`net_profit\` BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_bri_ref\` (\`ref_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    banksampah: `CREATE TABLE IF NOT EXISTS \`bs_categories\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(30) NOT NULL,
+  \`name\` VARCHAR(120) NOT NULL,
+  \`unit\` VARCHAR(20) NOT NULL DEFAULT 'kg',
+  \`buy_price\` BIGINT NOT NULL DEFAULT 0,
+  \`sell_price\` BIGINT NOT NULL DEFAULT 0,
+  \`stock_kg\` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`bs_members\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`account_no\` VARCHAR(40) NOT NULL,
+  \`full_name\` VARCHAR(150) NOT NULL,
+  \`rt_rw\` VARCHAR(60) NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`balance\` BIGINT NOT NULL DEFAULT 0,
+  \`total_kg\` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_bs_acc\` (\`account_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`bs_deposits\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`receipt_no\` VARCHAR(40) NOT NULL,
+  \`trans_date\` DATE NOT NULL,
+  \`member_id\` VARCHAR(64) NOT NULL,
+  \`total_kg\` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  \`total_amount\` BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_bs_dep\` (\`receipt_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    catering: `CREATE TABLE IF NOT EXISTS \`cat_menus\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(160) NOT NULL,
+  \`category\` VARCHAR(60) NOT NULL,
+  \`price\` BIGINT NOT NULL DEFAULT 0,
+  \`hpp\` BIGINT NOT NULL DEFAULT 0,
+  \`ingredients_json\` JSON NULL,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cat_orders\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`po_no\` VARCHAR(40) NOT NULL,
+  \`delivery_date\` DATE NOT NULL,
+  \`delivery_time\` VARCHAR(16) NULL,
+  \`customer_name\` VARCHAR(150) NOT NULL,
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`menu_id\` VARCHAR(64) NOT NULL,
+  \`qty\` INT NOT NULL DEFAULT 1,
+  \`total\` BIGINT NOT NULL DEFAULT 0,
+  \`dp_paid\` BIGINT NOT NULL DEFAULT 0,
+  \`status\` VARCHAR(40) NOT NULL DEFAULT 'PO Diterima',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_cat_po\` (\`po_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    kontraktor: `CREATE TABLE IF NOT EXISTS \`knt_projects\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`code\` VARCHAR(40) NOT NULL,
+  \`name\` VARCHAR(180) NOT NULL,
+  \`client_name\` VARCHAR(150) NOT NULL,
+  \`client_wa\` VARCHAR(30) NULL,
+  \`contract_value\` BIGINT NOT NULL DEFAULT 0,
+  \`rab_budget\` BIGINT NOT NULL DEFAULT 0,
+  \`progress_pct\` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Berjalan',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_knt_code\` (\`code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`knt_termins\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`inv_no\` VARCHAR(40) NOT NULL,
+  \`project_id\` VARCHAR(64) NOT NULL,
+  \`title\` VARCHAR(160) NOT NULL,
+  \`amount\` BIGINT NOT NULL DEFAULT 0,
+  \`due_date\` DATE NOT NULL,
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Belum Lunas',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_knt_inv\` (\`inv_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`knt_expenses\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`ref_no\` VARCHAR(40) NOT NULL,
+  \`project_id\` VARCHAR(64) NOT NULL,
+  \`trans_date\` DATE NOT NULL,
+  \`category\` VARCHAR(80) NOT NULL,
+  \`vendor\` VARCHAR(150) NULL,
+  \`amount\` BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    galongas: `CREATE TABLE IF NOT EXISTS \`gg_products\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(160) NOT NULL,
+  \`container_type\` VARCHAR(40) NOT NULL,
+  \`price_retail\` BIGINT NOT NULL DEFAULT 0,
+  \`price_warung\` BIGINT NOT NULL DEFAULT 0,
+  \`cost\` BIGINT NOT NULL DEFAULT 0,
+  \`stock_full\` INT NOT NULL DEFAULT 0,
+  \`stock_empty\` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gg_customers\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`customer_type\` VARCHAR(40) NOT NULL DEFAULT 'Rumah Tangga',
+  \`phone_wa\` VARCHAR(30) NULL,
+  \`loyalty_stamps\` INT NOT NULL DEFAULT 0,
+  \`borrowed_galon\` INT NOT NULL DEFAULT 0,
+  \`borrowed_lpg3\` INT NOT NULL DEFAULT 0,
+  \`borrowed_lpg12\` INT NOT NULL DEFAULT 0,
+  \`debt\` BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`gg_orders\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`order_no\` VARCHAR(40) NOT NULL,
+  \`trans_date\` DATE NOT NULL,
+  \`customer_id\` VARCHAR(64) NULL,
+  \`product_id\` VARCHAR(64) NOT NULL,
+  \`qty\` INT NOT NULL DEFAULT 1,
+  \`total\` BIGINT NOT NULL DEFAULT 0,
+  \`delivery_status\` VARCHAR(40) NOT NULL DEFAULT 'Selesai',
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uq_st_gg_ord\` (\`order_no\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
   };
 
   function buildStandaloneSqlScript(license, ctx) {
@@ -3232,7 +3442,7 @@ CREATE TABLE IF NOT EXISTS \`ziswaf_wakaf\` (
       '',
       'CREATE TABLE IF NOT EXISTS `app_settings` (',
       '  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,',
-      "  `app_type` ENUM('sekolah','percetakan','toko','laundry','apotek','klinik','bengkel','bimbel','pesantren','paud','cucimobil','barbershop','servishp','rental','tokoonline','undangan','hris','eoffice','caferesto','kost','rtrwnet','olahraga','koperasi','gym','warga','petshop','umroh','gereja','ziswaf') NOT NULL DEFAULT 'toko',",
+      "  `app_type` ENUM('sekolah','percetakan','toko','laundry','apotek','klinik','bengkel','bimbel','pesantren','paud','cucimobil','barbershop','servishp','rental','tokoonline','undangan','hris','eoffice','caferesto','kost','rtrwnet','olahraga','koperasi','gym','warga','petshop','umroh','gereja','ziswaf','pamsimas','brilink','banksampah','catering','kontraktor','galongas') NOT NULL DEFAULT 'toko',",
       "  `brand_name` VARCHAR(180) NOT NULL DEFAULT 'Aplikasi Bisnis Mandiri',",
       "  `domain` VARCHAR(180) NOT NULL DEFAULT 'app.domainanda.com',",
       "  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#059669',",

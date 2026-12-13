@@ -42,6 +42,12 @@ const FULL_SCRIPT_ORDER = [
   'app-umroh.js',
   'app-gereja.js',
   'app-ziswaf.js',
+  'app-pamsimas.js',
+  'app-brilink.js',
+  'app-banksampah.js',
+  'app-catering.js',
+  'app-kontraktor.js',
+  'app-galongas.js',
   'app-whitelabel.js',
   'main.js',
 ];
@@ -219,7 +225,7 @@ export default defineConfig(() => {
           name: 'mdigi.my.id — Aplikasi Kasir POS Gratis Coba & Pembukuan UMKM',
           short_name: 'mdigi.my.id',
           description:
-            'Coba GRATIS 29 aplikasi kasir POS Android, ZISWAF & LAZ (PSAK 109), Gereja, Travel Umroh, Pet Shop, Kas RT/RW & DKM Masjid, Gym, Koperasi KSP, Booking Lapangan, Billing WiFi RT-RW Net, Kost, Cafe & Resto, E-Office, HRIS Payroll, Sekolah, Pesantren, Apotek, Klinik, Toko Online & UMKM dengan akses offline dan gratis potongan QRIS 0%.',
+            'Coba GRATIS 35 aplikasi kasir POS Android, PAMSIMAS/HIPPAM Air Desa, Agen BRILink & PPOB, Bank Sampah Digital, Catering Nasi Box PO, Kontraktor RAB, Depot Galon & Gas LPG, ZISWAF & LAZ (PSAK 109), Gereja, Travel Umroh, Pet Shop, Kas RT/RW & DKM Masjid, Gym, Koperasi KSP, Billing WiFi RT-RW Net, Kost, Cafe & Resto, Sekolah, Pesantren, Apotek, Klinik & UMKM dengan akses offline dan gratis potongan QRIS 0%.',
           theme_color: '#ea580c',
           background_color: '#f8fafc',
           display: 'standalone',

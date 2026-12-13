@@ -60,6 +60,12 @@ const ALLOWED_APP_TYPES = [
     'umroh'      => ['label' => 'Travel Umroh & Tour Organizer', 'role' => 'owner'],
     'gereja'     => ['label' => 'Manajemen Gereja & Jemaat (ChMS)', 'role' => 'majelis'],
     'ziswaf'     => ['label' => 'ZISWAF & LAZ (PSAK 109, BSZ, Koin Infaq & 8 Asnaf)', 'role' => 'amil'],
+    'pamsimas'   => ['label' => 'PAMSIMAS, HIPPAM & Air Desa (KPSPAMS)', 'role' => 'pengurus'],
+    'brilink'    => ['label' => 'Agen BRILink, Mini ATM & Konter PPOB', 'role' => 'owner'],
+    'banksampah' => ['label' => 'Bank Sampah Digital (BSU / BSI & Tabungan)', 'role' => 'pengurus'],
+    'catering'   => ['label' => 'Catering, Nasi Box, Bakery PO & Dapur MBG', 'role' => 'owner'],
+    'kontraktor' => ['label' => 'Kontraktor, Proyek RAB & Kasbon Tukang', 'role' => 'owner'],
+    'galongas'   => ['label' => 'Depot Air Galon Isi Ulang & Pangkalan Gas LPG', 'role' => 'owner'],
 ];
 
 $LOCK_FILE   = __DIR__ . '/.installed.lock';

@@ -445,12 +445,31 @@
      ======================================================================== */
   const BUKAS_CONFIG = {
     brand: 'mdigi.my.id',
-    appVersion: 'v2.10.0',
+    appVersion: 'v2.12.0',
     ownerWa: '6285946000019',
     ownerName: 'Admin mdigi.my.id',
     ownerBank: 'BCA 8820-4451-90 a.n. PT Mdigi Solusi Digital',
     ownerQrisStatic: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_OWNER),
     defaultReleaseNotes: [
+      {
+        id: 'rel-2-12-0',
+        version: 'v2.12.0',
+        date: '2026-12-12',
+        title: 'Ekspansi 35 Aplikasi: 6 Modul Baru (PAMSIMAS, BRILink, Bank Sampah, Catering PO, Kontraktor RAB & Depot Galon Gas)',
+        scope: 'Semua 35 Aplikasi',
+        new_features: [
+          'Aplikasi #30 mdigi PAMSIMAS & HIPPAM: catat meter air m³ per blok/dusun, tarif progresif otomatis, tagihan bulanan, cetak struk 58mm, WA & Portal Pelanggan QRIS 0%',
+          'Aplikasi #31 mdigi Agen BRILink & Konter: multi-dompet real-time (Tunai, BRI, BCA, Mandiri, DANA, Server Pulsa), kasir Tarik Tunai/Transfer/Top-Up otomatis mutasi 2 dompet, laba admin bersih & tutup shift',
+          'Aplikasi #32 mdigi Bank Sampah Digital: kasir timbang sampah kg, buku tabungan nasabah, pencairan tunai/sembako, stok gudang & jual ke pengepul + Portal Nasabah',
+          'Aplikasi #33 mdigi Catering & Bakery PO: jadwal produksi & kirim per tanggal, kalkulator Daftar Belanja Bahan (Shopping List) & HPP porsi otomatis, DP/Pelunasan QRIS 0% & Surat Jalan',
+          'Aplikasi #34 mdigi Kontraktor & Proyek RAB: kontrol RAB vs realisasi, termin klien & Invoice A4, nota material per proyek, absensi harian + kasbon + slip upah mingguan tukang',
+          'Aplikasi #35 mdigi Depot Air Galon & Gas LPG: kasir eceran/warung & kurir delivery, pelacakan galon/tabung kosong yang dipinjam pelanggan & kartu loyalitas 10x isi gratis 1x',
+          'Penambahan 6 artikel panduan SEO gratis di Pusat Artikel & Blog (total 20 panduan praktis UMKM & Lembaga)',
+        ],
+        bug_fixes: [
+          'Penyempurnaan format tanggal lintas modul serta pembaruan skema database MySQL v2.12.0',
+        ],
+      },
       {
         id: 'rel-2-10-0',
         version: 'v2.10.0',
@@ -1013,6 +1032,188 @@ Sesuai prinsip koperasi, bagian SHU anggota umumnya dibagi menjadi dua komponen 
 ## 4. Buka Portal Anggota Mandiri untuk Meningkatkan Kepercayaan
 Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa cicilan angsuran, dan estimasi SHU dari HP masing-masing. Coba langsung seluruh fitur ini di Demo Gratis **mdigi Koperasi Simpan Pinjam (KSP)**.`,
       },
+      {
+        id: 'art-pamsimas-hippam-gratis',
+        slug: 'aplikasi-pamsimas-hippam-gratis-catat-meter-air-desa',
+        title: 'Aplikasi PAMSIMAS & HIPPAM Gratis Coba: Cara Catat Meter Air m³, Tarif Progresif & Tagih WA Otomatis',
+        excerpt: 'Panduan lengkap pengurus KPSPAMS, HIPPAM, dan BUMDes Air Bersih: catat meteran air pakai HP Android di lapangan, hitung tarif progresif + biaya beban otomatis, cetak struk thermal 58mm & bayar QRIS 0%.',
+        category: 'lembaga',
+        related_app: 'pamsimas',
+        cover_image: '',
+        author_name: 'Tim Pengabdian mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi pamsimas gratis, aplikasi hippam android gratis, aplikasi catat meter air desa, aplikasi tagihan air bumdes gratis, software kpspams tarif progresif, struk tagihan air 58mm qris',
+        is_published: true,
+        content: `Pengurus **KPSPAMS (Kelompok Pengelola Sistem Penyediaan Air Minum dan Sanitasi)**, **HIPPAM**, dan unit usaha air bersih **BUMDes** di seluruh Indonesia sering menghadapi masalah klasik setiap awal bulan: buku catat meter kertas rusak kena hujan, salah hitung selisih kubikasi (m³), hingga rekap tunggakan warga yang memakan waktu berhari-hari.
+
+Kini Anda dapat menggunakan **aplikasi PAMSIMAS & HIPPAM gratis coba** langsung dari HP Android tanpa beli mesin khusus yang mahal.
+
+## 1. Catat Meteran Air m³ Langsung di Lapangan per Blok/Dusun
+Petugas pencatat meter cukup membuka daftar pelanggan berdasarkan **Blok / Dusun / RT**, melihat angka meteran bulan lalu secara otomatis, lalu mengetikkan angka meteran terbaru. Sistem langsung menghitung pemakaian kubikasi (**m³ = Meter Kini − Meter Lalu**) dan memvalidasi agar tidak terjadi salah input angka lebih kecil.
+
+## 2. Hitung Tarif Progresif & Biaya Beban (Abonemen) Tanpa Rumus Excel
+Agar warga lebih hemat air, mayoritas KPSPAMS menerapkan tarif berjenjang/progresif:
+- **0 – 10 m³ pertama:** tarif dasar sosial (misalnya Rp 2.000/m³).
+- **11 – 20 m³ berikutnya:** tarif menengah (misalnya Rp 2.500/m³).
+- **Di atas 20 m³:** tarif pemakaian tinggi (misalnya Rp 3.500/m³).
+- Ditambah **Biaya Beban / Abonemen** bulanan serta denda keterlambatan bila melewati tanggal jatuh tempo.
+Semua perhitungan tersebut otomatis selesai dalam 1 detik saat meteran disimpan.
+
+## 3. Cetak Struk Thermal Bluetooth 58mm & Tagih via WhatsApp 1-Klik
+Begitu tagihan terbit, petugas dapat langsung mencetak struk lunas di rumah warga menggunakan printer Bluetooth 58mm, atau mengirimkan rincian kubikasi dan nominal tagihan langsung ke WhatsApp pelanggan dalam 1 klik.
+
+## 4. Portal Cek Tagihan Air Mandiri & QRIS Dinamis 0% Potongan
+Warga cukup mengetik **Nomor Sambungan Rumah (No. SR)** di Portal Pelanggan untuk mengecek riwayat pemakaian air dan membayar tagihan lewat **QRIS Dinamis gratis potongan (0%)** yang dananya langsung masuk ke rekening kas KPSPAMS/BUMDes. Coba Demo Gratis tanpa login di **mdigi PAMSIMAS & HIPPAM** sekarang.`,
+      },
+      {
+        id: 'art-agen-brilink-konter-gratis',
+        slug: 'aplikasi-pembukuan-agen-brilink-konter-pulsa-gratis',
+        title: 'Aplikasi Pembukuan Agen BRILink & Konter Pulsa Gratis Coba: Kontrol Multi-Dompet & Laba Admin Anti Selisih',
+        excerpt: 'Stop catat manual di buku tulis! Pelajari cara mengelola saldo Laci Tunai, Rekening BRI/BCA/Mandiri, E-Wallet & Server Pulsa otomatis di setiap transaksi tarik tunai dan transfer dengan aplikasi Agen BRILink gratis coba.',
+        category: 'jasa',
+        related_app: 'brilink',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi pembukuan agen brilink gratis, aplikasi catatan brilink android gratis, pembukuan konter pulsa dan brilink, hitung laba admin brilink otomatis, aplikasi mini atm multi dompet gratis',
+        is_published: true,
+        content: `Menjalankan usaha **Agen BRILink, Agen BNI46, Mini ATM, sekaligus Konter Pulsa & Top-Up E-Wallet** memiliki tantangan akuntansi yang sangat berbeda dari toko kelontong biasa. Uang pelanggan ratusan juta rupiah keluar-masuk setiap hari, tetapi yang menjadi **laba bersih pemilik agen** hanyalah selisih **biaya admin** dikurangi potongan bank.
+
+Jika pencatatan masih dilakukan di buku tulis, sangat rawan terjadi laci tunai selisih ratusan ribu saat tutup shift malam hari.
+
+## 1. Prinsip Mutasi 2 Dompet Otomatis di Setiap Transaksi
+Dengan **aplikasi pembukuan Agen BRILink gratis coba**, setiap jenis transaksi otomatis menggeser saldo dua dompet sekaligus:
+- **Tarik Tunai:** Saldo Rekening Bank (BRI/EDC) **bertambah** sebesar nominal + admin, sedangkan **Laci Tunai berkurang** sebesar uang yang diserahkan ke pelanggan.
+- **Transfer / Setor Tunai:** Saldo **Laci Tunai bertambah** sebesar nominal + biaya admin, sedangkan Saldo Rekening Bank **berkurang** sebesar nominal + biaya transfer bank.
+- **Top-Up DANA/GoPay/OVO & Pulsa/Token PLN:** Saldo Server/E-Wallet berkurang sesuai harga modal, Laci Tunai bertambah sesuai harga jual, dan margin bersih langsung tercatat sebagai **Laba Admin Hari Ini**.
+
+## 2. Tabel Skema Tarif Biaya Admin Otomatis
+Tidak perlu lagi kasir bingung menentukan biaya admin atau lupa menagih biaya transfer antarbank. Atur daftar skema admin bertingkat (misal Rp 10rb–1jt = Rp 5.000, Rp 1jt–5jt = Rp 10.000, Rp 5jt–10jt = Rp 15.000) agar setiap kasir menerapkan tarif seragam dan transparan.
+
+## 3. Balancing Pindah Saldo & Tutup Shift Anti Selisih
+Saat uang di laci tunai menumpuk atau saldo BRI menipis, catat transaksi **Balancing / Setor ke Bank** agar total aset tunai + digital tetap akurat. Di akhir hari, kasir tinggal mencocokkan total fisik uang laci dengan saldo sistem serta mencetak **Struk Mini ATM Thermal 58mm** untuk setiap pelanggan.
+
+Coba seluruh fitur multi-dompet dan laporan laba admin secara langsung melalui Demo Gratis **mdigi Agen BRILink & Konter** tanpa perlu registrasi.`,
+      },
+      {
+        id: 'art-bank-sampah-digital-gratis',
+        slug: 'aplikasi-bank-sampah-digital-gratis-tabungan-nasabah',
+        title: 'Aplikasi Bank Sampah Digital Gratis Coba: Timbang Sampah Kg, Buku Tabungan Nasabah & Laporan DLH',
+        excerpt: 'Panduan pengurus Bank Sampah Unit (BSU), PKK, RT/RW & Karang Taruna: kelola setor timbang sampah per jenis, buku tabungan nasabah, penarikan tunai/sembako & stok jual pengepul secara gratis coba.',
+        category: 'lembaga',
+        related_app: 'banksampah',
+        cover_image: '',
+        author_name: 'Tim Pengabdian mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi bank sampah digital gratis, software bank sampah unit bsu gratis, buku tabungan bank sampah online, aplikasi timbang sampah nasabah, laporan bank sampah dlh',
+        is_published: true,
+        content: `**Bank Sampah Unit (BSU)** yang dikelola ibu-ibu PKK, pengurus RW, Karang Taruna, sekolah Adiwiyata, maupun desa sangat berperan mengurangi sampah rumah tangga sekaligus menambah tabungan warga. Namun, pencatatan di puluhan buku tabungan kertas sering membuat pengurus lelah saat hari penimbangan tiba.
+
+Dengan **aplikasi Bank Sampah Digital gratis coba**, seluruh proses timbang hingga pencairan saldo menjelang Lebaran berjalan cepat, rapi, dan transparan.
+
+## 1. Kasir Timbang Sampah Multi-Jenis Langsung Masuk Tabungan
+Setiap jenis sampah (Botol Plastik PET, Kardus/Karton, Besi/Logam, Aluminium Kaleng, Kaca, hingga Minyak Jelantah) memiliki **Harga Beli dari Nasabah** dan **Harga Jual ke Pengepul/BSI**. Saat nasabah menyetor beberapa jenis sampah sekaligus, petugas cukup menginput berat (kg/liter) → sistem langsung menghitung total rupiah, menambah **Saldo Tabungan Nasabah**, menambah **Stok Gudang (kg)**, serta mencetak **Bukti Timbang 58mm** atau mengirim notifikasi ke WhatsApp nasabah.
+
+## 2. Pencairan Saldo Tabungan Tunai atau Tukar Sembako
+Warga dapat mencairkan tabungan kapan saja—baik ditarik tunai, ditukar paket sembako (beras/minyak goreng), maupun dicairkan serentak menjelang Hari Raya. Riwayat mutasi debit dan kredit setiap nasabah tersimpan rapi layaknya buku tabungan bank.
+
+## 3. Pantau Stok Gudang & Laba Jual ke Pengepul / BSI
+Saat gudang penuh dan pengepul datang mengambil sampah, catat penjualan keluar per jenis sampah (kg). Sistem otomatis memotong stok gudang dan menghitung **margin operasional Bank Sampah** (selisih harga jual pengepul dikurangi harga beli nasabah) sekaligus menyajikan rekap total kilogram terdaur ulang yang siap dilaporkan ke **Dinas Lingkungan Hidup (DLH)**.
+
+## 4. Portal Cek Saldo Tabungan Mandiri untuk Nasabah
+Nasabah cukup memasukkan **Nomor Rekening Bank Sampah** di HP mereka untuk melihat total tabungan dan total kg sampah yang telah diselamatkan. Coba Demo Gratis **mdigi Bank Sampah Digital** sekarang juga.`,
+      },
+      {
+        id: 'art-catering-bakery-po-gratis',
+        slug: 'aplikasi-usaha-catering-nasi-box-bakery-po-gratis',
+        title: 'Aplikasi Usaha Catering Nasi Box, Bakery PO & Dapur MBG Gratis Coba: Jadwal Kirim & Daftar Belanja Bahan Otomatis',
+        excerpt: 'Anti salah kirim dan bahan kurang! Kelola Pre-Order (PO) nasi box, tumpeng, rantangan, kue kering & dapur MBG dengan kalkulator Daftar Belanja Bahan otomatis, HPP per porsi & Surat Jalan di aplikasi catering gratis coba.',
+        category: 'umkm',
+        related_app: 'catering',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi usaha catering gratis, aplikasi catering nasi box android gratis, aplikasi bakery po pre order gratis, kalkulator belanja bahan catering, aplikasi dapur mbg catering gratis, hitung hpp catering',
+        is_published: true,
+        content: `Usaha **Catering Nasi Box, Aqiqah, Tumpeng, Rantangan Harian, Bakery/Kue Pre-Order (PO)**, hingga **Dapur Makan Bergizi Gratis (MBG)** tidak cocok memakai aplikasi kasir toko biasa. Penjual catering menerima pesanan berhari-hari sebelumnya dengan sistem **DP (Uang Muka)**, jadwal jam kirim ketat, serta kebutuhan menghitung takaran belanja bahan pasar secara presisi.
+
+Gunakan **aplikasi catering & bakery PO gratis coba** agar dapur Anda makin teratur dan margin keuntungan terjaga.
+
+## 1. Jadwal Produksi & Pengiriman Berdasarkan Tanggal & Jam
+Pantau semua pesanan yang harus dikirim **Hari Ini**, **Besok**, dan minggu depan dalam satu papan produksi. Setiap order memiliki status alur kerja dapur yang jelas: **PO Diterima → Belanja Bahan → Sedang Dimasak → Dalam Pengiriman → Selesai**, sehingga tidak ada lagi kasus nasi box telat kirim atau lupa catatan alergi/request pedas pelanggan.
+
+## 2. Kalkulator Daftar Belanja Bahan (Shopping List) & HPP Otomatis
+Inilah fitur favorit pemilik dapur catering: masukkan komposisi resep standar per porsi (contoh: 1 Nasi Box Ayam Bakar butuh 0,15 kg beras, 0,25 kg ayam, 1 box mika, dst.). Saat Anda memilih tanggal kirim tertentu—misalnya total 250 porsi dari 4 pemesan berbeda—sistem otomatis menjumlahkan **Total Daftar Belanja Bahan (kg/pcs)** yang harus dibeli di pasar besok pagi lengkap dengan estimasi **HPP dan Margin Laba Bersih**.
+
+## 3. Kelola DP, Pelunasan QRIS 0% & Cetak Surat Jalan / Label Box
+Catat uang muka (DP) saat pemesanan dan kirim link atau tagihan sisa pelunasan via WhatsApp lengkap dengan **QRIS Dinamis 0% potongan**. Sebelum kurir berangkat, cetak **Surat Jalan A5** dan **Label Tempel Box Thermal 58mm** berisi nama pemesan, jumlah box, dan jam acara.
+
+Langsung uji coba kalkulator belanja bahan & jadwal produksi di Demo Gratis **mdigi Catering & Bakery PO** tanpa perlu login.`,
+      },
+      {
+        id: 'art-kontraktor-proyek-rab-gratis',
+        slug: 'aplikasi-kas-proyek-kontraktor-rab-kasbon-tukang-gratis',
+        title: 'Aplikasi Kas Proyek Kontraktor, RAB & Kasbon Tukang Gratis Coba: Anti Boncos di Setiap Proyek Renovasi',
+        excerpt: 'Panduan kontraktor rumah, mandor bangunan & jasa interior: pisahkan kas per proyek, pantau RAB vs realisasi belanja material, kelola termin klien, absensi & kasbon tukang mingguan otomatis dengan aplikasi proyek gratis coba.',
+        category: 'jasa',
+        related_app: 'kontraktor',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi kas proyek kontraktor gratis, aplikasi rab kontraktor android gratis, aplikasi absensi dan kasbon tukang bangunan, software manajemen proyek konstruksi gratis, pembukuan mandor bangunan',
+        is_published: true,
+        content: `Banyak pemborong rumah, kontraktor renovasi, dan jasa interior mengalami fenomena **"proyek ramai tapi uang tidak tersisa"**. Penyebab utamanya hampir selalu sama: uang termin dari Proyek A tercampur dengan belanja material Proyek B, nota toko bangunan hilang, dan **kasbon tukang** lupa dipotong saat bayaran hari Sabtu.
+
+Dengan **aplikasi kas proyek kontraktor & RAB gratis coba**, setiap rupiah pengeluaran proyek dapat dipantau secara real-time dari HP.
+
+## 1. Pantau Anggaran RAB vs Realisasi Biaya per Proyek
+Pisahkan pembukuan setiap proyek (Proyek Rumah Pak Budi, Renovasi Ruko, Interior Kantor, dst.). Begitu Anda memasukkan **Nilai Kontrak & Target RAB**, sistem terus membandingkan realisasi belanja material + upah tukang + biaya subkon terhadap anggaran. Jika realisasi mendekati 85% RAB, Anda langsung mendapat peringatan dini sebelum proyek merugi (boncos).
+
+## 2. Kelola Termin Pembayaran Klien & Cetak Invoice A4
+Jadwalkan pembayaran proyek berdasarkan progres lapangan: **DP 30%, Termin 1 (50%), Termin 2 (80%), dan Retensi/Pelunasan (100%)**. Cetak **Invoice / Kwitansi Termin A4** resmi ber-kop perusahaan lengkap dengan QRIS/rekening transfer dan kirim langsung ke WhatsApp pemilik rumah/klien.
+
+## 3. Absensi Harian, Kasbon & Slip Upah Mingguan Tukang Tiap Sabtu
+Catat kehadiran harian tukang dan kenek (Hadir Penuh, Setengah Hari, Lembur) beserta setiap **kasbon tengah minggu** (uang makan, rokok, atau keperluan keluarga). Saat hari bayaran tiba, sistem otomatis menghitung:
+- **Upah Kotor** = (Hari Hadir × Tarif Harian) + Lembur
+- **Upah Bersih Diterima** = Upah Kotor − Total Kasbon
+Lalu cetak **Slip Upah Tukang 58mm/A5** agar transparan tanpa perdebatan.
+
+Coba seluruh alur kontrol RAB, nota material, dan upah tukang secara langsung di Demo Gratis **mdigi Kontraktor & Proyek RAB**.`,
+      },
+      {
+        id: 'art-depot-galon-gas-lpg-gratis',
+        slug: 'aplikasi-depot-air-galon-isi-ulang-pangkalan-gas-lpg-gratis',
+        title: 'Aplikasi Depot Air Galon Isi Ulang & Pangkalan Gas LPG Gratis Coba: Lacak Galon Dipinjam & Kupon 10x Gratis 1x',
+        excerpt: 'Solusi lengkap pemilik Depot Air Minum RO/Isi Ulang & Pangkalan Gas LPG 3kg/12kg: kasir delivery kurir, lacak galon & tabung kosong di rumah pelanggan, harga warung vs eceran & kartu kupon 10x isi gratis 1x.',
+        category: 'umkm',
+        related_app: 'galongas',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi depot air galon isi ulang gratis, aplikasi pangkalan gas lpg 3kg gratis, aplikasi kasir galon dan gas android gratis, cara lacak galon dipinjam pelanggan, kartu kupon 10x isi gratis 1x digital',
+        is_published: true,
+        content: `Aset terbesar milik **Depot Air Minum Isi Ulang (RO / Bio / Mineral)** dan **Pangkalan / Agen Gas LPG 3kg & 12kg** bukanlah meja kasir, melainkan ratusan **galon kosong dan tabung gas besi** yang berputar di rumah pelanggan dan warung langganan. Kehilangan 20–30 galon atau tabung gas saja sudah memakan keuntungan bersih sebulan penuh.
+
+Dengan **aplikasi depot air galon & pangkalan gas gratis coba**, Anda bisa menertibkan aset wadah sekaligus meningkatkan pelanggan setia.
+
+## 1. Pelacakan Galon & Tabung Gas Kosong yang Dipinjam Pelanggan
+Saat pelanggan memesan air galon atau gas LPG tanpa menukar wadah kosong (pinjam galon/tabung sementara), cukup centang status **"Pinjam Wadah"** di kasir. Sistem langsung menambah catatan pinjaman wadah pada profil pelanggan tersebut, sehingga Anda tahu persis siapa saja yang sedang memegang galon/tabung kosong, sejak kapan, dan dapat mengirim **pengingat WhatsApp 1-klik** atau menandai kembali dengan 1 klik saat kurir mengambilnya.
+
+## 2. Harga Otomatis Eceran Rumah Tangga vs Agen / Warung
+Pelanggan rumah tangga, kantor, dan warung kelontong biasanya memiliki tarif berbeda. Cukup tandai tipe pelanggan (*Rumah Tangga*, *Warung/Grosir*, atau *Kantor*), maka kasir otomatis menerapkan harga eceran atau harga grosir tanpa perlu hafal daftar harga, termasuk pencatatan **kasbon/piutang warung** yang dibayar mingguan.
+
+## 3. Kartu Loyalitas Digital "10x Isi Ulang Gratis 1x"
+Tidak perlu lagi cetak kartu kupon kertas yang sering hilang atau dipalsukan. Setiap kali pelanggan mengisi ulang galon, poin kupon mereka bertambah otomatis **(1/10 → 10/10)**. Begitu mencapai 10 kali isi, kasir langsung memunculkan tombol **Tukar 1x Isi Gratis** sehingga pelanggan makin betah berlangganan di depot Anda.
+
+## 4. Antrean Order Delivery Kurir & Pisahkan Stok Isi vs Kosong
+Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok **Tabung/Galon Berisi** vs **Wadah Kosong di Gudang** secara real-time. Coba Demo Gratis **mdigi Depot Air Galon & Gas LPG** sekarang tanpa perlu registrasi.`,
+      },
     ],
 
     images: (function () {
@@ -1062,6 +1263,12 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
         umroh: base + '/src/assets/images/app_umroh_travel_1796751028854.jpg',
         gereja: base + '/src/assets/images/gereja_catalog_thumb_1796781014243.jpg',
         ziswaf: base + '/src/assets/images/ziswaf_catalog_thumb_1797020710075.jpg',
+        pamsimas: base + '/src/assets/images/pamsimas_catalog_thumb_1797138938753.jpg',
+        brilink: base + '/src/assets/images/brilink_catalog_thumb_1797138935038.jpg',
+        banksampah: base + '/src/assets/images/banksampah_catalog_thumb_1797138933481.jpg',
+        catering: base + '/src/assets/images/catering_catalog_thumb_1797138937629.jpg',
+        kontraktor: base + '/src/assets/images/kontraktor_catalog_thumb_1797138937147.jpg',
+        galongas: base + '/src/assets/images/galongas_catalog_thumb_1797138938158.jpg',
       };
     })(),
 
@@ -1444,6 +1651,86 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           { id: 'muzakki', label: 'Portal Muzakki & Transparansi' },
         ],
       },
+      pamsimas: {
+        label: 'mdigi PAMSIMAS & HIPPAM (Air Bersih Desa)',
+        short: 'PAMSIMAS & HIPPAM',
+        tagline: 'Catat Meter Air m³ Lapangan per Blok/Dusun, Tarif Progresif & Biaya Beban Otomatis, Tagihan Bulanan & Tunggakan, Cetak Struk Bluetooth 58mm, Kirim WA & Portal Pelanggan QRIS 0%',
+        icon: 'droplets',
+        colorText: 'text-sky-700',
+        colorBg: 'bg-sky-50',
+        demoTenantId: 'tenant-pamsimas-tirta-mandiri',
+        roles: [
+          { id: 'pengurus', label: 'Pengurus / Bendahara KPSPAMS' },
+          { id: 'petugas', label: 'Petugas Catat Meter Lapangan' },
+          { id: 'pelanggan', label: 'Portal Pelanggan (Cek No. SR)' },
+        ],
+      },
+      brilink: {
+        label: 'mdigi Agen BRILink & Konter Pulsa',
+        short: 'Agen BRILink',
+        tagline: 'Multi-Dompet Real-Time (Laci Tunai, BRI, BCA, Mandiri, DANA, Server Pulsa), Kasir Tarik Tunai/Transfer/Top-Up Otomatis Mutasi 2 Dompet, Laba Biaya Admin Bersih, Balancing & Struk Mini ATM 58mm',
+        icon: 'landmark',
+        colorText: 'text-blue-700',
+        colorBg: 'bg-blue-50',
+        demoTenantId: 'tenant-brilink-berkah-jaya',
+        roles: [
+          { id: 'owner', label: 'Pemilik Agen / Owner' },
+          { id: 'kasir', label: 'Kasir / Operator Loket' },
+        ],
+      },
+      banksampah: {
+        label: 'mdigi Bank Sampah Digital (BSU)',
+        short: 'Bank Sampah',
+        tagline: 'Kasir Timbang Sampah Kg per Jenis, Buku Tabungan Nasabah Digital, Pencairan Tunai/Tukar Sembako, Stok Gudang & Penjualan ke Pengepul, Laba Operasional & Portal Cek Saldo Nasabah',
+        icon: 'recycle',
+        colorText: 'text-emerald-700',
+        colorBg: 'bg-emerald-50',
+        demoTenantId: 'tenant-banksampah-hijau-lestari',
+        roles: [
+          { id: 'pengurus', label: 'Direktur / Bendahara BSU' },
+          { id: 'petugas', label: 'Petugas Timbang & Gudang' },
+          { id: 'nasabah', label: 'Portal Nasabah (Cek Tabungan)' },
+        ],
+      },
+      catering: {
+        label: 'mdigi Catering, Bakery PO & Dapur MBG',
+        short: 'Catering & Bakery PO',
+        tagline: 'Jadwal Produksi & Pengiriman per Tanggal/Jam, Kalkulator Daftar Belanja Bahan (Shopping List) & HPP Otomatis dari Resep, Manajemen DP/Pelunasan QRIS 0%, Surat Jalan A5 & Label Box 58mm',
+        icon: 'chef-hat',
+        colorText: 'text-amber-700',
+        colorBg: 'bg-amber-50',
+        demoTenantId: 'tenant-catering-dapur-nusantara',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Order' },
+          { id: 'dapur', label: 'Tim Dapur & Kurir Pengantar' },
+        ],
+      },
+      kontraktor: {
+        label: 'mdigi Kontraktor, Proyek RAB & Tukang',
+        short: 'Kontraktor & RAB',
+        tagline: 'Kontrol Anggaran RAB vs Realisasi per Proyek, Jadwal Termin Klien & Invoice A4, Pencatatan Nota Belanja Material & Subkon, Absensi Harian + Kasbon + Slip Upah Mingguan Tukang Otomatis',
+        icon: 'hard-hat',
+        colorText: 'text-orange-700',
+        colorBg: 'bg-orange-50',
+        demoTenantId: 'tenant-kontraktor-karya-bangun',
+        roles: [
+          { id: 'owner', label: 'Direktur / Kontraktor' },
+          { id: 'mandor', label: 'Mandor Lapangan & Logistik' },
+        ],
+      },
+      galongas: {
+        label: 'mdigi Depot Air Galon & Pangkalan Gas LPG',
+        short: 'Depot Galon & Gas',
+        tagline: 'Kasir Cepat & Antrean Kurir Delivery, Harga Eceran vs Warung/Grosir, Pelacakan Galon & Tabung Gas Kosong Dipinjam Pelanggan + Pengingat WA, Kartu Kupon 10x Isi Gratis 1x & Stok Isi/Kosong',
+        icon: 'flame',
+        colorText: 'text-cyan-700',
+        colorBg: 'bg-cyan-50',
+        demoTenantId: 'tenant-galongas-tirta-segar',
+        roles: [
+          { id: 'owner', label: 'Pemilik Depot / Kasir' },
+          { id: 'kurir', label: 'Kurir Antar Jemput' },
+        ],
+      },
     },
 
     seo: {
@@ -1456,32 +1743,32 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
       privateRobots: 'noindex, nofollow',
       views: {
         landing: {
-          title: 'mdigi.my.id — Aplikasi Kasir POS Gratis, UMKM & Lembaga',
+          title: 'mdigi.my.id — 35 Aplikasi Kasir POS Gratis, UMKM & Lembaga',
           description:
-            'Coba GRATIS 29 aplikasi kasir POS Android, pembukuan UMKM, ZISWAF LAZ, sekolah, pesantren, klinik, kost & WiFi MikroTik. QRIS 0% potongan, kontribusi sukarela!',
+            'Coba GRATIS 35 aplikasi kasir POS Android, Agen BRILink, PAMSIMAS/HIPPAM, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon Gas, ZISWAF LAZ, sekolah & klinik. QRIS 0% potongan!',
           keywords:
-            'aplikasi kasir gratis, aplikasi kasir android gratis, software pos gratis indonesia, aplikasi pembukuan umkm gratis, aplikasi lembaga zakat ziswaf laz gratis, aplikasi koin infaq lazisnu lazismu baznas, aplikasi ppdb online sekolah pesantren gratis, aplikasi klinik rekam medis soap icd 10 gratis, aplikasi billing rt rw net mikrotik gratis, aplikasi travel umroh gratis, aplikasi booking lapangan padel gratis, aplikasi manajemen gereja chms gratis, aplikasi pengelola kost android gratis, aplikasi kas rt rw dkm masjid gratis, software hris payroll pph 21 gratis, aplikasi beli putus white label, mdigi.my.id',
+            'aplikasi kasir gratis, aplikasi kasir android gratis, software pos gratis indonesia, aplikasi pembukuan umkm gratis, aplikasi pamsimas hippam gratis, aplikasi pembukuan agen brilink gratis, aplikasi bank sampah digital gratis, aplikasi usaha catering bakery po gratis, aplikasi kas proyek kontraktor rab tukang gratis, aplikasi depot air galon gas lpg gratis, aplikasi lembaga zakat ziswaf laz gratis, aplikasi ppdb online sekolah pesantren gratis, aplikasi klinik rekam medis soap icd 10 gratis, aplikasi billing rt rw net mikrotik gratis, aplikasi beli putus white label, mdigi.my.id',
           canonicalPath: '/',
           ogType: 'website',
           imageKey: 'heroShowcase',
-          imageAlt: 'mdigi.my.id — Aplikasi Kasir POS Android Gratis Coba, ZISWAF & LAZ PSAK 109, Stok Opname, PPDB Online, Klinik SOAP ICD-10, WiFi MikroTik REST API & UMKM',
+          imageAlt: 'mdigi.my.id — 35 Aplikasi Kasir POS Android Gratis Coba, Agen BRILink, PAMSIMAS Air Desa, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon Gas & ZISWAF PSAK 109',
           robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         },
         landingCategories: {
           perkantoran: {
-            title: 'Aplikasi ZISWAF, E-Office, HRIS, Koperasi, RT/RW & Gereja Gratis Coba — mdigi.my.id',
+            title: 'Aplikasi PAMSIMAS, Bank Sampah, ZISWAF, E-Office, HRIS & Koperasi Gratis Coba — mdigi.my.id',
             description:
-              'Coba GRATIS software Lembaga Zakat ZISWAF & LAZ (PSAK 109, BSZ, Koin Infaq, 8 Asnaf & Wakaf), E-Office TTE QR, HRIS PPh 21 TER, Koperasi KSP SHU, Kas RT/RW, DKM Masjid & Gereja ChMS.',
+              'Coba GRATIS software PAMSIMAS/HIPPAM catat meter air m³, Bank Sampah Digital tabungan nasabah, ZISWAF & LAZ PSAK 109, E-Office TTE QR, HRIS PPh 21, Koperasi KSP, Kas RT/RW & Gereja ChMS.',
             keywords:
-              'aplikasi zakat infaq shadaqah wakaf gratis, software lazisnu lazismu baznas psak 109, aplikasi koin infaq upzis, aplikasi e-office gratis, software hris payroll umkm gratis, aplikasi koperasi simpan pinjam ksp gratis, aplikasi kas rt rw dkm masjid gratis, aplikasi manajemen gereja chms gratis, mdigi.my.id',
+              'aplikasi pamsimas hippam gratis, aplikasi bank sampah digital gratis, aplikasi zakat infaq shadaqah wakaf gratis, aplikasi e-office gratis, software hris payroll umkm gratis, aplikasi koperasi simpan pinjam ksp gratis, aplikasi kas rt rw dkm masjid gratis, aplikasi manajemen gereja chms gratis, mdigi.my.id',
             imageKey: 'eoffice',
           },
           jasa: {
-            title: 'Aplikasi WiFi MikroTik, Umroh, Booking Padel, Kost & Jasa Gratis Coba — mdigi.my.id',
+            title: 'Aplikasi Agen BRILink, Kontraktor RAB, WiFi MikroTik, Umroh & Kost Gratis Coba — mdigi.my.id',
             description:
-              'Coba GRATIS aplikasi billing WiFi RT/RW Net MikroTik REST API, travel umroh Rooming & QR Koper, booking padel/futsal, pet shop, kost, gym, rental, barbershop & servis HP.',
+              'Coba GRATIS aplikasi pembukuan Agen BRILink & Konter multi-dompet, Kontraktor & Proyek RAB kasbon tukang, billing WiFi MikroTik, travel umroh, booking padel/futsal, pet shop, kost, gym & servis HP.',
             keywords:
-              'aplikasi billing rt rw net mikrotik gratis, aplikasi travel umroh gratis, aplikasi booking lapangan padel gratis, aplikasi pet shop grooming pet hotel gratis, aplikasi pengelola kost android gratis, aplikasi gym fitness pilates gratis, aplikasi cuci mobil barbershop servis hp rental gratis, mdigi.my.id',
+              'aplikasi pembukuan agen brilink gratis, aplikasi kas proyek kontraktor rab gratis, aplikasi billing rt rw net mikrotik gratis, aplikasi travel umroh gratis, aplikasi booking lapangan padel gratis, aplikasi pet shop grooming pet hotel gratis, aplikasi pengelola kost android gratis, aplikasi gym fitness pilates gratis, mdigi.my.id',
             imageKey: 'olahraga',
           },
           pendidikan: {
@@ -1501,18 +1788,18 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
             imageKey: 'bannerApotekKlinik',
           },
           retail: {
-            title: 'Aplikasi Kasir POS Android Gratis Coba, Cafe KDS, Toko & Laundry — mdigi.my.id',
+            title: 'Aplikasi Kasir POS, Catering PO, Depot Galon Gas, Cafe KDS & Toko Gratis Coba — mdigi.my.id',
             description:
-              'Coba GRATIS aplikasi kasir POS Android Bluetooth 58mm/80mm, Stok Opname fisik, Shift Kasir, cafe resto KDS, toko online UMKM WhatsApp, bengkel, laundry kiloan & percetakan.',
+              'Coba GRATIS aplikasi kasir POS Android Bluetooth 58mm, Catering & Bakery PO kalkulator belanja bahan, Depot Air Galon & Gas LPG lacak galon pinjaman, Cafe KDS, Toko Online WA, Bengkel & Laundry.',
             keywords:
-              'aplikasi kasir gratis, aplikasi kasir android gratis, aplikasi kasir pos stok opname gratis, aplikasi kasir cafe resto kds gratis, aplikasi toko online umkm whatsapp gratis, aplikasi kasir toko bluetooth 58mm gratis, aplikasi bengkel work order gratis, aplikasi laundry kiloan gratis, aplikasi percetakan digital gratis, qris 0 persen, mdigi.my.id',
+              'aplikasi kasir gratis, aplikasi usaha catering bakery po gratis, aplikasi depot air galon gas lpg gratis, aplikasi kasir android gratis, aplikasi kasir cafe resto kds gratis, aplikasi toko online umkm whatsapp gratis, aplikasi bengkel work order gratis, aplikasi laundry kiloan gratis, qris 0 persen, mdigi.my.id',
             imageKey: 'caferesto',
           },
         },
         'platform-login': {
           title: 'Login Super Admin Platform — mdigi.my.id',
           description:
-            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog 29 aplikasi, kontribusi sukarela 1 bulan, dan lisensi White-Label.',
+            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog 35 aplikasi, kontribusi sukarela 1 bulan, dan lisensi White-Label.',
           keywords: 'login admin mdigi.my.id, panel super admin saas',
           canonicalPath: '/admin',
           ogType: 'website',
@@ -1523,7 +1810,7 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           title: 'Panel Super Admin — mdigi.my.id',
           titleWithTabTemplate: '{tabLabel} · Super Admin — mdigi.my.id',
           description:
-            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk manajemen tenant aktif, kontribusi sukarela perawatan server, katalog 29 aplikasi, dan lisensi White-Label.',
+            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk manajemen tenant aktif, kontribusi sukarela perawatan server, katalog 35 aplikasi, dan lisensi White-Label.',
           keywords: 'dashboard super admin mdigi.my.id, manajemen tenant saas',
           canonicalPath: '/admin',
           ogType: 'website',
@@ -1934,6 +2221,78 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           schemaCategory: 'FinanceApplication',
           imageKey: 'ziswaf',
         },
+        pamsimas: {
+          titleSuffix: 'mdigi PAMSIMAS & HIPPAM (Air Bersih Desa)',
+          defaultTitle: 'mdigi PAMSIMAS & HIPPAM Gratis Coba — Catat Meter Air m³, Tarif Progresif & QRIS 0%',
+          descriptionTemplate:
+            'Portal Pelanggan Air Bersih {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Cek No. SR, riwayat pemakaian meter m³, tagihan bulanan & bayar QRIS 0% potongan.',
+          loginDescriptionTemplate:
+            'Login Pengurus KPSPAMS, Petugas Catat Meter & Portal Pelanggan {tenantName} ({appLabel}). Catat meteran air lapangan, tarif progresif otomatis & cetak struk 58mm.',
+          keywords:
+            'aplikasi pamsimas gratis, aplikasi hippam android gratis, catat meter air desa m3, aplikasi tagihan air bumdes, tarif progresif air bersih, {tenantName}, mdigi pamsimas',
+          schemaCategory: 'UtilitiesApplication',
+          imageKey: 'pamsimas',
+        },
+        brilink: {
+          titleSuffix: 'mdigi Agen BRILink & Konter Pulsa',
+          defaultTitle: 'mdigi Agen BRILink & Konter Gratis Coba — Multi-Dompet, Laba Admin & Struk Mini ATM 58mm',
+          descriptionTemplate:
+            'Layanan Mini ATM, Transfer, Tarik Tunai & Konter Pulsa {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Pencatatan multi-dompet real-time & struk resmi 58mm.',
+          loginDescriptionTemplate:
+            'Login Owner & Kasir Loket {tenantName} ({appLabel}). Kelola saldo Laci Tunai, Rekening Bank, E-Wallet, Server Pulsa, laba biaya admin bersih & balancing shift.',
+          keywords:
+            'aplikasi pembukuan agen brilink gratis, aplikasi brilink android gratis, pembukuan konter pulsa brilink, hitung laba admin brilink, multi dompet mini atm, {tenantName}, mdigi brilink',
+          schemaCategory: 'FinanceApplication',
+          imageKey: 'brilink',
+        },
+        banksampah: {
+          titleSuffix: 'mdigi Bank Sampah Digital (BSU)',
+          defaultTitle: 'mdigi Bank Sampah Digital Gratis Coba — Timbang Sampah Kg, Buku Tabungan Nasabah & DLH',
+          descriptionTemplate:
+            'Portal Nasabah Bank Sampah {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Cek saldo tabungan sampah, riwayat timbang kg & pencairan tunai/sembako.',
+          loginDescriptionTemplate:
+            'Login Pengurus BSU, Petugas Timbang & Portal Nasabah {tenantName} ({appLabel}). Timbang sampah per jenis, buku tabungan digital, stok gudang & jual ke pengepul.',
+          keywords:
+            'aplikasi bank sampah digital gratis, software bank sampah unit bsu gratis, buku tabungan bank sampah, aplikasi timbang sampah nasabah, laporan bank sampah dlh, {tenantName}, mdigi banksampah',
+          schemaCategory: 'UtilitiesApplication',
+          imageKey: 'banksampah',
+        },
+        catering: {
+          titleSuffix: 'mdigi Catering, Bakery PO & Dapur MBG',
+          defaultTitle: 'mdigi Catering & Bakery PO Gratis Coba — Jadwal Kirim, Daftar Belanja Bahan & HPP Otomatis',
+          descriptionTemplate:
+            'Pemesanan Pre-Order Catering & Bakery {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Menu nasi box, tumpeng, kue PO & pembayaran DP QRIS 0%.',
+          loginDescriptionTemplate:
+            'Login Owner, Admin Order & Tim Dapur {tenantName} ({appLabel}). Jadwal produksi PO, kalkulator Daftar Belanja Bahan otomatis, HPP porsi, Surat Jalan & Label Box 58mm.',
+          keywords:
+            'aplikasi usaha catering gratis, aplikasi catering nasi box gratis, aplikasi bakery po pre order gratis, kalkulator belanja bahan catering, aplikasi dapur mbg, {tenantName}, mdigi catering',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'catering',
+        },
+        kontraktor: {
+          titleSuffix: 'mdigi Kontraktor, Proyek RAB & Tukang',
+          defaultTitle: 'mdigi Kontraktor & Proyek RAB Gratis Coba — Kontrol RAB, Termin Klien & Kasbon Tukang',
+          descriptionTemplate:
+            'Profil Jasa Konstruksi & Kontraktor {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Manajemen proyek RAB transparan, termin klien & Invoice A4.',
+          loginDescriptionTemplate:
+            'Login Direktur Proyek & Mandor Lapangan {tenantName} ({appLabel}). Kontrol RAB vs realisasi, nota belanja material, absensi harian, kasbon & upah mingguan tukang.',
+          keywords:
+            'aplikasi kas proyek kontraktor gratis, aplikasi rab kontraktor android gratis, aplikasi absensi kasbon tukang bangunan, software pembukuan mandor proyek, {tenantName}, mdigi kontraktor',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'kontraktor',
+        },
+        galongas: {
+          titleSuffix: 'mdigi Depot Air Galon & Gas LPG',
+          defaultTitle: 'mdigi Depot Air Galon & Gas LPG Gratis Coba — Lacak Galon Dipinjam & Kupon 10x Gratis 1x',
+          descriptionTemplate:
+            'Pesan Antar Air Galon & Gas LPG {tenantName} ({subdomain}.mdigi.my.id) berbasis {appLabel}. Delivery cepat, kupon loyalitas 10x isi gratis 1x & bayar QRIS 0%.',
+          loginDescriptionTemplate:
+            'Login Pemilik Depot & Kurir Delivery {tenantName} ({appLabel}). Kasir eceran/warung, lacak galon & tabung kosong yang dipinjam pelanggan, kupon 10x gratis 1x & stok.',
+          keywords:
+            'aplikasi depot air galon isi ulang gratis, aplikasi pangkalan gas lpg 3kg gratis, lacak galon dipinjam pelanggan, kupon 10x isi gratis 1x, kasir depot air android gratis, {tenantName}, mdigi galongas',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'galongas',
+        },
       },
     },
 
@@ -1958,7 +2317,7 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang 30 Hr, Kunci)', group: 'Operasional' },
           { id: 'licenses', label: 'Paket Standalone White-Label & Lisensi', group: 'Operasional' },
           { id: 'articles', label: 'Artikel & Blog SEO (Tulis, Edit, Publikasi)', group: 'Konten & SEO' },
-          { id: 'catalog', label: 'Katalog & Harga Lisensi 29 Aplikasi', group: 'Pengaturan' },
+          { id: 'catalog', label: 'Katalog & Harga Lisensi 35 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -2539,6 +2898,124 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
         ],
         lockedCells: { amil: ['pengaturan'], muzakki: ['portal'] },
       },
+      pamsimas: {
+        label: 'mdigi PAMSIMAS & HIPPAM (Air Bersih Desa)',
+        desc: 'Centang menu dan hak akses untuk Pengurus/Bendahara KPSPAMS, Petugas Catat Meter Lapangan, dan Portal Pelanggan.',
+        roles: [
+          { id: 'pengurus', label: 'Pengurus / Bendahara KPSPAMS' },
+          { id: 'petugas', label: 'Petugas Catat Meter Lapangan' },
+          { id: 'pelanggan', label: 'Portal Pelanggan (Cek No. SR)' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Kubikasi m³, Tingkat Tagih & Grafik Pemakaian', group: 'Menu' },
+          { id: 'catat', label: 'Catat Meter Air Lapangan per Blok/Dusun (Hitung Progresif Otomatis)', group: 'Menu' },
+          { id: 'tagihan', label: 'Tagihan Bulanan, Tunggakan, Bayar QRIS 0%, Struk 58mm & WA', group: 'Menu' },
+          { id: 'pelanggan', label: 'Database Sambungan Rumah (SR), Meteran & Golongan Tarif', group: 'Menu' },
+          { id: 'tarif', label: 'Skema Tarif Progresif m³, Biaya Beban & Denda Keterlambatan', group: 'Menu' },
+          { id: 'portal', label: 'Portal Pelanggan Cek No. SR & Riwayat Pemakaian Air', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Laporan Keuangan KPSPAMS', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil KPSPAMS/HIPPAM, QRIS Lembaga & Kop Struk', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Catat Meter, Terima Pembayaran & Ubah Tarif', group: 'Hak Aksi' },
+        ],
+        lockedCells: { pengurus: ['pengaturan'], pelanggan: ['portal'] },
+      },
+      brilink: {
+        label: 'mdigi Agen BRILink & Konter Pulsa',
+        desc: 'Centang menu dan hak akses untuk Pemilik Agen/Owner dan Kasir/Operator Loket.',
+        roles: [
+          { id: 'owner', label: 'Pemilik Agen / Owner' },
+          { id: 'kasir', label: 'Kasir / Operator Loket' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Total Aset Multi-Dompet, Laba Admin Hari Ini & Grafik', group: 'Menu' },
+          { id: 'kasir', label: 'Kasir Tarik Tunai, Transfer, Setor, Top-Up E-Wallet, Pulsa & Struk 58mm', group: 'Menu' },
+          { id: 'dompet', label: 'Saldo Multi-Dompet (Laci Tunai, Bank, E-Wallet, Server) & Balancing', group: 'Menu' },
+          { id: 'tarif', label: 'Skema Tarif Biaya Admin Otomatis & Harga Produk PPOB/Pulsa', group: 'Menu' },
+          { id: 'riwayat', label: 'Riwayat Transaksi Loket, Cetak Ulang Struk & Rekap Tutup Shift', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Rekap Operasional Agen', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil Loket Agen BRILink, Kode Agen & Pengaturan Struk', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Transaksi Loket, Balancing Dompet & Ubah Tarif Admin', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
+      banksampah: {
+        label: 'mdigi Bank Sampah Digital (BSU)',
+        desc: 'Centang menu dan hak akses untuk Direktur/Bendahara BSU, Petugas Timbang & Gudang, dan Portal Nasabah.',
+        roles: [
+          { id: 'pengurus', label: 'Direktur / Bendahara BSU' },
+          { id: 'petugas', label: 'Petugas Timbang & Gudang' },
+          { id: 'nasabah', label: 'Portal Nasabah (Cek Tabungan)' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Total Sampah Kg, Saldo Tabungan, Laba & Grafik DLH', group: 'Menu' },
+          { id: 'timbang', label: 'Kasir Timbang Setor Sampah Multi-Jenis + Cetak Bukti 58mm & WA', group: 'Menu' },
+          { id: 'nasabah', label: 'Buku Tabungan Nasabah, No. Rekening & Pencairan Tunai/Sembako', group: 'Menu' },
+          { id: 'gudang', label: 'Stok Gudang Sampah (Kg) & Penjualan ke Pengepul / BSI', group: 'Menu' },
+          { id: 'katalog', label: 'Katalog Jenis Sampah (Harga Beli Nasabah vs Harga Jual Pengepul)', group: 'Menu' },
+          { id: 'portal', label: 'Portal Nasabah Cek Saldo Tabungan & Kg Sampah Terdaur Ulang', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Laporan Operasional Bank Sampah', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil Bank Sampah Unit (BSU), SK RW/DLH & Kop Struk', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Timbang Setoran, Cairkan Tabungan & Jual Stok Gudang', group: 'Hak Aksi' },
+        ],
+        lockedCells: { pengurus: ['pengaturan'], nasabah: ['portal'] },
+      },
+      catering: {
+        label: 'mdigi Catering, Bakery PO & Dapur MBG',
+        desc: 'Centang menu dan hak akses untuk Owner/Admin Order dan Tim Dapur & Kurir Pengantar.',
+        roles: [
+          { id: 'owner', label: 'Owner / Admin Order' },
+          { id: 'dapur', label: 'Tim Dapur & Kurir Pengantar' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Omzet PO, Estimasi HPP/Laba, Jadwal Kirim Hari Ini', group: 'Menu' },
+          { id: 'orders', label: 'Papan Jadwal Pre-Order (PO), Status 5 Tahap, DP/Pelunasan & Surat Jalan', group: 'Menu' },
+          { id: 'belanja', label: 'Kalkulator Daftar Belanja Bahan (Shopping List) Otomatis per Tanggal', group: 'Menu' },
+          { id: 'menu', label: 'Katalog Menu Paket, Resep Takaran Bahan & HPP per Porsi', group: 'Menu' },
+          { id: 'pelanggan', label: 'Database Pelanggan, Instansi & Riwayat Pesanan Catering', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Rekap Keuangan Dapur', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil Dapur Catering, QRIS 0% & Pengaturan Label/Surat Jalan', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Input PO, Ubah Status Dapur, Resep & Pelunasan', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
+      kontraktor: {
+        label: 'mdigi Kontraktor, Proyek RAB & Tukang',
+        desc: 'Centang menu dan hak akses untuk Direktur/Kontraktor dan Mandor Lapangan & Logistik.',
+        roles: [
+          { id: 'owner', label: 'Direktur / Kontraktor' },
+          { id: 'mandor', label: 'Mandor Lapangan & Logistik' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Nilai Kontrak, RAB vs Realisasi, Margin Proyek & Grafik', group: 'Menu' },
+          { id: 'proyek', label: 'Daftar Proyek Aktif, Progres Fisik (%) & Detail Laba Rugi per Proyek', group: 'Menu' },
+          { id: 'termin', label: 'Jadwal Termin Pembayaran Klien, Cetak Invoice/Kwitansi A4 & WA', group: 'Menu' },
+          { id: 'material', label: 'Pencatatan Nota Belanja Material, Subkon & Sewa Alat per Proyek', group: 'Menu' },
+          { id: 'tukang', label: 'Absensi Harian, Kasbon & Hitung Slip Upah Mingguan Tukang', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Arus Kas Lintas Proyek', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil CV/Kontraktor, Kop Invoice A4 & Rekening Perusahaan', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Kelola Proyek, Nota Material, Absensi, Kasbon & Termin', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
+      galongas: {
+        label: 'mdigi Depot Air Galon & Pangkalan Gas LPG',
+        desc: 'Centang menu dan hak akses untuk Pemilik Depot/Kasir dan Kurir Antar Jemput.',
+        roles: [
+          { id: 'owner', label: 'Pemilik Depot / Kasir' },
+          { id: 'kurir', label: 'Kurir Antar Jemput' },
+        ],
+        permissions: [
+          { id: 'dashboard', label: 'Dashboard Omzet Harian, Galon/Tabung Dipinjam, Stok & Grafik', group: 'Menu' },
+          { id: 'kasir', label: 'Kasir Cepat, Order Delivery Kurir, Kupon 10x Gratis 1x & Struk 58mm', group: 'Menu' },
+          { id: 'pinjaman', label: 'Pelacakan Galon & Tabung Gas Kosong Dipinjam Pelanggan + WA', group: 'Menu' },
+          { id: 'pelanggan', label: 'Database Pelanggan Eceran/Warung, Saldo Kupon & Piutang Warung', group: 'Menu' },
+          { id: 'stok', label: 'Katalog Produk (Harga Eceran vs Warung) & Stok Isi vs Wadah Kosong', group: 'Menu' },
+          { id: 'aruskas', label: 'Buku Kas Umum (BKU) & Laporan Harian Depot/Pangkalan', group: 'Menu' },
+          { id: 'pengaturan', label: 'Profil Depot/Pangkalan, Target Kupon Gratis & QRIS 0%', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Transaksi Kasir, Delivery, Kembali Wadah & Ubah Stok', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['pengaturan'] },
+      },
     },
 
     defaultRolePermissions: {
@@ -2678,6 +3155,32 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
         amil: { dashboard: true, penghimpunan: true, koin: true, mustahik: true, penyaluran: true, wakaf: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
         relawan: { dashboard: true, penghimpunan: true, koin: true, mustahik: true, penyaluran: true, wakaf: false, portal: true, aruskas: false, pengaturan: false, can_edit: true },
         muzakki: { dashboard: false, penghimpunan: false, koin: false, mustahik: false, penyaluran: false, wakaf: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      pamsimas: {
+        pengurus: { dashboard: true, catat: true, tagihan: true, pelanggan: true, tarif: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        petugas: { dashboard: true, catat: true, tagihan: true, pelanggan: true, tarif: false, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        pelanggan: { dashboard: false, catat: false, tagihan: false, pelanggan: false, tarif: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      brilink: {
+        owner: { dashboard: true, kasir: true, dompet: true, tarif: true, riwayat: true, aruskas: true, pengaturan: true, can_edit: true },
+        kasir: { dashboard: true, kasir: true, dompet: true, tarif: false, riwayat: true, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      banksampah: {
+        pengurus: { dashboard: true, timbang: true, nasabah: true, gudang: true, katalog: true, portal: true, aruskas: true, pengaturan: true, can_edit: true },
+        petugas: { dashboard: true, timbang: true, nasabah: true, gudang: true, katalog: false, portal: true, aruskas: false, pengaturan: false, can_edit: true },
+        nasabah: { dashboard: false, timbang: false, nasabah: false, gudang: false, katalog: false, portal: true, aruskas: false, pengaturan: false, can_edit: false },
+      },
+      catering: {
+        owner: { dashboard: true, orders: true, belanja: true, menu: true, pelanggan: true, aruskas: true, pengaturan: true, can_edit: true },
+        dapur: { dashboard: true, orders: true, belanja: true, menu: false, pelanggan: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      kontraktor: {
+        owner: { dashboard: true, proyek: true, termin: true, material: true, tukang: true, aruskas: true, pengaturan: true, can_edit: true },
+        mandor: { dashboard: true, proyek: true, termin: false, material: true, tukang: true, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      galongas: {
+        owner: { dashboard: true, kasir: true, pinjaman: true, pelanggan: true, stok: true, aruskas: true, pengaturan: true, can_edit: true },
+        kurir: { dashboard: true, kasir: true, pinjaman: true, pelanggan: true, stok: false, aruskas: false, pengaturan: false, can_edit: true },
       },
     },
 
@@ -3320,12 +3823,144 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           'Manajemen Wakaf Uang & Aset Wakaf Produktif (cetak Sertifikat Wakaf A4) + Portal Muzakki & Kalkulator Zakat Nisab Otomatis',
         ],
       },
+      pamsimas: {
+        plan: 'Kontribusi Sukarela',
+        audience: 'Untuk KPSPAMS Desa, HIPPAM, BUMDes Air Bersih, Pengelola Air Klaster & Perumahan',
+        monthly: 29000,
+        limit: 'Semua Fitur · Sambungan Rumah (SR) & Catat Meter Unlimited',
+        demoTitle: 'KPSPAMS Tirta Mandiri (Catat Meter m³, Tarif Progresif & Portal SR)',
+        demoHighlights: [
+          'Input meteran air m³ lapangan cepat per Blok/Dusun dari HP Android tanpa buku kertas',
+          'Hitung tarif progresif berjenjang (0-10 m³, 11-20 m³, >20 m³) + biaya beban & denda otomatis',
+          'Cetak struk tagihan air Bluetooth Thermal 58mm, kirim tagihan WA 1-klik & bayar QRIS Dinamis 0%',
+          'Portal Pelanggan mandiri cek No. SR & riwayat pemakaian + Buku Kas Umum (BKU) KPSPAMS',
+        ],
+        features: [
+          'Catat meter air m³ lapangan per Blok/Dusun dengan validasi otomatis meter akhir >= meter awal',
+          'Skema tarif progresif bertingkat (Rumah Tangga, Sosial/Masjid, Niaga) + biaya beban/abonemen & denda telat',
+          'Penerbitan tagihan bulanan otomatis, filter lunas vs menunggak & kirim pengingat WA 1-klik ke warga',
+          'Pembayaran lunas tunai maupun QRIS Dinamis 0% potongan + cetak struk Bluetooth Thermal 58mm/80mm',
+          'Database Sambungan Rumah (No. SR), status meter aktif/segel & riwayat kubikasi per pelanggan',
+          'Portal Pelanggan Mandiri untuk cek tagihan berdasarkan No. SR & transparansi kas air desa',
+          'Buku Kas Umum (BKU), grafik pemakaian air bulanan Chart.js & Export Laporan Excel (.xls)/CSV',
+        ],
+      },
+      brilink: {
+        plan: 'Kontribusi Sukarela',
+        audience: 'Untuk Agen BRILink, Agen BNI46, Mini ATM, Konter Pulsa, Top-Up E-Wallet & Loket PPOB',
+        monthly: 29000,
+        limit: 'Semua Fitur · Multi-Dompet & Transaksi Loket Unlimited',
+        demoTitle: 'Agen BRILink & Konter Berkah Jaya (Multi-Dompet & Laba Admin Otomatis)',
+        demoHighlights: [
+          'Pantau saldo real-time Laci Tunai, Rekening BRI/BCA/Mandiri, DANA/GoPay & Server Pulsa dalam 1 layar',
+          'Kasir Tarik Tunai, Transfer, Setor, Top-Up & Pulsa otomatis menggeser saldo 2 dompet sekaligus',
+          'Skema tarif biaya admin bertingkat otomatis + hitung laba bersih admin harian anti selisih',
+          'Balancing pindah saldo antar dompet, rekap tutup shift & cetak Struk Mini ATM 58mm',
+        ],
+        features: [
+          'Dompet Multi-Saldo real-time: Laci Uang Tunai, Rekening EDC BRI, BCA, Mandiri, E-Wallet & Server Pulsa',
+          'Kasir cepat Tarik Tunai, Transfer Bank, Setor Tunai, Top-Up DANA/OVO/GoPay, Pulsa & Token PLN',
+          'Mutasi otomatis 2 dompet di setiap transaksi (nominal + biaya admin vs potongan bank) tanpa hitung manual',
+          'Tabel skema biaya admin bertingkat otomatis sehingga kasir selalu menerapkan tarif konsisten',
+          'Fitur Balancing / Pindah Saldo (misal setor uang laci ke bank atau tarik kas) agar saldo selalu klop',
+          'Cetak Struk Mini ATM Bluetooth Thermal 58mm dengan nomor referensi & kirim bukti WA 1-klik',
+          'Rekap Tutup Shift Kasir anti selisih, laporan Laba Admin Harian/Bulanan & Buku Kas Umum (BKU)',
+        ],
+      },
+      banksampah: {
+        plan: 'Kontribusi Sukarela',
+        audience: 'Untuk Bank Sampah Unit (BSU), PKK RW/Desa, Karang Taruna, Sekolah Adiwiyata & Komunitas Hijau',
+        monthly: 29000,
+        limit: 'Semua Fitur · Nasabah, Timbang Sampah & Mutasi Tabungan Unlimited',
+        demoTitle: 'Bank Sampah Hijau Lestari RW 05 (Timbang Kg, Tabungan & Jual Pengepul)',
+        demoHighlights: [
+          'Kasir timbang sampah multi-jenis (Plastik PET, Kardus, Besi, Jelantah) langsung tambah saldo tabungan nasabah',
+          'Buku tabungan nasabah digital, riwayat mutasi & pencairan saldo tunai atau tukar paket sembako',
+          'Pantau stok gudang per jenis (kg) & catat penjualan ke pengepul/BSI otomatis hitung laba operasional',
+          'Cetak bukti timbang 58mm, kirim WA nasabah, Portal Cek Saldo & rekap tonase laporan DLH',
+        ],
+        features: [
+          'Kasir timbang sampah multi-item dalam 1 transaksi langsung mengkredit buku tabungan nasabah & stok gudang',
+          'Katalog jenis sampah fleksibel dengan Harga Beli Nasabah vs Harga Jual Pengepul/BSI per kg/liter',
+          'Database Nasabah bernomor rekening otomatis, cetak buku tabungan & pencairan tunai/tukar sembako',
+          'Manajemen stok gudang sampah (kg) & transaksi jual ke pengepul lengkap hitung margin operasional BSU',
+          'Cetak Bukti Timbang & Penarikan Tabungan Bluetooth Thermal 58mm + kirim notifikasi WA 1-klik',
+          'Portal Nasabah Mandiri cek saldo tabungan & kontribusi kg sampah terdaur ulang dari HP',
+          'Laporan tonase sampah per kategori siap setor DLH, Buku Kas Umum (BKU) & Export Excel (.xls)',
+        ],
+      },
+      catering: {
+        plan: 'Kontribusi Sukarela',
+        audience: 'Untuk Usaha Catering Nasi Box, Aqiqah, Tumpeng, Rantangan, Bakery/Kue PO & Dapur MBG',
+        monthly: 29000,
+        limit: 'Semua Fitur · Jadwal PO, Resep Bahan & Pelanggan Unlimited',
+        demoTitle: 'Dapur Nusantara Catering & Bakery (Jadwal PO & Daftar Belanja Otomatis)',
+        demoHighlights: [
+          'Papan jadwal Pre-Order (PO) per tanggal & jam kirim dengan 5 tahap progres dapur hingga selesai',
+          'Kalkulator Daftar Belanja Bahan (Shopping List) otomatis menjumlahkan takaran resep semua PO di tanggal terpilih',
+          'Hitung estimasi HPP per porsi & margin laba bersih otomatis sebelum belanja ke pasar',
+          'Kelola DP/pelunasan QRIS Dinamis 0%, cetak Surat Jalan A5, Label Box 58mm & kirim WA konfirmasi',
+        ],
+        features: [
+          'Papan Jadwal Produksi & Pengiriman PO berdasarkan tanggal, jam acara & alamat antar',
+          'Status 5 tahap alur dapur: PO Diterima → Belanja Bahan → Sedang Dimasak → Dalam Pengiriman → Selesai',
+          'Master Menu Paket & Resep Komposisi Bahan per porsi lengkap hitung HPP dan harga jual otomatis',
+          'Kalkulator Daftar Belanja Bahan (Shopping List) otomatis agregasi kebutuhan kg/pcs seluruh pesanan per tanggal',
+          'Pencatatan DP (Uang Muka) & sisa pelunasan via Tunai/Transfer/QRIS Dinamis 0% + tagih WA 1-klik',
+          'Cetak Surat Jalan Pengiriman A5 & Label Tempel Box Bluetooth Thermal 58mm',
+          'Database pelanggan/instansi, Buku Kas Umum (BKU), grafik omzet Chart.js & Export Excel (.xls)',
+        ],
+      },
+      kontraktor: {
+        plan: 'Kontribusi Sukarela',
+        audience: 'Untuk Kontraktor Bangunan, Jasa Renovasi Rumah, Mandor Proyek, Interior & Sipil',
+        monthly: 29000,
+        limit: 'Semua Fitur · Proyek RAB, Nota Material & Data Tukang Unlimited',
+        demoTitle: 'CV Karya Bangun Konstruksi (RAB vs Realisasi, Termin & Upah Tukang)',
+        demoHighlights: [
+          'Pantau Nilai Kontrak & Target RAB vs Realisasi biaya material + upah tukang per proyek agar anti boncos',
+          'Manajemen jadwal termin pembayaran klien (DP/Termin 1/2/Pelunasan) + cetak Invoice/Kwitansi A4',
+          'Catat nota belanja material toko bangunan & biaya subkon terpisah per proyek',
+          'Absensi harian, kasbon tengah minggu & hitung otomatis Slip Upah Mingguan Tukang tiap Sabtu (58mm/A5)',
+        ],
+        features: [
+          'Kontrol Proyek & Anggaran RAB vs Realisasi real-time lengkap indikator persentase serapan & estimasi margin',
+          'Jadwal Termin Pembayaran Klien (DP, Progres 50%, 80%, Retensi) + cetak Invoice & Kwitansi A4 resmi',
+          'Pencatatan Nota Belanja Material, sewa alat & pembayaran subkon terhubung langsung ke kas masing-masing proyek',
+          'Database Tukang & Kenek dengan tarif harian/lembur, pencatatan absensi harian & buku kasbon tukang',
+          'Kalkulator Bayaran Mingguan Tukang otomatis (Upah Kotor - Potongan Kasbon = Upah Bersih) + cetak Slip 58mm/A5',
+          'Kirim Invoice Termin ke klien & Slip Upah ke tukang dalam 1 klik via WhatsApp + dukungan QRIS 0%',
+          'Buku Kas Umum (BKU) lintas proyek, grafik perbandingan proyek Chart.js & Export Laporan Excel (.xls)',
+        ],
+      },
+      galongas: {
+        plan: 'Kontribusi Sukarela',
+        audience: 'Untuk Depot Air Minum Isi Ulang (RO/Mineral), Agen Galon Bermerek, Pangkalan Gas LPG 3kg/12kg & Es Kristal',
+        monthly: 29000,
+        limit: 'Semua Fitur · Pelanggan, Order Delivery & Pelacakan Galon Unlimited',
+        demoTitle: 'Depot Air RO Tirta Segar & Pangkalan Gas (Lacak Galon & Kupon 10x Gratis 1x)',
+        demoHighlights: [
+          'Kasir cepat & antrean order delivery kurir dengan harga otomatis Eceran Rumah Tangga vs Warung/Grosir',
+          'Pelacakan akurat galon & tabung gas kosong yang sedang dipinjam pelanggan + tombol 1-klik kembali & WA',
+          'Kartu loyalitas digital otomatis "10x Isi Ulang Gratis 1x" langsung bisa ditukar di layar kasir',
+          'Pisahkan stok tabung/galon berisi vs wadah kosong, piutang warung, struk Bluetooth 58mm & QRIS 0%',
+        ],
+        features: [
+          'Kasir cepat & papan order delivery kurir (Menunggu → Diantar Kurir → Selesai) untuk air RO, galon merek & LPG',
+          'Dual harga otomatis: Tarif Eceran Rumah Tangga vs Tarif Warung/Grosir/Kantor + pencatatan kasbon warung',
+          'Pelacakan Aset Wadah (Galon & Tabung Gas Kosong) yang dipinjam pelanggan lengkap tanggal pinjam & pengingat WA',
+          'Kartu Kupon Loyalitas Digital "10x Isi Gratis 1x" otomatis bertambah per galon & penukaran 1-klik di kasir',
+          'Kontrol stok terpisah antara Stok Isi Siap Jual vs Stok Galon/Tabung Kosong di gudang depot',
+          'Cetak Struk Bluetooth Thermal 58mm untuk pelanggan/kurir & pembayaran QRIS Dinamis 0% potongan',
+          'Buku Kas Umum (BKU) harian, laporan penjualan per produk Chart.js & Export Excel (.xls)',
+        ],
+      },
     },
 
     faqs: [
       {
-        q: 'Mengapa langganan 29 aplikasi mdigi.my.id bersifat sukarela / seikhlasnya?',
-        a: 'mdigi.my.id lahir dari niat tulus pengabdian masyarakat. Kami melihat banyak UMKM, sekolah, pesantren, lembaga ZISWAF/LAZ, masjid, gereja, klinik, dan pengurus warga yang sangat membutuhkan pencatatan digital rapi namun terbebani biaya aplikasi bulanan yang mahal. Karena itu, tidak ada patokan tarif bulanan—Anda cukup berkontribusi sukarela seikhlasnya setiap 1 bulan sekali untuk membantu biaya perawatan website, domain, dan server agar layanan ini terus hidup untuk semua.',
+        q: 'Mengapa langganan 35 aplikasi mdigi.my.id bersifat sukarela / seikhlasnya?',
+        a: 'mdigi.my.id lahir dari niat tulus pengabdian masyarakat. Kami melihat banyak UMKM, sekolah, pesantren, lembaga ZISWAF/LAZ, pengurus PAMSIMAS, Bank Sampah, Agen BRILink, masjid, gereja, klinik, dan pengurus warga yang sangat membutuhkan pencatatan digital rapi namun terbebani biaya aplikasi bulanan yang mahal. Karena itu, tidak ada patokan tarif bulanan—Anda cukup berkontribusi sukarela seikhlasnya setiap 1 bulan sekali untuk membantu biaya perawatan website, domain, dan server agar layanan ini terus hidup untuk semua.',
       },
       {
         q: 'Bagaimana aturan masa aktif kontribusi sukarela? Apakah ada paket tahunan?',
@@ -3337,7 +3972,7 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
       },
       {
         q: 'Apakah aplikasi bisa diinstall di HP Android dan iPhone seperti aplikasi asli?',
-        a: 'Bisa! Seluruh 29 aplikasi mdigi.my.id dibangun dengan teknologi Progressive Web App (PWA) modern. Cukup klik tombol "Pasang App" di Chrome Android atau "Tambahkan ke Layar Utama" di Safari iPhone/iPad agar aplikasi tampil layar penuh dengan ikon sendiri di HP, sekaligus tetap nyaman dibuka dari tablet dan laptop.',
+        a: 'Bisa! Seluruh 35 aplikasi mdigi.my.id dibangun dengan teknologi Progressive Web App (PWA) modern. Cukup klik tombol "Pasang App" di Chrome Android atau "Tambahkan ke Layar Utama" di Safari iPhone/iPad agar aplikasi tampil layar penuh dengan ikon sendiri di HP, sekaligus tetap nyaman dibuka dari tablet dan laptop.',
       },
       {
         q: 'Apakah mdigi.my.id memotong uang dari pembayaran QRIS pelanggan saya?',
@@ -3408,6 +4043,12 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           umroh: 0,
           gereja: 0,
           ziswaf: 0,
+          pamsimas: 0,
+          brilink: 0,
+          banksampah: 0,
+          catering: 0,
+          kontraktor: 0,
+          galongas: 0,
         },
         app_buyout_prices: {
           sekolah: 199000,
@@ -3439,6 +4080,12 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           umroh: 199000,
           gereja: 199000,
           ziswaf: 199000,
+          pamsimas: 199000,
+          brilink: 199000,
+          banksampah: 199000,
+          catering: 199000,
+          kontraktor: 199000,
+          galongas: 199000,
         },
         tax_enabled: false,
         tax_rate: 0,
@@ -3477,6 +4124,12 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           umroh: true,
           gereja: true,
           ziswaf: true,
+          pamsimas: true,
+          brilink: true,
+          banksampah: true,
+          catering: true,
+          kontraktor: true,
+          galongas: true,
         },
         app_taglines: {
           sekolah: BUKAS_CONFIG.appMeta.sekolah.tagline,
@@ -3508,6 +4161,12 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           umroh: BUKAS_CONFIG.appMeta.umroh.tagline,
           gereja: BUKAS_CONFIG.appMeta.gereja.tagline,
           ziswaf: BUKAS_CONFIG.appMeta.ziswaf.tagline,
+          pamsimas: BUKAS_CONFIG.appMeta.pamsimas.tagline,
+          brilink: BUKAS_CONFIG.appMeta.brilink.tagline,
+          banksampah: BUKAS_CONFIG.appMeta.banksampah.tagline,
+          catering: BUKAS_CONFIG.appMeta.catering.tagline,
+          kontraktor: BUKAS_CONFIG.appMeta.kontraktor.tagline,
+          galongas: BUKAS_CONFIG.appMeta.galongas.tagline,
         },
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
         app_version: BUKAS_CONFIG.appVersion,
@@ -7240,6 +7899,401 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
             ],
           },
         },
+        /* ---------------- TENANT 30: KPSPAMS TIRTA MANDIRI (PAMSIMAS & HIPPAM) ---------------- */
+        {
+          id: 'tenant-pamsimas-tirta-mandiri',
+          name: 'KPSPAMS Tirta Mandiri Desa Sukamaju',
+          subdomain: 'tirtamandiri',
+          app_type: 'pamsimas',
+          plan: 'Kontribusi Sukarela (1 Bulan)',
+          price_monthly: 0,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-30),
+          settings: {
+            address: 'Balai Desa Sukamaju RT 02/RW 01, Kec. Cicalengka, Kab. Bandung',
+            admin_wa: '6281244556601',
+            bank_account: 'BRI 4021-0102-8891-530 a.n. KPSPAMS Tirta Mandiri',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin – Sabtu: 08:00 – 15:00 WIB (Loket & Pengaduan Pipa 24 Jam)',
+            public_bio: 'Kelompok Pengelola Sistem Penyediaan Air Minum dan Sanitasi (KPSPAMS / HIPPAM) Desa Sukamaju — Air bersih amanah, meteran transparan & bayar QRIS 0%.',
+            public_page_enabled: true,
+            footer_note: 'Hemat Air untuk Masa Depan Desa — KPSPAMS Tirta Mandiri.',
+          },
+          cashflow: [
+            { id: 'cf-pam-1', date: d4, type: 'in', category: 'Tagihan Air SR', desc: 'Pelunasan Tagihan Air SR-001 (Bpk. H. Suparman) — 18 m³', amount: 47000, ref: 'PAM-2026-001' },
+            { id: 'cf-pam-2', date: d2, type: 'in', category: 'Tagihan Air SR', desc: 'Pelunasan Tagihan Air SR-002 (Ibu Hj. Yati Rohayati) — 12 m³', amount: 30000, ref: 'PAM-2026-002' },
+            { id: 'cf-pam-3', date: d1, type: 'in', category: 'Tagihan Air SR', desc: 'Pelunasan Tagihan Air SR-005 (Warung Makan Sunda Kang Asep) — 28 m³', amount: 88000, ref: 'PAM-2026-005' },
+            { id: 'cf-pam-4', date: d1, type: 'out', category: 'Listrik Pompa & Perawatan', desc: 'Token Listrik Pompa Submersible Bak Reservoir 1', amount: 450000, ref: 'OPS-PAM-01' },
+            { id: 'cf-pam-5', date: d0, type: 'out', category: 'Pipa & Kaporit', desc: 'Pembelian Pipa PVC 2 Inch, Lem & Kaporit Penjernih', amount: 215000, ref: 'OPS-PAM-02' },
+          ],
+          data: {
+            pamsimas_config: {
+              chairman_name: 'H. Dedi Mulyana',
+              treasurer_name: 'Ibu Rina Kartika',
+              due_day: 20,
+              late_fee: 5000,
+              wa_footer: 'Terima kasih telah membayar iuran air bersih tepat waktu demi kelancaran operasional pompa desa.',
+            },
+            pamsimas_tariffs: [
+              { id: 'trf-rt', code: 'RT', name: 'Rumah Tangga', admin_fee: 5000, tier1_max: 10, tier1_rate: 2000, tier2_max: 20, tier2_rate: 2500, tier3_rate: 3500 },
+              { id: 'trf-sos', code: 'SOS', name: 'Sosial / Masjid / Sekolah', admin_fee: 0, tier1_max: 15, tier1_rate: 1000, tier2_max: 30, tier2_rate: 1500, tier3_rate: 2000 },
+              { id: 'trf-nia', code: 'NIA', name: 'Niaga / Warung / Usaha', admin_fee: 10000, tier1_max: 10, tier1_rate: 2500, tier2_max: 20, tier2_rate: 3000, tier3_rate: 4000 },
+            ],
+            pamsimas_customers: [
+              { id: 'sr-1', sr_no: 'SR-001', full_name: 'Bpk. H. Suparman', block: 'Dusun 1 - RT 01', phone_wa: '6281234564001', tariff_code: 'RT', last_meter: 148, status: 'Aktif' },
+              { id: 'sr-2', sr_no: 'SR-002', full_name: 'Ibu Hj. Yati Rohayati', block: 'Dusun 1 - RT 01', phone_wa: '6281234564002', tariff_code: 'RT', last_meter: 94, status: 'Aktif' },
+              { id: 'sr-3', sr_no: 'SR-003', full_name: 'Bpk. Ujang Sutarman', block: 'Dusun 1 - RT 02', phone_wa: '6281234564003', tariff_code: 'RT', last_meter: 215, status: 'Aktif' },
+              { id: 'sr-4', sr_no: 'SR-004', full_name: 'Masjid Jami Al-Falah', block: 'Dusun 2 - RT 03', phone_wa: '6281234564004', tariff_code: 'SOS', last_meter: 320, status: 'Aktif' },
+              { id: 'sr-5', sr_no: 'SR-005', full_name: 'Warung Makan Sunda Kang Asep', block: 'Dusun 2 - RT 04', phone_wa: '6281234564005', tariff_code: 'NIA', last_meter: 412, status: 'Aktif' },
+              { id: 'sr-6', sr_no: 'SR-006', full_name: 'Bpk. Hendra Kurniawan', block: 'Dusun 2 - RT 04', phone_wa: '6281234564006', tariff_code: 'RT', last_meter: 162, status: 'Aktif' },
+            ],
+            pamsimas_readings: [
+              { id: 'rd-1', bill_no: 'PAM-2026-001', period: m, customer_id: 'sr-1', sr_no: 'SR-001', customer_name: 'Bpk. H. Suparman', block: 'Dusun 1 - RT 01', tariff_code: 'RT', prev_meter: 130, curr_meter: 148, usage_m3: 18, usage_cost: 40000, admin_fee: 5000, late_fee: 0, total: 45000, status: 'Lunas', read_date: d6, paid_date: d4, method: 'QRIS Dinamis 0%', officer: 'Kang Tatang' },
+              { id: 'rd-2', bill_no: 'PAM-2026-002', period: m, customer_id: 'sr-2', sr_no: 'SR-002', customer_name: 'Ibu Hj. Yati Rohayati', block: 'Dusun 1 - RT 01', tariff_code: 'RT', prev_meter: 82, curr_meter: 94, usage_m3: 12, usage_cost: 25000, admin_fee: 5000, late_fee: 0, total: 30000, status: 'Lunas', read_date: d6, paid_date: d2, method: 'Tunai Loket', officer: 'Kang Tatang' },
+              { id: 'rd-3', bill_no: 'PAM-2026-003', period: m, customer_id: 'sr-3', sr_no: 'SR-003', customer_name: 'Bpk. Ujang Sutarman', block: 'Dusun 1 - RT 02', tariff_code: 'RT', prev_meter: 192, curr_meter: 215, usage_m3: 23, usage_cost: 55500, admin_fee: 5000, late_fee: 0, total: 60500, status: 'Belum Lunas', read_date: d4, paid_date: '', method: '', officer: 'Kang Tatang' },
+              { id: 'rd-4', bill_no: 'PAM-2026-004', period: m, customer_id: 'sr-4', sr_no: 'SR-004', customer_name: 'Masjid Jami Al-Falah', block: 'Dusun 2 - RT 03', tariff_code: 'SOS', prev_meter: 295, curr_meter: 320, usage_m3: 25, usage_cost: 30000, admin_fee: 0, late_fee: 0, total: 30000, status: 'Belum Lunas', read_date: d4, paid_date: '', method: '', officer: 'Kang Tatang' },
+              { id: 'rd-5', bill_no: 'PAM-2026-005', period: m, customer_id: 'sr-5', sr_no: 'SR-005', customer_name: 'Warung Makan Sunda Kang Asep', block: 'Dusun 2 - RT 04', tariff_code: 'NIA', prev_meter: 384, curr_meter: 412, usage_m3: 28, usage_cost: 87000, admin_fee: 10000, late_fee: 0, total: 97000, status: 'Lunas', read_date: d2, paid_date: d1, method: 'QRIS Dinamis 0%', officer: 'Kang Tatang' },
+              { id: 'rd-6', bill_no: 'PAM-2026-006', period: m, customer_id: 'sr-6', sr_no: 'SR-006', customer_name: 'Bpk. Hendra Kurniawan', block: 'Dusun 2 - RT 04', tariff_code: 'RT', prev_meter: 147, curr_meter: 162, usage_m3: 15, usage_cost: 32500, admin_fee: 5000, late_fee: 5000, total: 42500, status: 'Belum Lunas', read_date: d2, paid_date: '', method: '', officer: 'Kang Tatang' },
+            ],
+          },
+        },
+        /* ---------------- TENANT 31: AGEN BRILINK BERKAH JAYA ---------------- */
+        {
+          id: 'tenant-brilink-berkah-jaya',
+          name: 'Agen BRILink & Konter Berkah Jaya',
+          subdomain: 'brilinkberkah',
+          app_type: 'brilink',
+          plan: 'Kontribusi Sukarela (1 Bulan)',
+          price_monthly: 0,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-28),
+          settings: {
+            address: 'Jl. Raya Pasar Lama No. 14, Kec. Tambun Selatan, Kab. Bekasi',
+            admin_wa: '6281244556602',
+            bank_account: 'BRI 0421-01-009812-50-4 a.n. Agen BRILink Berkah Jaya',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Setiap Hari: 07:00 – 21:30 WIB (Tarik Tunai, Transfer & PPOB)',
+            public_bio: 'Agen Resmi BRILink & Konter Pulsa Berkah Jaya — Layanan Tarik Tunai, Transfer Semua Bank, Top-Up E-Wallet, Token PLN & BPJS cepat aman.',
+            public_page_enabled: true,
+            footer_note: 'Simpan struk ini sebagai bukti transaksi sah — Agen BRILink Berkah Jaya.',
+          },
+          cashflow: [
+            { id: 'cf-bri-1', date: d1, type: 'in', category: 'Laba Biaya Admin Loket', desc: 'Rekap Laba Bersih Admin BRILink & PPOB Kemarin', amount: 245000, ref: 'SHIFT-KEMARIN' },
+            { id: 'cf-bri-2', date: d0, type: 'in', category: 'Laba Biaya Admin Loket', desc: 'Laba Admin Tarik Tunai & Transfer Hari Ini', amount: 41500, ref: 'BRI-HARI-INI' },
+            { id: 'cf-bri-3', date: d0, type: 'out', category: 'Operasional Konter', desc: 'Pembelian 5 Roll Kertas Thermal 58mm & Listrik Konter', amount: 75000, ref: 'OPS-BRI-01' },
+          ],
+          data: {
+            brilink_config: {
+              agent_code: 'BRL-3216-88412',
+              owner_name: 'H. Rudi Hartono',
+              cashier_name: 'Siti Nurhaliza',
+              shift_open_cash: 15000000,
+              wa_footer: 'Terima kasih telah bertransaksi di Agen BRILink Berkah Jaya.',
+            },
+            brilink_wallets: [
+              { id: 'w-tunai', name: 'Laci Uang Tunai', type: 'Tunai', account_no: 'Laci Kasir Utama', balance: 14250000 },
+              { id: 'w-bri', name: 'Rekening EDC BRI', type: 'Bank', account_no: '0421-01-009812-50-4', balance: 28650000 },
+              { id: 'w-bca', name: 'Rekening BCA Bisnis', type: 'Bank', account_no: '8820-7712-90', balance: 9400000 },
+              { id: 'w-mandiri', name: 'Livin Mandiri', type: 'Bank', account_no: '133-00-1882910-4', balance: 5150000 },
+              { id: 'w-ewallet', name: 'Saldo DANA / GoPay / OVO', type: 'E-Wallet', account_no: '081244556602', balance: 3280000 },
+              { id: 'w-pulsa', name: 'Server Pulsa & PPOB', type: 'PPOB', account_no: 'ID-SRV-9921', balance: 2450000 },
+            ],
+            brilink_fee_rules: [
+              { id: 'fr-1', label: 'Rp 10.000 – Rp 500.000', min_amount: 10000, max_amount: 500000, customer_fee: 5000, bank_cost: 1500 },
+              { id: 'fr-2', label: 'Rp 500.001 – Rp 2.000.000', min_amount: 500001, max_amount: 2000000, customer_fee: 10000, bank_cost: 2500 },
+              { id: 'fr-3', label: 'Rp 2.000.001 – Rp 5.000.000', min_amount: 2000001, max_amount: 5000000, customer_fee: 15000, bank_cost: 3000 },
+              { id: 'fr-4', label: 'Rp 5.000.001 – Rp 10.000.000', min_amount: 5000001, max_amount: 10000000, customer_fee: 20000, bank_cost: 3000 },
+              { id: 'fr-5', label: 'Di atas Rp 10.000.000', min_amount: 10000001, max_amount: 100000000, customer_fee: 25000, bank_cost: 3000 },
+            ],
+            brilink_transactions: [
+              { id: 'bt-1', ref_no: 'BRL-2026-0001', trans_date: d0, time: '08:15', service_type: 'Tarik Tunai', customer_name: 'Bpk. Wahyu Pratama', target_info: 'Kartu BRI ****4421', wallet_id: 'w-bri', nominal: 1500000, customer_fee: 10000, bank_cost: 2500, net_profit: 7500, cash_delta: -1490000, wallet_delta: 1497500, phone_wa: '6281234565001' },
+              { id: 'bt-2', ref_no: 'BRL-2026-0002', trans_date: d0, time: '09:02', service_type: 'Transfer Bank', customer_name: 'Ibu Dewi Sartika', target_info: 'BCA 5210-8812-33 a.n. Rian', wallet_id: 'w-bca', nominal: 2500000, customer_fee: 15000, bank_cost: 2500, net_profit: 12500, cash_delta: 2515000, wallet_delta: -2502500, phone_wa: '6281234565002' },
+              { id: 'bt-3', ref_no: 'BRL-2026-0003', trans_date: d0, time: '10:25', service_type: 'Top-Up E-Wallet', customer_name: 'Sdr. Dimas Anggara', target_info: 'DANA 0857-8821-9011', wallet_id: 'w-ewallet', nominal: 300000, customer_fee: 5000, bank_cost: 1000, net_profit: 4000, cash_delta: 305000, wallet_delta: -301000, phone_wa: '6281234565003' },
+              { id: 'bt-4', ref_no: 'BRL-2026-0004', trans_date: d0, time: '11:10', service_type: 'Pulsa / Token PLN', customer_name: 'Ibu Marni', target_info: 'Token PLN 1422-8810-991 (100rb)', wallet_id: 'w-pulsa', nominal: 100000, customer_fee: 3500, bank_cost: 1000, net_profit: 2500, cash_delta: 103500, wallet_delta: -101000, phone_wa: '6281234565004' },
+              { id: 'bt-5', ref_no: 'BRL-2026-0005', trans_date: d1, time: '15:40', service_type: 'Setor Tunai', customer_name: 'Toko Kelontong Jaya', target_info: 'BRI 0421-01-012233-50-1', wallet_id: 'w-bri', nominal: 4000000, customer_fee: 15000, bank_cost: 2000, net_profit: 13000, cash_delta: 4015000, wallet_delta: -4002000, phone_wa: '6281234565005' },
+            ],
+            brilink_transfers: [
+              { id: 'btr-1', trans_date: d1, from_wallet_id: 'w-tunai', to_wallet_id: 'w-bri', amount: 5000000, note: 'Setor Tunai ke Teller BRI (Balancing Kas Sore)' },
+            ],
+          },
+        },
+        /* ---------------- TENANT 32: BANK SAMPAH HIJAU LESTARI RW 05 ---------------- */
+        {
+          id: 'tenant-banksampah-hijau-lestari',
+          name: 'Bank Sampah Hijau Lestari RW 05',
+          subdomain: 'banksampahhijau',
+          app_type: 'banksampah',
+          plan: 'Kontribusi Sukarela (1 Bulan)',
+          price_monthly: 0,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-26),
+          settings: {
+            address: 'Balai Warga RW 05 Kel. Jatimakmur, Pondok Gede, Bekasi',
+            admin_wa: '6281244556603',
+            bank_account: 'Bank Mandiri 167-00-0441289-1 a.n. Bank Sampah Hijau Lestari',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Sabtu & Minggu: 08:00 – 12:00 WIB (Jadwal Timbang Rutin)',
+            public_bio: 'Bank Sampah Unit (BSU) Hijau Lestari RW 05 — Ubah sampah terpilah menjadi tabungan emas, sembako & lingkungan bersih bebas sampah.',
+            public_page_enabled: true,
+            footer_note: 'Pilah Sampah dari Rumah, Menabung untuk Masa Depan — BSU Hijau Lestari.',
+          },
+          cashflow: [
+            { id: 'cf-bs-1', date: d4, type: 'in', category: 'Penjualan Pengepul / BSI', desc: 'Jual Stok Kardus 85 kg & Plastik PET 40 kg ke BSI Kota', amount: 525000, ref: 'JUAL-BS-001' },
+            { id: 'cf-bs-2', date: d2, type: 'out', category: 'Pencairan Tabungan Nasabah', desc: 'Tarik Tunai Tabungan — Ibu Hj. Rahmawati (BSU-0001)', amount: 150000, ref: 'TRK-2026-001' },
+            { id: 'cf-bs-3', date: d1, type: 'out', category: 'Operasional BSU', desc: 'Pembelian Karung Goni 50 Pcs & Sarung Tangan', amount: 85000, ref: 'OPS-BS-01' },
+          ],
+          data: {
+            bs_config: {
+              director_name: 'Ibu Hj. Sri Wahyuni',
+              sk_dlh: 'SK BSU DLH No. 045/BSU-RW05/2026',
+              unit_label: 'kg',
+              wa_footer: 'Terima kasih telah memilah sampah dari rumah. Saldo tabungan Anda terus bertambah!',
+            },
+            bs_categories: [
+              { id: 'cat-pet', code: 'PL-PET', name: 'Botol Plastik PET Bersih', unit: 'kg', buy_price: 4500, sell_price: 6000, stock_kg: 38.5 },
+              { id: 'cat-kds', code: 'KR-KDS', name: 'Kardus / Karton Kering', unit: 'kg', buy_price: 2200, sell_price: 3000, stock_kg: 64.0 },
+              { id: 'cat-besi', code: 'LG-BSI', name: 'Besi Tua & Kaleng', unit: 'kg', buy_price: 5500, sell_price: 7200, stock_kg: 22.0 },
+              { id: 'cat-jel', code: 'MN-JEL', name: 'Minyak Jelantah', unit: 'liter', buy_price: 6000, sell_price: 8000, stock_kg: 18.5 },
+              { id: 'cat-krt', code: 'KR-HVS', name: 'Kertas Buku / HVS Putih', unit: 'kg', buy_price: 2800, sell_price: 3800, stock_kg: 29.0 },
+              { id: 'cat-alu', code: 'LG-ALU', name: 'Aluminium Kaleng Minuman', unit: 'kg', buy_price: 14000, sell_price: 17500, stock_kg: 9.5 },
+            ],
+            bs_members: [
+              { id: 'bsm-1', account_no: 'BSU-0001', full_name: 'Ibu Hj. Rahmawati', rt_rw: 'RT 01 / RW 05', phone_wa: '6281234566001', balance: 284500, total_kg: 76.5, join_date: d12 },
+              { id: 'bsm-2', account_no: 'BSU-0002', full_name: 'Ibu Nurul Hidayah', rt_rw: 'RT 02 / RW 05', phone_wa: '6281234566002', balance: 196000, total_kg: 52.0, join_date: d12 },
+              { id: 'bsm-3', account_no: 'BSU-0003', full_name: 'Bpk. Bambang Sutrisno', rt_rw: 'RT 03 / RW 05', phone_wa: '6281234566003', balance: 142500, total_kg: 39.5, join_date: d9 },
+              { id: 'bsm-4', account_no: 'BSU-0004', full_name: 'Ibu Yuniarti', rt_rw: 'RT 04 / RW 05', phone_wa: '6281234566004', balance: 318000, total_kg: 84.0, join_date: d6 },
+            ],
+            bs_deposits: [
+              { id: 'dep-1', receipt_no: 'TMB-2026-001', trans_date: d4, member_id: 'bsm-1', account_no: 'BSU-0001', member_name: 'Ibu Hj. Rahmawati', items: [{ cat_id: 'cat-pet', name: 'Botol Plastik PET Bersih', weight: 6.5, price: 4500, subtotal: 29250 }, { cat_id: 'cat-kds', name: 'Kardus / Karton Kering', weight: 12.0, price: 2200, subtotal: 26400 }], total_kg: 18.5, total_amount: 55650 },
+              { id: 'dep-2', receipt_no: 'TMB-2026-002', trans_date: d2, member_id: 'bsm-2', account_no: 'BSU-0002', member_name: 'Ibu Nurul Hidayah', items: [{ cat_id: 'cat-jel', name: 'Minyak Jelantah', weight: 4.5, price: 6000, subtotal: 27000 }, { cat_id: 'cat-besi', name: 'Besi Tua & Kaleng', weight: 5.0, price: 5500, subtotal: 27500 }], total_kg: 9.5, total_amount: 54500 },
+              { id: 'dep-3', receipt_no: 'TMB-2026-003', trans_date: d0, member_id: 'bsm-4', account_no: 'BSU-0004', member_name: 'Ibu Yuniarti', items: [{ cat_id: 'cat-alu', name: 'Aluminium Kaleng Minuman', weight: 3.5, price: 14000, subtotal: 49000 }, { cat_id: 'cat-krt', name: 'Kertas Buku / HVS Putih', weight: 8.0, price: 2800, subtotal: 22400 }], total_kg: 11.5, total_amount: 71400 },
+            ],
+            bs_withdrawals: [
+              { id: 'wd-1', receipt_no: 'TRK-2026-001', trans_date: d2, member_id: 'bsm-1', account_no: 'BSU-0001', member_name: 'Ibu Hj. Rahmawati', type: 'Tarik Tunai', amount: 150000, note: 'Pencairan tabungan bulanan' },
+              { id: 'wd-2', receipt_no: 'TRK-2026-002', trans_date: d1, member_id: 'bsm-3', account_no: 'BSU-0003', member_name: 'Bpk. Bambang Sutrisno', type: 'Tukar Sembako', amount: 75000, note: 'Tukar Beras 5kg Premium' },
+            ],
+            bs_sales: [
+              { id: 'sal-1', sale_no: 'JUAL-BS-001', trans_date: d4, buyer_name: 'Bank Sampah Induk (BSI) Patriot', cat_id: 'cat-kds', cat_name: 'Kardus / Karton Kering', weight_kg: 85, sell_price: 3000, buy_cost: 2200, revenue: 255000, profit: 68000 },
+              { id: 'sal-2', sale_no: 'JUAL-BS-002', trans_date: d4, buyer_name: 'Pengepul CV Daur Ulang Jaya', cat_id: 'cat-pet', cat_name: 'Botol Plastik PET Bersih', weight_kg: 45, sell_price: 6000, buy_cost: 4500, revenue: 270000, profit: 67500 },
+            ],
+          },
+        },
+        /* ---------------- TENANT 33: DAPUR NUSANTARA CATERING & BAKERY PO ---------------- */
+        {
+          id: 'tenant-catering-dapur-nusantara',
+          name: 'Dapur Nusantara Catering & Bakery PO',
+          subdomain: 'dapurnusantara',
+          app_type: 'catering',
+          plan: 'Kontribusi Sukarela (1 Bulan)',
+          price_monthly: 0,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-25),
+          settings: {
+            address: 'Jl. Melati Raya Blok C4 No. 12, Depok, Jawa Barat',
+            admin_wa: '6281244556604',
+            bank_account: 'BCA 5460-2211-88 a.n. Dapur Nusantara Catering',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Setiap Hari: 05:00 – 20:00 WIB (Menerima PO Nasi Box, Tumpeng & Snack Box)',
+            public_bio: 'Dapur Nusantara Catering & Bakery — Spesialis Nasi Box Kantoran, Aqiqah, Tumpeng, Snack Box & Dapur MBG higienis, tepat waktu & halal.',
+            public_page_enabled: true,
+            footer_note: 'Halal, Higienis & Tepat Waktu — Dapur Nusantara Catering.',
+          },
+          cashflow: [
+            { id: 'cf-cat-1', date: d2, type: 'in', category: 'DP / Pelunasan PO Catering', desc: 'DP 50% PO-2026-001 (Dinas Pendidikan — 120 Nasi Box)', amount: 1800000, ref: 'PO-2026-001' },
+            { id: 'cf-cat-2', date: d1, type: 'in', category: 'DP / Pelunasan PO Catering', desc: 'Lunas PO-2026-002 (Ibu Ratna — 80 Snack Box & 2 Tumpeng)', amount: 2250000, ref: 'PO-2026-002' },
+            { id: 'cf-cat-3', date: d0, type: 'out', category: 'Belanja Bahan Pasar', desc: 'Belanja Ayam Kampung, Beras Pandan Wangi, Sayur & Mika Box', amount: 1650000, ref: 'BLJ-CAT-01' },
+          ],
+          data: {
+            cat_config: {
+              kitchen_lead: 'Chef Ibu Hj. Ratih Wulandari',
+              default_dp_pct: 50,
+              wa_footer: 'Pesanan PO Anda telah tercatat di jadwal dapur kami. Mohon konfirmasi jika ada perubahan jam kirim.',
+            },
+            cat_menus: [
+              {
+                id: 'mn-1',
+                name: 'Nasi Box Ayam Bakar Madu Komplit',
+                category: 'Nasi Box',
+                price: 30000,
+                hpp: 17500,
+                ingredients: [
+                  { name: 'Beras Pandan Wangi', qty: 0.15, unit: 'kg', cost: 2400 },
+                  { name: 'Ayam Potong 4', qty: 0.25, unit: 'kg', cost: 9500 },
+                  { name: 'Tempe & Tahu Bacem', qty: 1, unit: 'porsi', cost: 2000 },
+                  { name: 'Lalapan & Sambal Terasi', qty: 1, unit: 'porsi', cost: 1600 },
+                  { name: 'Box Mika + Sendok Tisu', qty: 1, unit: 'pcs', cost: 2000 },
+                ],
+              },
+              {
+                id: 'mn-2',
+                name: 'Nasi Box Rendang Daging Sapi',
+                category: 'Nasi Box',
+                price: 42000,
+                hpp: 25500,
+                ingredients: [
+                  { name: 'Beras Pandan Wangi', qty: 0.15, unit: 'kg', cost: 2400 },
+                  { name: 'Daging Sapi Rendang', qty: 0.12, unit: 'kg', cost: 16800 },
+                  { name: 'Telur Balado & Daun Singkong', qty: 1, unit: 'porsi', cost: 4300 },
+                  { name: 'Box Mika + Sendok Tisu', qty: 1, unit: 'pcs', cost: 2000 },
+                ],
+              },
+              {
+                id: 'mn-3',
+                name: 'Snack Box Premium (3 Kue + Air)',
+                category: 'Bakery / Snack Box',
+                price: 15000,
+                hpp: 8500,
+                ingredients: [
+                  { name: 'Risol Mayo Smoked Beef', qty: 1, unit: 'pcs', cost: 2800 },
+                  { name: 'Lemper Ayam Bakar', qty: 1, unit: 'pcs', cost: 2500 },
+                  { name: 'Brownies Fudgy Mini', qty: 1, unit: 'pcs', cost: 2200 },
+                  { name: 'Dus Snack + Air Mineral', qty: 1, unit: 'pcs', cost: 1000 },
+                ],
+              },
+              {
+                id: 'mn-4',
+                name: 'Tumpeng Tampah 20 Porsi Spesial',
+                category: 'Tumpeng',
+                price: 550000,
+                hpp: 320000,
+                ingredients: [
+                  { name: 'Beras Kuning & Santan', qty: 3, unit: 'kg', cost: 60000 },
+                  { name: 'Ayam Goreng Serundeng', qty: 2.5, unit: 'kg', cost: 95000 },
+                  { name: 'Perkedel, Orek Tempe, Urap & Telur', qty: 20, unit: 'porsi', cost: 120000 },
+                  { name: 'Tampah Bambu + Hiasan Daun Pisang', qty: 1, unit: 'pcs', cost: 45000 },
+                ],
+              },
+            ],
+            cat_orders: [
+              { id: 'po-1', po_no: 'PO-2026-001', delivery_date: d0, delivery_time: '11:00', customer_name: 'Dinas Pendidikan Kota Depok', phone_wa: '6281234567001', address: 'Gedung Balai Kota Lt. 3, Margonda', menu_id: 'mn-1', menu_name: 'Nasi Box Ayam Bakar Madu Komplit', qty: 120, unit_price: 30000, total: 3600000, dp_paid: 1800000, status: 'Dimasak', notes: 'Sambal dipisah plastik kecil, 10 box tanpa pedas' },
+              { id: 'po-2', po_no: 'PO-2026-002', delivery_date: d0, delivery_time: '09:00', customer_name: 'Ibu Ratna Dewi (Syukuran)', phone_wa: '6281234567002', address: 'Perum Pesona Khayangan Blok D7', menu_id: 'mn-3', menu_name: 'Snack Box Premium (3 Kue + Air)', qty: 80, unit_price: 15000, total: 1200000, dp_paid: 1200000, status: 'Dikirim', notes: 'Tempel stiker ucapan tasyakuran di tutup box' },
+              { id: 'po-3', po_no: 'PO-2026-003', delivery_date: offsetDateISO(1), delivery_time: '11:30', customer_name: 'PT Sinar Pratama Mandiri', phone_wa: '6281234567003', address: 'Jl. Juanda No. 88 Depok', menu_id: 'mn-2', menu_name: 'Nasi Box Rendang Daging Sapi', qty: 65, unit_price: 42000, total: 2730000, dp_paid: 1500000, status: 'Belanja', notes: 'Kirim tepat sebelum jam makan siang rapat direksi' },
+              { id: 'po-4', po_no: 'PO-2026-004', delivery_date: offsetDateISO(1), delivery_time: '16:00', customer_name: 'Klinik Utama Sehat', phone_wa: '6281234567004', address: 'Jl. Arif Rahman Hakim No. 40', menu_id: 'mn-4', menu_name: 'Tumpeng Tampah 20 Porsi Spesial', qty: 2, unit_price: 550000, total: 1100000, dp_paid: 550000, status: 'PO Diterima', notes: 'Grand Opening cabang baru, kirim dengan mobil box' },
+            ],
+          },
+        },
+        /* ---------------- TENANT 34: CV KARYA BANGUN KONSTRUKSI (KONTRAKTOR & RAB) ---------------- */
+        {
+          id: 'tenant-kontraktor-karya-bangun',
+          name: 'CV Karya Bangun Konstruksi',
+          subdomain: 'karyabangun',
+          app_type: 'kontraktor',
+          plan: 'Kontribusi Sukarela (1 Bulan)',
+          price_monthly: 0,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-24),
+          settings: {
+            address: 'Ruko Graha Niaga Blok B-09, Cibubur, Jakarta Timur',
+            admin_wa: '6281244556605',
+            bank_account: 'Mandiri 129-00-8812099-5 a.n. CV Karya Bangun Konstruksi',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin – Sabtu: 08:00 – 17:00 WIB (Survei Lokasi & RAB Gratis)',
+            public_bio: 'CV Karya Bangun Konstruksi — Jasa Bangun Rumah, Renovasi Ruko & Interior dengan kontrol RAB transparan dan tim tukang berpengalaman.',
+            public_page_enabled: true,
+            footer_note: 'Membangun dengan Presisi & Amanah — CV Karya Bangun Konstruksi.',
+          },
+          cashflow: [
+            { id: 'cf-knt-1', date: d9, type: 'in', category: 'Termin Proyek Klien', desc: 'DP 30% Proyek Renovasi Rumah 2 Lantai Bpk. Hendro', amount: 75000000, ref: 'INV-PRJ-001' },
+            { id: 'cf-knt-2', date: d4, type: 'in', category: 'Termin Proyek Klien', desc: 'Termin 1 (40%) Proyek Renovasi Rumah Bpk. Hendro', amount: 100000000, ref: 'INV-PRJ-002' },
+            { id: 'cf-knt-3', date: d6, type: 'out', category: 'Belanja Material Proyek', desc: 'TB Sumber Makmur — Semen 80 Sak, Besi 10mm & Hebel', amount: 28500000, ref: 'MAT-001' },
+            { id: 'cf-knt-4', date: d2, type: 'out', category: 'Upah Mingguan Tukang', desc: 'Bayaran Mingguan 4 Tukang & Kenek (Potong Kasbon)', amount: 4650000, ref: 'UPH-001' },
+          ],
+          data: {
+            knt_config: {
+              director_name: 'Ir. Bagus Prasetyo',
+              company_npwp: '84.221.904.3-009.000',
+              wa_footer: 'Terima kasih atas kepercayaan Anda membangun bersama CV Karya Bangun Konstruksi.',
+            },
+            knt_projects: [
+              { id: 'prj-1', code: 'PRJ-2026-01', name: 'Renovasi Rumah 2 Lantai Bpk. Hendro', client_name: 'Bpk. Hendro Wibowo', client_wa: '6281234568001', location: 'Cibubur Country Blok F12', contract_value: 250000000, rab_budget: 205000000, progress_pct: 65, status: 'Berjalan', start_date: d12 },
+              { id: 'prj-2', code: 'PRJ-2026-02', name: 'Interior & Kanopi Cafe Kopi Senja', client_name: 'Ibu Nadia Putri', client_wa: '6281234568002', location: 'Jl. Alternatif Cibubur No. 22', contract_value: 85000000, rab_budget: 66000000, progress_pct: 40, status: 'Berjalan', start_date: d6 },
+            ],
+            knt_termins: [
+              { id: 'trm-1', inv_no: 'INV-PRJ-001', project_id: 'prj-1', title: 'DP 30% Mobilisasi & Bongkaran', amount: 75000000, due_date: d9, status: 'Lunas', paid_date: d9 },
+              { id: 'trm-2', inv_no: 'INV-PRJ-002', project_id: 'prj-1', title: 'Termin 1 (40%) Dak Lantai 2 & Bata', amount: 100000000, due_date: d4, status: 'Lunas', paid_date: d4 },
+              { id: 'trm-3', inv_no: 'INV-PRJ-003', project_id: 'prj-1', title: 'Termin 2 (25%) Finishing Keramik & Cat', amount: 62500000, due_date: offsetDateISO(10), status: 'Belum Lunas', paid_date: '' },
+              { id: 'trm-4', inv_no: 'INV-PRJ-004', project_id: 'prj-2', title: 'DP 50% Interior & Besi Hollow Kanopi', amount: 42500000, due_date: d2, status: 'Belum Lunas', paid_date: '' },
+            ],
+            knt_expenses: [
+              { id: 'exp-1', ref_no: 'MAT-001', project_id: 'prj-1', trans_date: d6, category: 'Material Bangunan', vendor: 'TB Sumber Makmur', desc: 'Semen Tiga Roda 80 Sak, Besi Beton 10mm & Pasir Bangka', amount: 28500000 },
+              { id: 'exp-2', ref_no: 'MAT-002', project_id: 'prj-1', trans_date: d4, category: 'Material Finishing', vendor: 'Depo Bangunan Cibubur', desc: 'Granit 60x60 75 Dus, Lem Keramik & Pipa PVC', amount: 19200000 },
+              { id: 'exp-3', ref_no: 'SUB-001', project_id: 'prj-1', trans_date: d2, category: 'Subkon / Borongan', vendor: 'Bengkel Las Baja Ringan Jaya', desc: 'Borongan Rangka Atap Baja Ringan + Genteng Metal', amount: 16500000 },
+              { id: 'exp-4', ref_no: 'MAT-003', project_id: 'prj-2', trans_date: d1, category: 'Material Interior', vendor: 'Gudang Plywood & HPL Nusantara', desc: 'Multiplek 18mm 20 Lembar, HPL Taco & Besi Hollow 4x8', amount: 14800000 },
+            ],
+            knt_workers: [
+              { id: 'wk-1', name: 'Pak Slamet (Kepala Tukang)', role: 'Kepala Tukang', project_id: 'prj-1', daily_rate: 185000, days_worked: 6, overtime_pay: 100000, kasbon: 250000, phone_wa: '6281234568101' },
+              { id: 'wk-2', name: 'Mas Agus (Tukang Batu/Keramik)', role: 'Tukang', project_id: 'prj-1', daily_rate: 165000, days_worked: 6, overtime_pay: 50000, kasbon: 200000, phone_wa: '6281234568102' },
+              { id: 'wk-3', name: 'Mas Dodi (Kenek / Helper)', role: 'Kenek', project_id: 'prj-1', daily_rate: 125000, days_worked: 5.5, overtime_pay: 0, kasbon: 150000, phone_wa: '6281234568103' },
+              { id: 'wk-4', name: 'Pak Tarno (Tukang Las & Kayu)', role: 'Tukang', project_id: 'prj-2', daily_rate: 175000, days_worked: 5, overtime_pay: 75000, kasbon: 100000, phone_wa: '6281234568104' },
+            ],
+            knt_payrolls: [
+              { id: 'pay-1', slip_no: 'UPH-2026-001', pay_date: d6, worker_id: 'wk-1', worker_name: 'Pak Slamet (Kepala Tukang)', project_id: 'prj-1', days_worked: 6, gross_pay: 1110000, kasbon_deduct: 200000, net_pay: 910000 },
+            ],
+          },
+        },
+        /* ---------------- TENANT 35: DEPOT AIR RO TIRTA SEGAR & PANGKALAN GAS ---------------- */
+        {
+          id: 'tenant-galongas-tirta-segar',
+          name: 'Depot Air RO Tirta Segar & Pangkalan Gas',
+          subdomain: 'tirtasegar',
+          app_type: 'galongas',
+          plan: 'Kontribusi Sukarela (1 Bulan)',
+          price_monthly: 0,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-22),
+          settings: {
+            address: 'Jl. Raya Meruyung No. 55, Limo, Kota Depok',
+            admin_wa: '6281244556606',
+            bank_account: 'BRI 1120-01-004511-53-9 a.n. Depot Tirta Segar',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Setiap Hari: 06:30 – 21:00 WIB (Antar Gratis Radius 3 Km)',
+            public_bio: 'Depot Air Minum RO & Bio Energi Tirta Segar + Pangkalan Gas LPG 3kg/12kg — Antar cepat 15 menit, promo kupon 10x isi gratis 1x.',
+            public_page_enabled: true,
+            footer_note: 'Kumpulkan 10x isi ulang galon dapatkan GRATIS 1x isi! — Depot Tirta Segar.',
+          },
+          cashflow: [
+            { id: 'cf-gg-1', date: d1, type: 'in', category: 'Penjualan Galon & Gas', desc: 'Omzet Harian Depot Air RO & Gas LPG Kemarin', amount: 1185000, ref: 'GG-KEMARIN' },
+            { id: 'cf-gg-2', date: d0, type: 'in', category: 'Penjualan Galon & Gas', desc: 'Penjualan Air RO, Galon Merek & LPG 3kg Hari Ini', amount: 318000, ref: 'GG-HARI-INI' },
+            { id: 'cf-gg-3', date: d1, type: 'out', category: 'Restok Gas & Tisu Tutup', desc: 'Tebus 40 Tabung LPG 3kg Agen Pertamina & Tutup Segel Galon', amount: 680000, ref: 'STK-GG-01' },
+          ],
+          data: {
+            gg_config: {
+              loyalty_target: 10,
+              courier_default: 'Bang Jaka',
+              wa_footer: 'Terima kasih sudah berlangganan di Depot Tirta Segar! Jangan lupa kumpulkan 10x isi untuk GRATIS 1x.',
+            },
+            gg_products: [
+              { id: 'ggp-1', name: 'Air Isi Ulang RO Premium (19L)', container_type: 'Galon', price_retail: 7000, price_warung: 5500, cost: 2000, stock_full: 85, stock_empty: 32, counts_loyalty: true },
+              { id: 'ggp-2', name: 'Galon Air Mineral Bermerek (Isi)', container_type: 'Galon', price_retail: 21000, price_warung: 19500, cost: 17000, stock_full: 42, stock_empty: 18, counts_loyalty: true },
+              { id: 'ggp-3', name: 'Gas LPG 3 Kg Melon (Subsidi)', container_type: 'Tabung LPG 3kg', price_retail: 22000, price_warung: 19500, cost: 16500, stock_full: 36, stock_empty: 24, counts_loyalty: false },
+              { id: 'ggp-4', name: 'Bright Gas 12 Kg Pink', container_type: 'Tabung LPG 12kg', price_retail: 205000, price_warung: 195000, cost: 182000, stock_full: 12, stock_empty: 8, counts_loyalty: false },
+              { id: 'ggp-5', name: 'Es Kristal Higienis (5 Kg)', container_type: 'Non-Wadah', price_retail: 10000, price_warung: 8000, cost: 5000, stock_full: 28, stock_empty: 0, counts_loyalty: false },
+            ],
+            gg_customers: [
+              { id: 'ggc-1', name: 'Ibu Maya Sari', customer_type: 'Rumah Tangga', address: 'Perum Meruyung Indah Blok A4', phone_wa: '6281234569001', loyalty_stamps: 10, borrowed_galon: 2, borrowed_lpg3: 0, borrowed_lpg12: 0, debt: 0 },
+              { id: 'ggc-2', name: 'Warung Sembako Bu Yanti', customer_type: 'Warung / Grosir', address: 'Jl. Raya Meruyung Gg. Melati', phone_wa: '6281234569002', loyalty_stamps: 6, borrowed_galon: 4, borrowed_lpg3: 3, borrowed_lpg12: 0, debt: 117000 },
+              { id: 'ggc-3', name: 'Klinik Pratama Harapan', customer_type: 'Kantor / Usaha', address: 'Jl. Limo Raya No. 12', phone_wa: '6281234569003', loyalty_stamps: 8, borrowed_galon: 3, borrowed_lpg3: 0, borrowed_lpg12: 0, debt: 0 },
+              { id: 'ggc-4', name: 'Warteg Bahari Mas Eko', customer_type: 'Warung / Grosir', address: 'Simpang Meruyung No. 7', phone_wa: '6281234569004', loyalty_stamps: 4, borrowed_galon: 0, borrowed_lpg3: 2, borrowed_lpg12: 1, debt: 0 },
+            ],
+            gg_orders: [
+              { id: 'ggo-1', order_no: 'GG-2026-001', trans_date: d0, time: '08:20', customer_id: 'ggc-1', customer_name: 'Ibu Maya Sari', address: 'Perum Meruyung Indah Blok A4', product_id: 'ggp-1', product_name: 'Air Isi Ulang RO Premium (19L)', qty: 2, unit_price: 7000, total: 14000, is_free_redeem: false, borrow_container: 1, container_type: 'Galon', payment_method: 'QRIS Dinamis 0%', delivery_status: 'Selesai', courier: 'Bang Jaka' },
+              { id: 'ggo-2', order_no: 'GG-2026-002', trans_date: d0, time: '09:45', customer_id: 'ggc-2', customer_name: 'Warung Sembako Bu Yanti', address: 'Jl. Raya Meruyung Gg. Melati', product_id: 'ggp-3', product_name: 'Gas LPG 3 Kg Melon (Subsidi)', qty: 6, unit_price: 19500, total: 117000, is_free_redeem: false, borrow_container: 2, container_type: 'Tabung LPG 3kg', payment_method: 'Kasbon Warung', delivery_status: 'Diantar Kurir', courier: 'Bang Jaka' },
+              { id: 'ggo-3', order_no: 'GG-2026-003', trans_date: d0, time: '10:30', customer_id: 'ggc-4', customer_name: 'Warteg Bahari Mas Eko', address: 'Simpang Meruyung No. 7', product_id: 'ggp-4', product_name: 'Bright Gas 12 Kg Pink', qty: 1, unit_price: 195000, total: 195000, is_free_redeem: false, borrow_container: 0, container_type: 'Tabung LPG 12kg', payment_method: 'Tunai', delivery_status: 'Menunggu Antar', courier: 'Mas Dani' },
+            ],
+          },
+        },
       ],
       standalone_licenses: [
         {
@@ -8184,7 +9238,7 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           }
         });
 
-        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf'];
+        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf', 'pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas'];
         const cleanTenants = [];
         const seenSubs = new Set();
         for (let i = 0; i < parsed.tenants.length; i++) {
@@ -8975,6 +10029,75 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
           ziswaf_koin_pickups: [],
           ziswaf_distributions: [],
           ziswaf_wakaf: [],
+        };
+      } else if (app_type === 'pamsimas') {
+        appData = {
+          pamsimas_config: { chairman_name: 'Ketua KPSPAMS', treasurer_name: 'Bendahara Air', due_day: 20, late_fee: 5000, wa_footer: `Terima kasih — ${name}.` },
+          pamsimas_tariffs: [
+            { id: 'trf-rt', code: 'RT', name: 'Rumah Tangga', admin_fee: 5000, tier1_max: 10, tier1_rate: 2000, tier2_max: 20, tier2_rate: 2500, tier3_rate: 3500 },
+            { id: 'trf-sos', code: 'SOS', name: 'Sosial / Masjid', admin_fee: 0, tier1_max: 15, tier1_rate: 1000, tier2_max: 30, tier2_rate: 1500, tier3_rate: 2000 },
+            { id: 'trf-nia', code: 'NIA', name: 'Niaga / Usaha', admin_fee: 10000, tier1_max: 10, tier1_rate: 2500, tier2_max: 20, tier2_rate: 3000, tier3_rate: 4000 },
+          ],
+          pamsimas_customers: [],
+          pamsimas_readings: [],
+        };
+      } else if (app_type === 'brilink') {
+        appData = {
+          brilink_config: { agent_code: 'BRL-0001', owner_name: 'Owner Agen', cashier_name: 'Kasir Loket', shift_open_cash: 0, wa_footer: `Terima kasih — ${name}.` },
+          brilink_wallets: [
+            { id: 'w-tunai', name: 'Laci Uang Tunai', type: 'Tunai', account_no: 'Kasir Utama', balance: 5000000 },
+            { id: 'w-bri', name: 'Rekening EDC BRI', type: 'Bank', account_no: '-', balance: 10000000 },
+            { id: 'w-ewallet', name: 'Saldo DANA / GoPay', type: 'E-Wallet', account_no: '-', balance: 1000000 },
+            { id: 'w-pulsa', name: 'Server Pulsa & PPOB', type: 'PPOB', account_no: '-', balance: 1000000 },
+          ],
+          brilink_fee_rules: [
+            { id: 'fr-1', label: 'Rp 10.000 – Rp 500.000', min_amount: 10000, max_amount: 500000, customer_fee: 5000, bank_cost: 1500 },
+            { id: 'fr-2', label: 'Rp 500.001 – Rp 2.000.000', min_amount: 500001, max_amount: 2000000, customer_fee: 10000, bank_cost: 2500 },
+            { id: 'fr-3', label: 'Rp 2.000.001 – Rp 5.000.000', min_amount: 2000001, max_amount: 5000000, customer_fee: 15000, bank_cost: 3000 },
+            { id: 'fr-4', label: 'Rp 5.000.001 – Rp 10.000.000', min_amount: 5000001, max_amount: 10000000, customer_fee: 20000, bank_cost: 3000 },
+          ],
+          brilink_transactions: [],
+          brilink_transfers: [],
+        };
+      } else if (app_type === 'banksampah') {
+        appData = {
+          bs_config: { director_name: 'Ketua BSU', sk_dlh: 'SK Bank Sampah Unit', unit_label: 'kg', wa_footer: `Terima kasih telah memilah sampah — ${name}.` },
+          bs_categories: [
+            { id: 'cat-pet', code: 'PL-PET', name: 'Botol Plastik PET', unit: 'kg', buy_price: 4500, sell_price: 6000, stock_kg: 0 },
+            { id: 'cat-kds', code: 'KR-KDS', name: 'Kardus / Karton', unit: 'kg', buy_price: 2200, sell_price: 3000, stock_kg: 0 },
+            { id: 'cat-besi', code: 'LG-BSI', name: 'Besi / Logam', unit: 'kg', buy_price: 5500, sell_price: 7200, stock_kg: 0 },
+          ],
+          bs_members: [],
+          bs_deposits: [],
+          bs_withdrawals: [],
+          bs_sales: [],
+        };
+      } else if (app_type === 'catering') {
+        appData = {
+          cat_config: { kitchen_lead: 'Kepala Dapur', default_dp_pct: 50, wa_footer: `Terima kasih atas pesanan Anda — ${name}.` },
+          cat_menus: [
+            { id: 'mn-init-1', name: 'Nasi Box Ayam Bakar', category: 'Nasi Box', price: 28000, hpp: 16500, ingredients: [{ name: 'Beras', qty: 0.15, unit: 'kg', cost: 2400 }, { name: 'Ayam Potong', qty: 0.25, unit: 'kg', cost: 9500 }, { name: 'Box Mika + Sendok', qty: 1, unit: 'pcs', cost: 2000 }] },
+          ],
+          cat_orders: [],
+        };
+      } else if (app_type === 'kontraktor') {
+        appData = {
+          knt_config: { director_name: 'Direktur Proyek', company_npwp: '-', wa_footer: `Terima kasih — ${name}.` },
+          knt_projects: [],
+          knt_termins: [],
+          knt_expenses: [],
+          knt_workers: [],
+          knt_payrolls: [],
+        };
+      } else if (app_type === 'galongas') {
+        appData = {
+          gg_config: { loyalty_target: 10, courier_default: 'Kurir 1', wa_footer: `Terima kasih — ${name}.` },
+          gg_products: [
+            { id: 'ggp-init-1', name: 'Air Isi Ulang RO (19L)', container_type: 'Galon', price_retail: 7000, price_warung: 5500, cost: 2000, stock_full: 50, stock_empty: 10, counts_loyalty: true },
+            { id: 'ggp-init-2', name: 'Gas LPG 3 Kg', container_type: 'Tabung LPG 3kg', price_retail: 22000, price_warung: 19500, cost: 16500, stock_full: 20, stock_empty: 10, counts_loyalty: false },
+          ],
+          gg_customers: [],
+          gg_orders: [],
         };
       } else {
         appData = {
@@ -10774,7 +11897,7 @@ Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa ci
       const netSaldo = totalIn - totalOut;
       const latestRunning = withBalance.length ? withBalance[withBalance.length - 1].running_balance : 0;
 
-      const nonProfitTypes = new Set(['ziswaf', 'gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi']);
+      const nonProfitTypes = new Set(['ziswaf', 'gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi', 'pamsimas', 'banksampah']);
       const fallbackIsNonProfit = nonProfitTypes.has(tenant && tenant.app_type);
       const dp =
         global.EnterpriseSuite && typeof global.EnterpriseSuite.getDomainProfile === 'function'

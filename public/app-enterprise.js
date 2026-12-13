@@ -779,6 +779,12 @@
         warga: 'Pos Iuran & Infaq',
         gereja: 'Pos Persembahan',
         ziswaf: 'Pos Dana ZISWAF',
+        pamsimas: 'Tagihan Air Bersih m³',
+        brilink: 'Layanan Agen BRILink & PPOB',
+        banksampah: 'Penjualan Sampah Terpilah',
+        catering: 'Paket Catering & Bakery PO',
+        kontraktor: 'Termin Proyek Konstruksi',
+        galongas: 'Produk Air Galon & Gas LPG',
         eoffice: 'Pos Anggaran & Kas',
         hris: 'Pos Kas & Payroll',
       };
@@ -956,6 +962,54 @@
           reportOpexLabel: 'Total Penyaluran & Operasional Amil',
           reportPrintHeading: 'LAPORAN SURPLUS & DEFISIT KAS ZISWAF',
           reportCsvPrefix: 'LaporanKasZiswaf',
+        });
+      }
+
+      if (t === 'pamsimas') {
+        return makeNonProfit({
+          leaderLabel: 'Khusus Ketua & Bendahara KPSPAMS',
+          analyticsTitle: 'Ringkasan Visual Tagihan Air Desa',
+          analyticsSubtitle: 'Rekap pembayaran rekening air m³ & kas KPSPAMS/HIPPAM aktif',
+          avgLabel: 'Rata-rata Penerimaan Air / Hari',
+          dailyTrendTitle: 'Tren Penerimaan Rekening Air Harian',
+          dailyTrendSubPrefix: 'Pergerakan pelunasan tagihan air dibanding rata-rata',
+          dailySeriesLabel: 'Penerimaan Air Harian',
+          dailyTooltipPrefix: 'Penerimaan Air',
+          monthlyCardLabel: 'Estimasi Penerimaan Bulan Ini',
+          monthlyChartTitle: 'Rekap & Estimasi Penerimaan Air Bulanan',
+          monthlyActualLabel: 'Penerimaan Aktual',
+          bkuSubtitle: 'Mutasi kas KPSPAMS/HIPPAM tercatat otomatis dari pelunasan rekening air, biaya pasang & operasional pipa.',
+          bkuAlertTitle: 'Catatan Defisit Kas KPSPAMS Terdeteksi',
+          reportTitle: 'Laporan Surplus & Defisit Kas KPSPAMS',
+          reportSubtitle: 'Rekap transparansi penerimaan iuran air bersih warga & biaya perawatan pompa/jaringan.',
+          reportRevenueLabel: 'Total Penerimaan Rekening Air',
+          reportOpexLabel: 'Biaya Operasional & Perawatan Jaringan',
+          reportPrintHeading: 'LAPORAN SURPLUS & DEFISIT KAS KPSPAMS',
+          reportCsvPrefix: 'LaporanKasPamsimas',
+        });
+      }
+
+      if (t === 'banksampah') {
+        return makeNonProfit({
+          leaderLabel: 'Khusus Pengurus Bank Sampah Unit',
+          analyticsTitle: 'Ringkasan Visual Bank Sampah Digital',
+          analyticsSubtitle: 'Rekap penjualan pengepul/BSI, tabungan nasabah & kas BSU',
+          avgLabel: 'Rata-rata Penjualan Pengepul / Hari',
+          dailyTrendTitle: 'Tren Penjualan Sampah Terpilah Harian',
+          dailyTrendSubPrefix: 'Pergerakan realisasi jual gudang ke pengepul/BSI dibanding rata-rata',
+          dailySeriesLabel: 'Penjualan Sampah Harian',
+          dailyTooltipPrefix: 'Penjualan',
+          monthlyCardLabel: 'Estimasi Penjualan Bulan Ini',
+          monthlyChartTitle: 'Rekap & Estimasi Penjualan Sampah Bulanan',
+          monthlyActualLabel: 'Penjualan Aktual',
+          bkuSubtitle: 'Mutasi kas BSU tercatat otomatis dari penjualan ke pengepul/BSI, pencairan tabungan nasabah & operasional.',
+          bkuAlertTitle: 'Catatan Defisit Kas Bank Sampah Terdeteksi',
+          reportTitle: 'Laporan Surplus & Defisit Kas Bank Sampah',
+          reportSubtitle: 'Rekap transparansi omzet penjualan sampah terpilah, pencairan nasabah & operasional BSU.',
+          reportRevenueLabel: 'Total Penjualan ke Pengepul / BSI',
+          reportOpexLabel: 'Pencairan Tabungan & Operasional BSU',
+          reportPrintHeading: 'LAPORAN SURPLUS & DEFISIT KAS BANK SAMPAH',
+          reportCsvPrefix: 'LaporanKasBankSampah',
         });
       }
 
@@ -2138,6 +2192,12 @@
         umroh: ['owner'],
         gereja: ['majelis', 'owner'],
         ziswaf: ['amil', 'owner'],
+        pamsimas: ['pengurus', 'owner'],
+        brilink: ['owner'],
+        banksampah: ['pengurus', 'owner'],
+        catering: ['owner'],
+        kontraktor: ['owner'],
+        galongas: ['owner'],
       };
       const allowed = map[appType] || ['owner', 'admin'];
       return allowed.includes(r);
@@ -2434,6 +2494,55 @@
           const rev = safeNonNeg(col.amount);
           sales.push({ date: String(col.trans_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
           addItem(col.fund_pool || 'Penghimpunan ZISWAF', 1, rev);
+        });
+      } else if (appType === 'pamsimas') {
+        (data.pamsimas_readings || [])
+          .filter((r) => r.status === 'paid')
+          .forEach((r) => {
+            const rev = safeNonNeg(r.total);
+            sales.push({ date: String(r.paid_date || r.read_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(`Blok ${r.block || 'Umum'} (${r.tariff_code || 'R1'})`, Math.max(1, Number(r.usage_m3 || 1)), rev);
+          });
+      } else if (appType === 'brilink') {
+        (data.brilink_transactions || []).forEach((tx) => {
+          const fee = safeNonNeg(tx.customer_fee);
+          const profit = Number(tx.net_profit || 0);
+          sales.push({ date: String(tx.trans_date || todayISO()).slice(0, 10), revenue: fee, profit });
+          addItem(tx.service_type || 'Transaksi BRILink', 1, fee);
+        });
+      } else if (appType === 'banksampah') {
+        (data.bs_sales || []).forEach((sl) => {
+          const rev = safeNonNeg(sl.revenue);
+          const profit = Number(sl.profit || 0);
+          sales.push({ date: String(sl.trans_date || todayISO()).slice(0, 10), revenue: rev, profit });
+          addItem(sl.cat_name || 'Sampah Terpilah', Math.max(1, Number(sl.weight_kg || 1)), rev);
+        });
+      } else if (appType === 'catering') {
+        (data.cat_orders || []).forEach((o) => {
+          const paid = safeNonNeg(o.dp_paid);
+          if (paid <= 0) return;
+          const m = (data.cat_menus || []).find((x) => x.id === o.menu_id);
+          const hppTotal = m ? Number(m.hpp || 0) * Number(o.qty || 1) : 0;
+          const profit = Math.max(0, Number(o.total || 0) - hppTotal);
+          sales.push({ date: String(o.delivery_date || todayISO()).slice(0, 10), revenue: paid, profit });
+          addItem(o.menu_name || 'Paket Catering', Math.max(1, Number(o.qty || 1)), paid);
+        });
+      } else if (appType === 'kontraktor') {
+        (data.knt_termins || [])
+          .filter((tr) => tr.status === 'paid')
+          .forEach((tr) => {
+            const rev = safeNonNeg(tr.amount);
+            const prj = (data.knt_projects || []).find((p) => p.id === tr.project_id);
+            sales.push({ date: String(tr.paid_date || tr.due_date || todayISO()).slice(0, 10), revenue: rev, profit: rev });
+            addItem(prj ? prj.name : tr.title || 'Termin Proyek', 1, rev);
+          });
+      } else if (appType === 'galongas') {
+        (data.gg_orders || []).forEach((o) => {
+          const rev = safeNonNeg(o.total);
+          const prod = (data.gg_products || []).find((p) => p.id === o.product_id);
+          const cost = prod ? Number(prod.cost || 0) * Number(o.qty || 1) : 0;
+          sales.push({ date: String(o.trans_date || todayISO()).slice(0, 10), revenue: rev, profit: Math.max(0, rev - cost) });
+          addItem(o.product_name || 'Air Galon / Gas LPG', Math.max(1, Number(o.qty || 1)), rev);
         });
       } else {
         // Sekolah & generic fallback from cashflow pemasukan
