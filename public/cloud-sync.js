@@ -166,6 +166,28 @@
         changed = true;
       }
 
+      if (meta && Array.isArray(meta.articles) && meta.articles.length > 0) {
+        const pc = localDb.platform_config || {};
+        pc.articles = meta.articles.map((a) => ({
+          id: a.id,
+          slug: a.slug,
+          title: a.title,
+          excerpt: a.excerpt || '',
+          content: a.content || '',
+          category: a.category || 'umkm',
+          related_app: a.related_app || 'toko',
+          cover_image: a.cover_image || '',
+          author_name: a.author_name || 'Tim Redaksi mdigi.my.id',
+          read_time: a.read_time || '5 mnt baca',
+          seo_keywords: a.seo_keywords || '',
+          published_at: a.published_at || '',
+          is_published: a.is_published === undefined ? true : Boolean(Number(a.is_published)),
+          updated_at: a.updated_at || '',
+        }));
+        localDb.platform_config = pc;
+        changed = true;
+      }
+
       if (changed && typeof global.API._writeRaw === 'function') {
         global.API._writeRaw(localDb);
       }

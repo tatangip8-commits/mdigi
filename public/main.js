@@ -14,9 +14,10 @@
   'use strict';
 
   const STATE = {
-    mode: 'landing', // 'landing' | 'platform-login' | 'superadmin' | 'tenant-login' | 'tenant'
+    mode: 'landing', // 'landing' | 'article' | 'platform-login' | 'superadmin' | 'tenant-login' | 'tenant'
     tenantId: 'tenant-sdit-alhikmah',
     requestedSubdomain: '',
+    articleSlug: '',
     role: 'bendahara',
     activeTab: 'dashboard',
     pricingApp: 'sekolah',
@@ -24,13 +25,16 @@
     pricingMode: 'monthly', // 'monthly' (sukarela 1 bulan) | 'buyout'
     openFaqIndex: -1,
     landingCategory: 'all', // 'all' | 'kesehatan' | 'retail' | 'pendidikan'
+    landingArticleCat: 'all',
+    landingArticlesExpanded: false,
     landingSearch: '',
     landingBannerIndex: 0,
-    superAdminTab: 'overview', // 'overview' | 'visitors' | 'tenants' | 'licenses' | 'catalog' | 'platform' | 'roles' | 'system'
+    superAdminTab: 'overview', // 'overview' | 'visitors' | 'tenants' | 'licenses' | 'articles' | 'catalog' | 'platform' | 'roles' | 'system'
     platformRole: 'owner', // 'owner' | 'admin_ops' | 'finance'
     saRoleScope: 'platform',
     superAdminFilter: 'all',
     superAdminSearch: '',
+    saArticleSearch: '',
     inboxSearch: '',
     superAdminMobileNavOpen: false,
     mobileNavOpen: false,
@@ -515,6 +519,8 @@
       let targetUrl = base + '/';
       if (STATE.mode === 'platform-login' || STATE.mode === 'superadmin') {
         targetUrl = base + '/admin';
+      } else if (STATE.mode === 'article' && STATE.articleSlug) {
+        targetUrl = base + '/?artikel=' + encodeURIComponent(STATE.articleSlug);
       } else if (STATE.mode === 'tenant-public' || STATE.mode === 'tenant-login' || STATE.mode === 'tenant') {
         const activeT = API.getTenant(STATE.tenantId);
         const sub = STATE.requestedSubdomain || (activeT && activeT.subdomain) || '';
@@ -606,7 +612,41 @@
       return;
     }
 
+    const detectedSlug = detectArticleSlugFromLocation();
+    if (detectedSlug) {
+      STATE.articleSlug = detectedSlug;
+      STATE.mode = 'article';
+      return;
+    }
+
+    STATE.articleSlug = '';
     STATE.mode = 'landing';
+  }
+
+  function detectArticleSlugFromLocation() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qSlug = String(params.get('artikel') || params.get('article') || '').trim().toLowerCase();
+      if (qSlug) return qSlug;
+      const cleanPath = stripBasePath(window.location.pathname).replace(/\/+$/, '');
+      const match = cleanPath.match(/^\/artikel\/([a-z0-9-]+)$/i);
+      if (match && match[1]) return match[1].toLowerCase();
+    } catch (e) {}
+    return '';
+  }
+
+  function openArticlePage(slug, pushHistory) {
+    if (isStandaloneMode()) return;
+    const cleanSlug = String(slug || '').trim().toLowerCase();
+    if (!cleanSlug) return;
+    STATE.articleSlug = cleanSlug;
+    STATE.requestedSubdomain = '';
+    STATE.mode = 'article';
+    STATE.mobileNavOpen = false;
+    STATE.landingMobileMenuOpen = false;
+    if (pushHistory !== false) syncUrlForState(false);
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function openPlatformAdmin(pushHistory) {
@@ -991,6 +1031,7 @@
   function updateViewSeoMeta({
     view = 'landing',
     tenant = null,
+    article = null,
     appType = '',
     tabId = '',
     tabLabel = '',
@@ -1001,6 +1042,58 @@
     const viewsCfg = seoCfg.views || {};
     const appsCfg = seoCfg.apps || {};
     const siteName = seoCfg.siteName || 'mdigi.my.id';
+
+    if (view === 'article' && article) {
+      const origin = seoCfg.defaultOrigin || 'https://mdigi.my.id';
+      const articleUrl = `${origin}/?artikel=${encodeURIComponent(article.slug)}`;
+      const coverKey = article.related_app && BUKAS_CONFIG.images && BUKAS_CONFIG.images[article.related_app] ? article.related_app : 'heroShowcase';
+      const coverAbs =
+        article.cover_image && /^https?:\/\//i.test(article.cover_image)
+          ? article.cover_image
+          : resolveAbsoluteSeoImage(coverKey);
+      const articleSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        description: trimSeoText(article.excerpt || article.title, 160),
+        image: [coverAbs],
+        datePublished: article.published_at || new Date().toISOString().slice(0, 10),
+        dateModified: (article.updated_at && String(article.updated_at).slice(0, 10)) || article.published_at || new Date().toISOString().slice(0, 10),
+        inLanguage: 'id-ID',
+        keywords: article.seo_keywords || undefined,
+        author: {
+          '@type': 'Organization',
+          name: article.author_name || 'Tim Redaksi mdigi.my.id',
+          url: origin,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: siteName,
+          url: origin,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${origin}/assets/icon-512.png`,
+          },
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': articleUrl,
+        },
+      };
+      syncSeoMeta({
+        title: `${article.title} — ${siteName}`,
+        description: article.excerpt || article.title,
+        keywords: article.seo_keywords || (viewsCfg.landing && viewsCfg.landing.keywords) || '',
+        canonical: articleUrl,
+        robots: seoCfg.defaultRobots,
+        ogType: 'article',
+        image: coverAbs,
+        imageAlt: article.title,
+        siteName,
+        jsonLd: articleSchema,
+      });
+      return;
+    }
 
     if (view === 'landing') {
       const baseView = viewsCfg.landing || {};
@@ -1902,25 +1995,38 @@
 
           <div class="pt-3 border-t border-slate-100">
             <div class="text-[11px] font-semibold text-slate-500 mb-2">Bagikan langsung ke platform:</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <a id="share-direct-wa" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                WhatsApp
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <a id="share-direct-wa" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>WhatsApp</span>
               </a>
-              <a id="share-direct-fb" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold hover:bg-blue-100 transition-colors">
-                <i data-lucide="facebook" class="w-3.5 h-3.5"></i>
-                Facebook
+              <a id="share-direct-fb" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold hover:bg-blue-100 transition-colors whitespace-nowrap">
+                <i data-lucide="facebook" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Facebook</span>
               </a>
-              <a id="share-direct-x" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-200 transition-colors">
-                <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                X / Twitter
+              <a id="share-direct-tg" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold hover:bg-cyan-100 transition-colors whitespace-nowrap">
+                <i data-lucide="send" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Telegram</span>
               </a>
-              <a id="share-direct-tg" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold hover:bg-cyan-100 transition-colors">
-                <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                Telegram
+              <a id="share-direct-x" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
+                <i data-lucide="at-sign" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>X / Twitter</span>
+              </a>
+              <a id="share-direct-threads" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+                <i data-lucide="hash" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Threads</span>
+              </a>
+              <a id="share-direct-li" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold hover:bg-sky-100 transition-colors whitespace-nowrap">
+                <i data-lucide="linkedin" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>LinkedIn</span>
               </a>
             </div>
           </div>
+
+          <button type="button" onclick="UI.closeModal()" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">
+            <i data-lucide="x" class="w-4 h-4 shrink-0"></i>
+            <span>Tutup</span>
+          </button>
         </div>
       </div>
     `);
@@ -1931,6 +2037,8 @@
     const fbLink = document.getElementById('share-direct-fb');
     const xLink = document.getElementById('share-direct-x');
     const tgLink = document.getElementById('share-direct-tg');
+    const threadsLink = document.getElementById('share-direct-threads');
+    const liLink = document.getElementById('share-direct-li');
 
     const updateDirectLinks = () => {
       const currentText = (ta ? ta.value : presets[0].text) || '';
@@ -1952,6 +2060,13 @@
           encodeURIComponent(shareUrl) +
           '&text=' +
           encodeURIComponent(currentText);
+      }
+      if (threadsLink) {
+        const threadsText = currentText.length > 480 ? presets[3].text : currentText;
+        threadsLink.href = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(threadsText);
+      }
+      if (liLink) {
+        liLink.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(shareUrl);
       }
     };
 
@@ -2000,6 +2115,924 @@
           .catch(() => {});
       });
     }
+    refreshIcons();
+  }
+
+  function getAppShareUrl(appKey, tenant, options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const standaloneCfg = getStandaloneConfig();
+    if (standaloneCfg) {
+      try {
+        if (typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.origin)) {
+          return window.location.origin + '/';
+        }
+      } catch (e) {}
+      return 'https://' + getStandaloneDisplayHost(standaloneCfg) + '/';
+    }
+
+    const base = getPublicShareUrl();
+    if (tenant && opts.shareTenantPublic && !isDemoTenantSession(tenant) && tenant.subdomain) {
+      return `${base}?s=${encodeURIComponent(tenant.subdomain)}`;
+    }
+    const safeKey = String(appKey || (tenant && tenant.app_type) || 'sekolah');
+    return `${base}?app=${encodeURIComponent(safeKey)}#pilihan-aplikasi`;
+  }
+
+  function buildAppSharePresets(appKey, tenant, shareUrl, options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const standaloneCfg = getStandaloneConfig();
+    const isWl = Boolean(standaloneCfg);
+    const meta = BUKAS_CONFIG.appMeta[appKey] || BUKAS_CONFIG.appMeta.sekolah;
+    const plan = BUKAS_CONFIG.pricing[appKey] || BUKAS_CONFIG.pricing.sekolah;
+    const topFeatures = (plan && Array.isArray(plan.features) ? plan.features : []).slice(0, 4);
+    const featureBullets = topFeatures.map((f) => `✅ ${f}`).join('\n');
+    const featureDots = topFeatures.map((f) => `• ${f}`).join('\n');
+    const cleanTag = String(appKey || 'aplikasi').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+    // Mode 1: White-Label Standalone atau Halaman Bisnis Pelanggan Aktif
+    if (isWl || (tenant && opts.shareTenantPublic && !isDemoTenantSession(tenant))) {
+      const brandName = (isWl && standaloneCfg.brand_name) || (tenant && tenant.name) || meta.label;
+      const s = (tenant && tenant.settings) || {};
+      const bio =
+        (s.public_bio && s.public_bio.trim()) ||
+        `${brandName} melayani kebutuhan ${String(meta.short || 'layanan').toLowerCase()} secara profesional, transparan, dan mendukung pembayaran QRIS 0%.`;
+      const extraLines = [
+        s.address ? `📍 Alamat: ${s.address}` : '',
+        s.operating_hours ? `🕒 Jam Layanan: ${s.operating_hours}` : '',
+        s.admin_wa ? `📞 WhatsApp: ${s.admin_wa}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      return [
+        {
+          id: 'wa',
+          label: 'WhatsApp / Status WA',
+          badge: 'Siap Kirim ke Pelanggan',
+          text:
+            `*${brandName}*\n${bio}\n\n` +
+            (extraLines ? `${extraLines}\n\n` : '') +
+            `👉 Kunjungi portal & layanan kami di sini:\n${shareUrl}`,
+        },
+        {
+          id: 'fb',
+          label: 'Facebook / Grup',
+          badge: 'Cocok untuk Postingan',
+          text:
+            `${brandName} — ${meta.short}\n\n${bio}\n\n` +
+            (extraLines ? `${extraLines}\n\n` : '') +
+            `Informasi lengkap & layanan online:\n${shareUrl}`,
+        },
+        {
+          id: 'ig',
+          label: 'Instagram / Threads',
+          badge: 'Caption Feed & Story',
+          text:
+            `${brandName} ✨\n${bio}\n\n` +
+            `Cek layanan & info lengkap di 👉 ${shareUrl}\n\n` +
+            `#${cleanTag} #layanandigital #umkmindonesia`,
+        },
+        {
+          id: 'x',
+          label: 'X / Telegram',
+          badge: 'Ringkas & Padat',
+          text: `${brandName} — ${bio.slice(0, 140)} 👉 ${shareUrl}`,
+        },
+      ];
+    }
+
+    // Mode 2: Berbagi Aplikasi Spesifik mdigi.my.id (Katalog / Detail Fitur / Demo)
+    const appTitle = meta.label || 'Aplikasi mdigi.my.id';
+    const audience = (plan && plan.audience) || `Untuk ${meta.short}`;
+    const shortSummary = topFeatures[0] || meta.short || 'Aplikasi kasir & pembukuan siap pakai';
+
+    return [
+      {
+        id: 'wa',
+        label: 'WhatsApp / Status WA',
+        badge: 'Rekomendasi WA & Grup',
+        text:
+          `Rekomendasi *${appTitle}* (${audience}) 👇\n\n` +
+          `${featureBullets}\n\n` +
+          `🌱 Program pengabdian masyarakat *mdigi.my.id*: pakai cloud dengan *kontribusi sukarela / seikhlasnya* per 1 bulan untuk perawatan server, atau opsi *Beli Putus White-Label* domain sendiri.\n\n` +
+          `Coba Demo Gratis tanpa login di sini:\n${shareUrl}`,
+      },
+      {
+        id: 'fb',
+        label: 'Facebook / Grup',
+        badge: 'Cocok Share ke Grup',
+        text:
+          `[REKOMENDASI APLIKASI: ${appTitle.toUpperCase()}]\n` +
+          `${audience}\n\n` +
+          `Fitur unggulan yang sudah siap pakai di HP & laptop:\n${featureDots}\n\n` +
+          `• Langganan cloud: Kontribusi Sukarela / Seikhlasnya tiap 1 bulan (pengabdian masyarakat untuk perawatan server)\n` +
+          `• Opsi Beli Putus White-Label: 1x bayar untuk domain & merek sendiri\n` +
+          `• QRIS Dinamis 0% potongan & cetak struk Bluetooth 58mm / A4\n\n` +
+          `Cek detail fitur & coba demo gratis langsung tanpa login:\n${shareUrl}`,
+      },
+      {
+        id: 'ig',
+        label: 'Instagram / Threads',
+        badge: 'Caption Feed & Reels',
+        text:
+          `Butuh ${appTitle}? Sekarang makin mudah & ringan di HP! ✨\n\n` +
+          `${featureBullets}\n\n` +
+          `Dibangun dari niat pengabdian masyarakat — kontribusi sukarela tiap 1 bulan untuk perawatan server, atau beli putus white-label.\n\n` +
+          `Cek fitur & demo gratis 👉 ${shareUrl}\n\n` +
+          `#${cleanTag} #aplikasiumkm #mdigi #pengabdianmasyarakat #qris`,
+      },
+      {
+        id: 'x',
+        label: 'X / Telegram',
+        badge: 'Ringkas & Padat',
+        text: `${appTitle}: ${shortSummary.slice(0, 120)}. Kontribusi sukarela / 1 bln & QRIS 0%. Coba demo gratis 👉 ${shareUrl}`,
+      },
+    ];
+  }
+
+  function openShareAppModal(appKey, options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const tenant = opts.tenant || null;
+    const resolvedKey = appKey || (tenant && tenant.app_type) || 'sekolah';
+    const meta = BUKAS_CONFIG.appMeta[resolvedKey] || BUKAS_CONFIG.appMeta.sekolah;
+    const standaloneCfg = getStandaloneConfig();
+    const isWl = Boolean(standaloneCfg);
+    const isCustomerTenant = Boolean(tenant && !isDemoTenantSession(tenant));
+
+    let shareTargetMode = opts.defaultTarget || (isWl || (isCustomerTenant && opts.fromPublic) ? 'tenant' : 'app');
+
+    const renderShareDialog = () => {
+      const shareTenantPublic = isWl || (isCustomerTenant && shareTargetMode === 'tenant');
+      const shareUrl = getAppShareUrl(resolvedKey, tenant, { shareTenantPublic });
+      const presets = buildAppSharePresets(resolvedKey, tenant, shareUrl, { shareTenantPublic });
+      let activePresetId = presets[0].id;
+      const modalTitle = isWl
+        ? `Bagikan ${standaloneCfg.brand_name || (tenant && tenant.name) || meta.label}`
+        : shareTenantPublic && tenant
+          ? `Bagikan ${tenant.name}`
+          : `Bagikan ${meta.label}`;
+      const modalSubtitle = isWl || shareTenantPublic
+        ? 'Bagikan link halaman resmi & informasi layanan ke WhatsApp atau media sosial.'
+        : 'Bagikan detail fitur & demo aplikasi ini ke WhatsApp, Facebook, Telegram, X, Threads, atau LinkedIn.';
+
+      UI.openModal(`
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden my-auto">
+          <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Bagikan ke WhatsApp &amp; Media Sosial</span>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 mt-0.5 truncate">${escapeHtml(modalTitle)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5 leading-snug">${escapeHtml(modalSubtitle)}</p>
+            </div>
+            <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 shrink-0" aria-label="Tutup">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-4">
+            ${
+              !isWl && isCustomerTenant
+                ? `
+              <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1">
+                <button type="button" data-share-target="tenant" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  shareTargetMode === 'tenant' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }">Halaman ${escapeHtml(tenant.name.slice(0, 18))}</button>
+                <button type="button" data-share-target="app" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  shareTargetMode === 'app' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }">Info ${escapeHtml(meta.label.slice(0, 18))}</button>
+              </div>
+            `
+                : ''
+            }
+
+            <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <i data-lucide="link-2" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              <span class="font-mono text-[11px] text-slate-700 truncate flex-1">${escapeHtml(shareUrl)}</span>
+              <button type="button" id="app-share-copy-url-mini" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0">
+                Salin
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5" id="app-share-preset-tabs">
+              ${presets
+                .map(
+                  (p, idx) => `
+                <button type="button" data-app-share-preset="${p.id}" class="min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                  idx === 0
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                }">
+                  ${escapeHtml(p.label)}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="app-share-caption" class="text-xs font-semibold text-slate-700">Pesan Bagikan (bisa diedit)</label>
+                <span id="app-share-badge" class="text-[11px] font-semibold text-emerald-700">${escapeHtml(presets[0].badge)}</span>
+              </div>
+              <textarea
+                id="app-share-caption"
+                rows="7"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+              >${escapeHtml(presets[0].text)}</textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="app-share-copy-text-btn" class="flex-1 min-w-[160px] min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
+                <span>Salin Teks + Link</span>
+              </button>
+              ${
+                typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+                  ? `<button type="button" id="app-share-native-btn" class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap">
+                      <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+                      <span>Bagikan (HP)</span>
+                    </button>`
+                  : ''
+              }
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <div class="text-[11px] font-semibold text-slate-500 mb-2">Kirim langsung ke WhatsApp &amp; Sosial Media:</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <a id="app-share-wa" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>WhatsApp</span>
+                </a>
+                <a id="app-share-fb" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold hover:bg-blue-100 transition-colors whitespace-nowrap">
+                  <i data-lucide="facebook" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Facebook</span>
+                </a>
+                <a id="app-share-tg" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold hover:bg-cyan-100 transition-colors whitespace-nowrap">
+                  <i data-lucide="send" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Telegram</span>
+                </a>
+                <a id="app-share-x" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-200 transition-colors whitespace-nowrap">
+                  <i data-lucide="at-sign" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>X / Twitter</span>
+                </a>
+                <a id="app-share-threads" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
+                  <i data-lucide="hash" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>Threads</span>
+                </a>
+                <a id="app-share-li" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold hover:bg-sky-100 transition-colors whitespace-nowrap">
+                  <i data-lucide="linkedin" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>LinkedIn</span>
+                </a>
+              </div>
+            </div>
+
+            <button type="button" onclick="UI.closeModal()" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">
+              <i data-lucide="x" class="w-4 h-4 shrink-0"></i>
+              <span>Tutup</span>
+            </button>
+          </div>
+        </div>
+      `);
+
+      const ta = document.getElementById('app-share-caption');
+      const badgeEl = document.getElementById('app-share-badge');
+      const waEl = document.getElementById('app-share-wa');
+      const fbEl = document.getElementById('app-share-fb');
+      const tgEl = document.getElementById('app-share-tg');
+      const xEl = document.getElementById('app-share-x');
+      const threadsEl = document.getElementById('app-share-threads');
+      const liEl = document.getElementById('app-share-li');
+
+      const updateLinks = () => {
+        const currentText = (ta ? ta.value : presets[0].text) || '';
+        if (waEl) waEl.href = 'https://wa.me/?text=' + encodeURIComponent(currentText);
+        if (fbEl) {
+          fbEl.href =
+            'https://www.facebook.com/sharer/sharer.php?u=' +
+            encodeURIComponent(shareUrl) +
+            '&quote=' +
+            encodeURIComponent(currentText);
+        }
+        if (tgEl) {
+          tgEl.href =
+            'https://t.me/share/url?url=' +
+            encodeURIComponent(shareUrl) +
+            '&text=' +
+            encodeURIComponent(currentText);
+        }
+        if (xEl) {
+          const shortTweet = currentText.length > 260 ? presets[3].text : currentText;
+          xEl.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shortTweet);
+        }
+        if (threadsEl) {
+          const threadsText = currentText.length > 480 ? presets[3].text : currentText;
+          threadsEl.href = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(threadsText);
+        }
+        if (liEl) {
+          liEl.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(shareUrl);
+        }
+      };
+
+      updateLinks();
+      if (ta) ta.addEventListener('input', updateLinks);
+
+      document.querySelectorAll('[data-share-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          shareTargetMode = btn.getAttribute('data-share-target') || 'app';
+          renderShareDialog();
+        });
+      });
+
+      document.querySelectorAll('[data-app-share-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePresetId = btn.getAttribute('data-app-share-preset');
+          const chosen = presets.find((p) => p.id === activePresetId) || presets[0];
+          if (ta) ta.value = chosen.text;
+          if (badgeEl) badgeEl.textContent = chosen.badge;
+          document.querySelectorAll('[data-app-share-preset]').forEach((b) => {
+            const isAct = b.getAttribute('data-app-share-preset') === activePresetId;
+            b.className = `min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+              isAct ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+            }`;
+          });
+          updateLinks();
+        });
+      });
+
+      const copyMini = document.getElementById('app-share-copy-url-mini');
+      if (copyMini) {
+        copyMini.addEventListener('click', () => {
+          copyTextToClipboard(shareUrl, `Link disalin: ${shareUrl}`);
+        });
+      }
+
+      const copyTextBtn = document.getElementById('app-share-copy-text-btn');
+      if (copyTextBtn) {
+        copyTextBtn.addEventListener('click', () => {
+          copyTextToClipboard(ta ? ta.value : presets[0].text, 'Pesan & link berhasil disalin! Siap ditempel ke WhatsApp atau sosmed.');
+        });
+      }
+
+      const nativeBtn = document.getElementById('app-share-native-btn');
+      if (nativeBtn && navigator.share) {
+        nativeBtn.addEventListener('click', () => {
+          navigator
+            .share({
+              title: modalTitle,
+              text: ta ? ta.value : presets[0].text,
+              url: shareUrl,
+            })
+            .catch(() => {});
+        });
+      }
+      refreshIcons();
+    };
+
+    renderShareDialog();
+  }
+  UI.openShareAppModal = openShareAppModal;
+
+  function getArticleCategoryLabel(catId) {
+    const found = (BUKAS_CONFIG.articleCategories || []).find((c) => c.id === catId);
+    return found ? found.label : 'Panduan UMKM';
+  }
+
+  function resolveArticleCoverImage(article) {
+    if (article && article.cover_image && /^(https?:\/\/|\/)/i.test(String(article.cover_image).trim())) {
+      return String(article.cover_image).trim();
+    }
+    const appKey = article && article.related_app;
+    if (appKey && BUKAS_CONFIG.images && BUKAS_CONFIG.images[appKey]) {
+      return BUKAS_CONFIG.images[appKey];
+    }
+    return (BUKAS_CONFIG.images && (BUKAS_CONFIG.images.heroShowcase || BUKAS_CONFIG.images.hero)) || '';
+  }
+
+  function getArticleShareUrl(slug) {
+    try {
+      const origin = window.location.origin && /^https?:\/\//i.test(window.location.origin) ? window.location.origin : 'https://mdigi.my.id';
+      const base = getAppBasePath();
+      return `${origin}${base}/?artikel=${encodeURIComponent(String(slug || ''))}`;
+    } catch (e) {
+      return `https://mdigi.my.id/?artikel=${encodeURIComponent(String(slug || ''))}`;
+    }
+  }
+
+  function formatInlineArticleText(escapedStr) {
+    return String(escapedStr || '')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em class="italic">$1</em>');
+  }
+
+  function renderArticleContentHtml(rawContent) {
+    const lines = String(rawContent || '').split(/\r?\n/);
+    const chunks = [];
+    let listType = null; // 'ul' | 'ol'
+    let listItems = [];
+
+    const flushList = () => {
+      if (!listType || listItems.length === 0) return;
+      if (listType === 'ul') {
+        chunks.push(
+          `<ul class="my-4 space-y-2 pl-5 list-disc text-[15px] sm:text-base text-slate-700 leading-relaxed marker:text-emerald-600">${listItems.join('')}</ul>`
+        );
+      } else {
+        chunks.push(
+          `<ol class="my-4 space-y-2 pl-5 list-decimal text-[15px] sm:text-base text-slate-700 leading-relaxed marker:font-bold marker:text-emerald-700">${listItems.join('')}</ol>`
+        );
+      }
+      listType = null;
+      listItems = [];
+    };
+
+    lines.forEach((rawLine) => {
+      const trimmed = rawLine.trim();
+      if (!trimmed) {
+        flushList();
+        return;
+      }
+      if (trimmed.startsWith('### ')) {
+        flushList();
+        chunks.push(
+          `<h3 class="font-display font-bold text-lg text-slate-900 mt-6 mb-2 leading-snug">${formatInlineArticleText(escapeHtml(trimmed.slice(4)))}</h3>`
+        );
+        return;
+      }
+      if (trimmed.startsWith('## ')) {
+        flushList();
+        chunks.push(
+          `<h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-8 mb-3 leading-snug tracking-tight">${formatInlineArticleText(escapeHtml(trimmed.slice(3)))}</h2>`
+        );
+        return;
+      }
+      const ulMatch = trimmed.match(/^[-•*]\s+(.+)$/);
+      if (ulMatch) {
+        if (listType !== 'ul') {
+          flushList();
+          listType = 'ul';
+        }
+        listItems.push(`<li>${formatInlineArticleText(escapeHtml(ulMatch[1]))}</li>`);
+        return;
+      }
+      const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+      if (olMatch) {
+        if (listType !== 'ol') {
+          flushList();
+          listType = 'ol';
+        }
+        listItems.push(`<li>${formatInlineArticleText(escapeHtml(olMatch[1]))}</li>`);
+        return;
+      }
+      flushList();
+      chunks.push(
+        `<p class="my-3.5 text-[15px] sm:text-base text-slate-700 leading-relaxed">${formatInlineArticleText(escapeHtml(trimmed))}</p>`
+      );
+    });
+    flushList();
+    return chunks.join('');
+  }
+
+  function openShareArticleModal(article) {
+    if (!article) return;
+    const shareUrl = getArticleShareUrl(article.slug);
+    const defaultText = [
+      `📖 *${article.title}*`,
+      '',
+      article.excerpt || '',
+      '',
+      `Baca panduan lengkap & coba demo aplikasinya gratis di sini:`,
+      `👉 ${shareUrl}`,
+    ].join('\n');
+
+    UI.openModal(`
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
+        <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+              <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Bagikan Artikel Panduan</span>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900 mt-0.5 line-clamp-1">${escapeHtml(article.title)}</h3>
+          </div>
+          <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 shrink-0" aria-label="Tutup">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+            <i data-lucide="link-2" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            <span class="font-mono text-[11px] text-slate-700 truncate flex-1">${escapeHtml(shareUrl)}</span>
+            <button type="button" id="art-share-copy-url" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100 whitespace-nowrap shrink-0">Salin</button>
+          </div>
+
+          <div>
+            <label for="art-share-caption" class="block text-xs font-semibold text-slate-700 mb-1.5">Pesan Bagikan (bisa diedit)</label>
+            <textarea id="art-share-caption" rows="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">${escapeHtml(defaultText)}</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="art-share-copy-text" class="flex-1 min-w-[150px] min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+              <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
+              <span>Salin Teks + Link</span>
+            </button>
+            ${
+              typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+                ? `<button type="button" id="art-share-native" class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap">
+                    <i data-lucide="share" class="w-4 h-4 shrink-0"></i>
+                    <span>Bagikan HP</span>
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <div class="text-[11px] font-semibold text-slate-500 mb-2">Kirim Langsung ke Media Sosial</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button type="button" data-art-social="wa" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 whitespace-nowrap">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>WhatsApp</span>
+              </button>
+              <button type="button" data-art-social="fb" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold hover:bg-blue-100 whitespace-nowrap">
+                <i data-lucide="globe" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Facebook</span>
+              </button>
+              <button type="button" data-art-social="tg" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold hover:bg-sky-100 whitespace-nowrap">
+                <i data-lucide="send" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Telegram</span>
+              </button>
+              <button type="button" data-art-social="x" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-200 whitespace-nowrap">
+                <i data-lucide="at-sign" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>X / Twitter</span>
+              </button>
+              <button type="button" data-art-social="threads" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-200 whitespace-nowrap">
+                <i data-lucide="hash" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Threads</span>
+              </button>
+              <button type="button" data-art-social="linkedin" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold hover:bg-indigo-100 whitespace-nowrap">
+                <i data-lucide="briefcase" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>LinkedIn</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+
+    const ta = document.getElementById('art-share-caption');
+    const copyUrlBtn = document.getElementById('art-share-copy-url');
+    if (copyUrlBtn) {
+      copyUrlBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(() => UI.toast('Link artikel disalin!', 'success')).catch(() => UI.toast('Salin manual dari kotak link.', 'info'));
+        }
+      });
+    }
+    const copyTextBtn = document.getElementById('art-share-copy-text');
+    if (copyTextBtn) {
+      copyTextBtn.addEventListener('click', () => {
+        const txt = ta ? ta.value : defaultText;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => UI.toast('Teks & link artikel disalin!', 'success')).catch(() => {});
+        }
+      });
+    }
+    const nativeBtn = document.getElementById('art-share-native');
+    if (nativeBtn && navigator.share) {
+      nativeBtn.addEventListener('click', () => {
+        navigator.share({ title: article.title, text: ta ? ta.value : defaultText, url: shareUrl }).catch(() => {});
+      });
+    }
+    document.querySelectorAll('[data-art-social]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const net = btn.getAttribute('data-art-social');
+        const msg = ta ? ta.value : defaultText;
+        let url = '';
+        if (net === 'wa') url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        else if (net === 'fb') url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(article.title)}`;
+        else if (net === 'tg') url = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(article.title)}`;
+        else if (net === 'x') url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(shareUrl)}`;
+        else if (net === 'threads') url = `https://www.threads.net/intent/post?text=${encodeURIComponent(article.title + ' ' + shareUrl)}`;
+        else if (net === 'linkedin') url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+        if (url) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.click();
+        }
+      });
+    });
+    refreshIcons();
+  }
+
+  function renderArticlePage(root) {
+    clearLandingBannerTimer();
+    const platform = API.getPlatformConfig();
+    const publishedArticles = API.getArticles ? API.getArticles(false) : [];
+    const includeDrafts = Boolean(SESSION.platformUser);
+    const article =
+      (API.getArticleBySlug && API.getArticleBySlug(STATE.articleSlug, includeDrafts)) ||
+      publishedArticles[0] ||
+      null;
+
+    if (!article) {
+      STATE.mode = 'landing';
+      STATE.articleSlug = '';
+      renderLandingPage(root);
+      return;
+    }
+
+    updateViewSeoMeta({ view: 'article', article });
+
+    const coverImg = resolveArticleCoverImage(article);
+    const catLabel = getArticleCategoryLabel(article.category);
+    const relAppKey = article.related_app && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[article.related_app] ? article.related_app : 'toko';
+    const relMeta = BUKAS_CONFIG.appMeta[relAppKey] || BUKAS_CONFIG.appMeta.toko;
+    const relImg = (BUKAS_CONFIG.images && BUKAS_CONFIG.images[relAppKey]) || coverImg;
+    const otherArticles = publishedArticles.filter((a) => a.slug !== article.slug).slice(0, 3);
+    const formattedDate = article.published_at ? formatDateID(article.published_at) : '';
+    const isDraftPreview = article.is_published === false;
+
+    root.innerHTML = `
+      <div class="flex-1 flex flex-col bg-white text-slate-900">
+        <!-- STICKY TOP NAVBAR -->
+        <div class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+          <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-4 py-2.5 sm:py-3">
+              <button type="button" id="art-back-home-logo" class="flex items-center shrink-0 whitespace-nowrap text-left">
+                ${UI.renderBrandLogo({ dark: false, size: 'md' })}
+              </button>
+
+              <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                <button type="button" data-art-go-home="top" class="hover:text-slate-900 transition-colors whitespace-nowrap">Beranda</button>
+                <button type="button" data-art-go-home="pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap">Katalog 29 Aplikasi</button>
+                <button type="button" data-art-go-home="artikel-panduan" class="text-slate-900 font-semibold whitespace-nowrap">Semua Artikel</button>
+                <button type="button" data-art-go-home="white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap">Paket &amp; Lisensi</button>
+              </nav>
+
+              <div class="flex items-center gap-2 shrink-0">
+                ${ThemeManager.renderToggleButton({ compact: true })}
+                <button type="button" id="art-top-share-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap">
+                  <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+                  <span class="hidden sm:inline">Bagikan</span>
+                </button>
+                <button type="button" id="art-top-wa-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                  <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+                  <span class="hidden sm:inline">Chat Admin</span>
+                </button>
+              </div>
+            </div>
+          </header>
+        </div>
+
+        <article class="flex-1 py-8 sm:py-12">
+          <div class="max-w-3xl mx-auto px-4 sm:px-6">
+            ${
+              isDraftPreview
+                ? `
+              <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800 flex items-center justify-between gap-3">
+                <span>Mode Pratinjau Draft — Artikel ini belum tayang untuk pengunjung publik.</span>
+                <button type="button" id="art-back-sa-btn" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 whitespace-nowrap">Kembali ke Admin</button>
+              </div>
+            `
+                : ''
+            }
+
+            <!-- Breadcrumb -->
+            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 mb-4">
+              <button type="button" data-art-go-home="top" class="hover:text-slate-900 transition-colors">Beranda</button>
+              <span>/</span>
+              <button type="button" data-art-go-home="artikel-panduan" class="hover:text-slate-900 transition-colors">Artikel &amp; Panduan</button>
+              <span>/</span>
+              <span class="text-emerald-700 font-semibold">${escapeHtml(catLabel)}</span>
+            </nav>
+
+            <!-- Article Header -->
+            <header class="space-y-4">
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-slate-500">
+                <span class="text-emerald-700 font-bold">${escapeHtml(catLabel)}</span>
+                <span aria-hidden="true">·</span>
+                <span>${escapeHtml(article.read_time || '5 mnt baca')}</span>
+                ${formattedDate ? `<span aria-hidden="true">·</span><time datetime="${escapeHtml(article.published_at)}">${escapeHtml(formattedDate)}</time>` : ''}
+                <span aria-hidden="true">·</span>
+                <span>${escapeHtml(article.author_name || 'Tim Redaksi mdigi.my.id')}</span>
+              </div>
+
+              <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 leading-[1.18] tracking-tight text-balance">
+                ${escapeHtml(article.title)}
+              </h1>
+
+              <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+                ${escapeHtml(article.excerpt || '')}
+              </p>
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                <button type="button" id="art-demo-inline-btn" class="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                  <i data-lucide="play" class="w-4 h-4 shrink-0"></i>
+                  <span>Coba Demo Gratis ${escapeHtml(relMeta.short || relMeta.label)}</span>
+                </button>
+                <button type="button" id="art-inline-share-btn" class="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap">
+                  <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+                  <span>Bagikan Artikel</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Cover Visual -->
+            <figure class="my-7 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 aspect-[16/9]">
+              <img
+                src="${escapeHtml(coverImg)}"
+                alt="${escapeHtml(article.title)}"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+                class="w-full h-full object-cover object-center"
+              />
+            </figure>
+
+            <!-- Article Prose Body -->
+            <div class="prose-article">
+              ${renderArticleContentHtml(article.content)}
+            </div>
+
+            <!-- Related App Conversion Card -->
+            <section class="mt-10 rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6">
+              <div class="flex flex-col sm:flex-row items-start gap-5">
+                <div class="w-full sm:w-44 aspect-[16/10] rounded-xl overflow-hidden bg-slate-200 shrink-0 border border-slate-200/80">
+                  <img
+                    src="${escapeHtml(relImg)}"
+                    alt="${escapeHtml(relMeta.label)}"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    onerror="this.style.display='none'"
+                    class="w-full h-full object-cover object-center"
+                  />
+                </div>
+                <div class="flex-1 min-w-0 space-y-2.5">
+                  <div class="text-xs font-bold text-emerald-700">Aplikasi Terkait Panduan Ini</div>
+                  <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 leading-snug">${escapeHtml(relMeta.label)}</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(relMeta.tagline || '')}</p>
+                  <div class="flex flex-wrap items-center gap-2 pt-1.5">
+                    <button type="button" id="art-cta-demo-btn" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap">
+                      <i data-lucide="play" class="w-4 h-4 shrink-0"></i>
+                      <span>Coba Demo Gratis</span>
+                    </button>
+                    <button type="button" id="art-cta-detail-btn" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap">
+                      <i data-lucide="list-checks" class="w-4 h-4 shrink-0 text-emerald-600"></i>
+                      <span>Fitur Aplikasi</span>
+                    </button>
+                    <button type="button" id="art-cta-order-btn" class="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-500 transition-colors whitespace-nowrap">
+                      <span>Pakai Sukarela</span>
+                      <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Back & Share Footer Bar -->
+            <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" data-art-go-home="artikel-panduan" class="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap">
+                <i data-lucide="arrow-left" class="w-4 h-4 shrink-0"></i>
+                <span>Kembali ke Beranda</span>
+              </button>
+              <button type="button" id="art-bottom-share-btn" class="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap">
+                <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+                <span>Bagikan ke WA / Sosmed</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Artikel Lainnya -->
+          ${
+            otherArticles.length > 0
+              ? `
+            <section class="mt-12 pt-10 border-t border-slate-200 bg-slate-50/50">
+              <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between gap-4 mb-5">
+                  <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">Artikel &amp; Panduan Lainnya</h2>
+                  <button type="button" data-art-go-home="artikel-panduan" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 whitespace-nowrap">Lihat Semua →</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  ${otherArticles
+                    .map((item) => {
+                      const img = resolveArticleCoverImage(item);
+                      return `
+                        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-slate-300 hover:shadow-md transition-all flex flex-col">
+                          <a href="/?artikel=${encodeURIComponent(item.slug)}" data-open-article="${escapeHtml(item.slug)}" class="block aspect-[16/9] bg-slate-100 overflow-hidden">
+                            <img src="${escapeHtml(img)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300" />
+                          </a>
+                          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div class="space-y-1.5">
+                              <div class="text-[11px] font-semibold text-slate-500">
+                                <span class="text-emerald-700 font-bold">${escapeHtml(getArticleCategoryLabel(item.category))}</span>
+                                <span> · ${escapeHtml(item.read_time || '5 mnt baca')}</span>
+                              </div>
+                              <a href="/?artikel=${encodeURIComponent(item.slug)}" data-open-article="${escapeHtml(item.slug)}" class="block font-display font-bold text-sm text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug line-clamp-2">
+                                ${escapeHtml(item.title)}
+                              </a>
+                            </div>
+                            <a href="/?artikel=${encodeURIComponent(item.slug)}" data-open-article="${escapeHtml(item.slug)}" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800">
+                              <span>Baca Panduan</span>
+                              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </a>
+                          </div>
+                        </article>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </section>
+          `
+              : ''
+          }
+        </article>
+      </div>
+    `;
+
+    const goHomeSection = (sectionId) => {
+      STATE.mode = 'landing';
+      STATE.articleSlug = '';
+      syncUrlForState(false);
+      renderAll();
+      if (sectionId && sectionId !== 'top') {
+        setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    const homeLogo = document.getElementById('art-back-home-logo');
+    if (homeLogo) homeLogo.addEventListener('click', () => goHomeSection('top'));
+    root.querySelectorAll('[data-art-go-home]').forEach((btn) => {
+      btn.addEventListener('click', () => goHomeSection(btn.getAttribute('data-art-go-home')));
+    });
+
+    const backSaBtn = document.getElementById('art-back-sa-btn');
+    if (backSaBtn) {
+      backSaBtn.addEventListener('click', () => {
+        STATE.superAdminTab = 'articles';
+        openPlatformAdmin();
+      });
+    }
+
+    const triggerShare = () => openShareArticleModal(article);
+    ['art-top-share-btn', 'art-inline-share-btn', 'art-bottom-share-btn'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', triggerShare);
+    });
+
+    const waBtn = document.getElementById('art-top-wa-btn');
+    if (waBtn) {
+      waBtn.addEventListener('click', () => {
+        UI.openWaModal({
+          phone: platform.owner_wa || BUKAS_CONFIG.ownerWa,
+          recipientName: platform.owner_name || BUKAS_CONFIG.ownerName,
+          title: 'Tanya Admin — ' + relMeta.label,
+          message: `Halo *${platform.owner_name || 'Admin mdigi.my.id'}*, saya baru membaca artikel "${article.title}" di mdigi.my.id dan ingin konsultasi tentang *${relMeta.label}*.`,
+        });
+      });
+    }
+
+    const triggerDemo = () => {
+      if (relMeta.demoTenantId) openTenantDemo(relMeta.demoTenantId);
+      else openTenantDemo(relAppKey);
+    };
+    const inlineDemo = document.getElementById('art-demo-inline-btn');
+    if (inlineDemo) inlineDemo.addEventListener('click', triggerDemo);
+    const ctaDemo = document.getElementById('art-cta-demo-btn');
+    if (ctaDemo) ctaDemo.addEventListener('click', triggerDemo);
+
+    const ctaDetail = document.getElementById('art-cta-detail-btn');
+    if (ctaDetail) {
+      ctaDetail.addEventListener('click', () => openAppQuickViewModal(relAppKey));
+    }
+    const ctaOrder = document.getElementById('art-cta-order-btn');
+    if (ctaOrder) {
+      ctaOrder.addEventListener('click', () => {
+        const plan = BUKAS_CONFIG.pricing[relAppKey] || BUKAS_CONFIG.pricing.sekolah;
+        STATE.pricingApp = relAppKey;
+        openPlanOrderModal(relAppKey, plan);
+      });
+    }
+
+    root.querySelectorAll('[data-open-article]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openArticlePage(el.getAttribute('data-open-article'));
+      });
+    });
+
+    ThemeManager.bindToggleButtons(root);
+    refreshIcons();
   }
 
   const APP_SCRIPT_MAP = {
@@ -3530,10 +4563,16 @@
                   <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
                 </button>
               </div>
-              <button type="button" onclick="UI.closeModal()" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-100 hover:text-slate-900 active:scale-[0.99] transition-all whitespace-nowrap">
-                <i data-lucide="x" class="w-4 h-4 shrink-0"></i>
-                <span>Tutup</span>
-              </button>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="qv-share-btn" class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold hover:bg-emerald-100 active:scale-[0.99] transition-all whitespace-nowrap">
+                  <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+                  <span>Bagikan</span>
+                </button>
+                <button type="button" onclick="UI.closeModal()" class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-100 hover:text-slate-900 active:scale-[0.99] transition-all whitespace-nowrap">
+                  <i data-lucide="x" class="w-4 h-4 shrink-0"></i>
+                  <span>Tutup</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3561,6 +4600,12 @@
         STATE.pricingApp = appKey;
         UI.closeModal();
         openPlanOrderModal(appKey, plan);
+      });
+    }
+    const qvShare = document.getElementById('qv-share-btn');
+    if (qvShare) {
+      qvShare.addEventListener('click', () => {
+        openShareAppModal(appKey);
       });
     }
     refreshIcons();
@@ -4019,10 +5064,15 @@
                 </div>
 
                 <div class="space-y-1.5 sm:space-y-2">
-                  <button type="button" data-quickview-app="${card.key}" class="w-full min-h-[38px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 active:scale-[0.99] transition-all whitespace-nowrap">
-                    <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                    <span>Fitur Aplikasi</span>
-                  </button>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-quickview-app="${card.key}" class="flex-1 min-w-0 min-h-[38px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 active:scale-[0.99] transition-all whitespace-nowrap">
+                      <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                      <span class="truncate">Fitur Aplikasi</span>
+                    </button>
+                    <button type="button" data-share-app="${card.key}" class="min-w-[38px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px] px-2.5 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 active:scale-[0.99] transition-all shrink-0" title="Bagikan ${escapeHtml(card.title)} ke WhatsApp &amp; Sosmed" aria-label="Bagikan ${escapeHtml(card.title)}">
+                      <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
+                    </button>
+                  </div>
                   <div class="${demoEnabled ? 'grid grid-cols-2 gap-1.5 sm:gap-2' : ''}">
                     ${
                       demoEnabled
@@ -4057,11 +5107,11 @@
                 ${UI.renderBrandLogo({ dark: false, size: 'md' })}
               </a>
 
-              <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+              <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
                 <a href="#niat-pengabdian" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Niat Kami</a>
                 <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Katalog</a>
-                <a href="#request-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Request App</a>
-                <a href="#white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Paket &amp; Beli Putus</a>
+                <a href="#white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Paket &amp; Lisensi</a>
+                <a href="#artikel-panduan" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Artikel</a>
                 <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">FAQ</a>
               </nav>
 
@@ -4093,6 +5143,7 @@
                 <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Katalog Aplikasi</a>
                 <a href="#request-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Request Aplikasi Custom</a>
                 <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-orange-700 hover:text-orange-800">Paket &amp; Beli Putus</a>
+                <a href="#artikel-panduan" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Artikel &amp; Panduan SEO</a>
                 <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
               </div>
               <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
@@ -4466,6 +5517,126 @@
           </div>
         </section>
 
+        <!-- SECTION 3B: ARTIKEL & PANDUAN SEO -->
+        ${(() => {
+          const allPubArticles = API.getArticles ? API.getArticles(false) : [];
+          if (allPubArticles.length === 0) return '';
+          const activeArtCat = STATE.landingArticleCat || 'all';
+          const filteredArticles =
+            activeArtCat === 'all'
+              ? allPubArticles
+              : allPubArticles.filter((a) => a.category === activeArtCat);
+          const visibleArticles = STATE.landingArticlesExpanded
+            ? filteredArticles
+            : filteredArticles.slice(0, 6);
+          const hasMoreArticles = filteredArticles.length > 6;
+          const artCategories = [{ id: 'all', label: 'Semua Panduan' }].concat(BUKAS_CONFIG.articleCategories || []);
+          return `
+        <section id="artikel-panduan" class="py-12 bg-white border-t border-slate-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div class="max-w-2xl space-y-1.5">
+                <div class="text-xs font-bold text-emerald-700 tracking-wide">Artikel &amp; Panduan Operasional (${allPubArticles.length} Panduan)</div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+                  Tips Kelola Usaha &amp; Lembaga Lebih Rapi
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Panduan praktis kasir POS UMKM, cafe QR menu, kost, ZISWAF PSAK 109, apotek, klinik SOAP, RT/RW Net MikroTik, travel umroh, HRIS hingga PPDB online—langsung terhubung ke demo gratis.
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+                ${artCategories
+                  .map((c) => {
+                    const isAct = activeArtCat === c.id;
+                    return `
+                      <button type="button" data-landing-art-cat="${escapeHtml(c.id)}" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        isAct
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                      }">
+                        ${escapeHtml(c.label)}
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${
+                visibleArticles.length === 0
+                  ? `<div class="col-span-full py-10 text-center text-sm text-slate-500 border border-dashed border-slate-200 rounded-2xl">Belum ada artikel untuk kategori ini.</div>`
+                  : visibleArticles
+                      .map((art) => {
+                        const img = resolveArticleCoverImage(art);
+                        const relMeta =
+                          art.related_app && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[art.related_app]
+                            ? BUKAS_CONFIG.appMeta[art.related_app]
+                            : null;
+                        return `
+                          <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-slate-300 hover:shadow-md transition-all flex flex-col">
+                            <a href="/?artikel=${encodeURIComponent(art.slug)}" data-open-article="${escapeHtml(art.slug)}" class="block aspect-[16/9] bg-slate-100 overflow-hidden">
+                              <img
+                                src="${escapeHtml(img)}"
+                                alt="${escapeHtml(art.title)}"
+                                loading="lazy"
+                                decoding="async"
+                                referrerpolicy="no-referrer"
+                                onerror="this.style.display='none'"
+                                class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
+                              />
+                            </a>
+                            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                              <div class="space-y-2">
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-500">
+                                  <span class="text-emerald-700 font-bold">${escapeHtml(getArticleCategoryLabel(art.category))}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>${escapeHtml(art.read_time || '5 mnt baca')}</span>
+                                  ${art.published_at ? `<span aria-hidden="true">·</span><span>${escapeHtml(formatDateID(art.published_at))}</span>` : ''}
+                                </div>
+                                <a href="/?artikel=${encodeURIComponent(art.slug)}" data-open-article="${escapeHtml(art.slug)}" class="block font-display font-bold text-base text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug line-clamp-2">
+                                  ${escapeHtml(art.title)}
+                                </a>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+                                  ${escapeHtml(art.excerpt || '')}
+                                </p>
+                              </div>
+                              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <a href="/?artikel=${encodeURIComponent(art.slug)}" data-open-article="${escapeHtml(art.slug)}" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 whitespace-nowrap">
+                                  <span>Baca Panduan</span>
+                                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                                ${
+                                  relMeta
+                                    ? `<span class="text-[11px] font-medium text-slate-500 truncate">${escapeHtml(relMeta.label)}</span>`
+                                    : ''
+                                }
+                              </div>
+                            </div>
+                          </article>
+                        `;
+                      })
+                      .join('')
+              }
+            </div>
+
+            ${
+              hasMoreArticles
+                ? `
+              <div class="flex justify-center pt-2">
+                <button type="button" id="landing-articles-toggle-btn" class="min-h-[42px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-bold hover:bg-slate-50 hover:border-slate-300 transition-colors whitespace-nowrap">
+                  <span>${STATE.landingArticlesExpanded ? 'Tampilkan Lebih Ringkas' : `Lihat Semua Panduan (${filteredArticles.length} Artikel)`}</span>
+                  <i data-lucide="${STATE.landingArticlesExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-emerald-600"></i>
+                </button>
+              </div>
+            `
+                : ''
+            }
+          </div>
+        </section>
+          `;
+        })()}
+
         <!-- SECTION 4: FAQ RINGKAS (COLLAPSED BY DEFAULT) -->
         <section id="faq" class="py-10 bg-slate-50/60 border-t border-slate-200">
           <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -4516,7 +5687,8 @@
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-                <button type="button" id="footer-changelog-btn" class="text-orange-400 hover:text-orange-300 font-semibold transition-colors">Update ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.9.0')}</button>
+                <a href="#artikel-panduan" class="hover:text-white transition-colors">Artikel &amp; Panduan</a>
+                <button type="button" id="footer-changelog-btn" class="text-orange-400 hover:text-orange-300 font-semibold transition-colors">Update ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.10.0')}</button>
                 <button type="button" id="footer-terms-btn" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</button>
                 <button type="button" id="footer-privacy-btn" class="hover:text-white transition-colors">Kebijakan Privasi (UU PDP)</button>
                 <button type="button" id="footer-abuse-btn" class="hover:text-rose-300 transition-colors">Laporkan Penyalahgunaan</button>
@@ -4557,6 +5729,11 @@
       scopeEl.querySelectorAll('[data-quickview-app]').forEach((btn) => {
         btn.addEventListener('click', () => {
           openAppQuickViewModal(btn.getAttribute('data-quickview-app'));
+        });
+      });
+      scopeEl.querySelectorAll('[data-share-app]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openShareAppModal(btn.getAttribute('data-share-app'));
         });
       });
       const resetBtn = scopeEl.querySelector('#catalog-reset-btn');
@@ -4748,6 +5925,32 @@
         STATE.landingCategory = btn.getAttribute('data-cat-tab') || 'all';
         renderLandingPage(root);
         refreshIcons();
+      });
+    });
+
+    // Landing Article category filter, expand toggle & open reader
+    root.querySelectorAll('[data-landing-art-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        STATE.landingArticleCat = btn.getAttribute('data-landing-art-cat') || 'all';
+        STATE.landingArticlesExpanded = false;
+        renderLandingPage(root);
+        refreshIcons();
+        const el = document.getElementById('artikel-panduan');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    const artToggleBtn = document.getElementById('landing-articles-toggle-btn');
+    if (artToggleBtn) {
+      artToggleBtn.addEventListener('click', () => {
+        STATE.landingArticlesExpanded = !STATE.landingArticlesExpanded;
+        renderLandingPage(root);
+        refreshIcons();
+      });
+    }
+    root.querySelectorAll('[data-open-article]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openArticlePage(el.getAttribute('data-open-article'));
       });
     });
 
@@ -5121,11 +6324,12 @@
         ],
       },
       {
-        label: 'Pengaturan Platform',
+        label: 'Konten & Pengaturan',
         items: [
-          { id: 'catalog', label: 'Katalog & Lisensi', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/${Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28}`, countTone: '' },
+          { id: 'articles', label: 'Artikel & Blog SEO', shortLabel: 'Artikel', icon: 'newspaper', count: String((API.getArticles ? API.getArticles(true) : []).length), countTone: '' },
+          { id: 'catalog', label: 'Katalog & Lisensi', shortLabel: 'Katalog', icon: 'tags', count: `${enabledAppCount}/${Object.keys(BUKAS_CONFIG.appMeta || {}).length || 29}`, countTone: '' },
           { id: 'platform', label: 'QRIS & Identitas', shortLabel: 'QRIS', icon: 'sliders-horizontal', count: '', countTone: '' },
-          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: String((Object.keys(BUKAS_CONFIG.appMeta || {}).length || 28) + 1), countTone: '' },
+          { id: 'roles', label: 'Role & Hak Akses', shortLabel: 'Akses', icon: 'shield-check', count: String((Object.keys(BUKAS_CONFIG.appMeta || {}).length || 29) + 1), countTone: '' },
           { id: 'system', label: 'Backup, FAQ & Reset', shortLabel: 'Sistem', icon: 'database', count: '', countTone: '' },
         ],
       },
@@ -5168,6 +6372,10 @@
         title: 'Lisensi & Paket Standalone White-Label',
         desc: 'Terbitkan kunci lisensi ECDSA P-256 terikat domain & unduh paket beli-putus 1-aplikasi',
       },
+      articles: {
+        title: 'Artikel & Blog SEO',
+        desc: 'Tulis & kelola artikel panduan SEO untuk menarik pengunjung organik Google ke demo gratis 29 aplikasi',
+      },
       catalog: {
         title: 'Katalog & Harga Lisensi',
         desc: `Kelola harga lisensi tetap White-Label, masa tenggang & visibilitas ${totalVerticalApps} aplikasi`,
@@ -5188,6 +6396,7 @@
 
     const canManageTenants = API.hasPermission('platform', activePlatformRole, 'tenants');
     const canManageLicenses = API.hasPermission('platform', activePlatformRole, 'licenses');
+    const canManageArticles = API.hasPermission('platform', activePlatformRole, 'articles');
 
     const renderSidebarNav = () =>
       navGroups
@@ -6542,11 +7751,123 @@
       `;
     } else if (tab === 'licenses') {
       mainContentHtml = '<div id="sa-whitelabel-licenses-root"></div>';
+    } else if (tab === 'articles') {
+      const allArticles = API.getArticles ? API.getArticles(true) : [];
+      const publishedCount = allArticles.filter((a) => a.is_published !== false).length;
+      const draftCount = allArticles.length - publishedCount;
+      const qArt = String(STATE.saArticleSearch || '').trim().toLowerCase();
+      const filteredSaArticles = qArt
+        ? allArticles.filter(
+            (a) =>
+              String(a.title || '').toLowerCase().includes(qArt) ||
+              String(a.slug || '').toLowerCase().includes(qArt) ||
+              String(a.seo_keywords || '').toLowerCase().includes(qArt) ||
+              String(getArticleCategoryLabel(a.category)).toLowerCase().includes(qArt)
+          )
+        : allArticles;
+
+      mainContentHtml = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-semibold text-slate-500">Total Artikel SEO</div>
+            <div class="font-mono text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${allArticles.length}</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-semibold text-slate-500">Tayang Publik</div>
+            <div class="font-mono text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">${publishedCount}</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-semibold text-slate-500">Draft Tersimpan</div>
+            <div class="font-mono text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">${draftCount}</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900">Daftar Artikel &amp; Panduan SEO</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Setiap artikel tayang otomatis dilengkapi URL unik (?artikel=slug), meta SEO, dan Schema.org Article JSON-LD.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1 sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="search" id="sa-article-search-input" value="${escapeHtml(STATE.saArticleSearch || '')}" placeholder="Cari judul, slug, keyword..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <button type="button" id="sa-add-article-inline-btn" class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Tulis Artikel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            ${
+              filteredSaArticles.length === 0
+                ? `<div class="p-10 text-center text-xs text-slate-500">Belum ada artikel yang cocok dengan pencarian Anda.</div>`
+                : filteredSaArticles
+                    .map((art) => {
+                      const thumb = resolveArticleCoverImage(art);
+                      const isPub = art.is_published !== false;
+                      const relMeta = art.related_app && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[art.related_app];
+                      return `
+                        <div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors">
+                          <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                            <div class="w-24 aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                              <img src="${escapeHtml(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="min-w-0 space-y-1">
+                              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold">
+                                <span class="${isPub ? 'text-emerald-700' : 'text-amber-700'} font-bold">${isPub ? 'Tayang Publik' : 'Draft'}</span>
+                                <span class="text-slate-300">·</span>
+                                <span class="text-slate-600">${escapeHtml(getArticleCategoryLabel(art.category))}</span>
+                                ${relMeta ? `<span class="text-slate-300">·</span><span class="text-slate-600">Terkait: ${escapeHtml(relMeta.short || relMeta.label)}</span>` : ''}
+                                <span class="text-slate-300">·</span>
+                                <span class="text-slate-500">${escapeHtml(art.published_at || '')}</span>
+                              </div>
+                              <div class="font-display font-bold text-sm text-slate-900 leading-snug">${escapeHtml(art.title)}</div>
+                              <div class="font-mono text-[11px] text-slate-400 truncate">/?artikel=${escapeHtml(art.slug)}</div>
+                            </div>
+                          </div>
+
+                          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button type="button" data-sa-preview-article="${escapeHtml(art.slug)}" class="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap" title="Baca / Pratinjau">
+                              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                              <span>Baca</span>
+                            </button>
+                            <button type="button" data-sa-toggle-article="${escapeHtml(art.id)}" class="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
+                              <i data-lucide="${isPub ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                              <span>${isPub ? 'Jadikan Draft' : 'Tayangkan'}</span>
+                            </button>
+                            <button type="button" data-sa-edit-article="${escapeHtml(art.id)}" class="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 whitespace-nowrap">
+                              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                              <span>Edit</span>
+                            </button>
+                            <button type="button" data-sa-share-article="${escapeHtml(art.slug)}" class="min-h-[36px] inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50" title="Bagikan Artikel">
+                              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" data-sa-delete-article="${escapeHtml(art.id)}" class="min-h-[36px] inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 bg-white text-slate-400 hover:text-rose-600 hover:border-rose-200" title="Hapus Artikel">
+                              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')
+            }
+          </div>
+        </div>
+      `;
     }
 
     // Header right primary action button (contextual per active menu & platform role permission)
     const headerPrimaryAction =
-      tab === 'licenses' && canManageLicenses
+      tab === 'articles' && canManageArticles
+        ? `
+          <button type="button" id="sa-add-article-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Tulis Artikel Baru
+          </button>`
+        : tab === 'licenses' && canManageLicenses
         ? `
           <button type="button" id="sa-add-license-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
             <i data-lucide="key-round" class="w-4 h-4"></i>
@@ -7521,6 +8842,227 @@
         UI.toast('Akun login platform dihapus.', 'warning');
         renderSuperAdmin(root);
         refreshIcons();
+      });
+    });
+
+    // Bindings: Articles & SEO Blog CRUD Tab
+    const openArticleEditorModal = (existingArticle) => {
+      if (!requirePlatformAccess('articles')) return;
+      const isEdit = Boolean(existingArticle && existingArticle.id);
+      const art = existingArticle || {
+        title: '',
+        slug: '',
+        excerpt: '',
+        content: '',
+        category: 'umkm',
+        related_app: 'toko',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        published_at: todayISO(),
+        seo_keywords: '',
+        is_published: true,
+      };
+      const appOptions = Object.keys(BUKAS_CONFIG.appMeta || {})
+        .map((k) => {
+          const m = BUKAS_CONFIG.appMeta[k];
+          return `<option value="${escapeHtml(k)}" ${art.related_app === k ? 'selected' : ''}>${escapeHtml(m.label || k)}</option>`;
+        })
+        .join('');
+      const catOptions = (BUKAS_CONFIG.articleCategories || [])
+        .map((c) => `<option value="${escapeHtml(c.id)}" ${art.category === c.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>`)
+        .join('');
+
+      UI.openModal(`
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+          <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">${isEdit ? 'Edit Artikel SEO' : 'Tulis Artikel Panduan SEO Baru'}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Format isi mendukung <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">## Subjudul</code>, <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">- poin</code>, <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">1. nomor</code>, dan <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">**tebal**</code>.</p>
+            </div>
+            <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <form id="sa-article-editor-form" class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Artikel (Target Kata Kunci Utama)</label>
+                <input type="text" name="title" id="sa-art-title-input" required value="${escapeHtml(art.title || '')}" placeholder="Contoh: Cara Mengatur Kasir POS Gratis Android untuk Warung Kelontong" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Slug URL (?artikel=...)</label>
+                <input type="text" name="slug" id="sa-art-slug-input" value="${escapeHtml(art.slug || '')}" placeholder="otomatis-dari-judul" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Artikel</label>
+                <select name="category" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">${catOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Aplikasi Terkait (CTA Demo Gratis)</label>
+                <select name="related_app" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">${appOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Status Publikasi</label>
+                <select name="is_published" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">
+                  <option value="1" ${art.is_published !== false ? 'selected' : ''}>Tayang Publik (Terindeks SEO)</option>
+                  <option value="0" ${art.is_published === false ? 'selected' : ''}>Draft (Hanya Terlihat Admin)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Penulis</label>
+                <input type="text" name="author_name" value="${escapeHtml(art.author_name || 'Tim Redaksi mdigi.my.id')}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Terbit</label>
+                <input type="date" name="published_at" value="${escapeHtml(art.published_at || todayISO())}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-semibold text-slate-700">Ringkasan / Meta Description Google</label>
+                  <span id="sa-art-excerpt-count" class="font-mono text-[11px] text-slate-400">${String(art.excerpt || '').length} / 160 karakter</span>
+                </div>
+                <textarea name="excerpt" id="sa-art-excerpt-input" rows="2" required placeholder="Ringkasan menarik 120–160 karakter yang muncul di hasil pencarian Google..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30">${escapeHtml(art.excerpt || '')}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Kunci SEO (pisahkan koma)</label>
+                <input type="text" name="seo_keywords" value="${escapeHtml(art.seo_keywords || '')}" placeholder="aplikasi kasir gratis, pos android umkm, qris 0%" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">URL Gambar Sampul (Opsional)</label>
+                <input type="text" name="cover_image" value="${escapeHtml(art.cover_image || '')}" placeholder="Kosongkan = otomatis foto aplikasi terkait" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Artikel Lengkap</label>
+                <textarea name="content" rows="10" required placeholder="Tulis paragraf pembuka...&#10;&#10;## 1. Langkah Pertama&#10;Jelaskan manfaat dan tips praktis..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/30">${escapeHtml(art.content || '')}</textarea>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+              <button type="button" onclick="UI.closeModal()" class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">Batal</button>
+              <button type="submit" class="min-h-[40px] px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors">
+                ${isEdit ? 'Simpan Perubahan' : 'Publikasikan Artikel'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      const titleInput = document.getElementById('sa-art-title-input');
+      const slugInput = document.getElementById('sa-art-slug-input');
+      if (titleInput && slugInput && !isEdit) {
+        let manualSlug = false;
+        slugInput.addEventListener('input', () => {
+          manualSlug = slugInput.value.trim().length > 0;
+        });
+        titleInput.addEventListener('input', () => {
+          if (!manualSlug && API.slugifyArticle) {
+            slugInput.value = API.slugifyArticle(titleInput.value);
+          }
+        });
+      }
+      const exInput = document.getElementById('sa-art-excerpt-input');
+      const exCount = document.getElementById('sa-art-excerpt-count');
+      if (exInput && exCount) {
+        exInput.addEventListener('input', () => {
+          const len = exInput.value.length;
+          exCount.textContent = `${len} / 160 karakter`;
+          exCount.className = 'font-mono text-[11px] ' + (len > 165 ? 'text-amber-600 font-bold' : 'text-slate-400');
+        });
+      }
+
+      const form = document.getElementById('sa-article-editor-form');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const saved = API.saveArticle({
+            id: isEdit ? art.id : '',
+            title: fd.get('title'),
+            slug: fd.get('slug'),
+            excerpt: fd.get('excerpt'),
+            content: fd.get('content'),
+            category: fd.get('category'),
+            related_app: fd.get('related_app'),
+            cover_image: fd.get('cover_image'),
+            author_name: fd.get('author_name'),
+            published_at: fd.get('published_at'),
+            seo_keywords: fd.get('seo_keywords'),
+            is_published: fd.get('is_published') === '1',
+          });
+          if (!saved) {
+            UI.toast('Gagal menyimpan artikel. Pastikan judul dan isi sudah diisi.', 'warning');
+            return;
+          }
+          UI.closeModal();
+          UI.toast(isEdit ? 'Artikel berhasil diperbarui.' : 'Artikel SEO baru berhasil disimpan!', 'success');
+          renderSuperAdmin(root);
+          refreshIcons();
+        });
+      }
+      refreshIcons();
+    };
+
+    ['sa-add-article-btn', 'sa-add-article-inline-btn'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', () => openArticleEditorModal(null));
+    });
+
+    const saArtSearch = document.getElementById('sa-article-search-input');
+    if (saArtSearch) {
+      saArtSearch.addEventListener('input', (e) => {
+        STATE.saArticleSearch = e.target.value || '';
+        renderSuperAdmin(root);
+        const refocused = document.getElementById('sa-article-search-input');
+        if (refocused) {
+          refocused.focus();
+          refocused.setSelectionRange(refocused.value.length, refocused.value.length);
+        }
+      });
+    }
+
+    root.querySelectorAll('[data-sa-edit-article]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-sa-edit-article');
+        const found = (API.getArticles ? API.getArticles(true) : []).find((a) => a.id === id);
+        if (found) openArticleEditorModal(found);
+      });
+    });
+
+    root.querySelectorAll('[data-sa-toggle-article]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('articles')) return;
+        const id = btn.getAttribute('data-sa-toggle-article');
+        const found = (API.getArticles ? API.getArticles(true) : []).find((a) => a.id === id);
+        if (!found) return;
+        const nextPub = found.is_published === false;
+        API.saveArticle(Object.assign({}, found, { is_published: nextPub }));
+        UI.toast(nextPub ? 'Artikel ditayangkan ke halaman publik.' : 'Artikel dipindahkan ke Draft.', 'info');
+        renderSuperAdmin(root);
+        refreshIcons();
+      });
+    });
+
+    root.querySelectorAll('[data-sa-delete-article]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!requirePlatformAccess('articles')) return;
+        const id = btn.getAttribute('data-sa-delete-article');
+        API.deleteArticle(id);
+        UI.toast('Artikel berhasil dihapus.', 'warning');
+        renderSuperAdmin(root);
+        refreshIcons();
+      });
+    });
+
+    root.querySelectorAll('[data-sa-preview-article]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openArticlePage(btn.getAttribute('data-sa-preview-article'));
+      });
+    });
+
+    root.querySelectorAll('[data-sa-share-article]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-sa-share-article');
+        const found = API.getArticleBySlug && API.getArticleBySlug(slug, true);
+        if (found) openShareArticleModal(found);
       });
     });
 
@@ -8530,6 +10072,10 @@
                     </button>`
                   : ''
               }
+              <button type="button" id="tenant-share-app-btn" class="inline-flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-colors whitespace-nowrap shrink-0" title="Bagikan aplikasi ke WhatsApp &amp; Sosmed" aria-label="Bagikan aplikasi">
+                <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                <span class="hidden md:inline">Bagikan</span>
+              </button>
               ${window.AppNotifications ? window.AppNotifications.renderBellButton(tenant) : ''}
               ${ThemeManager.renderToggleButton()}
               ${
@@ -8658,6 +10204,13 @@
     if (tenantOpenPublicBtn) {
       tenantOpenPublicBtn.addEventListener('click', () => {
         openTenantPublic(tenant.subdomain);
+      });
+    }
+
+    const tenantShareAppBtn = document.getElementById('tenant-share-app-btn');
+    if (tenantShareAppBtn) {
+      tenantShareAppBtn.addEventListener('click', () => {
+        openShareAppModal(tenant.app_type, { tenant });
       });
     }
 
@@ -9815,6 +11368,10 @@
                     </a>`
                   : ''
             }
+            <button type="button" id="tp-share-btn" class="inline-flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-colors whitespace-nowrap shrink-0" title="Bagikan ke WhatsApp &amp; Sosmed" aria-label="Bagikan">
+              <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+              <span class="hidden sm:inline">Bagikan</span>
+            </button>
             ${ThemeManager.renderToggleButton()}
             <button type="button" id="tp-admin-auth-btn" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors whitespace-nowrap">
               <i data-lucide="${isDemoPublic || hasActiveSession ? 'layout-dashboard' : 'log-in'}" class="w-3.5 h-3.5"></i>
@@ -10124,6 +11681,12 @@
     }
 
     // Bind header & footer navigation buttons
+    const tpShareBtn = document.getElementById('tp-share-btn');
+    if (tpShareBtn) {
+      tpShareBtn.addEventListener('click', () => {
+        openShareAppModal(tenant.app_type, { tenant, fromPublic: true });
+      });
+    }
     const backMdigiBtn = document.getElementById('tp-back-mdigi-btn');
     if (backMdigiBtn) {
       backMdigiBtn.addEventListener('click', () => returnToMdigiLanding(tenant.id));
@@ -10276,6 +11839,14 @@
     if (STATE.mode === 'landing') {
       trackLiveVisitOnce('landing:/', { path: '/', title: 'Landing Page Utama mdigi.my.id', isDemo: false });
       renderLandingPage(root);
+    } else if (STATE.mode === 'article') {
+      const activeArt = API.getArticleBySlug && API.getArticleBySlug(STATE.articleSlug, Boolean(SESSION.platformUser));
+      trackLiveVisitOnce('article:' + (STATE.articleSlug || 'index'), {
+        path: '/artikel/' + (STATE.articleSlug || ''),
+        title: (activeArt && activeArt.title) || 'Artikel & Panduan mdigi.my.id',
+        isDemo: false,
+      });
+      renderArticlePage(root);
     } else if (STATE.mode === 'platform-login') {
       renderPlatformLogin(root);
     } else if (STATE.mode === 'superadmin') {
@@ -10352,9 +11923,11 @@
     openSuperAdmin() {
       openPlatformAdmin();
     },
+    openArticle: openArticlePage,
     openLanding() {
       if (isStandaloneMode()) return;
       STATE.mode = 'landing';
+      STATE.articleSlug = '';
       STATE.requestedSubdomain = '';
       syncUrlForState(false);
       renderAll();
@@ -10402,6 +11975,7 @@
     try {
       API.init();
       PWA.init();
+      let pendingSharedAppKey = '';
       try {
         const params = new URLSearchParams(window.location.search);
         const qParam = (params.get('q') || '').trim();
@@ -10414,6 +11988,10 @@
         if (modeParam === 'buyout' || modeParam === 'monthly') {
           STATE.pricingMode = modeParam;
           STATE.pricingAnnual = false;
+        }
+        const appParam = (params.get('app') || '').trim().toLowerCase();
+        if (appParam && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[appParam]) {
+          pendingSharedAppKey = appParam;
         }
       } catch (e) {}
 
@@ -10445,6 +12023,13 @@
       } else {
         resolveRouteFromLocation();
         renderAll();
+        if (pendingSharedAppKey && STATE.mode === 'landing') {
+          setTimeout(() => {
+            const catEl = document.getElementById('pilihan-aplikasi');
+            if (catEl) catEl.scrollIntoView({ behavior: 'smooth' });
+            openAppQuickViewModal(pendingSharedAppKey);
+          }, 120);
+        }
         // Hydrate dari MySQL cPanel secara non-blocking agar landing page tetap instan
         if (window.CloudSync && typeof window.CloudSync.bootstrap === 'function') {
           window.CloudSync.bootstrap().then((info) => {

@@ -848,6 +848,12 @@ switch ($action) {
         }
         $ownerCount = (int) $pdo->query('SELECT COUNT(*) FROM `platform_users` WHERE `is_active` = 1')->fetchColumn();
         $releases = $pdo->query('SELECT `id`, `version`, `release_date`, `title`, `summary`, `new_features_json`, `bug_fixes_json` FROM `platform_releases` WHERE `is_published` = 1 ORDER BY `release_date` DESC LIMIT 12')->fetchAll();
+        $articles = [];
+        try {
+            $articles = $pdo->query('SELECT `id`, `slug`, `title`, `excerpt`, `content`, `category`, `related_app`, `cover_image`, `author_name`, `read_time`, `seo_keywords`, `published_at`, `is_published`, `updated_at` FROM `platform_articles` WHERE `is_published` = 1 ORDER BY `published_at` DESC, `created_at` DESC LIMIT 60')->fetchAll();
+        } catch (Throwable $ignore) {
+            $articles = [];
+        }
         $settingsRow = $pdo->query('SELECT `brand_name`, `owner_name`, `owner_email`, `owner_wa`, `office_address`, `owner_bank`, `owner_qris_static`, `theme_color`, `app_version`, `subscription_mode`, `subscription_duration_days`, `price_monthly`, `price_buyout`, `warning_days`, `demo_public_enabled` FROM `platform_settings` WHERE `id` = 1 LIMIT 1')->fetch();
 
         sendJson(200, [
@@ -857,6 +863,7 @@ switch ($action) {
             'owner_initialized' => $ownerCount > 0,
             'platform_settings' => $settingsRow ?: null,
             'releases' => $releases,
+            'articles' => $articles,
             'state' => $state,
             'state_version' => $blobRow ? (int) $blobRow['version'] : 0,
         ]);
@@ -1289,6 +1296,63 @@ switch ($action) {
                     max(1, min(30, (int) ($pc['warning_days'] ?? 5))),
                     !empty($pc['demo_public_enabled']) ? 1 : 0,
                 ]);
+
+                // Sinkronisasi mirror tabel platform_articles (Blog & Panduan SEO)
+                if (isset($pc['articles']) && is_array($pc['articles'])) {
+                    try {
+                        $upsertArt = $pdo->prepare("
+                            INSERT INTO `platform_articles` (
+                              `id`, `slug`, `title`, `excerpt`, `content`, `category`, `related_app`,
+                              `cover_image`, `author_name`, `read_time`, `seo_keywords`, `published_at`, `is_published`
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            ON DUPLICATE KEY UPDATE
+                              `slug` = VALUES(`slug`),
+                              `title` = VALUES(`title`),
+                              `excerpt` = VALUES(`excerpt`),
+                              `content` = VALUES(`content`),
+                              `category` = VALUES(`category`),
+                              `related_app` = VALUES(`related_app`),
+                              `cover_image` = VALUES(`cover_image`),
+                              `author_name` = VALUES(`author_name`),
+                              `read_time` = VALUES(`read_time`),
+                              `seo_keywords` = VALUES(`seo_keywords`),
+                              `published_at` = VALUES(`published_at`),
+                              `is_published` = VALUES(`is_published`)
+                        ");
+                        $activeArtIds = [];
+                        foreach ($pc['articles'] as $art) {
+                            if (!is_array($art) || empty($art['id']) || empty($art['slug']) || empty($art['title'])) {
+                                continue;
+                            }
+                            $artId = mb_substr((string) $art['id'], 0, 64);
+                            $activeArtIds[] = $artId;
+                            $pubDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($art['published_at'] ?? ''))
+                                ? (string) $art['published_at']
+                                : date('Y-m-d');
+                            $upsertArt->execute([
+                                $artId,
+                                mb_substr(strtolower(trim((string) $art['slug'])), 0, 140),
+                                mb_substr(trim((string) $art['title']), 0, 220),
+                                mb_substr(trim((string) ($art['excerpt'] ?? '')), 0, 500),
+                                (string) ($art['content'] ?? ''),
+                                mb_substr(strtolower(trim((string) ($art['category'] ?? 'umkm'))), 0, 40),
+                                mb_substr(strtolower(trim((string) ($art['related_app'] ?? 'toko'))), 0, 40),
+                                mb_substr(trim((string) ($art['cover_image'] ?? '')), 0, 255) ?: null,
+                                mb_substr(trim((string) ($art['author_name'] ?? 'Tim Redaksi mdigi.my.id')), 0, 120),
+                                mb_substr(trim((string) ($art['read_time'] ?? '5 mnt baca')), 0, 30),
+                                mb_substr(trim((string) ($art['seo_keywords'] ?? '')), 0, 500) ?: null,
+                                $pubDate,
+                                isset($art['is_published']) && !$art['is_published'] ? 0 : 1,
+                            ]);
+                        }
+                        if (count($activeArtIds) > 0) {
+                            $placeholders = implode(',', array_fill(0, count($activeArtIds), '?'));
+                            $pdo->prepare("DELETE FROM `platform_articles` WHERE `id` NOT IN ($placeholders)")->execute($activeArtIds);
+                        }
+                    } catch (Throwable $ignore) {
+                        // Lewati jika tabel platform_articles belum dimigrasi pada instalasi lama
+                    }
+                }
             }
 
             // Sinkronisasi mirror tabel tenants & tenant_state_blobs

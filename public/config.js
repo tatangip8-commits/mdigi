@@ -543,6 +543,478 @@
       },
     ],
 
+    articleCategories: [
+      { id: 'umkm', label: 'UMKM & Kasir POS' },
+      { id: 'lembaga', label: 'ZISWAF & Lembaga' },
+      { id: 'kesehatan', label: 'Apotek & Klinik' },
+      { id: 'jasa', label: 'Jasa & RT/RW Net' },
+      { id: 'pendidikan', label: 'Sekolah & Pesantren' },
+    ],
+
+    defaultArticles: [
+      {
+        id: 'art-kasir-pos-gratis-umkm',
+        slug: 'cara-memilih-aplikasi-kasir-pos-gratis-android-umkm',
+        title: 'Cara Memilih Aplikasi Kasir POS Gratis di Android untuk UMKM Tanpa Potongan Tersembunyi',
+        excerpt: 'Panduan lengkap memilih aplikasi kasir POS Android gratis coba untuk warung, toko kelontong, dan UMKM: cek fitur cetak Bluetooth 58mm, QRIS 0% potongan, shift kasir, hingga stok opname.',
+        category: 'umkm',
+        related_app: 'toko',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi kasir gratis, aplikasi kasir android gratis, aplikasi pos umkm gratis, cetak struk bluetooth 58mm, qris 0 persen potongan',
+        is_published: true,
+        content: `Memilih aplikasi kasir (POS) yang tepat untuk warung, toko kelontong, maupun ritel UMKM sering kali membingungkan. Banyak aplikasi yang menawarkan label "gratis" di awal, tetapi kemudian membatasi jumlah transaksi harian, mengunci laporan laba rugi, atau mengenakan biaya MDR tambahan di luar ketentuan resmi.
+
+Berikut panduan praktis agar Anda mendapatkan aplikasi kasir Android yang ringan, aman, dan benar-benar membantu pertumbuhan usaha.
+
+## 1. Pastikan Bisa Dicoba Gratis Tanpa Ribet Daftar Kartu Kredit
+Sebelum memindahkan ratusan daftar barang ke sebuah sistem, uji langsung alur transaksinya. Aplikasi kasir yang ramah UMKM seharusnya menyediakan **Demo Gratis tanpa login** sehingga Anda bisa langsung mencoba memindai barcode, menghitung kembalian, hingga mencetak struk uji coba dalam hitungan menit.
+
+## 2. Cek Dukungan Printer Thermal Bluetooth 58mm & 80mm
+Di kasir toko, kecepatan antrean adalah segalanya. Pastikan aplikasi dapat mencetak struk langsung dari browser Chrome Android ke printer thermal Bluetooth 58mm maupun 80mm tanpa perlu memasang aplikasi jembatan tambahan yang sering terputus.
+
+## 3. Gunakan QRIS Dinamis 0% Potongan Tambahan
+Salah satu kebocoran margin terbesar di usaha kecil adalah potongan biaya transaksi aplikasi. Pilih aplikasi POS yang mendukung **QRIS Dinamis langsung ke rekening usaha Anda sendiri** (menggunakan payload QRIS statis milik Anda yang dikunci nominalnya otomatis). Pelanggan tidak perlu mengetik angka manual, antrean cepat, dan dana langsung masuk ke rekening bisnis Anda.
+
+## 4. Wajib Ada Shift Kasir, Stok Opname & Laba Rugi Harian
+Pencatatan penjualan saja tidak cukup untuk menjaga kesehatan arus kas. Pastikan 4 fitur kontrol ini tersedia:
+- **Shift Kasir & Tutup Buku Harian:** membandingkan uang fisik di laci dengan total penjualan tunai sistem secara otomatis.
+- **Stok Opname Fisik:** memudahkan pengecekan selisih barang di rak vs catatan komputer per minggu atau per bulan.
+- **Harga Modal (HPP) & Laba Kotor:** mengetahui produk mana yang paling laku sekaligus paling menguntungkan.
+- **Export Excel / Backup Mandiri:** agar data penjualan dan stok selalu berada dalam kendali penuh pemilik usaha.
+
+## 5. Pilih Skema Biaya yang Transparan & Tidak Memberatkan
+Jika usaha baru merintis, hindari kontrak langganan mahal yang memberatkan biaya operasional bulanan. Di ekosistem **mdigi.my.id**, Anda bisa mencoba Demo Gratis seluruh fitur kasir tanpa login, lalu mengaktifkan akun cloud dengan **kontribusi sukarela seikhlasnya** tiap 1 bulan untuk perawatan server—atau memilih **Beli Putus White-Label** sekali bayar untuk dipasang di domain milik sendiri.`,
+      },
+      {
+        id: 'art-akuntansi-ziswaf-psak-109',
+        slug: 'panduan-akuntansi-ziswaf-psak-109-laz-baznas-lazisnu',
+        title: 'Panduan Pencatatan ZISWAF Standar PSAK 109 untuk BAZNAS, LAZISNU, LAZISMU & UPZIS',
+        excerpt: 'Cara rapi memisahkan Dana Zakat, Infaq/Sedekah, Wakaf, DSKL, dan Hak Amil sesuai PSAK 109, menerbitkan Bukti Setor Zakat (BSZ), hingga mengelola Gerakan Kotak Infaq (KOIN) secara transparan.',
+        category: 'lembaga',
+        related_app: 'ziswaf',
+        cover_image: '',
+        author_name: 'Tim Pengabdian mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi lembaga zakat gratis, panduan akuntansi psak 109, software lazisnu lazismu baznas, bukti setor zakat bsz, aplikasi koin infaq upzis',
+        is_published: true,
+        content: `Kepercayaan muzakki dan donatur adalah aset utama setiap Lembaga Amil Zakat (LAZ), BAZNAS daerah, UPZIS, maupun DKM Masjid. Salah satu kunci utama menjaga amanah tersebut adalah pencatatan keuangan yang tertib sesuai **PSAK 109 (Akuntansi Zakat dan Infak/Sedekah)**.
+
+Sayangnya, masih banyak pengurus UPZIS ranting atau LAZ lokal yang mencampur seluruh penerimaan zakat, infaq kotak keliling, dan dana operasional amil dalam satu buku kas umum.
+
+## 1. Prinsip Utama PSAK 109: Pemisahan Ledger Dana
+Dalam standar PSAK 109, setiap jenis dana memiliki hukum syariah dan peruntukan yang berbeda sehingga **tidak boleh tercampur**:
+- **Dana Zakat:** hanya boleh disalurkan kepada 8 Asnaf (Fakir, Miskin, Amil, Muallaf, Riqab, Gharimin, Fisabilillah, Ibnu Sabil).
+- **Dana Infaq / Sedekah (Terikat & Tidak Terikat):** lebih fleksibel untuk program sosial, pendidikan, kesehatan, dan dakwah.
+- **Dana Wakaf:** pokok aset/uang harus dijaga utuh, sedangkan hasil manfaatnya disalurkan kepada Mauquf 'Alaih.
+- **Dana Sosial Keagamaan Lainnya (DSKL) & Non-Halal:** dipisahkan secara tegas dalam akun tersendiri.
+- **Dana Amil:** hak operasional pengelola yang dihitung proporsional (maksimal 12,5% dari Zakat atau 20% dari Infaq sesuai kebijakan lembaga).
+
+## 2. Terbitkan Bukti Setor Zakat (BSZ) Bernomor Resmi
+Muzakki yang menunaikan zakat melalui lembaga resmi berhak menerima **Bukti Setor Zakat (BSZ)** lengkap dengan NPWZ, jenis zakat (Profesi/Maal/Fitrah/Emas), dan nominal bersih. Selain meningkatkan kredibilitas, BSZ yang sah juga dapat digunakan muzakki sebagai pengurang penghasilan kena pajak (PPh).
+
+## 3. Digitalisasi Gerakan Kotak Infaq / KOIN UPZIS
+Bagi pengelola ranting seperti program Koin NU atau kaleng infaq bulanan, pencatatan manual di kertas sering memicu selisih saat rekap akhir bulan. Dengan sistem digital per ranting & kolektor, setiap penarikan kotak langsung tercatat per donatur, terakumulasi otomatis ke **Dana Infaq**, dan kuitansi terima dapat dikirim via WhatsApp 1-klik.
+
+## 4. Survei Kelayakan Mustahik 8 Asnaf & BAST Penyaluran
+Agar penyaluran tepat sasaran dan bebas tumpang tindih, catat profil mustahik berdasarkan NIK/KK, kategori 8 Asnaf, hasil survei lapangan, serta cetak **Berita Acara Serah Terima (BAST) A4** untuk 5 Pilar Program (Kemanusiaan, Kesehatan, Pendidikan, Ekonomi Produktif, dan Dakwah).
+
+## 5. Mulai Transparansi ZISWAF Lebih Mudah
+Seluruh alur di atas—mulai dari pemisahan ledger PSAK 109, cetak BSZ A5/58mm, modul Koin Infaq, hingga Portal Muzakki dengan Kalkulator Zakat—sudah tersedia siap pakai di **mdigi ZISWAF & LAZ** yang bisa dicoba gratis sekarang juga.`,
+      },
+      {
+        id: 'art-stok-opname-toko-apotek',
+        slug: 'cara-stok-opname-toko-dan-apotek-anti-selisih',
+        title: 'Cara Stok Opname Toko & Apotek Anti Selisih + Cek Obat Mendekati Kedaluwarsa (ED)',
+        excerpt: 'Langkah praktis melakukan stok opname fisik tanpa harus menutup toko seharian, memantau batch & tanggal kedaluwarsa obat (FEFO), serta memperbaiki selisih stok secara rapi.',
+        category: 'kesehatan',
+        related_app: 'apotek',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-11',
+        seo_keywords: 'cara stok opname apotek, aplikasi apotek stok opname gratis, cara cek obat kadaluarsa fefo, manajemen stok obat batch ed',
+        is_published: true,
+        content: `Stok barang yang tercatat di komputer sering berbeda dengan jumlah fisik di rak. Di apotek dan toko ritel, selisih stok bukan hanya menggerus omzet, tetapi juga berisiko menyebabkan obat kedaluwarsa (Expired Date / ED) terlanjur terjual atau menumpuk tak terpantau.
+
+Dengan metode stok opname yang terstruktur, pemeriksaan stok dapat dilakukan cepat tanpa harus menghentikan layanan pelanggan.
+
+## 1. Terapkan Metode Cycle Counting (Per Rak / Kategori)
+Daripada menunggu akhir tahun lalu menutup toko selama 2 hari, lakukan **stok opname parsial (cycle counting)**:
+- **Minggu 1:** Obat keras, resep dokter & produk bernilai tinggi (fast-moving).
+- **Minggu 2:** Obat bebas (OTC), vitamin & suplemen.
+- **Minggu 3:** Alat kesehatan, kosmetik & produk harian.
+- **Minggu 4:** Audit khusus produk mendekati ED (3–6 bulan ke depan).
+
+## 2. Pisahkan Nomor Batch & Tanggal Kedaluwarsa (FEFO)
+Untuk apotek, prinsip **FEFO (First Expired, First Out)** jauh lebih penting daripada FIFO biasa. Catat nomor batch dan tanggal ED setiap kali faktur PBF diterima. Sistem kasir apotek yang baik akan memberi peringatan otomatis jauh hari sebelum obat melewati masa edar, sehingga apoteker bisa segera melakukan retur ke distributor atau promo percepatan keluar.
+
+## 3. Gunakan Scanner Barcode Kamera HP Saat Menghitung Rak
+Mengetik nama obat satu per satu rawan salah baca antara dosis 500mg dan 250mg. Gunakan fitur **Scanner Barcode kamera HP** untuk memindai kemasan langsung di rak, lalu masukkan jumlah fisik aktual. Sistem akan langsung menghitung selisih (surplus/minus) beserta nilai rupiahnya.
+
+## 4. Catat Alasan Penyesuaian dalam Audit Trail
+Setiap koreksi stok hasil opname wajib memiliki keterangan jelas (misalnya: rusak kemasan, retur PBF, salah input satuan strip vs box, atau hilang). Riwayat penyesuaian ini akan sangat membantu pemilik usaha melakukan evaluasi SOP kasir dan gudang.
+
+## 5. Uji Coba Modul Stok Opname & Batch ED Secara Gratis
+Anda bisa mencoba alur kasir resep, pemantauan batch ED otomatis, hingga berita acara **Stok Opname Fisik** di **mdigi Apotek** secara gratis tanpa login sebelum menerapkannya di apotek Anda.`,
+      },
+      {
+        id: 'art-billing-wifi-rtrwnet-mikrotik',
+        slug: 'cara-kelola-tagihan-wifi-rt-rw-net-mikrotik-otomatis',
+        title: 'Cara Kelola Tagihan WiFi RT/RW Net & MikroTik Tanpa Pusing Pelanggan Telat Bayar',
+        excerpt: 'Tips praktis menata billing pelanggan PPPoE RT/RW Net: generate tagihan bulanan massal, pengingat WA sebelum jatuh tempo, auto-isolir MikroTik REST API, dan cetak voucher hotspot 58mm.',
+        category: 'jasa',
+        related_app: 'rtrwnet',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-11',
+        seo_keywords: 'aplikasi billing rt rw net gratis, billing mikrotik rest api, cara isolir pelanggan pppoe otomatis, aplikasi tagihan wifi bulanan qris',
+        is_published: true,
+        content: `Saat jumlah pelanggan WiFi rumahan (RT/RW Net) masih di bawah 25 rumah, mencatat tagihan di buku tulis atau spreadsheet masih terasa mudah. Namun begitu pelanggan tembus 50 hingga ratusan rumah, menagih manual satu per satu, mengecek bukti transfer, hingga mengisolir pelanggan telat di Winbox bisa menyita seluruh waktu teknisi.
+
+Berikut 5 langkah membangun sistem billing RT/RW Net yang rapi dan otomatis.
+
+## 1. Standarkan Tanggal Jatuh Tempo & Generate Tagihan Massal
+Kelompokkan pelanggan PPPoE berdasarkan tanggal jatuh tempo (misalnya tanggal 5, 10, atau 20 setiap bulan). Gunakan fitur **Generator Tagihan Bulanan Massal 1-Klik** di awal bulan agar seluruh invoice tercipta otomatis tanpa ada pelanggan yang terlewat ditagih.
+
+## 2. Kirim Pengingat WhatsApp H-3 Lengkap Link QRIS Dinamis
+Pelanggan sering telat membayar bukan karena tidak mau bayar, melainkan lupa tanggal atau malas mengetik nomor rekening. Kirim pesan pengingat ramah via WhatsApp yang langsung mencantumkan paket, nominal tagihan, dan **QRIS Dinamis 0% potongan** agar pelanggan cukup scan dari m-banking atau e-wallet mereka.
+
+## 3. Integrasikan Auto-Isolir dengan MikroTik REST API
+Untuk pelanggan yang melewati masa tenggang, hindari memutus kabel secara manual. Hubungkan aplikasi billing ke router via **MikroTik REST API (RouterOS v7)** atau ekspor script otomatis untuk memindahkan profil PPPoE ke profil *isolir* secara instan—dan otomatis aktif kembali begitu tagihan dinyatakan lunas.
+
+## 4. Petakan Port ODP & Tiket Gangguan Teknisi
+Jangan biarkan teknisi menebak-nebak jalur fiber saat ada komplain lampu merah (LOS). Catat nama ODP, nomor port, serta alamat rumah di profil pelanggan. Setiap laporan gangguan masuk ke **Tiket Teknisi** lengkap dengan status pengerjaan agar kualitas layanan terjaga.
+
+## 5. Kelola Voucher Hotspot & Pembukuan dalam Satu Tempat
+Jika Anda juga menjual voucher WiFi harian/mingguan lewat warung mitra, gunakan generator **Batch Voucher Hotspot** siap cetak 58mm agar pemasukan PPPoE dan voucher langsung masuk ke Buku Kas Umum (BKU) yang sama. Coba langsung demo gratis **mdigi Billing WiFi RT/RW Net** sekarang.`,
+      },
+      {
+        id: 'art-rekam-medis-soap-icd10-klinik',
+        slug: 'panduan-rekam-medis-soap-icd-10-klinik-dan-bidan',
+        title: 'Panduan Penerapan Rekam Medis Elektronik SOAP & ICD-10 di Klinik Pratama dan Praktik Bidan',
+        excerpt: 'Memahami alur rekam medis elektronik standar SOAP dan kode diagnosa ICD-10 yang cepat dipakai dokter & bidan, antrean poli rapi, hingga kasir tindakan dan obat terintegrasi.',
+        category: 'kesehatan',
+        related_app: 'klinik',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-10',
+        seo_keywords: 'aplikasi klinik gratis, rekam medis elektronik soap icd 10, aplikasi bidan praktik mandiri gratis, software klinik pratama qris',
+        is_published: true,
+        content: `Transformasi ke Rekam Medis Elektronik (RME) menjadi kebutuhan mendesak bagi klinik pratama, praktik dokter umum, maupun Praktik Mandiri Bidan (PMB). Selain mempercepat pencarian riwayat pasien dibanding map kertas yang menumpuk, RME yang terstruktur juga meningkatkan keselamatan pasien.
+
+## 1. Struktur Standar Catatan Medis SOAP
+Format **SOAP** memudahkan tenaga medis menulis hasil pemeriksaan secara ringkas namun lengkap:
+- **S (Subjective):** keluhan utama pasien, durasi gejala, serta riwayat alergi obat.
+- **O (Objective):** tanda vital (tekanan darah, suhu, nadi, berat badan) dan temuan pemeriksaan fisik.
+- **A (Assessment):** diagnosa kerja berbasis kode standar **ICD-10** (misalnya J06.9 ISPA, I10 Hipertensi Esensial, atau Z34 Pengawasan Kehamilan Normal).
+- **P (Plan):** rencana terapi, tindakan medis, resep obat, edukasi, serta jadwal kontrol ulang.
+
+## 2. Alur Cepat dari Pendaftaran ke Poli hingga Kasir
+Klinik yang ramai membutuhkan koordinasi mulus antara resepsionis, dokter/bidan, dan apotek/kasir:
+1. Resepsionis mendaftarkan pasien baru atau memanggil data pasien lama via nomor RM/HP lalu memasukkan ke antrean poli.
+2. Dokter atau bidan melihat riwayat kunjungan sebelumnya, mengisi catatan SOAP + ICD-10, serta memilih tindakan & obat.
+3. Kasir otomatis menerima rincian tagihan tindakan + obat tanpa perlu membaca tulisan tangan yang rawan keliru.
+
+## 3. Jadwal Kontrol & Pengingat WhatsApp Pasien
+Untuk layanan KIA/KB bidan, imunisasi anak, maupun pasien kronis, kirim pengingat jadwal kontrol otomatis melalui WhatsApp. Langkah sederhana ini sangat membantu kepatuhan pengobatan sekaligus meningkatkan retensi kunjungan pasien.
+
+## 4. Coba Gratis Alur Klinik SOAP & ICD-10
+Anda dapat langsung menguji pendaftaran pasien, antrean poli, input SOAP & ICD-10, cetak resep, hingga pembayaran QRIS 0% melalui Demo Gratis **mdigi Klinik & Bidan**.`,
+      },
+      {
+        id: 'art-ppdb-online-spp-sekolah-pesantren',
+        slug: 'cara-mengatur-ppdb-online-dan-spp-sekolah-pesantren',
+        title: 'Cara Mengatur PPDB Online, Pembayaran SPP & Tabungan Siswa agar Bendahara Sekolah Bebas Lembur',
+        excerpt: 'Panduan digitalisasi administrasi sekolah, madrasah, dan pesantren: formulir PPDB/PSB Online tanpa tumpukan berkas, tagihan SPP otomatis via WA + QRIS, dan transparansi BKU untuk kepala sekolah.',
+        category: 'pendidikan',
+        related_app: 'sekolah',
+        cover_image: '',
+        author_name: 'Tim Pengabdian mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-10',
+        seo_keywords: 'aplikasi spp sekolah gratis, aplikasi ppdb online gratis, aplikasi pesantren tahfidz psb online, aplikasi tabungan siswa dan bku',
+        is_published: true,
+        content: `Setiap memasuki tahun ajaran baru dan awal bulan, meja tata usaha serta bendahara sekolah maupun pondok pesantren hampir selalu penuh dengan tumpukan formulir pendaftaran, kartu SPP kertas, dan rekap mutasi transfer orang tua yang tidak mencantumkan nama siswa.
+
+Digitalisasi administrasi pendidikan sebenarnya tidak harus mahal atau rumit. Berikut tahapan praktis yang bisa langsung diterapkan.
+
+## 1. Buka Pendaftaran PPDB / PSB Online Terpusat
+Gantikan formulir kertas dengan link pendaftaran online resmi sekolah atau pesantren. Orang tua mengisi data calon siswa/santri dari HP, panitia memverifikasi kelengkapan berkas serta status seleksi, lalu data pendaftar yang **Diterima** langsung dikonversi menjadi data siswa aktif hanya dengan 1 klik tanpa mengetik ulang.
+
+## 2. Tagihan SPP Rutin & Bebas dengan Kwitansi Instan
+Pisahkan **tagihan rutin bulanan** (SPP / Syahriah pondok) dan **tagihan bebas** (daftar ulang, seragam, kegiatan studi, atau buku paket). Ketika wali murid membayar di loket maupun melalui QRIS Dinamis, kwitansi digital langsung tercetak di printer 58mm/A5 dan dapat dikirim ke WhatsApp wali murid.
+
+## 3. Sediakan Portal Wali Murid Mandiri (Cek NIS)
+Salah satu penyebab chat bendahara membludak adalah pertanyaan *"Bu, anak saya bulan kemarin sudah bayar SPP belum?"*. Dengan **Portal Wali Murid**, orang tua cukup memasukkan NIS/NISN siswa untuk mengecek riwayat lunas, sisa tunggakan, serta saldo tabungan siswa kapan saja secara transparan.
+
+## 4. Akses Read-Only Kepala Sekolah & Buku Kas Umum (BKU)
+Setiap penerimaan SPP, daftar ulang, maupun pembayaran gaji guru otomatis membentuk **Buku Kas Umum (BKU)** lengkap dengan grafik pemasukan vs pengeluaran. Kepala Sekolah atau Ketua Yayasan cukup diberikan akun **Read-Only** untuk memantau laporan secara real-time tanpa risiko data terubah.
+
+## 5. Mulai Gratis Tanpa Beban Biaya Awal
+Baik untuk SDIT, SMP/SMA, Madrasah, maupun Pondok Pesantren Tahfidz, Anda dapat mencoba langsung Demo Gratis **mdigi Sekolah** dan **mdigi Pesantren** hari ini—lalu menggunakannya dengan kontribusi sukarela tiap 1 bulan atau lisensi Beli Putus di domain sekolah sendiri.`,
+      },
+      {
+        id: 'art-qr-menu-self-order-cafe-resto',
+        slug: 'cara-membuat-qr-menu-self-order-cafe-resto-gratis',
+        title: 'Cara Membuat QR Menu Self-Order & Layar Dapur (KDS) untuk Cafe dan Resto Tanpa Biaya Mahal',
+        excerpt: 'Panduan lengkap menata cafe & kedai kopi modern: QR Self-Order langsung dari meja, Open Bill & Split Bill, Layar Dapur/Barista (KDS), serta kontrol stok bahan baku berbasis resep.',
+        category: 'umkm',
+        related_app: 'caferesto',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi kasir cafe gratis, qr menu self order gratis, aplikasi resto kds split bill, cara buat menu barcode meja cafe, kasir coffee shop android',
+        is_published: true,
+        content: `Saat jam makan siang atau malam minggu tiba, antrean di meja kasir cafe sering memanjang hanya karena pelanggan baru memilih menu saat berdiri di depan kasir. Akibatnya, pesanan salah catat, barista kewalahan membaca kertas bon, dan meja berputar lebih lambat.
+
+Kabar baiknya, teknologi **QR Menu Self-Order** dan **Kitchen Display System (KDS)** kini tidak lagi eksklusif untuk jaringan restoran besar.
+
+## 1. Pasang QR Menu Self-Order di Setiap Meja
+Cukup cetak stiker QR per nomor meja (Meja 01, Meja 02, dst.). Pelanggan duduk, scan QR dari kamera HP mereka, melihat foto menu + varian es/gula/level pedas, lalu mengirim pesanan langsung ke kasir tanpa harus menginstal aplikasi apa pun.
+
+## 2. Gunakan Open Bill & Split Bill Anti Ribet
+Nongkrong bareng teman atau rekan kerja hampir selalu berujung pada permintaan *"Mbak, bisa pisah nota nggak?"*. Dengan fitur **Denah Meja & Open Bill**, pelanggan bisa menambah pesanan berkali-kali selama duduk, lalu saat membayar kasir cukup memilih menu per orang dengan **Split Bill** dan mencetak struk thermal 58mm secara terpisah.
+
+## 3. Pisahkan Layar Dapur & Barista (KDS)
+Gantikan kertas pesanan dapur yang mudah basah atau terselip dengan **Layar Dapur (KDS)** di tablet/HP bekas. Pesanan makanan otomatis tampil di dapur, sementara pesanan minuman langsung muncul di meja barista lengkap dengan status *Menunggu → Dimasak → Siap Saji*.
+
+## 4. Kontrol HPP dengan Stok Bahan Baku Berbasis Resep
+Kebocoran terbesar bisnis F&B sering terjadi pada biji kopi, susu UHT, sirup, dan daging. Atur resep per menu (misalnya 1 Es Kopi Susu = 18g kopi + 120ml susu + 1 cup) agar setiap penjualan langsung memotong stok bahan baku secara otomatis.
+
+## 5. Coba Langsung Demo Gratis Cafe & Resto
+Uji alur Denah Meja, QR Self-Order, KDS, PB1/Service Charge, hingga QRIS Dinamis 0% potongan melalui Demo Gratis **mdigi Cafe & Resto** sekarang juga.`,
+      },
+      {
+        id: 'art-kelola-bisnis-kost-tagihan-wa',
+        slug: 'cara-kelola-bisnis-kost-dan-tagihan-sewa-otomatis-whatsapp',
+        title: 'Cara Kelola Bisnis Kost & Kontrakan: Hitung Listrik kWh, Tagihan Sewa WA & Surat Kontrak',
+        excerpt: 'Strategi pemilik kost & kontrakan agar arus kas selalu lancar: denah kamar per lantai, hitung otomatis meteran listrik kWh & air, denda telat, deposit, hingga kirim tagihan 1-klik ke WhatsApp.',
+        category: 'jasa',
+        related_app: 'kost',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-12',
+        seo_keywords: 'aplikasi pengelola kost android gratis, cara kelola bisnis kost anti nunggak, tagihan kost otomatis whatsapp, hitung listrik kwh kost, surat kontrak sewa kost',
+        is_published: true,
+        content: `Bisnis kost dan kontrakan sering dianggap sebagai *passive income*, tetapi tanpa pencatatan yang rapi, pemilik kost justru pusing setiap awal bulan: lupa siapa yang sudah bayar, salah hitung meteran listrik kWh, hingga uang deposit yang tidak tercatat saat penghuni keluar.
+
+Berikut sistem pengelolaan kost modern yang mudah diterapkan baik untuk 5 kamar maupun 100+ kamar.
+
+## 1. Pantau Okupansi Lewat Denah Kamar Interaktif per Lantai
+Visualisasi status kamar (**Terisi**, **Kosong Siap Huni**, **Jatuh Tempo**, atau **Perbaikan**) membantu pemilik maupun penjaga kost menjawab calon penyewa dengan cepat tanpa harus berkeliling mengecek kunci kamar satu per satu.
+
+## 2. Generate Tagihan Bulanan Massal + Kalkulator Listrik kWh
+Jika kamar menggunakan sub-meteran listrik atau air, cukup masukkan angka meteran akhir bulan—sistem akan otomatis menghitung selisih kWh dikali tarif per kWh dan menggabungkannya dengan biaya sewa kamar, iuran sampah/WiFi, serta denda keterlambatan jika ada.
+
+## 3. Kirim Invoice & QRIS Dinamis 1-Klik ke WhatsApp Penghuni
+Kirim rincian tagihan rapi ke WhatsApp masing-masing penghuni 3 hari sebelum tanggal jatuh tempo. Lampirkan **QRIS Dinamis 0% potongan** sehingga penghuni bisa langsung membayar saat itu juga dan menerima kuitansi lunas digital.
+
+## 4. Tertibkan Surat Kontrak A4, Deposit & Tiket Komplain
+Catat foto identitas, tanggal Check-In/Out, dan nominal uang jaminan (deposit) dalam **Surat Perjanjian Sewa Kost A4** siap cetak. Sediakan juga catatan keluhan fasilitas (AC bocor, lampu mati, kunci rusak) agar perawatan gedung tetap terjaga dan penghuni betah memperpanjang sewa.
+
+## 5. Coba Demo Gratis Pengelola Kost & Kontrakan
+Lihat langsung bagaimana denah kamar, kalkulator kWh, surat kontrak A4, dan Portal Penghuni bekerja di Demo Gratis **mdigi Kost & Kontrakan**.`,
+      },
+      {
+        id: 'art-booking-lapangan-padel-futsal',
+        slug: 'cara-sistem-booking-lapangan-padel-futsal-badminton-anti-bentrok',
+        title: 'Cara Mengatur Jadwal Booking Lapangan Padel, Futsal & Badminton Anti Double-Booking',
+        excerpt: 'Panduan pengelola GOR & arena olahraga: matriks jadwal per jam anti bentrok, pisahkan tarif Reguler vs Prime-Time, kelola DP QRIS, member kuota jam, hingga kasir sewa raket & kantin.',
+        category: 'jasa',
+        related_app: 'olahraga',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-11',
+        seo_keywords: 'aplikasi booking lapangan padel gratis, sistem booking lapangan futsal badminton, tarif prime time lapangan olahraga, jadwal lapangan anti bentrok, kasir gor olahraga',
+        is_published: true,
+        content: `Tren olahraga **Padel**, **Badminton**, **Futsal**, hingga **Mini Soccer** membuat jadwal penyewaan lapangan semakin padat—terutama di jam sore hingga malam hari dan akhir pekan. Kesalahan paling fatal yang merusak reputasi pengelola GOR adalah **double-booking** akibat admin salah menulis jam di buku agenda atau chat WhatsApp yang tertumpuk.
+
+## 1. Gunakan Matriks Jadwal Lapangan per Jam dengan Validasi Otomatis
+Setiap slot lapangan (Court 1, Court 2, dst.) harus terlihat jelas dalam tampilan matriks jam dari buka hingga tutup. Sistem otomatis menolak jika ada dua penyewa memesan lapangan dan jam yang tumpang tindih.
+
+## 2. Pisahkan Tarif Reguler (Pagi/Siang) vs Prime-Time (Sore/Weekend)
+Optimalkan pendapatan arena dengan skema harga dinamis:
+- **Jam Reguler (07.00–16.00):** tarif lebih terjangkau untuk menarik komunitas pagi, pelajar, atau sesi latihan rutin.
+- **Jam Prime-Time (16.00–23.00 & Akhir Pekan):** tarif premium dihitung otomatis oleh sistem tanpa admin perlu menghafal tabel harga.
+
+## 3. Wajibkan DP Cepat via QRIS Dinamis 0% untuk Cegah Cancel Mendadak
+*Hit-and-run booking* (pesan slot tapi batal mendadak) membuat lapangan kosong saat jam ramai. Terapkan DP minimal 50% menggunakan **QRIS Dinamis 0% potongan**—slot baru terkunci penuh setelah DP terverifikasi, lalu sisanya dilunasi di lokasi dengan cetak struk 58mm.
+
+## 4. Tambah Pendapatan dari Member Kuota Jam, Sewa Raket & Kantin Mini
+Jangan hanya mengandalkan sewa lapangan. Catat paket **Member Bulanan / Kuota Jam** yang otomatis terpotong saat bermain, plus kasir terintegrasi untuk sewa raket padel/bola, shuttlecock, air mineral, dan minuman isotonik agar omzet kantin ikut terekap rapi.
+
+## 5. Uji Coba Matriks Booking Lapangan Gratis
+Coba langsung simulasi booking lapangan Padel, Badminton, dan Futsal beserta Portal Cek Jadwal Pemain di Demo Gratis **mdigi Booking Lapangan**.`,
+      },
+      {
+        id: 'art-laporan-kas-rtrw-dkm-masjid',
+        slug: 'cara-membuat-laporan-kas-rt-rw-dan-dkm-masjid-transparan-online',
+        title: 'Cara Membuat Laporan Kas RT/RW, Iuran Warga (IPL) & Keuangan DKM Masjid yang Transparan via HP',
+        excerpt: 'Panduan pengurus RT/RW, perumahan, dan DKM Masjid: buat tagihan IPL bulanan massal 1-klik, pisahkan 4 pos kas masjid, cetak Surat Pengantar A4 bernomor, dan buka Portal Transparansi Warga.',
+        category: 'lembaga',
+        related_app: 'warga',
+        cover_image: '',
+        author_name: 'Tim Pengabdian mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-11',
+        seo_keywords: 'aplikasi kas rt rw gratis, aplikasi iuran warga ipl qris, contoh laporan keuangan dkm masjid transparan, surat pengantar rt rw digital, aplikasi perumahan warga',
+        is_published: true,
+        content: `Salah satu kunci kerukunan lingkungan perumahan, RT/RW, maupun jamaah masjid adalah **transparansi keuangan**. Ketika warga dapat melihat dengan jelas berapa total iuran keamanan/sampah yang terkumpul dan untuk apa saja dana kas digunakan, partisipasi warga pun meningkat drastis.
+
+## 1. Buat Tagihan IPL / Iuran Warga Bulanan Massal dalam 1 Klik
+Bendahara RT/RW tidak perlu lagi menulis kartu iuran satu per satu setiap awal bulan. Daftarkan data Kepala Keluarga (KK) & nomor blok rumah, tentukan nominal IPL (Keamanan, Kebersihan/Sampah, Kas Sosial), lalu generate tagihan bulanan serentak lengkap dengan pengingat WhatsApp & pembayaran **QRIS Dinamis 0%**.
+
+## 2. Pisahkan 4 Pos Kas DKM Masjid secara Amanah
+Untuk pengurus DKM Masjid atau Mushola, pisahkan pembukuan agar tidak bercampur antar peruntukan:
+- **Kas Operasional Masjid:** listrik, air, marbot, konsumsi kajian, dan kebersihan.
+- **Kas Pembangunan & Renovasi:** dana khusus perbaikan sarana ibadah.
+- **Kas Sosial & Santunan Yatim/Dhuafa:** zakat/infaq khusus bantuan warga.
+- **Kas Qurban & Hari Besar Islam (PHBI):** pencatatan terpisah jelang Ramadhan & Idul Adha.
+
+## 3. Terbitkan Surat Pengantar RT/RW A4 Bernomor Resmi Otomatis
+Warga sering membutuhkan Surat Pengantar untuk mengurus KTP, KK, SKCK, atau domisili. Dengan template digital bernomor registrasi otomatis, Ketua RT cukup mengisi data dari HP dan langsung mencetak PDF rapi siap tanda tangan.
+
+## 4. Bagikan Portal Transparansi Warga ke Grup WhatsApp RT
+Bagikan link **Portal Transparansi Warga** di grup WA lingkungan agar warga bisa mengecek status lunas iuran rumah masing-masing sekaligus melihat ringkasan saldo kas masuk & keluar kapan saja. Coba gratis langsung di **mdigi Kas RT/RW & DKM Masjid**.`,
+      },
+      {
+        id: 'art-manifest-rooming-travel-umroh',
+        slug: 'cara-mengatur-manifest-jamaah-rooming-list-travel-umroh',
+        title: 'Cara Mengatur Manifest Jamaah, Rooming List, Label Koper QR & Cicilan Tabungan Travel Umroh',
+        excerpt: 'Panduan operasional biro travel umroh & halal tour (PPIU): cek paspor kedaluwarsa < 7 bulan otomatis, atur Rooming List hotel Quad/Triple/Double, cetak Label Koper QR, dan hitung komisi agen syiar.',
+        category: 'jasa',
+        related_app: 'umroh',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-10',
+        seo_keywords: 'aplikasi travel umroh gratis, cara buat rooming list umroh, sistem manifest jamaah dan paspor umroh, label koper qr umroh, aplikasi tabungan umroh',
+        is_published: true,
+        content: `Mengelola satu kloter keberangkatan umroh berisi 45 jamaah berarti menangani puluhan dokumen krusial sekaligus: paspor, KTP, KK, buku nikah, kartu vaksin meningitis, visa, tiket pesawat, kamar hotel Makkah–Madinah, hingga koper bagasi. Jika masih mengandalkan file Excel terpisah, risiko satu paspor terlewat atau salah pasangan kamar sangat tinggi.
+
+## 1. Checklist Dokumen & Deteksi Otomatis Paspor < 7 Bulan
+Syarat mutlak penerbitan visa umroh adalah masa berlaku paspor minimal 6–7 bulan sebelum keberangkatan. Gunakan sistem yang memberi **peringatan otomatis** begitu ada jamaah dengan masa berlaku paspor mendekati batas aman agar tim operasional bisa segera mengarahkan perpanjangan ke Imigrasi.
+
+## 2. Susun Rooming List Hotel (Quad / Triple / Double) & Manifest A4
+Kelompokkan jamaah berdasarkan keluarga/mahram dan pilihan tipe kamar (Quad ber-4, Triple ber-3, Double ber-2) untuk hotel Madinah dan Makkah. Dari satu data terpusat, Anda bisa langsung mencetak **Manifest Jamaah A4** dan **Rooming List** untuk diserahkan ke muthawwif dan pihak hotel.
+
+## 3. Cetak Label Koper QR untuk Mencegah Bagasi Tertukar
+Di bandara Jeddah atau hotel yang ramai, koper jamaah sering tertukar. Cetak **Label Koper dilengkapi QR Code** berisi nama jamaah, nomor kloter, hotel, dan kontak tour leader sehingga memudahkan identifikasi cepat saat bongkar muat bagasi.
+
+## 4. Catat Tabungan Cicilan Jamaah & Komisi Agen Syiar Otomatis
+Banyak jamaah mendaftar lewat program tabungan umroh bertahap. Rekam setiap setoran cicilan lengkap dengan kwitansi A5/58mm dan QRIS 0%, pantau sisa pelunasan sebelum H-30, serta hitung komisi **Agen / Syiar** otomatis yang langsung tercatat ke Buku Kas Umum (BKU) saat dicairkan.
+
+## 5. Coba Gratis Alur Travel Umroh & Portal Jamaah
+Uji langsung manajemen kloter, checklist dokumen, Rooming List, Label Koper QR, dan Portal Jamaah Mandiri di Demo Gratis **mdigi Travel Umroh**.`,
+      },
+      {
+        id: 'art-hitung-gaji-bpjs-pph21-ter-umkm',
+        slug: 'panduan-hitung-gaji-karyawan-bpjs-pph-21-ter-umkm',
+        title: 'Panduan Praktis Hitung Gaji Karyawan UMKM, Potongan BPJS & PPh 21 TER + Absensi GPS Online',
+        excerpt: 'Cara mudah menghitung payroll karyawan setiap bulan: rekap absensi GPS & swafoto, lembur/cuti, potongan BPJS Kesehatan & Ketenagakerjaan, PPh 21 Tarif Efektif Rata-rata (TER), hingga kirim slip gaji ke WA.',
+        category: 'lembaga',
+        related_app: 'hris',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-10',
+        seo_keywords: 'aplikasi hris payroll gratis, cara hitung pph 21 ter karyawan umkm, aplikasi absensi gps swafoto gratis, slip gaji karyawan whatsapp, software penggajian umkm',
+        is_published: true,
+        content: `Saat tim berkembang dari 3 orang menjadi 15 atau 50 karyawan, menghitung absensi, keterlambatan, lembur, potongan BPJS, hingga pajak PPh 21 secara manual di spreadsheet setiap tanggal 25 sering menyita waktu berhari-hari dan rawan salah hitung.
+
+## 1. Beralih ke Absensi GPS Geofencing & Swafoto di HP Karyawan
+Tidak perlu membeli mesin fingerprint mahal untuk setiap cabang. Dengan **Absensi Online GPS Geofencing & Swafoto**, karyawan cukup melakukan clock-in dan clock-out dari HP masing-masing ketika berada di dalam radius lokasi kantor/toko yang ditentukan.
+
+## 2. Terapkan Approval Cuti, Izin & Lembur Digital
+Setiap pengajuan cuti tahunan, izin sakit, atau surat perintah lembur tercatat rapi lengkap dengan status persetujuan atasan. Data jam lembur dan potongan absen otomatis tersambung ke perhitungan payroll akhir bulan tanpa input ulang.
+
+## 3. Hitung BPJS & PPh 21 TER (Tarif Efektif Rata-rata) Otomatis
+Sesuai aturan perpajakan terbaru, pemotongan PPh 21 bulanan menggunakan skema **TER (Kategori A, B, atau C berdasarkan status PTKP TK/0, K/0, K/1, dst.)**. Pastikan sistem payroll Anda menghitung:
+- Gaji pokok, tunjangan tetap, tunjangan makan/transport, dan upah lembur.
+- Iuran BPJS Kesehatan (1% karyawan / 4% perusahaan) dan BPJS Ketenagakerjaan (JHT, JP, JKK, JKM).
+- Potongan PPh 21 TER, kasbon karyawan, dan keterlambatan secara transparan.
+
+## 4. Cetak & Kirim Slip Gaji PDF 1-Klik ke WhatsApp Karyawan
+Setelah payroll disetujui, kirim rincian **Slip Gaji resmi** langsung ke WhatsApp masing-masing karyawan sekaligus rekap total pengeluaran gaji ke Buku Kas Umum (BKU) perusahaan. Coba langsung di Demo Gratis **mdigi HRIS & Payroll**.`,
+      },
+      {
+        id: 'art-kelola-laundry-kiloan-anti-tertukar',
+        slug: 'cara-meningkatkan-omzet-laundry-kiloan-nota-whatsapp-otomatis',
+        title: '7 Cara Mengelola Usaha Laundry Kiloan Anti Tertukar + Kirim Nota & Status Cucian ke WA',
+        excerpt: 'Tips praktis pemilik laundry kiloan & satuan: sistem tracking 4 tahap cucian, cetak nota thermal 58mm, pengingat WA otomatis saat cucian siap ambil, hingga paket deposit/member pelanggan.',
+        category: 'umkm',
+        related_app: 'laundry',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-09',
+        seo_keywords: 'aplikasi kasir laundry gratis, cara kelola usaha laundry kiloan anti tertukar, nota laundry whatsapp otomatis, cetak struk laundry 58mm, aplikasi laundry android',
+        is_published: true,
+        content: `Keluhan paling sering terjadi di usaha laundry kiloan maupun satuan bukanlah soal wangi parfum, melainkan **pakaian tertukar**, **nota kertas hilang**, dan **pelanggan tidak tahu cuciannya sudah selesai**.
+
+Berikut 7 kebiasaan operasional yang langsung menaikkan kepercayaan pelanggan dan mempercepat perputaran kas outlet laundry Anda.
+
+## 1. Catat Jumlah Potong Baju & Catatan Khusus Sejak Terima Order
+Selain menimbang berat (kg), biasakan kasir menghitung jumlah helai pakaian serta menuliskan catatan khusus (misalnya: *kemeja putih luntur, noda tinta di saku, bedcover king*) langsung di nota digital agar terhindar dari komplain saat pengambilan.
+
+## 2. Gunakan Papan Tracking Status 4 Tahap
+Pisahkan alur kerja operator cuci dan setrika dengan status yang jelas: **Diterima → Dicuci/Kering → Disetrika/Packing → Siap Ambil → Selesai**. Pemilik usaha bisa memantau order express yang mendekati tenggat waktu secara real-time.
+
+## 3. Kirim Nota Digital & Notifikasi "Cucian Siap Ambil" via WhatsApp
+Gantikan nota karbon tulis tangan yang mudah pudar. Kirim nota order langsung ke WhatsApp pelanggan saat terima barang, lalu klik 1 tombol kirim pesan otomatis begitu cucian masuk status **Siap Ambil** lengkap dengan sisa tagihan jika pelanggan baru membayar DP.
+
+## 4. Cetak Label & Struk Thermal 58mm via Bluetooth
+Struk thermal 58mm yang rapi berisi nomor order, nama pelanggan, estimasi selesai, dan rincian layanan bisa langsung ditempel di plastik packing sehingga rak pengambilan tertata rapi dan anti tertukar.
+
+## 5. Sediakan QRIS Dinamis 0% & Kontrol Omzet Harian
+Banyak pelanggan datang mengambil cucian tanpa membawa uang tunai pas. Dengan **QRIS Dinamis 0% potongan**, pelunasan cepat tercatat dan langsung masuk ke laporan arus kas harian. Coba gratis sekarang di **mdigi Laundry**.`,
+      },
+      {
+        id: 'art-hitung-shu-rat-koperasi-ksp',
+        slug: 'cara-hitung-shu-rat-dan-angsuran-koperasi-simpan-pinjam',
+        title: 'Cara Menghitung Bunga Pinjaman Flat vs Menurun dan Pembagian SHU RAT Koperasi Simpan Pinjam',
+        excerpt: 'Panduan pengurus Koperasi Simpan Pinjam (KSP): kelola Simpanan Pokok, Wajib & Sukarela, bandingkan simulasi bunga Flat vs Menurun/Anuitas, cetak Akad Pinjaman A4, dan hitung SHU RAT otomatis.',
+        category: 'lembaga',
+        related_app: 'koperasi',
+        cover_image: '',
+        author_name: 'Tim Pengabdian mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-09',
+        seo_keywords: 'aplikasi koperasi simpan pinjam ksp gratis, cara hitung shu rat koperasi, rumus bunga flat vs menurun koperasi, buku tabungan anggota koperasi digital, surat akad pinjaman koperasi',
+        is_published: true,
+        content: `Rapat Anggota Tahunan (RAT) adalah momen pembuktian akuntabilitas setiap Koperasi Simpan Pinjam (KSP), Koperasi Karyawan, maupun Koperasi Desa/Syariah. Pengurus sering kewalahan merekap mutasi simpanan wajib 12 bulan, menghitung tunggakan angsuran, hingga membagi **Sisa Hasil Usaha (SHU)** secara adil kepada ratusan anggota.
+
+## 1. Tertibkan 3 Jenis Simpanan Anggota (Pokok, Wajib, Sukarela)
+Pastikan saldo setiap anggota terpisah jelas antara:
+- **Simpanan Pokok:** dibayarkan sekali saat mendaftar menjadi anggota.
+- **Simpanan Wajib:** dibayarkan rutin tiap bulan—gunakan fitur **Batch Tagihan 1-Klik** agar tidak perlu input manual satu per satu.
+- **Simpanan Sukarela:** dapat disetor dan ditarik sewaktu-waktu layaknya tabungan anggota lengkap dengan cetak mutasi.
+
+## 2. Pahami Perbedaan Bunga Flat vs Menurun / Anuitas
+Sebelum pencairan pinjaman, berikan simulasi jadwal angsuran yang transparan kepada anggota:
+- **Bunga Flat:** cicilan pokok dan jasa/bunga tetap sama setiap bulan dari pokok awal, mudah dipahami untuk pinjaman jangka pendek.
+- **Bunga Menurun / Efektif:** jasa/bunga dihitung dari sisa pokok pinjaman yang terus berkurang setiap bulan sehingga semakin ringan di akhir tenor.
+Setelah disetujui, langsung cetak **Surat Akad Pinjaman A4** sebagai arsip resmi koperasi.
+
+## 3. Rumus Pembagian SHU RAT yang Adil & Otomatis
+Sesuai prinsip koperasi, bagian SHU anggota umumnya dibagi menjadi dua komponen utama berdasarkan AD/ART:
+1. **Jasa Modal (Simpanan):** proporsional terhadap total Simpanan Pokok + Wajib anggota dibagi total simpanan seluruh anggota.
+2. **Jasa Usaha (Transaksi/Pinjaman):** proporsional terhadap kontribusi jasa pinjaman atau transaksi anggota terhadap total pendapatan usaha koperasi.
+
+## 4. Buka Portal Anggota Mandiri untuk Meningkatkan Kepercayaan
+Dengan **Portal Anggota**, setiap anggota dapat mengecek saldo simpanan, sisa cicilan angsuran, dan estimasi SHU dari HP masing-masing. Coba langsung seluruh fitur ini di Demo Gratis **mdigi Koperasi Simpan Pinjam (KSP)**.`,
+      },
+    ],
+
     images: (function () {
       const base =
         global && typeof global.__MDIGI_ASSET_BASE__ === 'string'
@@ -984,63 +1456,63 @@
       privateRobots: 'noindex, nofollow',
       views: {
         landing: {
-          title: 'mdigi.my.id — 29 Aplikasi Kasir POS, UMKM & Lembaga Siap Pakai',
+          title: 'mdigi.my.id — Aplikasi Kasir POS Gratis, UMKM & Lembaga',
           description:
-            '29 aplikasi kasir POS Android, Stok Opname, ZISWAF & LAZ PSAK 109, PPDB Online, Klinik SOAP ICD-10, Billing WiFi MikroTik REST API, Umroh Rooming QR, HRIS & Gereja. Kontribusi sukarela 1 bulan, QRIS 0% & opsi beli putus!',
+            'Coba GRATIS 29 aplikasi kasir POS Android, pembukuan UMKM, ZISWAF LAZ, sekolah, pesantren, klinik, kost & WiFi MikroTik. QRIS 0% potongan, kontribusi sukarela!',
           keywords:
-            'aplikasi kasir android terbaik, software pos stok opname indonesia, aplikasi lembaga zakat ziswaf laz psak 109, aplikasi koin infaq lazisnu lazismu baznas, aplikasi ppdb online sekolah pesantren, aplikasi klinik rekam medis soap icd 10, aplikasi billing rt rw net mikrotik rest api, aplikasi travel umroh rooming list label koper qr, aplikasi booking lapangan padel, aplikasi manajemen gereja chms, aplikasi pengelola kost android, aplikasi kas rt rw dkm masjid, software hris payroll pph 21 ter, aplikasi beli putus white label, mdigi.my.id',
+            'aplikasi kasir gratis, aplikasi kasir android gratis, software pos gratis indonesia, aplikasi pembukuan umkm gratis, aplikasi lembaga zakat ziswaf laz gratis, aplikasi koin infaq lazisnu lazismu baznas, aplikasi ppdb online sekolah pesantren gratis, aplikasi klinik rekam medis soap icd 10 gratis, aplikasi billing rt rw net mikrotik gratis, aplikasi travel umroh gratis, aplikasi booking lapangan padel gratis, aplikasi manajemen gereja chms gratis, aplikasi pengelola kost android gratis, aplikasi kas rt rw dkm masjid gratis, software hris payroll pph 21 gratis, aplikasi beli putus white label, mdigi.my.id',
           canonicalPath: '/',
           ogType: 'website',
           imageKey: 'heroShowcase',
-          imageAlt: 'mdigi.my.id — 29 Aplikasi Kasir POS Android, ZISWAF & LAZ PSAK 109, Stok Opname, PPDB Online, Klinik SOAP ICD-10, WiFi MikroTik REST API, Travel Umroh & UMKM',
+          imageAlt: 'mdigi.my.id — Aplikasi Kasir POS Android Gratis Coba, ZISWAF & LAZ PSAK 109, Stok Opname, PPDB Online, Klinik SOAP ICD-10, WiFi MikroTik REST API & UMKM',
           robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         },
         landingCategories: {
           perkantoran: {
-            title: 'Aplikasi ZISWAF & LAZ, E-Office, HRIS Payroll, Koperasi, RT/RW & Gereja — mdigi.my.id',
+            title: 'Aplikasi ZISWAF, E-Office, HRIS, Koperasi, RT/RW & Gereja Gratis Coba — mdigi.my.id',
             description:
-              'Software Lembaga Zakat ZISWAF & LAZ (PSAK 109, BSZ, Koin Infaq, 8 Asnaf & Wakaf), E-Office TTE QR, HRIS PPh 21 TER, Koperasi KSP SHU, Kas RT/RW & DKM Masjid, serta Manajemen Gereja ChMS.',
+              'Coba GRATIS software Lembaga Zakat ZISWAF & LAZ (PSAK 109, BSZ, Koin Infaq, 8 Asnaf & Wakaf), E-Office TTE QR, HRIS PPh 21 TER, Koperasi KSP SHU, Kas RT/RW, DKM Masjid & Gereja ChMS.',
             keywords:
-              'aplikasi zakat infaq shadaqah wakaf, software lazisnu lazismu baznas psak 109, aplikasi koin infaq upzis, aplikasi e-office indonesia, software hris payroll umkm, aplikasi koperasi simpan pinjam ksp shu, aplikasi kas rt rw dkm masjid, aplikasi manajemen gereja chms, mdigi.my.id',
+              'aplikasi zakat infaq shadaqah wakaf gratis, software lazisnu lazismu baznas psak 109, aplikasi koin infaq upzis, aplikasi e-office gratis, software hris payroll umkm gratis, aplikasi koperasi simpan pinjam ksp gratis, aplikasi kas rt rw dkm masjid gratis, aplikasi manajemen gereja chms gratis, mdigi.my.id',
             imageKey: 'eoffice',
           },
           jasa: {
-            title: 'Aplikasi WiFi MikroTik REST API, Umroh QR, Booking Padel, Kost & Jasa — mdigi.my.id',
+            title: 'Aplikasi WiFi MikroTik, Umroh, Booking Padel, Kost & Jasa Gratis Coba — mdigi.my.id',
             description:
-              'Aplikasi billing WiFi RT/RW Net MikroTik REST API, travel umroh Rooming List & Label Koper QR, booking padel/futsal, pet shop stok opname, kost, gym, rental, barbershop & servis HP.',
+              'Coba GRATIS aplikasi billing WiFi RT/RW Net MikroTik REST API, travel umroh Rooming & QR Koper, booking padel/futsal, pet shop, kost, gym, rental, barbershop & servis HP.',
             keywords:
-              'aplikasi billing rt rw net mikrotik rest api, aplikasi travel umroh rooming list label koper qr, aplikasi booking lapangan padel, aplikasi pet shop grooming pet hotel, aplikasi pengelola kost android, aplikasi gym fitness pilates, aplikasi cuci mobil barbershop servis hp rental, mdigi.my.id',
+              'aplikasi billing rt rw net mikrotik gratis, aplikasi travel umroh gratis, aplikasi booking lapangan padel gratis, aplikasi pet shop grooming pet hotel gratis, aplikasi pengelola kost android gratis, aplikasi gym fitness pilates gratis, aplikasi cuci mobil barbershop servis hp rental gratis, mdigi.my.id',
             imageKey: 'olahraga',
           },
           pendidikan: {
-            title: 'Aplikasi SPP & PPDB Online Sekolah, PSB Pesantren, Bimbel & PAUD — mdigi.my.id',
+            title: 'Aplikasi SPP & PPDB Sekolah, Pesantren, Bimbel & PAUD Gratis Coba — mdigi.my.id',
             description:
-              'Digitalisasi administrasi SPP & PPDB Online sekolah, syahriah, tahfidz & PSB Online pesantren, kuota pertemuan bimbel, serta buku penghubung PAUD/Daycare dengan QRIS 0% potongan.',
+              'Coba GRATIS aplikasi SPP & PPDB Online sekolah, syahriah, tahfidz & PSB Online pesantren, kuota bimbel, serta buku penghubung PAUD/Daycare. Gratis potongan QRIS 0%.',
             keywords:
-              'aplikasi spp sekolah ppdb online, aplikasi pembayaran sekolah qris, aplikasi pesantren tahfidz psb online, aplikasi bimbel kursus, aplikasi paud daycare, buku penghubung orang tua, mdigi.my.id',
+              'aplikasi spp sekolah gratis, aplikasi ppdb online gratis, aplikasi pembayaran sekolah qris gratis, aplikasi pesantren tahfidz psb online gratis, aplikasi bimbel kursus gratis, aplikasi paud daycare gratis, mdigi.my.id',
             imageKey: 'sekolah',
           },
           kesehatan: {
-            title: 'Aplikasi Apotek Stok Opname & Klinik SOAP ICD-10 — mdigi.my.id',
+            title: 'Aplikasi Apotek Stok Opname & Klinik Rekam Medis Gratis Coba — mdigi.my.id',
             description:
-              'Atur stok obat batch, ED & Stok Opname apotek, tebus resep, antrean poli, Rekam Medis SOAP & kode diagnosa ICD-10, serta pengingat kontrol pasien WA untuk Apotek & Klinik.',
+              'Coba GRATIS aplikasi apotek stok obat batch ED & Stok Opname, tebus resep, serta aplikasi klinik bidan antrean poli, Rekam Medis SOAP & ICD-10 dengan QRIS 0%.',
             keywords:
-              'aplikasi apotek stok opname terbaik, aplikasi stok obat batch ed, aplikasi klinik bidan soap icd 10, rekam medis elektronik klinik, antrean poli pasien, kasir apotek qris, mdigi.my.id',
+              'aplikasi apotek gratis, aplikasi apotek stok opname terbaik, aplikasi stok obat batch ed gratis, aplikasi klinik bidan gratis, rekam medis elektronik soap icd 10 gratis, kasir apotek qris, mdigi.my.id',
             imageKey: 'bannerApotekKlinik',
           },
           retail: {
-            title: 'Aplikasi Kasir POS Stok Opname, Cafe KDS, Toko Online, Bengkel & Laundry — mdigi.my.id',
+            title: 'Aplikasi Kasir POS Android Gratis Coba, Cafe KDS, Toko & Laundry — mdigi.my.id',
             description:
-              'Aplikasi kasir POS Bluetooth 58mm/80mm, Stok Opname fisik, Shift Kasir, cafe resto KDS, toko online UMKM WhatsApp, bengkel work order, laundry kiloan & percetakan digital.',
+              'Coba GRATIS aplikasi kasir POS Android Bluetooth 58mm/80mm, Stok Opname fisik, Shift Kasir, cafe resto KDS, toko online UMKM WhatsApp, bengkel, laundry kiloan & percetakan.',
             keywords:
-              'aplikasi kasir android stok opname, aplikasi kasir cafe resto kds, qr self order meja, aplikasi toko online umkm whatsapp, aplikasi kasir toko bluetooth 58mm 80mm, aplikasi bengkel work order, aplikasi laundry kiloan, aplikasi percetakan digital, qris 0 persen, mdigi.my.id',
+              'aplikasi kasir gratis, aplikasi kasir android gratis, aplikasi kasir pos stok opname gratis, aplikasi kasir cafe resto kds gratis, aplikasi toko online umkm whatsapp gratis, aplikasi kasir toko bluetooth 58mm gratis, aplikasi bengkel work order gratis, aplikasi laundry kiloan gratis, aplikasi percetakan digital gratis, qris 0 persen, mdigi.my.id',
             imageKey: 'caferesto',
           },
         },
         'platform-login': {
           title: 'Login Super Admin Platform — mdigi.my.id',
           description:
-            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog 28 aplikasi, kontribusi sukarela 1 bulan, dan lisensi White-Label.',
+            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog 29 aplikasi, kontribusi sukarela 1 bulan, dan lisensi White-Label.',
           keywords: 'login admin mdigi.my.id, panel super admin saas',
           canonicalPath: '/admin',
           ogType: 'website',
@@ -1051,7 +1523,7 @@
           title: 'Panel Super Admin — mdigi.my.id',
           titleWithTabTemplate: '{tabLabel} · Super Admin — mdigi.my.id',
           description:
-            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk manajemen tenant aktif, kontribusi sukarela perawatan server, katalog 28 aplikasi, dan lisensi White-Label.',
+            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk manajemen tenant aktif, kontribusi sukarela perawatan server, katalog 29 aplikasi, dan lisensi White-Label.',
           keywords: 'dashboard super admin mdigi.my.id, manajemen tenant saas',
           canonicalPath: '/admin',
           ogType: 'website',
@@ -1060,11 +1532,18 @@
           tabs: {
             overview: 'Ringkasan Platform',
             tenants: 'Manajemen Tenant',
+            articles: 'Artikel & Blog SEO',
             catalog: 'Katalog & Harga Lisensi',
             platform: 'Pengaturan Platform',
             roles: 'Role & Hak Akses',
             system: 'Backup & Sistem',
           },
+        },
+        article: {
+          titleTemplate: '{articleTitle} — mdigi.my.id',
+          descriptionTemplate: '{articleExcerpt}',
+          ogType: 'article',
+          robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         },
         'tenant-not-found': {
           title: 'Subdomain Tidak Ditemukan — mdigi.my.id',
@@ -1478,7 +1957,8 @@
           { id: 'visitors', label: 'Analitik Visitor Web & Trafik', group: 'Operasional' },
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang 30 Hr, Kunci)', group: 'Operasional' },
           { id: 'licenses', label: 'Paket Standalone White-Label & Lisensi', group: 'Operasional' },
-          { id: 'catalog', label: 'Katalog & Harga Lisensi 28 Aplikasi', group: 'Pengaturan' },
+          { id: 'articles', label: 'Artikel & Blog SEO (Tulis, Edit, Publikasi)', group: 'Konten & SEO' },
+          { id: 'catalog', label: 'Katalog & Harga Lisensi 29 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -2063,9 +2543,9 @@
 
     defaultRolePermissions: {
       platform: {
-        owner: { overview: true, visitors: true, tenants: true, licenses: true, catalog: true, platform: true, roles: true, system: true },
-        admin_ops: { overview: true, visitors: true, tenants: true, licenses: false, catalog: true, platform: false, roles: false, system: false },
-        finance: { overview: true, visitors: true, tenants: false, licenses: false, catalog: false, platform: false, roles: false, system: false },
+        owner: { overview: true, visitors: true, tenants: true, licenses: true, articles: true, catalog: true, platform: true, roles: true, system: true },
+        admin_ops: { overview: true, visitors: true, tenants: true, licenses: false, articles: true, catalog: true, platform: false, roles: false, system: false },
+        finance: { overview: true, visitors: true, tenants: false, licenses: false, articles: false, catalog: false, platform: false, roles: false, system: false },
       },
       sekolah: {
         bendahara: { dashboard: true, spp: true, tabungan: true, gaji: true, wali: true, cashflow: true, settings: true, can_edit: true },
@@ -3032,6 +3512,7 @@
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
         app_version: BUKAS_CONFIG.appVersion,
         release_notes: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultReleaseNotes)),
+        articles: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultArticles)),
         role_permissions: JSON.parse(JSON.stringify(BUKAS_CONFIG.defaultRolePermissions)),
         auth: {
           initialized: false,
@@ -7089,7 +7570,84 @@
       const notes = this.getReleaseNotes();
       if (notes.length > 0 && notes[0] && notes[0].version) return String(notes[0].version);
       const pc = this.getPlatformConfig();
-      return (pc && pc.app_version) || BUKAS_CONFIG.appVersion || 'v2.8.0';
+      return (pc && pc.app_version) || BUKAS_CONFIG.appVersion || 'v2.10.0';
+    },
+
+    slugifyArticle(input) {
+      return String(input || '')
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 120);
+    },
+
+    getArticles(includeDrafts) {
+      const pc = this.getPlatformConfig();
+      const raw =
+        pc && Array.isArray(pc.articles) && pc.articles.length > 0
+          ? pc.articles
+          : BUKAS_CONFIG.defaultArticles || [];
+      const list = raw
+        .filter((a) => a && typeof a === 'object' && a.slug && a.title)
+        .filter((a) => (includeDrafts ? true : a.is_published !== false));
+      return list.slice().sort((a, b) => String(b.published_at || '').localeCompare(String(a.published_at || '')));
+    },
+
+    getArticleBySlug(slug, includeDrafts) {
+      const target = String(slug || '').trim().toLowerCase();
+      if (!target) return null;
+      const list = this.getArticles(Boolean(includeDrafts));
+      return list.find((a) => String(a.slug || '').toLowerCase() === target) || null;
+    },
+
+    saveArticle(articleInput) {
+      if (!articleInput || typeof articleInput !== 'object') return null;
+      const list = this.getArticles(true).slice();
+      const title = String(articleInput.title || '').trim();
+      if (!title) return null;
+      const existingId = String(articleInput.id || '').trim();
+      const idx = existingId ? list.findIndex((a) => a.id === existingId) : -1;
+      let slug = this.slugifyArticle(articleInput.slug || title) || 'artikel-' + Date.now().toString(36);
+      const slugClash = list.some((a, i) => i !== idx && String(a.slug || '').toLowerCase() === slug);
+      if (slugClash) {
+        slug = slug.slice(0, 110) + '-' + Date.now().toString(36).slice(-4);
+      }
+      const content = String(articleInput.content || '').trim();
+      const words = content ? content.split(/\s+/).filter(Boolean).length : 0;
+      const autoReadTime = Math.max(2, Math.ceil(words / 180)) + ' mnt baca';
+      const record = {
+        id: idx >= 0 ? list[idx].id : 'art-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+        slug,
+        title,
+        excerpt: String(articleInput.excerpt || '').trim() || content.replace(/[#*_\-\n]+/g, ' ').trim().slice(0, 160),
+        content,
+        category: String(articleInput.category || 'umkm').trim().toLowerCase(),
+        related_app: String(articleInput.related_app || 'toko').trim().toLowerCase(),
+        cover_image: String(articleInput.cover_image || '').trim(),
+        author_name: String(articleInput.author_name || 'Tim Redaksi mdigi.my.id').trim(),
+        read_time: String(articleInput.read_time || '').trim() || autoReadTime,
+        published_at: String(articleInput.published_at || todayISO()).trim(),
+        seo_keywords: String(articleInput.seo_keywords || '').trim(),
+        is_published: articleInput.is_published !== false,
+        updated_at: new Date().toISOString(),
+      };
+      if (idx >= 0) {
+        list[idx] = Object.assign({}, list[idx], record);
+      } else {
+        list.unshift(record);
+      }
+      this.updatePlatformConfig({ articles: list });
+      return record;
+    },
+
+    deleteArticle(articleId) {
+      const id = String(articleId || '').trim();
+      if (!id) return false;
+      const list = this.getArticles(true).filter((a) => a.id !== id);
+      this.updatePlatformConfig({ articles: list });
+      return true;
     },
 
     updatePlatformConfig(partial) {

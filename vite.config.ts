@@ -216,10 +216,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'mdigi.my.id — Aplikasi Kasir & Pembukuan UMKM',
+          name: 'mdigi.my.id — Aplikasi Kasir POS Gratis Coba & Pembukuan UMKM',
           short_name: 'mdigi.my.id',
           description:
-            '29 aplikasi ZISWAF & LAZ (PSAK 109), Manajemen Gereja & Jemaat, Travel Umroh & Tour Organizer, Pet Shop, Grooming & Pet Hotel, Kas RT/RW & DKM Masjid, Gym & Pilates Studio, Koperasi Simpan Pinjam (KSP), Booking Lapangan Olahraga (Padel/Badminton/Futsal), Billing WiFi RT-RW Net, Kost & Kontrakan, Cafe & Resto POS, E-Office Persuratan & Arsip, HRIS Payroll, kasir POS, toko online, undangan digital & pembukuan online UMKM dengan akses laporan keuangan offline dan QRIS Dinamis 0% potongan.',
+            'Coba GRATIS 29 aplikasi kasir POS Android, ZISWAF & LAZ (PSAK 109), Gereja, Travel Umroh, Pet Shop, Kas RT/RW & DKM Masjid, Gym, Koperasi KSP, Booking Lapangan, Billing WiFi RT-RW Net, Kost, Cafe & Resto, E-Office, HRIS Payroll, Sekolah, Pesantren, Apotek, Klinik, Toko Online & UMKM dengan akses offline dan gratis potongan QRIS 0%.',
           theme_color: '#ea580c',
           background_color: '#f8fafc',
           display: 'standalone',

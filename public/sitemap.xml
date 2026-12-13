@@ -8,43 +8,86 @@
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://mdigi.my.id/src/assets/images/hero_mdigi_showcase_1796887418688.jpg</image:loc>
-      <image:title>mdigi.my.id — 29 Aplikasi Kasir POS Android, ZISWAF LAZ, UMKM &amp; Bisnis Siap Pakai</image:title>
+      <image:title>mdigi.my.id — Aplikasi Kasir POS Gratis Coba &amp; 29 Aplikasi UMKM, ZISWAF LAZ &amp; Lembaga</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://mdigi.my.id/?cat=retail</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://mdigi.my.id/?cat=jasa</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://mdigi.my.id/?cat=perkantoran</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://mdigi.my.id/?cat=kesehatan</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdigi.my.id/?cat=pendidikan</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdigi.my.id/?mode=buyout</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url><loc>https://mdigi.my.id/?app=ziswaf</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=gereja</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mdigi.my.id/?app=umroh</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=petshop</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mdigi.my.id/?app=warga</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=gym</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mdigi.my.id/?app=koperasi</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=olahraga</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=rtrwnet</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=kost</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=caferesto</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=eoffice</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mdigi.my.id/?app=hris</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=undangan</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mdigi.my.id/?app=tokoonline</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=toko</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mdigi.my.id/?app=sekolah</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=pesantren</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=klinik</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=apotek</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?app=laundry</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mdigi.my.id/?app=bengkel</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mdigi.my.id/?app=percetakan</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mdigi.my.id/?app=bimbel</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://mdigi.my.id/?app=paud</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://mdigi.my.id/?app=cucimobil</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://mdigi.my.id/?app=barbershop</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://mdigi.my.id/?app=servishp</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://mdigi.my.id/?app=rental</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-memilih-aplikasi-kasir-pos-gratis-android-umkm</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=panduan-akuntansi-ziswaf-psak-109-laz-baznas-lazisnu</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-stok-opname-toko-dan-apotek-anti-selisih</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-kelola-tagihan-wifi-rt-rw-net-mikrotik-otomatis</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=panduan-rekam-medis-soap-icd-10-klinik-dan-bidan</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-mengatur-ppdb-online-dan-spp-sekolah-pesantren</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-membuat-qr-menu-self-order-cafe-resto-gratis</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-kelola-bisnis-kost-dan-tagihan-sewa-otomatis-whatsapp</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-sistem-booking-lapangan-padel-futsal-badminton-anti-bentrok</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-membuat-laporan-kas-rt-rw-dan-dkm-masjid-transparan-online</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-mengatur-manifest-jamaah-rooming-list-travel-umroh</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=panduan-hitung-gaji-karyawan-bpjs-pph-21-ter-umkm</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-meningkatkan-omzet-laundry-kiloan-nota-whatsapp-otomatis</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=cara-hitung-shu-rat-dan-angsuran-koperasi-simpan-pinjam</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
 </urlset>
