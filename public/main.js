@@ -4288,14 +4288,22 @@
     const meta = BUKAS_CONFIG.appMeta[appType] || BUKAS_CONFIG.appMeta.sekolah;
     const plan = BUKAS_CONFIG.pricing[appType] || BUKAS_CONFIG.pricing.sekolah;
     const unitPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(appType, platform) : 199000;
+    const discInfo =
+      typeof getAppDiscountInfo === 'function'
+        ? getAppDiscountInfo(appType, platform)
+        : { price: unitPrice, comparePrice: 1490000, savings: Math.max(0, 1490000 - unitPrice), discountPct: 87, hasDiscount: true };
 
     UI.openModal(`
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Beli Lisensi Tetap · Tanpa Langganan</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Promo Beli Putus · Diskon ${discInfo.discountPct}% · Tanpa Langganan</div>
             <h3 class="font-display font-bold text-base text-slate-900 mt-0.5">Lisensi White-Label ${escapeHtml(meta.label)}</h3>
-            <p class="text-xs text-slate-600 mt-0.5"><strong class="font-mono text-base font-extrabold text-orange-600 tabular-nums">${formatRp(unitPrice)}</strong> / lisensi domain · Aktif selamanya</p>
+            <p class="text-xs text-slate-600 mt-1 flex items-baseline gap-2 flex-wrap">
+              ${discInfo.hasDiscount ? `<del class="font-mono text-xs text-slate-400 line-through tabular-nums">${formatRp(discInfo.comparePrice)}</del>` : ''}
+              <strong class="font-mono text-lg font-extrabold text-orange-600 tabular-nums">${formatRp(unitPrice)}</strong>
+              <span>/ lisensi domain · Aktif selamanya</span>
+            </p>
           </div>
           <button type="button" onclick="UI.closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -4343,8 +4351,22 @@
           </div>
 
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
+            ${
+              discInfo.hasDiscount
+                ? `
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Harga Normal (<span id="buyout-compare-qty-label">1</span> lisensi)</span>
+                <del id="buyout-compare-val" class="font-mono text-xs text-slate-400 line-through tabular-nums">${formatRp(discInfo.comparePrice)}</del>
+              </div>
+              <div class="flex items-center justify-between text-rose-700 font-semibold">
+                <span>Potongan Promo Besar (-${discInfo.discountPct}%)</span>
+                <span id="buyout-savings-val" class="font-mono font-bold tabular-nums">-${formatRp(discInfo.savings)}</span>
+              </div>
+            `
+                : ''
+            }
             <div class="flex items-center justify-between text-slate-600">
-              <span>Harga per Lisensi (${escapeHtml(meta.short)})</span>
+              <span>Harga Promo per Lisensi (${escapeHtml(meta.short)})</span>
               <span class="font-mono text-sm font-bold text-slate-900 tabular-nums">${formatRp(unitPrice)}</span>
             </div>
             <div id="buyout-subtotal-row" class="flex items-center justify-between text-slate-600">
@@ -4388,6 +4410,9 @@
 
     const qtyInput = document.getElementById('buyout-qty-input');
     const qtyLabel = document.getElementById('buyout-qty-label');
+    const compareQtyLabel = document.getElementById('buyout-compare-qty-label');
+    const compareVal = document.getElementById('buyout-compare-val');
+    const savingsVal = document.getElementById('buyout-savings-val');
     const subVal = document.getElementById('buyout-subtotal-val');
     const totVal = document.getElementById('buyout-total-val');
 
@@ -4395,6 +4420,9 @@
       const q = Math.min(50, Math.max(1, Math.round(Number(qtyInput && qtyInput.value) || 1)));
       const total = unitPrice * q;
       if (qtyLabel) qtyLabel.textContent = String(q);
+      if (compareQtyLabel) compareQtyLabel.textContent = String(q);
+      if (compareVal) compareVal.textContent = formatRp(discInfo.comparePrice * q);
+      if (savingsVal) savingsVal.textContent = '-' + formatRp(discInfo.savings * q);
       if (subVal) subVal.textContent = formatRp(total);
       if (totVal) totVal.textContent = formatRp(total);
     };
@@ -4556,6 +4584,10 @@
   function openAppQuickViewModal(appKey) {
     const platform = API.getPlatformConfig();
     const buyoutPrice = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(appKey, platform) : 199000;
+    const discInfo =
+      typeof getAppDiscountInfo === 'function'
+        ? getAppDiscountInfo(appKey, platform)
+        : { price: buyoutPrice, comparePrice: 1490000, savings: Math.max(0, 1490000 - buyoutPrice), discountPct: 87, hasDiscount: true };
     const demoEnabled = platform.demo_public_enabled !== false;
     const meta = BUKAS_CONFIG.appMeta[appKey] || BUKAS_CONFIG.appMeta.sekolah;
     const plan = BUKAS_CONFIG.pricing[appKey] || BUKAS_CONFIG.pricing.sekolah;
@@ -4583,6 +4615,11 @@
                 onerror="this.style.display='none'"
                 class="w-full h-full object-cover"
               />
+              ${
+                discInfo.hasDiscount
+                  ? `<span class="absolute top-2.5 right-2.5 px-2 py-1 rounded bg-rose-600 text-white font-mono text-[11px] font-extrabold tracking-tight leading-none shadow-sm tabular-nums">DISKON ${discInfo.discountPct}%</span>`
+                  : ''
+              }
             </div>
             <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
               <div>
@@ -4631,9 +4668,19 @@
                 <div>
                   ${
                     isBuyoutMode
-                      ? `<div class="flex items-baseline gap-2 flex-wrap">
-                          <span class="font-mono text-3xl text-orange-600 font-extrabold tabular-nums">${formatRp(buyoutPrice)}</span>
-                          <span class="text-xs font-semibold text-slate-500">/lisensi (sekali bayar · harga tetap)</span>
+                      ? `<div class="space-y-1">
+                          ${
+                            discInfo.hasDiscount
+                              ? `<div class="flex items-center gap-2 flex-wrap text-xs">
+                                  <del class="font-mono text-sm font-semibold text-slate-400 line-through tabular-nums">${formatRp(discInfo.comparePrice)}</del>
+                                  <span class="font-mono font-extrabold text-rose-600 tabular-nums">Diskon ${discInfo.discountPct}% · Hemat ${formatRp(discInfo.savings)}</span>
+                                </div>`
+                              : ''
+                          }
+                          <div class="flex items-baseline gap-2 flex-wrap">
+                            <span class="font-mono text-3xl text-orange-600 font-extrabold tabular-nums">${formatRp(buyoutPrice)}</span>
+                            <span class="text-xs font-semibold text-slate-500">/lisensi (sekali bayar · aktif selamanya)</span>
+                          </div>
                         </div>`
                       : `<div class="flex items-baseline gap-2 flex-wrap">
                           <span class="font-display text-2xl font-extrabold text-emerald-700">Seikhlasnya</span>
@@ -4646,13 +4693,17 @@
                   !isBuyoutMode
                     ? `
                   <div class="rounded-xl bg-orange-50/70 border border-orange-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
-                    <div>
-                      <div class="text-xs font-bold text-orange-900">Beli Putus White-Label (Harga Tetap)</div>
-                      <div class="text-[11px] text-orange-800/80">1x bayar · domain &amp; merek sendiri · aktif selamanya</div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-orange-950 flex items-center gap-1.5 flex-wrap">
+                        <span>Beli Putus White-Label</span>
+                        ${discInfo.hasDiscount ? `<span class="font-mono text-[11px] font-extrabold text-rose-600 tabular-nums">· Diskon ${discInfo.discountPct}%</span>` : ''}
+                      </div>
+                      <div class="text-[11px] text-orange-900/80 mt-0.5">1x bayar · domain &amp; merek sendiri · hemat ${formatRp(discInfo.savings)}</div>
                     </div>
                     <div class="text-right shrink-0">
-                      <div class="font-mono text-xl sm:text-2xl font-extrabold text-orange-600 tabular-nums leading-none">${formatRp(buyoutPrice)}</div>
-                      <div class="text-[11px] font-semibold text-orange-800/80 mt-0.5">/lisensi</div>
+                      ${discInfo.hasDiscount ? `<del class="block font-mono text-[11px] text-slate-400 line-through tabular-nums leading-tight">${formatRp(discInfo.comparePrice)}</del>` : ''}
+                      <div class="font-mono text-xl sm:text-2xl font-extrabold text-orange-600 tabular-nums leading-none mt-0.5">${formatRp(buyoutPrice)}</div>
+                      <div class="text-[10px] font-semibold text-orange-800/80 mt-0.5">/lisensi</div>
                     </div>
                   </div>
                 `
@@ -4801,8 +4852,17 @@
     const visibleBuyoutPrices = visibleKeys.map((k) =>
       typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(k, platform) : 199000
     );
+    const visibleComparePrices = visibleKeys.map((k) =>
+      typeof getAppBuyoutComparePrice === 'function' ? getAppBuyoutComparePrice(k, platform) : 1490000
+    );
+    const visibleDiscountPcts = visibleKeys.map((k) =>
+      typeof getAppDiscountInfo === 'function' ? getAppDiscountInfo(k, platform).discountPct : 87
+    );
     const minBuyoutPrice = Math.min.apply(null, visibleBuyoutPrices);
     const maxBuyoutPrice = Math.max.apply(null, visibleBuyoutPrices);
+    const minComparePrice = Math.min.apply(null, visibleComparePrices);
+    const maxComparePrice = Math.max.apply(null, visibleComparePrices);
+    const maxDiscountPct = Math.max.apply(null, visibleDiscountPcts);
     const shortBuyoutK =
       minBuyoutPrice >= 1000000
         ? `Rp ${(minBuyoutPrice / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 2 })}jt`
@@ -5160,10 +5220,10 @@
       },
       {
         image: BUKAS_CONFIG.images.heroWhiteLabel || BUKAS_CONFIG.images.bannerBengkelUmkm,
-        kicker: `Beli Putus White-Label · ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK} / Lisensi Tetap`,
-        title: 'Punya Aplikasi Merek Sendiri.',
-        subtitle: 'Bayar lisensi sekali saja, plus kontribusi seikhlasnya untuk update pengembangan fitur aplikasi.',
-        ctaLabel: 'Beli Lisensi Sekarang',
+        kicker: `Promo Diskon Besar s/d ${maxDiscountPct}% · Harga Normal ${formatRp(minComparePrice)}+ Jadi ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK}`,
+        title: 'Beli Putus Merek Sendiri Hanya Rp 199rb.',
+        subtitle: 'Dari harga normal di atas Rp 1,49 juta — cukup 1x bayar tanpa langganan bulanan, 100% domain & merek usaha milik Anda.',
+        ctaLabel: 'Ambil Promo 199rb',
         ctaAction: 'buyoutMode',
         secondaryLabel: 'Tanya Admin',
         secondaryAction: 'waConsult',
@@ -5208,6 +5268,10 @@
       return filtered
         .map((card) => {
           const cardBuyout = typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(card.key, platform) : 199000;
+          const cardDisc =
+            typeof getAppDiscountInfo === 'function'
+              ? getAppDiscountInfo(card.key, platform)
+              : { price: cardBuyout, comparePrice: 1490000, savings: Math.max(0, 1490000 - cardBuyout), discountPct: 87, hasDiscount: true };
 
           return `
             <article class="group rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lg hover:shadow-slate-900/5">
@@ -5228,6 +5292,11 @@
                     ? '<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px] font-bold tracking-wide leading-none shadow-sm">BARU</span>'
                     : ''
                 }
+                ${
+                  cardDisc.hasDiscount
+                    ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] sm:text-[11px] font-extrabold tracking-tight leading-none shadow-sm tabular-nums">-${cardDisc.discountPct}%</span>`
+                    : ''
+                }
               </button>
 
               <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
@@ -5240,7 +5309,15 @@
                     isBuyout
                       ? `
                     <div class="mt-2 rounded-lg sm:rounded-xl bg-slate-950 px-2.5 py-2 sm:px-3 sm:py-2.5 text-white">
-                      <div class="text-[9px] sm:text-[10px] font-semibold text-orange-400 truncate">Beli Putus · Sekali Bayar</div>
+                      <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-semibold">
+                        <span class="text-orange-400 truncate">Beli Putus · 1x Bayar</span>
+                        ${cardDisc.hasDiscount ? `<span class="font-mono font-extrabold text-rose-400 shrink-0 tabular-nums">HEMAT ${cardDisc.discountPct}%</span>` : ''}
+                      </div>
+                      ${
+                        cardDisc.hasDiscount
+                          ? `<del class="block mt-1 font-mono text-[10px] sm:text-xs text-slate-400 line-through tabular-nums leading-none">${formatRp(cardDisc.comparePrice)}</del>`
+                          : ''
+                      }
                       <div class="mt-0.5 flex items-baseline gap-1 flex-wrap">
                         <span class="font-mono text-[15px] sm:text-xl font-extrabold text-white tabular-nums leading-tight">${formatRp(cardBuyout)}</span>
                         <span class="text-[10px] sm:text-[11px] text-slate-300">/lisensi</span>
@@ -5252,9 +5329,15 @@
                       <span class="font-display text-[14px] sm:text-[17px] font-extrabold text-emerald-700 leading-none">Seikhlasnya</span>
                       <span class="text-[10px] sm:text-xs text-slate-500 font-medium">/1 bln</span>
                     </div>
-                    <button type="button" data-buyout-app="${card.key}" class="mt-1.5 w-full rounded-lg bg-orange-50/80 border border-orange-200/80 hover:border-orange-400 hover:bg-orange-50 px-2 py-1 sm:px-2.5 sm:py-1.5 flex items-center justify-between gap-1 text-left transition-colors">
-                      <span class="text-[9px] sm:text-[11px] font-semibold text-orange-900 truncate">Beli Putus</span>
-                      <span class="font-mono text-[11px] sm:text-xs font-extrabold text-orange-700 tabular-nums whitespace-nowrap shrink-0">${formatRp(cardBuyout)}</span>
+                    <button type="button" data-buyout-app="${card.key}" class="mt-1.5 w-full rounded-lg bg-orange-50/90 border border-orange-200 hover:border-orange-400 hover:bg-orange-50 px-2 py-1.5 sm:px-2.5 sm:py-2 text-left transition-colors">
+                      <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] leading-none">
+                        <span class="font-bold text-orange-950 truncate">Beli Putus</span>
+                        ${cardDisc.hasDiscount ? `<span class="font-mono font-extrabold text-rose-600 shrink-0 tabular-nums">Hemat ${cardDisc.discountPct}%</span>` : ''}
+                      </div>
+                      <div class="mt-1 flex items-baseline justify-between gap-1 flex-wrap">
+                        ${cardDisc.hasDiscount ? `<del class="font-mono text-[10px] sm:text-[11px] text-slate-400 line-through tabular-nums leading-none">${formatRp(cardDisc.comparePrice)}</del>` : ''}
+                        <span class="font-mono text-[12px] sm:text-[14px] font-extrabold text-orange-700 tabular-nums whitespace-nowrap leading-none">${formatRp(cardBuyout)}</span>
+                      </div>
                     </button>
                   `
                   }
@@ -5447,8 +5530,11 @@
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Potongan QRIS &amp; Transaksi</span>
               </div>
               <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-                <span class="font-mono text-lg sm:text-2xl font-extrabold text-orange-600 tabular-nums shrink-0">1x</span>
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Opsi Beli Putus Tetap</span>
+                <div class="shrink-0 leading-none">
+                  <del class="block font-mono text-[10px] text-slate-400 line-through tabular-nums">${formatRp(minComparePrice)}</del>
+                  <span class="font-mono text-base sm:text-xl font-extrabold text-orange-600 tabular-nums">${shortBuyoutK}</span>
+                </div>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Promo Beli Putus Diskon s/d ${maxDiscountPct}%</span>
               </div>
             </div>
           </div>
@@ -5541,7 +5627,7 @@
                   }">Sukarela · 1 Bulan</button>
                   <button type="button" data-billing-cycle="buyout" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                     pricingMode === 'buyout' ? 'bg-slate-950 text-orange-400' : 'text-orange-700 hover:bg-orange-50'
-                  }">Beli Putus</button>
+                  }">Beli Putus · Promo ${shortBuyoutK}</button>
                 </div>
               </div>
             </div>
@@ -5653,29 +5739,35 @@
                 </button>
               </div>
 
-              <!-- Opsi 2: Beli Putus White-Label (Tarif Lisensi Tetap) -->
+              <!-- Opsi 2: Beli Putus White-Label (Promo Harga Coret Diskon Besar) -->
               <div class="rounded-2xl bg-slate-950 text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xl shadow-slate-950/15">
                 <div class="space-y-4">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-sm font-bold text-orange-400">Beli Putus White-Label</span>
-                    <span class="text-xs font-semibold text-orange-300">Lisensi Tetap</span>
+                    <span class="font-mono text-xs font-extrabold text-rose-400 tabular-nums">DISKON s/d ${maxDiscountPct}%</span>
                   </div>
-                  <div class="flex items-baseline gap-1.5 flex-wrap">
-                    <span class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
-                    <span class="text-xs sm:text-sm text-slate-300 font-medium">/lisensi · 1x bayar</span>
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap text-xs">
+                      <span class="text-slate-400">Harga Normal</span>
+                      <del class="font-mono text-sm sm:text-base font-semibold text-slate-400 line-through tabular-nums">${minComparePrice === maxComparePrice ? formatRp(minComparePrice) : `${formatRp(minComparePrice)} – ${formatRp(maxComparePrice)}`}</del>
+                    </div>
+                    <div class="flex items-baseline gap-1.5 flex-wrap">
+                      <span class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
+                      <span class="text-xs sm:text-sm text-slate-300 font-medium">/lisensi · 1x bayar selamanya</span>
+                    </div>
                   </div>
                   <p class="text-xs text-slate-300 leading-relaxed">
-                    Untuk usaha, instansi, atau lembaga yang ingin memasang aplikasi secara mandiri di domain &amp; server sendiri dengan merek sendiri.
+                    Untuk usaha, instansi, atau lembaga yang ingin memasang aplikasi secara mandiri di domain &amp; server sendiri dengan merek sendiri tanpa biaya bulanan.
                   </p>
                   <ul class="space-y-2.5 text-sm text-slate-200 pt-2 border-t border-slate-800">
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> Kontribusi seikhlasnya untuk update pengembangan fitur aplikasi</li>
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> 100% domain, logo &amp; merek milik Anda</li>
-                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> File standalone + installer 1 klik</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> Hemat lebih dari Rp 1,29 juta per lisensi dari harga normal</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> 100% domain, logo &amp; merek milik Anda sendiri</li>
+                    <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-orange-400 shrink-0"></i> File standalone + installer 1 klik siap pakai</li>
                   </ul>
                 </div>
                 <div class="space-y-2">
                   <button type="button" data-slide-cta="buyoutMode" class="w-full py-3 px-4 rounded-xl bg-orange-600 text-white text-sm font-extrabold hover:bg-orange-500 transition-colors shadow-lg shadow-orange-950/40 whitespace-nowrap">
-                    Beli Lisensi Sekarang
+                    Ambil Promo ${formatRp(minBuyoutPrice)} Sekarang
                   </button>
                   <button type="button" id="wl-consult-wa-btn" class="w-full py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors">
                     Butuh banyak lisensi? Konsultasi via WA

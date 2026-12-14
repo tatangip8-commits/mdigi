@@ -13127,11 +13127,80 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
     return Math.max(0, Math.round(Number(platformCfg.price_monthly) || 0));
   }
 
+  const DEFAULT_BUYOUT_COMPARE_PRICES = {
+    // Sistem Enterprise & Kompleks (Nilai Pasar Rp 2.490.000 -> Diskon 92% jadi Rp 199.000)
+    hris: 2490000,
+    eoffice: 2490000,
+    klinik: 2490000,
+    umroh: 2490000,
+    ziswaf: 2490000,
+    kontraktor: 2490000,
+    koperasi: 2490000,
+    sekolah: 2490000,
+    pesantren: 2490000,
+    rtrwnet: 2490000,
+    // Sistem Operasional Khusus & Multi-Modul (Nilai Pasar Rp 1.890.000 -> Diskon 89% jadi Rp 199.000)
+    apotek: 1890000,
+    pamsimas: 1890000,
+    brilink: 1890000,
+    banksampah: 1890000,
+    catering: 1890000,
+    gereja: 1890000,
+    caferesto: 1890000,
+    gym: 1890000,
+    petshop: 1890000,
+    olahraga: 1890000,
+    kost: 1890000,
+    percetakan: 1890000,
+    bengkel: 1890000,
+    // Sistem Kasir POS & Jasa UMKM (Nilai Pasar Rp 1.490.000 -> Diskon 87% jadi Rp 199.000)
+    toko: 1490000,
+    galongas: 1490000,
+    laundry: 1490000,
+    bimbel: 1490000,
+    paud: 1490000,
+    cucimobil: 1490000,
+    barbershop: 1490000,
+    servishp: 1490000,
+    rental: 1490000,
+    tokoonline: 1490000,
+    undangan: 1490000,
+    warga: 1490000,
+  };
+
   function getAppBuyoutPrice(appKey, cfg) {
     const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
     const map = platformCfg.app_buyout_prices || {};
     if (appKey && Number(map[appKey]) > 0) return Math.round(Number(map[appKey]));
     return Math.round(Number(platformCfg.price_buyout) || 199000);
+  }
+
+  function getAppBuyoutComparePrice(appKey, cfg) {
+    const platformCfg = cfg || (API && typeof API.getPlatformConfig === 'function' ? API.getPlatformConfig() : null) || {};
+    const customMap = platformCfg.app_buyout_compare_prices || {};
+    const price = getAppBuyoutPrice(appKey, platformCfg);
+    const customVal = appKey && Number(customMap[appKey]) > 0 ? Math.round(Number(customMap[appKey])) : 0;
+    const baseCompare = customVal || (appKey && DEFAULT_BUYOUT_COMPARE_PRICES[appKey]) || 1490000;
+    // Pastikan harga coret selalu di atas Rp 1.000.000 dan lebih tinggi dari harga promo
+    const minCompare = Math.max(1250000, baseCompare);
+    if (price >= minCompare) {
+      return Math.ceil((price * 2.5) / 10000) * 10000;
+    }
+    return minCompare;
+  }
+
+  function getAppDiscountInfo(appKey, cfg) {
+    const price = getAppBuyoutPrice(appKey, cfg);
+    const comparePrice = getAppBuyoutComparePrice(appKey, cfg);
+    const savings = Math.max(0, comparePrice - price);
+    const discountPct = comparePrice > 0 && savings > 0 ? Math.round((savings / comparePrice) * 100) : 0;
+    return {
+      price,
+      comparePrice,
+      savings,
+      discountPct,
+      hasDiscount: savings > 0 && discountPct > 0,
+    };
   }
 
   function calculateTax(subtotal, cfg) {
@@ -13159,6 +13228,8 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
   global.formatSignedRp = formatSignedRp;
   global.getAppPrice = getAppPrice;
   global.getAppBuyoutPrice = getAppBuyoutPrice;
+  global.getAppBuyoutComparePrice = getAppBuyoutComparePrice;
+  global.getAppDiscountInfo = getAppDiscountInfo;
   global.calculateTax = calculateTax;
   global.formatDateID = formatDateID;
   global.daysRemaining = daysRemaining;
