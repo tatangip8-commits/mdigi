@@ -48,6 +48,7 @@
     catering: 'app-catering.js',
     kontraktor: 'app-kontraktor.js',
     galongas: 'app-galongas.js',
+    companyprofile: 'app-companyprofile.js',
   };
 
   const APP_KEY_PREFIX = {
@@ -79,6 +80,7 @@
     catering: 'CATR',
     kontraktor: 'KNTR',
     galongas: 'GLGS',
+    companyprofile: 'PROF',
     bimbel: 'BMBL',
     pesantren: 'PSNT',
     paud: 'PAUD',
@@ -3393,6 +3395,95 @@ CREATE TABLE IF NOT EXISTS \`gg_orders\` (
   PRIMARY KEY (\`id\`),
   UNIQUE KEY \`uq_st_gg_ord\` (\`order_no\`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    companyprofile: `CREATE TABLE IF NOT EXISTS \`cp_profiles\` (
+  \`id\` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  \`template_id\` VARCHAR(40) NOT NULL DEFAULT 'corporate-navy',
+  \`accent_color\` VARCHAR(20) NOT NULL DEFAULT '#1d4ed8',
+  \`company_name\` VARCHAR(180) NOT NULL,
+  \`tagline\` VARCHAR(255) NULL,
+  \`hero_headline\` VARCHAR(255) NULL,
+  \`hero_subheadline\` TEXT NULL,
+  \`hero_cta_label\` VARCHAR(80) NULL,
+  \`hero_image\` MEDIUMTEXT NULL,
+  \`about_title\` VARCHAR(180) NULL,
+  \`about_body\` TEXT NULL,
+  \`vision\` TEXT NULL,
+  \`mission\` TEXT NULL,
+  \`founded_year\` VARCHAR(16) NULL,
+  \`legal_info\` VARCHAR(255) NULL,
+  \`email\` VARCHAR(150) NULL,
+  \`phone\` VARCHAR(40) NULL,
+  \`whatsapp\` VARCHAR(30) NULL,
+  \`address\` TEXT NULL,
+  \`maps_embed_url\` VARCHAR(512) NULL,
+  \`stats_json\` JSON NULL,
+  \`clients_json\` JSON NULL,
+  \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cp_services\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`title\` VARCHAR(160) NOT NULL,
+  \`tag\` VARCHAR(80) NULL,
+  \`icon\` VARCHAR(40) NULL,
+  \`description\` TEXT NULL,
+  \`highlights_json\` JSON NULL,
+  \`sort_order\` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cp_portfolio\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`title\` VARCHAR(180) NOT NULL,
+  \`category\` VARCHAR(80) NULL,
+  \`client\` VARCHAR(150) NULL,
+  \`year\` VARCHAR(20) NULL,
+  \`summary\` TEXT NULL,
+  \`image\` MEDIUMTEXT NULL,
+  \`sort_order\` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cp_team\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`role\` VARCHAR(120) NULL,
+  \`bio\` TEXT NULL,
+  \`photo\` MEDIUMTEXT NULL,
+  \`sort_order\` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cp_testimonials\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`author\` VARCHAR(150) NOT NULL,
+  \`company\` VARCHAR(160) NULL,
+  \`quote\` TEXT NOT NULL,
+  \`rating\` TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cp_faqs\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`question\` VARCHAR(255) NOT NULL,
+  \`answer\` TEXT NOT NULL,
+  \`sort_order\` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`cp_leads\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`created_at\` DATE NOT NULL,
+  \`name\` VARCHAR(150) NOT NULL,
+  \`company\` VARCHAR(160) NULL,
+  \`phone\` VARCHAR(30) NULL,
+  \`email\` VARCHAR(150) NULL,
+  \`service\` VARCHAR(160) NULL,
+  \`message\` TEXT NULL,
+  \`status\` VARCHAR(30) NOT NULL DEFAULT 'Baru',
+  PRIMARY KEY (\`id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
   };
 
   function buildStandaloneSqlScript(license, ctx) {
@@ -3442,7 +3533,7 @@ CREATE TABLE IF NOT EXISTS \`gg_orders\` (
       '',
       'CREATE TABLE IF NOT EXISTS `app_settings` (',
       '  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,',
-      "  `app_type` ENUM('sekolah','percetakan','toko','laundry','apotek','klinik','bengkel','bimbel','pesantren','paud','cucimobil','barbershop','servishp','rental','tokoonline','undangan','hris','eoffice','caferesto','kost','rtrwnet','olahraga','koperasi','gym','warga','petshop','umroh','gereja','ziswaf','pamsimas','brilink','banksampah','catering','kontraktor','galongas') NOT NULL DEFAULT 'toko',",
+      "  `app_type` ENUM('sekolah','percetakan','toko','laundry','apotek','klinik','bengkel','bimbel','pesantren','paud','cucimobil','barbershop','servishp','rental','tokoonline','undangan','hris','eoffice','caferesto','kost','rtrwnet','olahraga','koperasi','gym','warga','petshop','umroh','gereja','ziswaf','pamsimas','brilink','banksampah','catering','kontraktor','galongas','companyprofile') NOT NULL DEFAULT 'toko',",
       "  `brand_name` VARCHAR(180) NOT NULL DEFAULT 'Aplikasi Bisnis Mandiri',",
       "  `domain` VARCHAR(180) NOT NULL DEFAULT 'app.domainanda.com',",
       "  `theme_color` VARCHAR(20) NOT NULL DEFAULT '#059669',",

@@ -785,6 +785,7 @@
         catering: 'Paket Catering & Bakery PO',
         kontraktor: 'Termin Proyek Konstruksi',
         galongas: 'Produk Air Galon & Gas LPG',
+        companyprofile: 'Prospek & Layanan Perusahaan',
         eoffice: 'Pos Anggaran & Kas',
         hris: 'Pos Kas & Payroll',
       };
@@ -1106,6 +1107,26 @@
           reportOpexLabel: 'Total Pengeluaran Acara',
           reportPrintHeading: 'REKAP DANA & PENGELUARAN ACARA',
           reportCsvPrefix: 'RekapDanaAcara',
+        });
+      }
+
+      if (t === 'companyprofile') {
+        return makeNonProfit({
+          mode: 'institution',
+          leaderLabel: 'Khusus Owner & Manajemen Perusahaan',
+          analyticsTitle: 'Ringkasan Aktivitas Website & Prospek',
+          analyticsSubtitle: 'Rekap anggaran pemasaran & aktivitas website profil perusahaan',
+          avgLabel: 'Rata-rata Arus / Hari',
+          dailyTrendTitle: 'Tren Aktivitas Harian',
+          monthlyCardLabel: 'Estimasi Bulan Ini',
+          monthlyChartTitle: 'Rekap Bulanan',
+          bkuSubtitle: 'Catatan kas operasional pemasaran, domain, dan aktivitas profil perusahaan.',
+          reportTabLabel: 'Rekap Kas',
+          reportTitle: 'Rekap Kas & Biaya Operasional Website',
+          reportRevenueLabel: 'Total Pemasukan',
+          reportOpexLabel: 'Total Biaya Operasional',
+          reportPrintHeading: 'REKAP KAS OPERASIONAL PERUSAHAAN',
+          reportCsvPrefix: 'RekapKasPerusahaan',
         });
       }
 
@@ -2198,6 +2219,7 @@
         catering: ['owner'],
         kontraktor: ['owner'],
         galongas: ['owner'],
+        companyprofile: ['owner'],
       };
       const allowed = map[appType] || ['owner', 'admin'];
       return allowed.includes(r);

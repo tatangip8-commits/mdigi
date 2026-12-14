@@ -47,6 +47,8 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url><loc>https://mdigi.my.id/?app=companyprofile</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://mdigi.my.id/?demo=companyprofile</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://mdigi.my.id/?app=pamsimas</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mdigi.my.id/?app=brilink</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mdigi.my.id/?app=banksampah</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
@@ -82,6 +84,7 @@
   <url><loc>https://mdigi.my.id/?app=barbershop</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://mdigi.my.id/?app=servishp</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://mdigi.my.id/?app=rental</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://mdigi.my.id/?artikel=aplikasi-web-profil-perusahaan-gratis-template-modern-responsive</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://mdigi.my.id/?artikel=aplikasi-pamsimas-hippam-gratis-catat-meter-air-desa</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mdigi.my.id/?artikel=aplikasi-pembukuan-agen-brilink-konter-pulsa-gratis</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mdigi.my.id/?artikel=aplikasi-bank-sampah-digital-gratis-tabungan-nasabah</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>

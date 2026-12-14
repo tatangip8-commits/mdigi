@@ -65,7 +65,8 @@ const ALLOWED_APP_TYPES = [
     'banksampah' => ['label' => 'Bank Sampah Digital (BSU / BSI & Tabungan)', 'role' => 'pengurus'],
     'catering'   => ['label' => 'Catering, Nasi Box, Bakery PO & Dapur MBG', 'role' => 'owner'],
     'kontraktor' => ['label' => 'Kontraktor, Proyek RAB & Kasbon Tukang', 'role' => 'owner'],
-    'galongas'   => ['label' => 'Depot Air Galon Isi Ulang & Pangkalan Gas LPG', 'role' => 'owner'],
+    'galongas'       => ['label' => 'Depot Air Galon Isi Ulang & Pangkalan Gas LPG', 'role' => 'owner'],
+    'companyprofile' => ['label' => 'Aplikasi Web Profil Perusahaan (5 Template Modern Responsive)', 'role' => 'owner'],
 ];
 
 $LOCK_FILE   = __DIR__ . '/.installed.lock';

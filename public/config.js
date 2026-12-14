@@ -1214,6 +1214,39 @@ Tidak perlu lagi cetak kartu kupon kertas yang sering hilang atau dipalsukan. Se
 ## 4. Antrean Order Delivery Kurir & Pisahkan Stok Isi vs Kosong
 Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok **Tabung/Galon Berisi** vs **Wadah Kosong di Gudang** secara real-time. Coba Demo Gratis **mdigi Depot Air Galon & Gas LPG** sekarang tanpa perlu registrasi.`,
       },
+      {
+        id: 'art-web-profil-perusahaan-gratis',
+        slug: 'aplikasi-web-profil-perusahaan-gratis-template-modern-responsive',
+        title: 'Aplikasi Web Profil Perusahaan Gratis Coba: 5 Pilihan Template Modern Responsive untuk PT, CV & UMKM',
+        excerpt: 'Bangun website company profile profesional tanpa coding: pilih 5 template modern responsive, atur layanan, portofolio proyek, tim & testimoni, terima prospek RFQ ke WhatsApp, dan ekspor HTML statis 1-klik.',
+        category: 'bisnis',
+        related_app: 'companyprofile',
+        cover_image: '',
+        author_name: 'Tim Redaksi mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-14',
+        seo_keywords: 'aplikasi web profil perusahaan gratis, website company profile modern responsive gratis, buat web perusahaan tanpa coding, template company profile pt cv umkm, aplikasi pembuat web profil bisnis gratis',
+        is_published: true,
+        content: `Memiliki **website profil perusahaan (*company profile*)** yang modern dan rapi di HP maupun laptop kini menjadi syarat utama membangun kepercayaan klien B2B, tender instansi, maupun pelanggan korporat. Sayangnya, jasa pembuatan website perusahaan sering memakan biaya jutaan rupiah dan lambat saat ingin mengganti foto proyek atau daftar layanan.
+
+Dengan **Aplikasi Web Profil Perusahaan gratis coba** dari mdigi.my.id, pemilik PT, CV, kontraktor, agensi, maupun UMKM dapat membuat dan mengelola website resmi perusahaan sendiri tanpa perlu keahlian coding.
+
+## 1. Pilihan 5 Template Modern Responsive (Ganti Desain 1 Klik)
+Tidak perlu bongkar ulang konten saat ingin menyegarkan tampilan web. Cukup pilih salah satu dari 5 template siap pakai yang otomatis rapi di layar Desktop, Tablet, dan Smartphone:
+- **Executive Corporate:** Tegas dan terpercaya untuk PT, manufaktur, konsultan & logistik.
+- **Editorial Studio:** Tipografi berani & bento-grid asimetris untuk agensi kreatif, arsitek & software house.
+- **Obsidian Enterprise:** Tampilan gelap modern berkelas untuk startup teknologi, energi & fintech.
+- **Industrial & Proyek:** Menonjolkan sertifikasi NIB/ISO/K3 dan rekam jejak proyek lapangan.
+- **Clean Minimalist:** Lapang, bersih, dan menenangkan untuk klinik korporat, edukasi & jasa profesional.
+
+## 2. Kelola Profil, Layanan, Portofolio & Tim dari 1 Dasbor
+Semua isi website—mulai dari Banner Hero, Visi-Misi, 4 Angka Pencapaian, daftar layanan beserta estimasi harga, galeri portofolio dengan filter kategori, struktur direksi, testimoni klien, hingga FAQ—dapat diubah langsung dari HP atau laptop, lengkap dengan kompresi gambar WebP otomatis.
+
+## 3. Formulir Permintaan Penawaran (RFQ) Terhubung ke Kotak Masuk & WhatsApp
+Setiap calon klien yang mengisi formulir penawaran di website perusahaan otomatis masuk ke menu **Pesan & Prospek** di dasbor Anda lengkap dengan status tindak lanjut (*Baru*, *Dihubungi*, *Penawaran*, *Deal*), tombol balas 1-klik ke WhatsApp, serta ekspor CSV. Tersedia juga tombol **Unduh HTML Statis** bila ingin menaruh file langsung di hosting mandiri.
+
+Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa login dan rasakan kemudahan mengganti 5 template modernnya secara langsung.`,
+      },
     ],
 
     images: (function () {
@@ -1269,6 +1302,7 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
         catering: base + '/src/assets/images/catering_catalog_thumb_1797138937629.jpg',
         kontraktor: base + '/src/assets/images/kontraktor_catalog_thumb_1797138937147.jpg',
         galongas: base + '/src/assets/images/galongas_catalog_thumb_1797138938158.jpg',
+        companyprofile: base + '/src/assets/images/card_companyprofile_1797235975033.jpg',
       };
     })(),
 
@@ -1729,6 +1763,19 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
         roles: [
           { id: 'owner', label: 'Pemilik Depot / Kasir' },
           { id: 'kurir', label: 'Kurir Antar Jemput' },
+        ],
+      },
+      companyprofile: {
+        label: 'mdigi Web Profil Perusahaan',
+        short: 'Web Profil Perusahaan',
+        tagline: 'Website Company Profile Siap Pakai dengan 5 Pilihan Template Modern Responsive, Editor Layanan & Portofolio, Kompres WebP Otomatis, Kotak Masuk Prospek RFQ + WA & Ekspor HTML Statis',
+        icon: 'globe',
+        colorText: 'text-blue-700',
+        colorBg: 'bg-blue-50',
+        demoTenantId: 'tenant-companyprofile-nusantara',
+        roles: [
+          { id: 'owner', label: 'Admin / Pemilik Perusahaan' },
+          { id: 'editor', label: 'Tim Marketing / Konten' },
         ],
       },
     },
@@ -2292,6 +2339,18 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
             'aplikasi depot air galon isi ulang gratis, aplikasi pangkalan gas lpg 3kg gratis, lacak galon dipinjam pelanggan, kupon 10x isi gratis 1x, kasir depot air android gratis, {tenantName}, mdigi galongas',
           schemaCategory: 'BusinessApplication',
           imageKey: 'galongas',
+        },
+        companyprofile: {
+          titleSuffix: 'Aplikasi Web Profil Perusahaan',
+          defaultTitle: 'Aplikasi Web Profil Perusahaan Gratis Coba — 5 Template Modern Responsive',
+          descriptionTemplate:
+            'Profil Resmi {tenantName} ({subdomain}.mdigi.my.id) — Layanan, portofolio proyek, profil tim, legalitas perusahaan, dan permintaan penawaran online.',
+          loginDescriptionTemplate:
+            'Login Admin & Tim Marketing {tenantName} ({appLabel}). Kelola 5 template modern responsive, layanan, portofolio, testimoni & prospek penawaran.',
+          keywords:
+            'aplikasi web profil perusahaan gratis, website company profile modern responsive, buat website perusahaan tanpa coding, template company profile pt cv umkm, {tenantName}, web profil perusahaan',
+          schemaCategory: 'BusinessApplication',
+          imageKey: 'companyprofile',
         },
       },
     },
@@ -3016,6 +3075,24 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
         ],
         lockedCells: { owner: ['pengaturan'] },
       },
+      companyprofile: {
+        label: 'Aplikasi Web Profil Perusahaan',
+        desc: 'Centang menu dan hak akses untuk Admin Perusahaan dan Tim Marketing/Konten.',
+        roles: [
+          { id: 'owner', label: 'Admin / Pemilik Perusahaan' },
+          { id: 'editor', label: 'Tim Marketing / Konten' },
+        ],
+        permissions: [
+          { id: 'preview', label: 'Pilih 5 Template Modern Responsive, Warna Aksen, Pratinjau & Ekspor HTML', group: 'Menu' },
+          { id: 'profil', label: 'Editor Identitas Perusahaan, Banner Hero, Visi-Misi, Legalitas & Kontak', group: 'Menu' },
+          { id: 'layanan', label: 'Kelola Daftar Layanan, Solusi & Estimasi Harga', group: 'Menu' },
+          { id: 'portofolio', label: 'Kelola Portofolio Proyek & Studi Kasus Berfoto WebP', group: 'Menu' },
+          { id: 'tim', label: 'Kelola Direksi/Tim Inti, Testimoni Klien & FAQ Perusahaan', group: 'Menu' },
+          { id: 'leads', label: 'Kotak Masuk Permintaan Penawaran (RFQ), Balas WA & Ekspor CSV', group: 'Menu' },
+          { id: 'can_edit', label: 'Izin Ubah Template, Konten Website & Status Prospek', group: 'Hak Aksi' },
+        ],
+        lockedCells: { owner: ['preview'] },
+      },
     },
 
     defaultRolePermissions: {
@@ -3181,6 +3258,10 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
       galongas: {
         owner: { dashboard: true, kasir: true, pinjaman: true, pelanggan: true, stok: true, aruskas: true, pengaturan: true, can_edit: true },
         kurir: { dashboard: true, kasir: true, pinjaman: true, pelanggan: true, stok: false, aruskas: false, pengaturan: false, can_edit: true },
+      },
+      companyprofile: {
+        owner: { preview: true, profil: true, layanan: true, portofolio: true, tim: true, leads: true, can_edit: true },
+        editor: { preview: true, profil: true, layanan: true, portofolio: true, tim: true, leads: true, can_edit: true },
       },
     },
 
@@ -3955,6 +4036,28 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
           'Buku Kas Umum (BKU) harian, laporan penjualan per produk Chart.js & Export Excel (.xls)',
         ],
       },
+      companyprofile: {
+        plan: 'Kontribusi Sukarela',
+        audience: 'Untuk PT, CV, Kontraktor, Konsultan, Agensi Kreatif, Pabrik/Supplier B2B & UMKM Profesional',
+        monthly: 29000,
+        limit: 'Semua Fitur · 5 Template Modern Responsive & Halaman Unlimited',
+        demoTitle: 'PT Nusantara Karya Mandiri (5 Pilihan Template Modern Responsive)',
+        demoHighlights: [
+          'Ganti 5 template modern responsive 1-klik (Executive Corporate, Editorial Studio, Obsidian Dark, Industrial, Minimalist)',
+          'Pratinjau langsung tampilan Desktop, Tablet & HP + 7 pilihan warna aksen merek perusahaan',
+          'Editor lengkap Profil, Hero Banner WebP, Layanan, Portofolio Proyek Berfilter, Tim, Testimoni & FAQ',
+          'Formulir Permintaan Penawaran (RFQ) langsung masuk ke kotak masuk prospek, balas WA 1-klik & ekspor HTML statis',
+        ],
+        features: [
+          '5 pilihan template company profile modern responsive siap pakai tanpa coding & 7 pilihan warna aksen',
+          'Pratinjau langsung layar Desktop, Tablet & Smartphone + halaman publik subdomain langsung aktif',
+          'Editor CMS lengkap: Identitas, Legalitas NIB/ISO, Visi-Misi, 4 Metrik Pencapaian, Alamat & Google Maps',
+          'Manajemen Layanan & Solusi lengkap estimasi harga serta Galeri Portofolio Proyek dengan filter kategori',
+          'Kompresi foto WebP otomatis untuk Hero Banner dan foto proyek agar website terbuka super cepat di HP',
+          'Manajemen Jajaran Direksi/Tim, Testimoni Klien, Daftar Mitra, serta FAQ Akordeon interaktif',
+          'Kotak Masuk Prospek & Permintaan Penawaran (RFQ) lengkap status tindak lanjut, balas WA 1-klik, CSV & ekspor 1-file HTML statis',
+        ],
+      },
     },
 
     faqs: [
@@ -4049,6 +4152,7 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
           catering: 0,
           kontraktor: 0,
           galongas: 0,
+          companyprofile: 0,
         },
         app_buyout_prices: {
           sekolah: 199000,
@@ -4086,6 +4190,7 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
           catering: 199000,
           kontraktor: 199000,
           galongas: 199000,
+          companyprofile: 199000,
         },
         tax_enabled: false,
         tax_rate: 0,
@@ -4130,6 +4235,7 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
           catering: true,
           kontraktor: true,
           galongas: true,
+          companyprofile: true,
         },
         app_taglines: {
           sekolah: BUKAS_CONFIG.appMeta.sekolah.tagline,
@@ -4167,6 +4273,7 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
           catering: BUKAS_CONFIG.appMeta.catering.tagline,
           kontraktor: BUKAS_CONFIG.appMeta.kontraktor.tagline,
           galongas: BUKAS_CONFIG.appMeta.galongas.tagline,
+          companyprofile: BUKAS_CONFIG.appMeta.companyprofile.tagline,
         },
         faqs: BUKAS_CONFIG.faqs.map((item) => ({ q: item.q, a: item.a })),
         app_version: BUKAS_CONFIG.appVersion,
@@ -8294,6 +8401,31 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
             ],
           },
         },
+        /* ---------------- TENANT 36: PT NUSANTARA KARYA MANDIRI (WEB PROFIL PERUSAHAAN) ---------------- */
+        {
+          id: 'tenant-companyprofile-nusantara',
+          name: 'PT Nusantara Karya Mandiri',
+          subdomain: 'ptnusantara',
+          app_type: 'companyprofile',
+          plan: 'Kontribusi Sukarela (1 Bulan)',
+          price_monthly: 0,
+          expired_date: offsetDateISO(30),
+          suspended: false,
+          created_at: offsetDateISO(-10),
+          settings: {
+            address: 'Jl. Jenderal Sudirman Kav. 45, Gedung Graha Nusantara Lt. 8, Jakarta Selatan',
+            admin_wa: '6285946000019',
+            bank_account: 'Bank Mandiri 124-00-8899123-4 a.n. PT Nusantara Karya Mandiri',
+            logo: '',
+            qris_static: BUKAS_CONFIG.ownerQrisStatic,
+            operating_hours: 'Senin – Jumat, 08:30 – 17:30 WIB',
+            public_bio: 'Mitra rancang-bangun gedung komersial, fasilitas industri & rekayasa infrastruktur B2B terpercaya sejak 2012 dengan 5 pilihan template website modern responsive.',
+            public_page_enabled: true,
+            footer_note: 'PT Nusantara Karya Mandiri — Presisi, Transparan & Tepat Waktu.',
+          },
+          cashflow: [],
+          data: {},
+        },
       ],
       standalone_licenses: [
         {
@@ -9238,7 +9370,7 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
           }
         });
 
-        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf', 'pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas'];
+        const allowedApps = ['sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel', 'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp', 'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf', 'pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas', 'companyprofile'];
         const cleanTenants = [];
         const seenSubs = new Set();
         for (let i = 0; i < parsed.tenants.length; i++) {
@@ -10098,6 +10230,48 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
           ],
           gg_customers: [],
           gg_orders: [],
+        };
+      } else if (app_type === 'companyprofile') {
+        appData = {
+          cp_config: {
+            template_id: 'corporate-navy',
+            accent_color: '',
+            company_name: name.trim(),
+            industry: 'Solusi Bisnis & Layanan Profesional',
+            founded_year: String(new Date().getFullYear()),
+            legal_credentials: 'NIB Terverifikasi · Layanan Resmi',
+            hero_headline: `Mitra Terpercaya untuk Kemajuan Bisnis Bersama ${name.trim()}`,
+            hero_subheadline: 'Menghadirkan produk dan layanan berkualitas tinggi dengan standar profesional, transparan, dan tepat waktu.',
+            hero_cta_label: 'Ajukan Penawaran',
+            hero_secondary_label: 'Lihat Portofolio',
+            hero_image: '/src/assets/images/cp_hero_corporate_1797235976616.jpg',
+            about_title: `Mengenal Lebih Dekat ${name.trim()}`,
+            about_description: `${name.trim()} berkomitmen memberikan layanan terbaik melalui tim berpengalaman, proses kerja terukur, dan pelayanan responsif bagi setiap klien.`,
+            vision: 'Menjadi perusahaan terdepan dan paling dipercaya di bidangnya melalui kualitas dan inovasi berkelanjutan.',
+            mission: 'Memberikan solusi yang tepat guna, menjaga integritas kerja, dan membangun kemitraan jangka panjang dengan setiap pelanggan.',
+            address: 'Indonesia',
+            city: 'Indonesia',
+            email: 'halo@perusahaan.co.id',
+            phone: normalizePhone(admin_wa || '6281200000000'),
+            operating_hours: 'Senin – Jumat, 08:30 – 17:00 WIB',
+            maps_url: '',
+            instagram: '',
+            linkedin: '',
+            youtube: '',
+            stats: [
+              { value: '10+ Thn', label: 'Pengalaman' },
+              { value: '100+', label: 'Klien Dilayani' },
+              { value: '98%', label: 'Kepuasan Klien' },
+              { value: '24 Jam', label: 'Respon Cepat' },
+            ],
+            clients: [],
+          },
+          cp_services: [],
+          cp_portfolios: [],
+          cp_team: [],
+          cp_testimonials: [],
+          cp_faqs: [],
+          cp_leads: [],
         };
       } else {
         appData = {
@@ -13156,6 +13330,7 @@ Kelola pesanan masuk dari WhatsApp, tugaskan ke kurir pengantar, dan pantau stok
     // Sistem Kasir POS & Jasa UMKM (Nilai Pasar Rp 1.490.000 -> Diskon 87% jadi Rp 199.000)
     toko: 1490000,
     galongas: 1490000,
+    companyprofile: 1890000,
     laundry: 1490000,
     bimbel: 1490000,
     paud: 1490000,

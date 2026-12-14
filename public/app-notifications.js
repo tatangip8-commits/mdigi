@@ -920,6 +920,25 @@
         });
     }
 
+    // 1S. WEB PROFIL PERUSAHAAN (PROSPEK / RFQ BARU)
+    else if (appType === 'companyprofile') {
+      (d.cp_leads || [])
+        .filter((l) => l.status === 'Baru')
+        .forEach((l) => {
+          pushAlert({
+            id: `cp-lead-${l.id}`,
+            severity: 'info',
+            category: 'Prospek / RFQ Baru',
+            title: `${l.name}${l.company ? ` (${l.company})` : ''} · ${l.service || 'Permintaan Penawaran'}`,
+            body: `${l.message || 'Menunggu tindak lanjut tim Anda.'}`,
+            tab: 'leads',
+            waPhone: l.phone || '',
+            waName: l.name || '',
+            waMessage: `Halo *${l.name || 'Bapak/Ibu'}*, terima kasih telah menghubungi *${tenant.name}* terkait *${l.service || 'layanan kami'}*. Tim kami siap membantu kebutuhan Anda.`,
+          });
+        });
+    }
+
     // 2. HRIS, ABSENSI GPS & PAYROLL
     else if (appType === 'hris') {
       (d.hris_leaves || [])

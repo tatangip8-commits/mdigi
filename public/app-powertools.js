@@ -1157,7 +1157,7 @@
     if (global.EnterpriseSuite && typeof global.EnterpriseSuite.getDomainProfile === 'function') {
       return global.EnterpriseSuite.getDomainProfile(tenant && tenant.app_type);
     }
-    const nonProfitSet = new Set(['ziswaf', 'pamsimas', 'banksampah', 'gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi']);
+    const nonProfitSet = new Set(['ziswaf', 'pamsimas', 'banksampah', 'gereja', 'warga', 'sekolah', 'pesantren', 'paud', 'eoffice', 'hris', 'undangan', 'koperasi', 'companyprofile']);
     const isNonProfit = nonProfitSet.has(tenant && tenant.app_type);
     return {
       isNonProfit,

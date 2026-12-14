@@ -3184,6 +3184,7 @@
     catering: 'app-catering.js',
     kontraktor: 'app-kontraktor.js',
     galongas: 'app-galongas.js',
+    companyprofile: 'app-companyprofile.js',
     percetakan: 'app-percetakan.js',
     laundry: 'app-laundry.js',
     apotek: 'app-apotek.js',
@@ -3224,6 +3225,7 @@
     'app-catering.js': () => Boolean(global.AppCatering),
     'app-kontraktor.js': () => Boolean(global.AppKontraktor),
     'app-galongas.js': () => Boolean(global.AppGalongas),
+    'app-companyprofile.js': () => Boolean(global.AppCompanyProfile),
     'app-percetakan.js': () => Boolean(global.AppPercetakan),
     'app-laundry.js': () => Boolean(global.AppLaundry),
     'app-apotek.js': () => Boolean(global.AppApotek),
@@ -3367,6 +3369,7 @@
     if (appType === 'catering') return global.AppCatering;
     if (appType === 'kontraktor') return global.AppKontraktor;
     if (appType === 'galongas') return global.AppGalongas;
+    if (appType === 'companyprofile') return global.AppCompanyProfile;
     if (appType === 'percetakan') return global.AppPercetakan;
     if (appType === 'laundry') return global.AppLaundry;
     if (appType === 'apotek') return global.AppApotek;
@@ -4805,8 +4808,9 @@
     updateViewSeoMeta({ view: 'landing', category: STATE.landingCategory });
 
     const platform = API.getPlatformConfig();
-    const allAppKeys = ['pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas', 'ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeys = ['companyprofile', 'pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas', 'ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const enabledAppsMap = platform.enabled_apps || {
+      companyprofile: true,
       pamsimas: true,
       brilink: true,
       banksampah: true,
@@ -4876,6 +4880,15 @@
     const isBuyout = pricingMode === 'buyout';
 
     const allProducts = [
+      {
+        key: 'companyprofile',
+        categoryGroup: 'perkantoran',
+        categoryLabel: 'Website Profil Perusahaan & B2B',
+        isNew: true,
+        title: 'Aplikasi Web Profil Perusahaan',
+        shortSpec: '5 template modern responsive, editor layanan & portofolio WebP, kotak prospek RFQ + WA & ekspor HTML statis',
+        demoId: 'tenant-companyprofile-nusantara',
+      },
       {
         key: 'pamsimas',
         categoryGroup: 'perkantoran',
@@ -6407,6 +6420,7 @@
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Aplikasi</label>
               <select name="app_type" id="sa-new-app-type" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="companyprofile">Aplikasi Web Profil Perusahaan</option>
                 <option value="pamsimas">mdigi PAMSIMAS &amp; Air Desa (HIPPAM)</option>
                 <option value="brilink">mdigi Agen BRILink &amp; Konter PPOB</option>
                 <option value="banksampah">mdigi Bank Sampah Digital (BSU/BSI)</option>
@@ -6518,7 +6532,7 @@
     const enriched = tenants.map((t) => ({ tenant: t, status: getTenantStatus(t) }));
     const storageStats = API.getStorageStats();
 
-    const allAppKeysSA = ['pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas', 'ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
+    const allAppKeysSA = ['companyprofile', 'pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas', 'ziswaf', 'gereja', 'umroh', 'petshop', 'warga', 'gym', 'koperasi', 'olahraga', 'rtrwnet', 'kost', 'caferesto', 'eoffice', 'hris', 'undangan', 'tokoonline', 'cucimobil', 'barbershop', 'servishp', 'rental', 'sekolah', 'bimbel', 'pesantren', 'paud', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel'];
     const allBuyoutPricesSA = allAppKeysSA.map((k) =>
       typeof getAppBuyoutPrice === 'function' ? getAppBuyoutPrice(k, platform) : 199000
     );
@@ -6526,6 +6540,7 @@
     const warningDays = Number(platform.warning_days) || 5;
     const priceRangeShort = 'Sukarela / 1 Bln';
     const enabledApps = platform.enabled_apps || {
+      companyprofile: true,
       pamsimas: true,
       brilink: true,
       banksampah: true,
@@ -6568,6 +6583,7 @@
 
     const activeItems = enriched.filter((x) => !x.status.locked);
     const totalMrr = activeItems.reduce((sum, x) => sum + Number(x.tenant.price_monthly || 0), 0);
+    const activeCompanyProfile = activeItems.filter((x) => x.tenant.app_type === 'companyprofile').length;
     const activePamsimas = activeItems.filter((x) => x.tenant.app_type === 'pamsimas').length;
     const activeBrilink = activeItems.filter((x) => x.tenant.app_type === 'brilink').length;
     const activeBanksampah = activeItems.filter((x) => x.tenant.app_type === 'banksampah').length;
@@ -6817,6 +6833,7 @@
     // Build main viewport content per active menu
     let mainContentHtml = '';
     const appDist = [
+      { key: 'companyprofile', label: 'Web Profil', fullLabel: 'Aplikasi Web Profil Perusahaan', active: activeCompanyProfile, total: enriched.filter((x) => x.tenant.app_type === 'companyprofile').length },
       { key: 'pamsimas', label: 'PAMSIMAS', fullLabel: 'mdigi PAMSIMAS & Air Desa (HIPPAM)', active: activePamsimas, total: enriched.filter((x) => x.tenant.app_type === 'pamsimas').length },
       { key: 'brilink', label: 'Agen BRILink', fullLabel: 'mdigi Agen BRILink & Konter PPOB', active: activeBrilink, total: enriched.filter((x) => x.tenant.app_type === 'brilink').length },
       { key: 'banksampah', label: 'Bank Sampah', fullLabel: 'mdigi Bank Sampah Digital (BSU/BSI)', active: activeBanksampah, total: enriched.filter((x) => x.tenant.app_type === 'banksampah').length },
@@ -7400,6 +7417,7 @@
               <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
                 ${[
                   { id: 'all', label: 'Semua (' + tenants.length + ')' },
+                  { id: 'companyprofile', label: 'Web Profil' },
                   { id: 'pamsimas', label: 'PAMSIMAS' },
                   { id: 'brilink', label: 'Agen BRILink' },
                   { id: 'banksampah', label: 'Bank Sampah' },
@@ -7542,6 +7560,7 @@
       `;
     } else if (tab === 'catalog') {
       const appItems = [
+        { key: 'companyprofile', label: 'Aplikasi Web Profil Perusahaan', desc: '5 template modern responsive, editor layanan & portofolio WebP, kotak prospek RFQ + WA & ekspor 1 file HTML statis' },
         { key: 'pamsimas', label: 'mdigi PAMSIMAS & Air Desa (HIPPAM)', desc: 'Catat meteran air m³ di HP, tarif progresif 3 blok otomatis, tagihan WA 1-klik, cetak struk Bluetooth 58mm & QRIS 0%' },
         { key: 'brilink', label: 'mdigi Agen BRILink & Konter PPOB', desc: 'Pantau saldo Laci Tunai vs EDC/Bank/E-Wallet, tarif admin otomatis, tutup shift anti selisih, mutasi saldo & cetak struk 58mm' },
         { key: 'banksampah', label: 'mdigi Bank Sampah Digital (BSU/BSI)', desc: 'Timbang pilah sampah, buku tabungan nasabah otomatis, tarik tunai/tukar sembako, stok gudang & rekap jual ke pengepul/BSI' },
@@ -7837,6 +7856,7 @@
     } else if (tab === 'roles') {
       const roleScopes = [
         { id: 'platform', label: 'Platform (Super Admin)', icon: 'shield' },
+        { id: 'companyprofile', label: 'Aplikasi Web Profil Perusahaan', icon: 'globe' },
         { id: 'pamsimas', label: 'mdigi PAMSIMAS & Air Desa (HIPPAM)', icon: 'droplets' },
         { id: 'brilink', label: 'mdigi Agen BRILink & Konter PPOB', icon: 'landmark' },
         { id: 'banksampah', label: 'mdigi Bank Sampah Digital (BSU/BSI)', icon: 'recycle' },
@@ -8867,6 +8887,7 @@
         if (!requirePlatformAccess('catalog')) return;
         const fd = new FormData(catalogForm);
         const nextEnabled = {
+          companyprofile: fd.get('enabled_companyprofile') === 'on',
           pamsimas: fd.get('enabled_pamsimas') === 'on',
           brilink: fd.get('enabled_brilink') === 'on',
           banksampah: fd.get('enabled_banksampah') === 'on',
@@ -8908,6 +8929,7 @@
           return;
         }
         const nextBuyoutPrices = {
+          companyprofile: Number(fd.get('buyout_companyprofile')) || 199000,
           pamsimas: Number(fd.get('buyout_pamsimas')) || 199000,
           brilink: Number(fd.get('buyout_brilink')) || 199000,
           banksampah: Number(fd.get('buyout_banksampah')) || 199000,
@@ -8945,6 +8967,7 @@
           bengkel: Number(fd.get('buyout_bengkel')) || 199000,
         };
         const nextTaglines = {
+          companyprofile: String(fd.get('tagline_companyprofile') || '').trim(),
           pamsimas: String(fd.get('tagline_pamsimas') || '').trim(),
           brilink: String(fd.get('tagline_brilink') || '').trim(),
           banksampah: String(fd.get('tagline_banksampah') || '').trim(),
@@ -10145,6 +10168,11 @@
       primaryIcon = 'shopping-cart';
       counts.kasir = (d.gg_orders || []).filter((o) => o.delivery_status !== 'Selesai').length;
       counts.wadah = (d.gg_customers || []).filter((c) => Number(c.borrowed_galon || 0) + Number(c.borrowed_lpg3 || 0) + Number(c.borrowed_lpg12 || 0) > 0).length;
+    } else if (app === 'companyprofile') {
+      primaryTab = 'preview';
+      primaryLabel = 'Template Web';
+      primaryIcon = 'layout-template';
+      counts.leads = (d.cp_leads || []).filter((l) => l.status === 'Baru').length;
     }
     return { counts, primaryTab, primaryLabel, primaryIcon };
   }
@@ -11792,6 +11820,20 @@
           unit: 'eceran',
         });
       });
+    } else if (appType === 'companyprofile') {
+      sectionTitle = 'Layanan & Solusi Perusahaan';
+      ctaVerb = 'Minta Penawaran / RFQ via WA';
+      const p = d.cp_profile || {};
+      if (p.tagline) highlights.push(p.tagline);
+      highlights.push(`Website profil perusahaan modern responsive dengan 5 pilihan template`);
+      (d.cp_services || []).slice(0, 6).forEach((srv) => {
+        items.push({
+          name: srv.title || 'Layanan',
+          sub: srv.desc || '',
+          price: 0,
+          unit: srv.tag || 'B2B',
+        });
+      });
     }
 
     return {
@@ -11989,6 +12031,35 @@
       const undanganMount = document.getElementById('tp-undangan-public');
       if (undanganMount) {
         global.AppUndangan.renderPublicInvitation(undanganMount, tenant, {
+          onMutate: () => renderTenantPublic(root),
+        });
+      }
+    } else if (tenant.app_type === 'companyprofile') {
+      // Full-bleed interactive responsive Company Profile website with 5 modern templates
+      if (!global.AppCompanyProfile) {
+        root.innerHTML = UI.renderBrandLoader(`Memuat Website ${tenant.name}...`, 'Menyiapkan tampilan profil perusahaan responsif');
+        const targetId = tenant.id;
+        ensureScriptLoaded('app-companyprofile.js').then((ok) => {
+          if (ok && STATE.mode === 'tenant-public' && STATE.tenantId === targetId) {
+            renderTenantPublic(root);
+            refreshIcons();
+          }
+        });
+        return;
+      }
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col bg-slate-50">
+          ${publicHeaderHtml}
+          <main class="flex-1 w-full">
+            <div id="tp-companyprofile-public"></div>
+          </main>
+          ${publicFooterHtml}
+        </div>
+      `;
+      const cpMount = document.getElementById('tp-companyprofile-public');
+      if (cpMount) {
+        global.AppCompanyProfile.renderPublicWebsite(cpMount, tenant, {
+          isDemo: isDemoPublic,
           onMutate: () => renderTenantPublic(root),
         });
       }

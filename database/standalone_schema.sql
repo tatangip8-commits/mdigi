@@ -5,8 +5,8 @@
 -- Charset: utf8mb4_unicode_ci | Engine: InnoDB
 -- ============================================================================
 -- CATATAN PENTING:
--- 1. File ini memuat tabel INTI Standalone + 7 Fitur Pro + seluruh tabel 35 modul vertikal
---    sebagai template referensi master (v2.12.0).
+-- 1. File ini memuat tabel INTI Standalone + 7 Fitur Pro + seluruh tabel 36 modul vertikal
+--    sebagai template referensi master (v2.13.0).
 -- 2. Saat SuperAdmin mengekspor paket ZIP untuk pembeli, ZIP tersebut sudah
 --    otomatis menyertakan file `database-standalone-<aplikasi>.sql` yang
 --    HANYA berisi tabel inti + tabel 1 modul aplikasi yang dibeli beserta
@@ -26,12 +26,12 @@ CREATE TABLE IF NOT EXISTS `app_settings` (
     'sekolah', 'percetakan', 'toko', 'laundry', 'apotek', 'klinik', 'bengkel',
     'bimbel', 'pesantren', 'paud', 'cucimobil', 'barbershop', 'servishp',
     'rental', 'tokoonline', 'undangan', 'hris', 'eoffice', 'caferesto', 'kost', 'rtrwnet', 'olahraga', 'koperasi', 'gym', 'warga', 'petshop', 'umroh', 'gereja', 'ziswaf',
-    'pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas'
+    'pamsimas', 'brilink', 'banksampah', 'catering', 'kontraktor', 'galongas', 'companyprofile'
   ) NOT NULL DEFAULT 'toko',
   `brand_name` VARCHAR(180) NOT NULL DEFAULT 'Aplikasi Bisnis Mandiri',
   `domain` VARCHAR(180) NOT NULL DEFAULT 'app.domainanda.com',
   `theme_color` VARCHAR(20) NOT NULL DEFAULT '#ea580c',
-  `app_version` VARCHAR(32) NOT NULL DEFAULT 'v2.12.0',
+  `app_version` VARCHAR(32) NOT NULL DEFAULT 'v2.13.0',
   `white_label` TINYINT(1) NOT NULL DEFAULT 1,
   `address` TEXT NULL,
   `admin_wa` VARCHAR(30) NULL,
@@ -2933,14 +2933,104 @@ CREATE TABLE IF NOT EXISTS `gg_orders` (
   UNIQUE KEY `uq_st_gg_ord` (`order_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `cp_profiles` (
+  `id` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `template_id` VARCHAR(40) NOT NULL DEFAULT 'corporate-navy',
+  `accent_color` VARCHAR(20) NOT NULL DEFAULT '#1d4ed8',
+  `company_name` VARCHAR(180) NOT NULL,
+  `tagline` VARCHAR(255) NULL,
+  `hero_headline` VARCHAR(255) NULL,
+  `hero_subheadline` TEXT NULL,
+  `hero_cta_label` VARCHAR(80) NULL,
+  `hero_image` MEDIUMTEXT NULL,
+  `about_title` VARCHAR(180) NULL,
+  `about_body` TEXT NULL,
+  `vision` TEXT NULL,
+  `mission` TEXT NULL,
+  `founded_year` VARCHAR(16) NULL,
+  `legal_info` VARCHAR(255) NULL,
+  `email` VARCHAR(150) NULL,
+  `phone` VARCHAR(40) NULL,
+  `whatsapp` VARCHAR(30) NULL,
+  `address` TEXT NULL,
+  `maps_embed_url` VARCHAR(512) NULL,
+  `stats_json` JSON NULL,
+  `clients_json` JSON NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `cp_services` (
+  `id` VARCHAR(64) NOT NULL,
+  `title` VARCHAR(160) NOT NULL,
+  `tag` VARCHAR(80) NULL,
+  `icon` VARCHAR(40) NULL,
+  `description` TEXT NULL,
+  `highlights_json` JSON NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `cp_portfolio` (
+  `id` VARCHAR(64) NOT NULL,
+  `title` VARCHAR(180) NOT NULL,
+  `category` VARCHAR(80) NULL,
+  `client` VARCHAR(150) NULL,
+  `year` VARCHAR(20) NULL,
+  `summary` TEXT NULL,
+  `image` MEDIUMTEXT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `cp_team` (
+  `id` VARCHAR(64) NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `role` VARCHAR(120) NULL,
+  `bio` TEXT NULL,
+  `photo` MEDIUMTEXT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `cp_testimonials` (
+  `id` VARCHAR(64) NOT NULL,
+  `author` VARCHAR(150) NOT NULL,
+  `company` VARCHAR(160) NULL,
+  `quote` TEXT NOT NULL,
+  `rating` TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `cp_faqs` (
+  `id` VARCHAR(64) NOT NULL,
+  `question` VARCHAR(255) NOT NULL,
+  `answer` TEXT NOT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `cp_leads` (
+  `id` VARCHAR(64) NOT NULL,
+  `created_at` DATE NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `company` VARCHAR(160) NULL,
+  `phone` VARCHAR(30) NULL,
+  `email` VARCHAR(150) NULL,
+  `service` VARCHAR(160) NULL,
+  `message` TEXT NULL,
+  `status` VARCHAR(30) NOT NULL DEFAULT 'Baru',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================================
--- 20. DATA AWAL STANDALONE v2.12.0 (AUTH SIAP DIAKTIFKAN PADA LOGIN PERTAMA)
+-- 20. DATA AWAL STANDALONE v2.13.0 (AUTH SIAP DIAKTIFKAN PADA LOGIN PERTAMA)
 -- ============================================================================
 
 INSERT INTO `app_settings` (
   `id`, `app_type`, `brand_name`, `domain`, `theme_color`, `app_version`, `white_label`, `auth_initialized`
 ) VALUES (
-  1, 'toko', 'Aplikasi Bisnis Mandiri', 'app.domainanda.com', '#ea580c', 'v2.12.0', 1, 0
+  1, 'toko', 'Aplikasi Bisnis Mandiri', 'app.domainanda.com', '#ea580c', 'v2.13.0', 1, 0
 ) ON DUPLICATE KEY UPDATE
   `theme_color` = VALUES(`theme_color`),
   `app_version` = VALUES(`app_version`);
