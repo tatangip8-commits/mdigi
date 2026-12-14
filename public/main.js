@@ -1972,7 +1972,7 @@
         text:
           `Masih catat kasir, pembukuan UMKM, PAMSIMAS air desa, Agen BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, sekolah, pesantren, ZISWAF/LAZ, masjid, gereja, klinik, atau kost secara manual? 😊\n\n` +
           `Ada *mdigi.my.id* — 35 aplikasi siap pakai yang dibangun dengan niat *pengabdian masyarakat*.\n` +
-          `✅ Biaya langganan cloud *sukarela / seikhlasnya* tiap 1 bulan (murni patungan perawatan website & server)\n` +
+          `✅ Biaya berlangganan aplikasi *sukarela / seikhlasnya* tiap 1 bulan (murni patungan perawatan website & server)\n` +
           `✅ QRIS Dinamis *0% potongan* (uang 100% langsung masuk rekening usaha/lembaga sendiri)\n` +
           `✅ Cetak struk Bluetooth 58mm, laporan A4, kirim nota & tagihan langsung via WA\n` +
           `✅ Tersedia juga opsi Beli Putus White-Label (domain & merek sendiri)\n\n` +
@@ -1986,7 +1986,7 @@
           `[INFO BERMANFAAT: 35 APLIKASI UMKM, PAMSIMAS, BRILINK, BANK SAMPAH, CATERING, KONTRAKTOR, GALON/GAS, ZISWAF/LAZ & SEKOLAH — KONTRIBUSI SUKARELA]\n\n` +
           `Untuk rekan-rekan pelaku UMKM, agen BRILink, pengurus PAMSIMAS/HIPPAM, Bank Sampah, usaha catering, kontraktor, depot galon/gas, amil ZISWAF/LAZ, pengurus RT/RW, DKM masjid, gereja, sekolah, pesantren, klinik, atau kost yang ingin pembukuannya makin rapi tanpa terbebani biaya aplikasi mahal:\n\n` +
           `mdigi.my.id menyediakan 35 aplikasi web siap pakai (ringan di HP Android/iPhone & laptop) dengan niat pengabdian masyarakat:\n` +
-          `• Biaya langganan cloud: Sukarela / Seikhlasnya tiap 1 bulan sekali untuk perawatan server & website\n` +
+          `• Biaya berlangganan aplikasi: Sukarela / Seikhlasnya tiap 1 bulan sekali untuk perawatan server & website\n` +
           `• Opsi Beli Putus White-Label: 1x bayar lisensi tetap untuk domain & merek sendiri\n` +
           `• QRIS Dinamis 0% potongan — uang langsung masuk rekening sendiri\n` +
           `• Support printer Bluetooth 58mm, cetak A4 & kirim nota/tagihan ke WhatsApp\n` +
@@ -2293,12 +2293,12 @@
     }
 
     // Mode 2: Berbagi Aplikasi Spesifik (Langsung ke Demo Aplikasi atau Detail Fitur)
-    const appTitle = meta.label || 'Aplikasi mdigi.my.id';
+    const appTitle = String(meta.label || 'Aplikasi UMKM').replace(/^mdigi\s+/i, 'Aplikasi ');
     const audience = (plan && plan.audience) || `Untuk ${meta.short}`;
     const shortSummary = topFeatures[0] || meta.short || 'Aplikasi kasir & pembukuan siap pakai';
     const isDirectDemo = opts.shareMode !== 'detail';
     const ctaWa = isDirectDemo
-      ? `👉 Buka langsung aplikasi *${appTitle}* (Demo Gratis tanpa login):\n${shareUrl}`
+      ? `👉 Buka langsung *${appTitle}* (Demo Gratis tanpa login):\n${shareUrl}`
       : `👉 Lihat detail lengkap fitur *${appTitle}* di sini:\n${shareUrl}`;
     const ctaFb = isDirectDemo
       ? `Buka langsung aplikasi & coba demo gratis tanpa login:\n${shareUrl}`
@@ -2315,7 +2315,7 @@
         text:
           `Rekomendasi *${appTitle}* (${audience}) 👇\n\n` +
           `${featureBullets}\n\n` +
-          `🌱 Program pengabdian masyarakat: pakai cloud dengan *kontribusi sukarela / seikhlasnya* per 1 bulan untuk perawatan server, atau opsi *Beli Putus White-Label* domain sendiri.\n\n` +
+          `🌱 Program pengabdian masyarakat: berlangganan aplikasi dengan *kontribusi sukarela / seikhlasnya* per 1 bulan untuk perawatan server, atau opsi *Beli Putus White-Label* domain sendiri.\n\n` +
           ctaWa,
       },
       {
@@ -2326,7 +2326,7 @@
           `[REKOMENDASI APLIKASI: ${appTitle.toUpperCase()}]\n` +
           `${audience}\n\n` +
           `Fitur unggulan yang sudah siap pakai di HP & laptop:\n${featureDots}\n\n` +
-          `• Langganan cloud: Kontribusi Sukarela / Seikhlasnya tiap 1 bulan (pengabdian masyarakat untuk perawatan server)\n` +
+          `• Berlangganan aplikasi: Kontribusi Sukarela / Seikhlasnya tiap 1 bulan (pengabdian masyarakat untuk perawatan server)\n` +
           `• Opsi Beli Putus White-Label: 1x bayar untuk domain & merek sendiri\n` +
           `• QRIS Dinamis 0% potongan & cetak struk Bluetooth 58mm / A4\n\n` +
           ctaFb,
@@ -3979,7 +3979,7 @@
 
   function openPlanOrderModal(appType, planObj) {
     const platform = API.getPlatformConfig();
-    const appLabel = (BUKAS_CONFIG.appMeta[appType] || {}).label || appType;
+    const appLabel = String((BUKAS_CONFIG.appMeta[appType] || {}).label || appType).replace(/^mdigi\s+/i, 'Aplikasi ');
     const periodLabel = '1 Bulan (30 Hari) · Perawatan Website & Server';
     const presets = [
       { amount: 10000, label: 'Rp 10rb' },
@@ -3993,7 +3993,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Pengabdian Masyarakat · 1 Bulan</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Berlangganan Aplikasi · 1 Bulan</div>
             <h3 class="font-display font-bold text-base text-slate-900 mt-0.5">Aktifkan ${escapeHtml(appLabel)}</h3>
             <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(planObj.limit)} · Kontribusi Sukarela / Seikhlasnya</p>
           </div>
@@ -4298,7 +4298,7 @@
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Promo Beli Putus · Diskon ${discInfo.discountPct}% · Tanpa Langganan</div>
-            <h3 class="font-display font-bold text-base text-slate-900 mt-0.5">Lisensi White-Label ${escapeHtml(meta.label)}</h3>
+            <h3 class="font-display font-bold text-base text-slate-900 mt-0.5">Beli Putus ${escapeHtml(String(meta.label || '').replace(/^mdigi\s+/i, 'Aplikasi '))}</h3>
             <p class="text-xs text-slate-600 mt-1 flex items-baseline gap-2 flex-wrap">
               ${discInfo.hasDiscount ? `<del class="font-mono text-xs text-slate-400 line-through tabular-nums">${formatRp(discInfo.comparePrice)}</del>` : ''}
               <strong class="font-mono text-lg font-extrabold text-orange-600 tabular-nums">${formatRp(unitPrice)}</strong>
@@ -4656,7 +4656,7 @@
               <div class="flex items-start justify-between gap-3">
                 <div>
                   <div class="text-xs font-semibold text-orange-600">${escapeHtml(meta.short)} · ${escapeHtml(plan.limit)}</div>
-                  <h3 class="font-display font-extrabold text-xl text-slate-900 mt-0.5">${escapeHtml(meta.label)}</h3>
+                  <h3 class="font-display font-extrabold text-xl text-slate-900 mt-0.5">${escapeHtml(String(meta.label || '').replace(/^mdigi\s+/i, 'Aplikasi '))}</h3>
                   <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(plan.audience || '')}</p>
                 </div>
                 <button type="button" onclick="UI.closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0" aria-label="Tutup">
@@ -4672,19 +4672,19 @@
                           ${
                             discInfo.hasDiscount
                               ? `<div class="flex items-center gap-2 flex-wrap text-xs">
-                                  <del class="font-mono text-sm font-semibold text-slate-400 line-through tabular-nums">${formatRp(discInfo.comparePrice)}</del>
+                                  <del class="font-mono text-sm font-bold text-slate-500 line-through decoration-rose-600 decoration-2 tabular-nums">${formatRp(discInfo.comparePrice)}</del>
                                   <span class="font-mono font-extrabold text-rose-600 tabular-nums">Diskon ${discInfo.discountPct}% · Hemat ${formatRp(discInfo.savings)}</span>
                                 </div>`
                               : ''
                           }
                           <div class="flex items-baseline gap-2 flex-wrap">
-                            <span class="font-mono text-3xl text-orange-600 font-extrabold tabular-nums">${formatRp(buyoutPrice)}</span>
-                            <span class="text-xs font-semibold text-slate-500">/lisensi (sekali bayar · aktif selamanya)</span>
+                            <span class="font-mono text-3xl text-rose-600 font-black tabular-nums">${formatRp(buyoutPrice)}</span>
+                            <span class="text-xs font-semibold text-slate-500">/lisensi (1x bayar · aktif selamanya)</span>
                           </div>
                         </div>`
                       : `<div class="flex items-baseline gap-2 flex-wrap">
                           <span class="font-display text-2xl font-extrabold text-emerald-700">Seikhlasnya</span>
-                          <span class="text-xs font-semibold text-slate-500">/ 1 bulan (perawatan website &amp; server)</span>
+                          <span class="text-xs font-semibold text-slate-500">berlangganan aplikasi / 1 bulan</span>
                         </div>`
                   }
                 </div>
@@ -4692,24 +4692,24 @@
                 ${
                   !isBuyoutMode
                     ? `
-                  <div class="rounded-xl bg-orange-50/70 border border-orange-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                  <div class="rounded-xl bg-rose-50/70 border border-rose-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                      <div class="text-xs font-bold text-orange-950 flex items-center gap-1.5 flex-wrap">
-                        <span>Beli Putus White-Label</span>
-                        ${discInfo.hasDiscount ? `<span class="font-mono text-[11px] font-extrabold text-rose-600 tabular-nums">· Diskon ${discInfo.discountPct}%</span>` : ''}
+                      <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                        <span>Beli Putus (Milik Sendiri)</span>
+                        ${discInfo.hasDiscount ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-extrabold tabular-nums">DISKON ${discInfo.discountPct}%</span>` : ''}
                       </div>
-                      <div class="text-[11px] text-orange-900/80 mt-0.5">1x bayar · domain &amp; merek sendiri · hemat ${formatRp(discInfo.savings)}</div>
+                      <div class="text-[11px] text-slate-600 mt-0.5">1x bayar · domain &amp; merek sendiri · hemat ${formatRp(discInfo.savings)}</div>
                     </div>
                     <div class="text-right shrink-0">
-                      ${discInfo.hasDiscount ? `<del class="block font-mono text-[11px] text-slate-400 line-through tabular-nums leading-tight">${formatRp(discInfo.comparePrice)}</del>` : ''}
-                      <div class="font-mono text-xl sm:text-2xl font-extrabold text-orange-600 tabular-nums leading-none mt-0.5">${formatRp(buyoutPrice)}</div>
-                      <div class="text-[10px] font-semibold text-orange-800/80 mt-0.5">/lisensi</div>
+                      ${discInfo.hasDiscount ? `<del class="block font-mono text-xs font-bold text-slate-500 line-through decoration-rose-600 decoration-2 tabular-nums leading-tight">${formatRp(discInfo.comparePrice)}</del>` : ''}
+                      <div class="font-mono text-xl sm:text-2xl font-black text-rose-600 tabular-nums leading-none mt-0.5">${formatRp(buyoutPrice)}</div>
+                      <div class="text-[10px] font-semibold text-slate-600 mt-0.5">/1x bayar</div>
                     </div>
                   </div>
                 `
                     : `
                   <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/90 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                    <span class="text-emerald-900">Atau langganan cloud (pengabdian masyarakat):</span>
+                    <span class="text-emerald-900">Atau berlangganan aplikasi (sukarela):</span>
                     <span class="font-bold text-emerald-700 whitespace-nowrap">Seikhlasnya / 1 Bln</span>
                   </div>
                 `
@@ -4881,7 +4881,7 @@
         categoryGroup: 'perkantoran',
         categoryLabel: 'Air Desa, PAMSIMAS & HIPPAM',
         isNew: true,
-        title: 'mdigi PAMSIMAS & Air Desa (HIPPAM)',
+        title: 'Aplikasi PAMSIMAS & Air Desa',
         shortSpec: 'Catat meteran air m³ di HP, tarif progresif 3 blok otomatis, tagihan WA 1-klik, struk Bluetooth 58mm & QRIS 0%',
         demoId: 'tenant-pamsimas-tirta-mandiri',
       },
@@ -4890,7 +4890,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Agen BRILink, PPOB & Konter Pulsa',
         isNew: true,
-        title: 'mdigi Agen BRILink & Konter PPOB',
+        title: 'Aplikasi Agen BRILink & Konter',
         shortSpec: 'Pantau saldo Laci Tunai vs EDC/Bank/E-Wallet, tarif admin otomatis, tutup shift anti selisih & cetak struk 58mm',
         demoId: 'tenant-brilink-berkah-jaya',
       },
@@ -4899,7 +4899,7 @@
         categoryGroup: 'perkantoran',
         categoryLabel: 'Bank Sampah Digital (BSU / BSI)',
         isNew: true,
-        title: 'mdigi Bank Sampah Digital (BSU/BSI)',
+        title: 'Aplikasi Bank Sampah Digital',
         shortSpec: 'Timbang pilah sampah, buku tabungan nasabah otomatis, tarik tunai/tukar sembako, stok gudang & laba pengepul',
         demoId: 'tenant-banksampah-hijau-lestari',
       },
@@ -4908,7 +4908,7 @@
         categoryGroup: 'retail',
         categoryLabel: 'Catering, Nasi Box, Bakery PO & MBG',
         isNew: true,
-        title: 'mdigi Catering, Nasi Box & Bakery PO',
+        title: 'Aplikasi Catering & Nasi Box PO',
         shortSpec: 'Jadwal PO & pelunasan DP, daftar belanja pasar otomatis dari resep HPP, papan dapur & cetak surat jalan A4',
         demoId: 'tenant-catering-dapur-nusantara',
       },
@@ -4917,7 +4917,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Kontraktor, Proyek, RAB & Tukang',
         isNew: true,
-        title: 'mdigi Kas Proyek, Kontraktor & RAB',
+        title: 'Aplikasi Kas Proyek & Kontraktor',
         shortSpec: 'Kontrol serapan RAB vs realisasi, invoice termin proyek A4, absen & potong kasbon tukang mingguan otomatis',
         demoId: 'tenant-kontraktor-karya-bangun',
       },
@@ -4926,7 +4926,7 @@
         categoryGroup: 'retail',
         categoryLabel: 'Depot Air Galon RO & Pangkalan Gas LPG',
         isNew: true,
-        title: 'mdigi Depot Air Galon & Pangkalan Gas',
+        title: 'Aplikasi Depot Galon & Gas LPG',
         shortSpec: 'Stok isi vs kosong, pantau pinjaman galon/tabung LPG di pelanggan, kupon 10x gratis 1x, kurir & harga grosir',
         demoId: 'tenant-galongas-tirta-segar',
       },
@@ -4935,7 +4935,7 @@
         categoryGroup: 'perkantoran',
         categoryLabel: 'Lembaga Zakat, Infaq & Wakaf',
         isNew: true,
-        title: 'mdigi ZISWAF & LAZ (PSAK 109)',
+        title: 'Aplikasi ZISWAF & LAZ (PSAK 109)',
         shortSpec: 'Akuntansi PSAK 109, Bukti Setor Zakat (BSZ), Kotak Infaq/KOIN (UPZIS), 8 Asnaf, 5 Pilar BAST A4, Wakaf & QRIS 0%',
         demoId: 'tenant-laz-amanah',
       },
@@ -4944,7 +4944,7 @@
         categoryGroup: 'perkantoran',
         categoryLabel: 'Gereja, Jemaat & Pelayanan',
         isNew: true,
-        title: 'mdigi Manajemen Gereja & Jemaat',
+        title: 'Aplikasi Manajemen Gereja',
         shortSpec: 'Data jemaat & KK, jadwal ibadah & roster pelayan, persembahan QRIS 0%, warta digital, pokok doa & surat A4',
         demoId: 'tenant-gki-kasihkarunia',
       },
@@ -4953,7 +4953,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Travel Umroh, Haji & Halal Tour',
         isNew: true,
-        title: 'mdigi Travel Umroh & Tour',
+        title: 'Aplikasi Travel Umroh & Tour',
         shortSpec: 'Kloter Quad/Triple/Double, Manifest A4, Rooming List, Label Koper QR, paspor <7 bln, cicilan QRIS 0% & agen',
         demoId: 'tenant-alharamain',
       },
@@ -4962,7 +4962,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Pet Shop, Grooming & Pet Hotel',
         isNew: true,
-        title: 'mdigi Pet Shop, Grooming & Hotel',
+        title: 'Aplikasi Pet Shop & Grooming',
         shortSpec: 'Kasir POS & Stok Opname pakan, antrean grooming 4 tahap, Pet Hotel + laporan harian WA, Bluetooth 58mm & QRIS 0%',
         demoId: 'tenant-pawshouse',
       },
@@ -4971,7 +4971,7 @@
         categoryGroup: 'perkantoran',
         categoryLabel: 'Komunitas, RT/RW & DKM Masjid',
         isNew: true,
-        title: 'mdigi Kas RT/RW & DKM Masjid',
+        title: 'Aplikasi Kas RT/RW & Masjid',
         shortSpec: 'Iuran warga (IPL/keamanan/sampah) 1-klik, surat pengantar A4, kas DKM masjid, Export Excel & QRIS 0%',
         demoId: 'tenant-rt05-harmoni',
       },
@@ -4980,7 +4980,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Gym, Fitness, Pilates & Yoga Studio',
         isNew: true,
-        title: 'mdigi Gym, Fitness & Studio',
+        title: 'Aplikasi Gym, Fitness & Studio',
         shortSpec: 'Check-In QR member, Daily Pass, paket Pilates/Yoga, Freeze cuti, jadwal kelas, Shift Kasir & Personal Trainer',
         demoId: 'tenant-pulse-gym',
       },
@@ -4989,7 +4989,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Keuangan, Koperasi & Simpan Pinjam',
         isNew: true,
-        title: 'mdigi Koperasi Simpan Pinjam',
+        title: 'Aplikasi Koperasi Simpan Pinjam',
         shortSpec: 'Simpanan Pokok/Wajib/Sukarela, pinjaman Flat/Anuitas, Akad A4, angsuran QRIS 0%, Export Excel & SHU RAT',
         demoId: 'tenant-ksp-sejahtera',
       },
@@ -4998,7 +4998,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Olahraga, Padel, Badminton & Futsal',
         isNew: true,
-        title: 'mdigi Booking Lapangan',
+        title: 'Aplikasi Booking Lapangan',
         shortSpec: 'Matriks jadwal per jam anti-bentrok, tarif Prime-Time, DP QRIS 0%, member kuota, Shift Kasir & sewa alat',
         demoId: 'tenant-arena-olahraga',
       },
@@ -5007,7 +5007,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'ISP Lokal, WiFi & RT-RW Net',
         isNew: true,
-        title: 'mdigi Billing WiFi / RT-RW Net',
+        title: 'Aplikasi Billing WiFi RT/RW Net',
         shortSpec: 'Pelanggan PPPoE, MikroTik REST API & auto-isolir 1-klik, voucher hotspot, ODP & portal pelanggan',
         demoId: 'tenant-wifi-nusantara',
       },
@@ -5016,7 +5016,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Properti, Kost & Kontrakan',
         isNew: true,
-        title: 'mdigi Kost & Kontrakan',
+        title: 'Aplikasi Kost & Kontrakan',
         shortSpec: 'Denah kamar, tagihan bulanan + kWh listrik, denda telat, kontrak A4, Bluetooth 58mm & portal penghuni',
         demoId: 'tenant-kost-harmoni',
       },
@@ -5025,7 +5025,7 @@
         categoryGroup: 'retail',
         categoryLabel: 'F&B, Cafe & Restoran',
         isNew: true,
-        title: 'mdigi Cafe & Resto',
+        title: 'Aplikasi Kasir Cafe & Resto',
         shortSpec: 'Kasir F&B POS, denah meja & open bill, QR self-order, KDS dapur/bar, Shift Kasir & Stok Opname bahan',
         demoId: 'tenant-kopi-senja',
       },
@@ -5034,7 +5034,7 @@
         categoryGroup: 'perkantoran',
         categoryLabel: 'Perkantoran & HR',
         isNew: true,
-        title: 'mdigi E-Office & Arsip',
+        title: 'Aplikasi E-Office & Arsip',
         shortSpec: 'Surat masuk/keluar, disposisi digital, TTE QR kop surat, arsip JRA, Export Excel & notulen',
         demoId: 'tenant-sinergi-office',
       },
@@ -5043,7 +5043,7 @@
         categoryGroup: 'perkantoran',
         categoryLabel: 'Perkantoran & HR',
         isNew: true,
-        title: 'mdigi HRIS & Payroll',
+        title: 'Aplikasi HRIS & Payroll',
         shortSpec: 'Absensi GPS/swafoto, cuti/lembur, BPJS & PPh 21 TER, Export Excel & slip gaji WA',
         demoId: 'tenant-nusantara-corp',
       },
@@ -5052,7 +5052,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Undangan & Event',
         isNew: true,
-        title: 'mdigi Undangan & Event',
+        title: 'Aplikasi Undangan Digital',
         shortSpec: 'Pernikahan & resmi instansi, unduh kartu PNG anti-phishing, QR check-in & Export Excel tamu',
         demoId: 'tenant-undangan-raya',
       },
@@ -5061,7 +5061,7 @@
         categoryGroup: 'retail',
         categoryLabel: 'Toko Online & Katalog WA',
         isNew: true,
-        title: 'mdigi Toko Online UMKM',
+        title: 'Aplikasi Toko Online UMKM',
         shortSpec: 'Etalase web, Stok Opname, auto-kompres WebP ≤60 KB, CDN 0-EP & checkout WA/QRIS',
         demoId: 'tenant-kopi-nusantara',
       },
@@ -5070,7 +5070,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Cuci Mobil & Doorsmeer',
         isNew: true,
-        title: 'mdigi Cuci Mobil & Motor',
+        title: 'Aplikasi Cuci Mobil & Motor',
         shortSpec: 'Kasir plat nomor, antrean 4 tahap, komisi, Shift Kasir & loyalitas 5x gratis 1x',
         demoId: 'tenant-kilat-doorsmeer',
       },
@@ -5079,7 +5079,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Barbershop & Salon',
         isNew: true,
-        title: 'mdigi Barbershop & Salon',
+        title: 'Aplikasi Barbershop & Salon',
         shortSpec: 'Jasa + retail, Stok Opname produk, komisi capster, Shift Kasir & booking kursi',
         demoId: 'tenant-barber-raja',
       },
@@ -5088,7 +5088,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Servis HP & Elektronik',
         isNew: true,
-        title: 'mdigi Servis HP & Elektronik',
+        title: 'Aplikasi Servis HP & Elektronik',
         shortSpec: 'Tanda terima IMEI, ACC biaya WA, Stok Opname sparepart, Shift Kasir & garansi',
         demoId: 'tenant-dokter-gadget',
       },
@@ -5097,7 +5097,7 @@
         categoryGroup: 'jasa',
         categoryLabel: 'Rental & Sewa',
         isNew: true,
-        title: 'mdigi Rental & Sewa',
+        title: 'Aplikasi Rental & Sewa',
         shortSpec: 'Anti double-booking, jaminan KTP, deposit, denda telat & Shift Kasir',
         demoId: 'tenant-nusantara-rental',
       },
@@ -5106,7 +5106,7 @@
         categoryGroup: 'pendidikan',
         categoryLabel: 'Bimbel & Kursus',
         isNew: false,
-        title: 'mdigi Bimbel & Kursus',
+        title: 'Aplikasi Bimbel & Kursus',
         shortSpec: 'Absensi potong kuota, paket belajar, honor tentor & Export Excel',
         demoId: 'tenant-bimbel-cerdas',
       },
@@ -5115,7 +5115,7 @@
         categoryGroup: 'pendidikan',
         categoryLabel: 'Pesantren & Tahfidz',
         isNew: false,
-        title: 'mdigi Pesantren & Tahfidz',
+        title: 'Aplikasi Pesantren & Tahfidz',
         shortSpec: 'Syahriah, PSB Online, mutaba\'ah tahfidz, uang saku cashless & portal wali',
         demoId: 'tenant-pondok-tahfidz',
       },
@@ -5124,7 +5124,7 @@
         categoryGroup: 'pendidikan',
         categoryLabel: 'PAUD & Daycare',
         isNew: false,
-        title: 'mdigi PAUD & Daycare',
+        title: 'Aplikasi PAUD & Daycare',
         shortSpec: 'Buku penghubung WA ortu, antar-jemput, denda telat & Export Excel',
         demoId: 'tenant-paud-ceria',
       },
@@ -5133,7 +5133,7 @@
         categoryGroup: 'pendidikan',
         categoryLabel: 'Pendidikan',
         isNew: false,
-        title: 'mdigi Sekolah',
+        title: 'Aplikasi SPP & Sekolah',
         shortSpec: 'SPP, PPDB Online, tabungan siswa, gaji guru, Export Excel & BKU',
         demoId: 'tenant-sdit-alhikmah',
       },
@@ -5142,7 +5142,7 @@
         categoryGroup: 'kesehatan',
         categoryLabel: 'Farmasi & Obat',
         isNew: false,
-        title: 'mdigi Apotek',
+        title: 'Aplikasi Kasir Apotek',
         shortSpec: 'Kasir OTC & resep, Stok Opname, barcode/QR, batch & alert ED',
         demoId: 'tenant-apotek-sehat',
       },
@@ -5151,7 +5151,7 @@
         categoryGroup: 'kesehatan',
         categoryLabel: 'Dokter & Bidan',
         isNew: false,
-        title: 'mdigi Klinik & Bidan',
+        title: 'Aplikasi Klinik & Bidan',
         shortSpec: 'Antrean poli, Rekam Medis SOAP & ICD-10, resume A5 & kontrol WA',
         demoId: 'tenant-klinik-bunda',
       },
@@ -5160,7 +5160,7 @@
         categoryGroup: 'retail',
         categoryLabel: 'Otomotif & Servis',
         isNew: false,
-        title: 'mdigi Bengkel',
+        title: 'Aplikasi Bengkel & Servis',
         shortSpec: 'Work Order No. Pol, Stok Opname sparepart & oli, Shift Kasir & garansi',
         demoId: 'tenant-bengkel-maju',
       },
@@ -5169,7 +5169,7 @@
         categoryGroup: 'retail',
         categoryLabel: 'Retail & UMKM',
         isNew: false,
-        title: 'mdigi Toko Umum',
+        title: 'Aplikasi Kasir Toko & Warung',
         shortSpec: 'Kasir POS cepat, Stok Opname, barcode/QR, Shift Kasir & laba harian',
         demoId: 'tenant-toko-berkah',
       },
@@ -5178,7 +5178,7 @@
         categoryGroup: 'retail',
         categoryLabel: 'Digital Printing',
         isNew: false,
-        title: 'mdigi Percetakan',
+        title: 'Aplikasi Percetakan & Printing',
         shortSpec: 'Hitung m², produksi, DP, Shift Kasir, Bluetooth 58mm & tagih WA',
         demoId: 'tenant-bintang-printing',
       },
@@ -5187,7 +5187,7 @@
         categoryGroup: 'retail',
         categoryLabel: 'Laundry & Express',
         isNew: false,
-        title: 'mdigi Laundry',
+        title: 'Aplikasi Laundry Kiloan',
         shortSpec: 'Kiloan/satuan, tracking 5 tahap, Shift Kasir, Bluetooth 58mm & nota WA',
         demoId: 'tenant-bersih-kilat',
       },
@@ -5210,19 +5210,25 @@
     const slides = [
       {
         image: BUKAS_CONFIG.images.heroShowcase || BUKAS_CONFIG.images.hero,
-        kicker: `Pengabdian Masyarakat · ${allProducts.length} Aplikasi Siap Pakai`,
-        title: 'Untuk UMKM & Lembaga, Bayar Seikhlasnya.',
-        subtitle: 'Langganan cloud sukarela seikhlasnya tiap 1 bulan untuk patungan merawat website & server agar terus menyala bersama.',
-        ctaLabel: 'Pilih Aplikasi Sekarang',
+        kicker: `Promo Diskon s/d ${maxDiscountPct}% · ${allProducts.length} Aplikasi Siap Pakai`,
+        title: 'Untuk UMKM & Lembaga, Mulai Seikhlasnya.',
+        subtitle: 'Bisa berlangganan aplikasi seikhlasnya per bulan, atau ambil promo Beli Putus domain sendiri — diskon besar dari Rp 1,49jt+ jadi Rp 199rb saja.',
+        promoCompare: `${formatRp(minComparePrice)}+`,
+        promoPrice: formatRp(minBuyoutPrice),
+        promoBadge: `DISKON s/d ${maxDiscountPct}%`,
+        ctaLabel: 'Lihat Promo 199rb',
         ctaAction: 'catalog',
         secondaryLabel: 'Baca Niat Kami',
         secondaryAction: 'niat',
       },
       {
         image: BUKAS_CONFIG.images.heroWhiteLabel || BUKAS_CONFIG.images.bannerBengkelUmkm,
-        kicker: `Promo Diskon Besar s/d ${maxDiscountPct}% · Harga Normal ${formatRp(minComparePrice)}+ Jadi ${buyoutFlat ? '' : 'Mulai '}${shortBuyoutK}`,
+        kicker: `Promo Diskon Besar s/d ${maxDiscountPct}% · Sekali Bayar Selamanya`,
         title: 'Beli Putus Merek Sendiri Hanya Rp 199rb.',
         subtitle: 'Dari harga normal di atas Rp 1,49 juta — cukup 1x bayar tanpa langganan bulanan, 100% domain & merek usaha milik Anda.',
+        promoCompare: `${formatRp(minComparePrice)} – ${formatRp(maxComparePrice)}`,
+        promoPrice: formatRp(minBuyoutPrice),
+        promoBadge: `HEMAT s/d ${maxDiscountPct}%`,
         ctaLabel: 'Ambil Promo 199rb',
         ctaAction: 'buyoutMode',
         secondaryLabel: 'Tanya Admin',
@@ -5285,8 +5291,6 @@
                   onerror="this.style.display='none'"
                   class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                 />
-                <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent pointer-events-none"></div>
-                <span class="absolute bottom-2 left-2.5 right-2.5 text-[10px] sm:text-[11px] font-medium text-white/95 truncate drop-shadow-sm">${escapeHtml(card.categoryLabel)}</span>
                 ${
                   card.isNew
                     ? '<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px] font-bold tracking-wide leading-none shadow-sm">BARU</span>'
@@ -5294,7 +5298,7 @@
                 }
                 ${
                   cardDisc.hasDiscount
-                    ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] sm:text-[11px] font-extrabold tracking-tight leading-none shadow-sm tabular-nums">-${cardDisc.discountPct}%</span>`
+                    ? `<span class="absolute top-2 right-2 px-2 py-1 sm:px-2.5 sm:py-1 rounded-md bg-rose-600 text-white font-mono text-[10px] sm:text-xs font-black tracking-tight leading-none shadow-md ring-1 ring-white/25 tabular-nums">DISKON ${cardDisc.discountPct}%</span>`
                     : ''
                 }
               </button>
@@ -5308,37 +5312,34 @@
                   ${
                     isBuyout
                       ? `
-                    <div class="mt-2 rounded-lg sm:rounded-xl bg-slate-950 px-2.5 py-2 sm:px-3 sm:py-2.5 text-white">
-                      <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-semibold">
-                        <span class="text-orange-400 truncate">Beli Putus · 1x Bayar</span>
-                        ${cardDisc.hasDiscount ? `<span class="font-mono font-extrabold text-rose-400 shrink-0 tabular-nums">HEMAT ${cardDisc.discountPct}%</span>` : ''}
-                      </div>
+                    <div class="mt-2 rounded-xl bg-slate-950 border border-rose-500/40 px-2.5 py-2 sm:px-3 sm:py-2.5 text-white">
                       ${
                         cardDisc.hasDiscount
-                          ? `<del class="block mt-1 font-mono text-[10px] sm:text-xs text-slate-400 line-through tabular-nums leading-none">${formatRp(cardDisc.comparePrice)}</del>`
+                          ? `<del class="block font-mono text-[11px] sm:text-[13px] font-bold text-slate-300 line-through decoration-rose-500 decoration-2 tabular-nums leading-none">${formatRp(cardDisc.comparePrice)}</del>`
                           : ''
                       }
-                      <div class="mt-0.5 flex items-baseline gap-1 flex-wrap">
-                        <span class="font-mono text-[15px] sm:text-xl font-extrabold text-white tabular-nums leading-tight">${formatRp(cardBuyout)}</span>
-                        <span class="text-[10px] sm:text-[11px] text-slate-300">/lisensi</span>
+                      <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
+                        <span class="font-mono text-[18px] sm:text-2xl font-black text-amber-300 tracking-tight tabular-nums leading-none">${formatRp(cardBuyout)}</span>
+                        <span class="text-[10px] sm:text-xs text-slate-300">Beli Putus</span>
                       </div>
                     </div>
                   `
                       : `
-                    <div class="mt-2 flex items-baseline gap-1 flex-wrap">
-                      <span class="font-display text-[14px] sm:text-[17px] font-extrabold text-emerald-700 leading-none">Seikhlasnya</span>
-                      <span class="text-[10px] sm:text-xs text-slate-500 font-medium">/1 bln</span>
-                    </div>
-                    <button type="button" data-buyout-app="${card.key}" class="mt-1.5 w-full rounded-lg bg-orange-50/90 border border-orange-200 hover:border-orange-400 hover:bg-orange-50 px-2 py-1.5 sm:px-2.5 sm:py-2 text-left transition-colors">
-                      <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] leading-none">
-                        <span class="font-bold text-orange-950 truncate">Beli Putus</span>
-                        ${cardDisc.hasDiscount ? `<span class="font-mono font-extrabold text-rose-600 shrink-0 tabular-nums">Hemat ${cardDisc.discountPct}%</span>` : ''}
-                      </div>
-                      <div class="mt-1 flex items-baseline justify-between gap-1 flex-wrap">
-                        ${cardDisc.hasDiscount ? `<del class="font-mono text-[10px] sm:text-[11px] text-slate-400 line-through tabular-nums leading-none">${formatRp(cardDisc.comparePrice)}</del>` : ''}
-                        <span class="font-mono text-[12px] sm:text-[14px] font-extrabold text-orange-700 tabular-nums whitespace-nowrap leading-none">${formatRp(cardBuyout)}</span>
+                    <button type="button" data-buyout-app="${card.key}" class="mt-2 w-full rounded-xl bg-gradient-to-br from-rose-50 via-orange-50/90 to-amber-50/70 border border-rose-200 hover:border-rose-400 px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-all">
+                      ${
+                        cardDisc.hasDiscount
+                          ? `<del class="block font-mono text-[11px] sm:text-[13px] font-bold text-slate-500 line-through decoration-rose-600 decoration-2 tabular-nums leading-none">${formatRp(cardDisc.comparePrice)}</del>`
+                          : ''
+                      }
+                      <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
+                        <span class="font-mono text-[17px] sm:text-[22px] font-black text-rose-600 tracking-tight tabular-nums leading-none">${formatRp(cardBuyout)}</span>
+                        <span class="text-[10px] sm:text-xs font-semibold text-slate-600 whitespace-nowrap">Beli Putus</span>
                       </div>
                     </button>
+                    <div class="mt-1.5 rounded-lg bg-emerald-50/80 border border-emerald-200/80 px-2 py-1.5 sm:px-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 leading-tight">
+                      <span class="text-[10px] sm:text-[11px] font-medium text-slate-600">Berlangganan Aplikasi</span>
+                      <strong class="font-display text-xs font-extrabold text-emerald-700">Seikhlasnya</strong>
+                    </div>
                   `
                   }
                 </div>
@@ -5347,7 +5348,7 @@
                   <div class="flex items-center gap-1.5">
                     <button type="button" data-quickview-app="${card.key}" class="flex-1 min-w-0 min-h-[38px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 active:scale-[0.99] transition-all whitespace-nowrap">
                       <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                      <span class="truncate">Fitur Aplikasi</span>
+                      <span class="truncate">Lihat Fitur</span>
                     </button>
                     <button type="button" data-share-app="${card.key}" class="min-w-[38px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px] px-2.5 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 active:scale-[0.99] transition-all shrink-0" title="Bagikan ${escapeHtml(card.title)} ke WhatsApp &amp; Sosmed" aria-label="Bagikan ${escapeHtml(card.title)}">
                       <i data-lucide="share-2" class="w-3.5 h-3.5 shrink-0"></i>
@@ -5469,10 +5470,19 @@
                         <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] text-white leading-[1.12] tracking-tight mt-1.5 text-balance drop-shadow-sm">
                           ${escapeHtml(slide.title)}
                         </h1>
-                        <p class="hidden sm:block text-sm sm:text-base text-slate-100 mt-2.5 leading-snug max-w-md drop-shadow-sm">
+                        <p class="hidden sm:block text-sm sm:text-base text-slate-100 mt-2 leading-snug max-w-md drop-shadow-sm">
                           ${escapeHtml(slide.subtitle)}
                         </p>
-                        <div class="mt-4 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                        ${
+                          slide.promoPrice
+                            ? `<div class="mt-2.5 sm:mt-3 inline-flex items-center gap-2 sm:gap-2.5 flex-wrap rounded-xl bg-slate-950/75 border border-rose-500/45 px-3 py-1.5 sm:px-3.5 sm:py-2 backdrop-blur-sm">
+                                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] sm:text-[11px] font-black leading-none tabular-nums">${escapeHtml(slide.promoBadge || '')}</span>
+                                <del class="font-mono text-xs sm:text-sm font-bold text-slate-300 line-through decoration-rose-500 decoration-2 tabular-nums">${escapeHtml(slide.promoCompare || '')}</del>
+                                <span class="font-mono text-base sm:text-xl font-black text-amber-300 tracking-tight tabular-nums leading-none">${escapeHtml(slide.promoPrice)}</span>
+                              </div>`
+                            : ''
+                        }
+                        <div class="mt-3 sm:mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
                           <button type="button" data-slide-cta="${escapeHtml(slide.ctaAction)}" class="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-extrabold hover:bg-orange-500 transition-colors shadow-lg shadow-orange-950/40 whitespace-nowrap">
                             ${escapeHtml(slide.ctaLabel)}
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -5517,24 +5527,27 @@
 
             <!-- 4-METRIC PROOF STRIP -->
             <div class="mt-2.5 sm:mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-                <span class="font-mono text-lg sm:text-2xl font-extrabold text-orange-600 tabular-nums shrink-0">${allProducts.length}</span>
+              <div class="rounded-xl bg-white border border-slate-200/90 px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3">
+                <span class="font-mono text-lg sm:text-2xl font-extrabold text-orange-600 tabular-nums shrink-0 leading-tight">${allProducts.length}</span>
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Aplikasi Siap Pakai</span>
               </div>
-              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-                <span class="font-display text-sm sm:text-lg font-extrabold text-emerald-700 shrink-0">Seikhlasnya</span>
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Kontribusi Per 1 Bulan</span>
+              <div class="rounded-xl bg-white border border-slate-200/90 px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3">
+                <span class="font-display text-base sm:text-lg font-extrabold text-emerald-700 shrink-0 leading-tight">Seikhlasnya</span>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Berlangganan Aplikasi</span>
               </div>
-              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
-                <span class="font-mono text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums shrink-0">0%</span>
+              <div class="rounded-xl bg-white border border-slate-200/90 px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3">
+                <span class="font-mono text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums shrink-0 leading-tight">0%</span>
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Potongan QRIS &amp; Transaksi</span>
               </div>
-              <div class="rounded-xl bg-white border border-slate-200/90 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+              <div class="rounded-xl bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-200 px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
                 <div class="shrink-0 leading-none">
-                  <del class="block font-mono text-[10px] text-slate-400 line-through tabular-nums">${formatRp(minComparePrice)}</del>
-                  <span class="font-mono text-base sm:text-xl font-extrabold text-orange-600 tabular-nums">${shortBuyoutK}</span>
+                  <del class="block font-mono text-[11px] sm:text-xs font-bold text-slate-500 line-through decoration-rose-600 decoration-2 tabular-nums">${formatRp(minComparePrice)}</del>
+                  <span class="font-mono text-lg sm:text-2xl font-black text-rose-600 tracking-tight tabular-nums">${shortBuyoutK}</span>
                 </div>
-                <span class="text-[11px] sm:text-xs font-semibold text-slate-700 leading-tight">Promo Beli Putus Diskon s/d ${maxDiscountPct}%</span>
+                <div class="leading-tight">
+                  <span class="inline-block px-1.5 py-0.5 rounded bg-rose-600 text-white font-mono text-[9px] font-black tabular-nums">DISKON s/d ${maxDiscountPct}%</span>
+                  <span class="block text-[11px] sm:text-xs font-bold text-slate-800 mt-0.5">Promo Beli Putus 1x Bayar</span>
+                </div>
               </div>
             </div>
           </div>
@@ -5557,7 +5570,7 @@
                     Website <strong>mdigi.my.id</strong> lahir dari niat tulus <strong>pengabdian masyarakat</strong> — agar pemilik warung, bengkel, laundry, klinik desa, sekolah, pesantren, masjid, gereja, koperasi, hingga pengurus RT/RW bisa memiliki pencatatan digital yang rapi tanpa harus terbebani biaya langganan mahal setiap bulan.
                   </p>
                   <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                    Karena itu, biaya langganan cloud di sini sepenuhnya <strong>sukarela / seikhlasnya</strong> untuk patungan merawat website, domain, dan server agar tetap menyala bagi semua orang. Tidak ada tarif patokan yang memberatkan — cukup berkontribusi sesuai keikhlasan dan kemampuan Anda setiap <strong>1 bulan sekali</strong>.
+                    Karena itu, biaya berlangganan aplikasi di sini sepenuhnya <strong>sukarela / seikhlasnya</strong> untuk patungan merawat website, domain, dan server agar tetap menyala bagi semua orang. Tidak ada tarif patokan yang memberatkan — cukup berkontribusi sesuai keikhlasan dan kemampuan Anda setiap <strong>1 bulan sekali</strong>.
                   </p>
                 </div>
 
@@ -5588,6 +5601,32 @@
         <!-- SECTION 2: KATALOG PRODUK APLIKASI (ETALASE 2-KOLOM MOBILE / 4-KOLOM DESKTOP) -->
         <section id="pilihan-aplikasi" class="pb-12 pt-2 flex-1">
           <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+            <!-- PROMO DISKON BESAR SPOTLIGHT STRIP -->
+            <div class="mb-4 sm:mb-5 rounded-2xl bg-slate-950 text-white border border-rose-500/35 px-4 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg shadow-slate-950/10">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[11px] sm:text-xs font-black tracking-wide tabular-nums">PROMO DISKON BESAR s/d ${maxDiscountPct}%</span>
+                  <span class="text-xs font-semibold text-orange-300">Berlaku untuk Semua ${allProducts.length} Aplikasi</span>
+                </div>
+                <h2 class="font-display font-extrabold text-lg sm:text-2xl text-white leading-tight tracking-tight">
+                  Beli Putus Lisensi White-Label — Sekali Bayar, Aktif Selamanya
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300">
+                  100% domain &amp; merek usaha sendiri tanpa biaya bulanan, atau tetap bisa <strong class="text-emerald-400">Berlangganan Aplikasi Seikhlasnya</strong> per bulan.
+                </p>
+              </div>
+              <div class="flex items-center justify-between md:justify-end gap-4 pt-3 md:pt-0 border-t md:border-t-0 border-slate-800 shrink-0">
+                <div class="md:text-right">
+                  <div class="text-[10px] sm:text-xs font-semibold text-slate-400">Harga Normal per Lisensi</div>
+                  <del class="block font-mono text-sm sm:text-base font-bold text-slate-300 line-through decoration-rose-500 decoration-2 tabular-nums mt-0.5">${formatRp(minComparePrice)} – ${formatRp(maxComparePrice)}</del>
+                  <div class="mt-1 flex items-baseline md:justify-end gap-1.5">
+                    <span class="font-mono text-2xl sm:text-4xl font-black text-amber-300 tracking-tight tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
+                    <span class="text-xs font-semibold text-slate-300">/lisensi</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Storefront Toolbar: Category Filter + Search + Price Cycle -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3.5 mb-4 sm:mb-5">
               <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
@@ -5620,11 +5659,11 @@
                   />
                 </div>
 
-                <!-- Sukarela 1 Bulan / Beli Putus Toggle -->
+                <!-- Berlangganan Aplikasi / Beli Putus Toggle -->
                 <div class="grid grid-cols-2 sm:inline-flex items-center p-1 bg-white border border-slate-200 rounded-lg shrink-0">
                   <button type="button" data-billing-cycle="monthly" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                     pricingMode === 'monthly' ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:text-slate-900'
-                  }">Sukarela · 1 Bulan</button>
+                  }">Berlangganan Aplikasi</button>
                   <button type="button" data-billing-cycle="buyout" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap text-center ${
                     pricingMode === 'buyout' ? 'bg-slate-950 text-orange-400' : 'text-orange-700 hover:bg-orange-50'
                   }">Beli Putus · Promo ${shortBuyoutK}</button>
@@ -5658,7 +5697,7 @@
                   </li>
                   <li class="flex items-start gap-2.5">
                     <span class="font-mono font-bold text-orange-600 shrink-0">02.</span>
-                    <span>Bisa pilih skema cloud kontribusi sukarela (1 bulan) atau beli putus domain sendiri</span>
+                    <span>Bisa pilih berlangganan aplikasi seikhlasnya (1 bulan) atau beli putus domain sendiri</span>
                   </li>
                   <li class="flex items-start gap-2.5">
                     <span class="font-mono font-bold text-orange-600 shrink-0">03.</span>
@@ -5677,7 +5716,7 @@
                     <div>
                       <label class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Skema</label>
                       <select name="plan_pref" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
-                        <option value="Kontribusi Sukarela (1 Bulan)">Kontribusi Sukarela (1 Bulan)</option>
+                        <option value="Berlangganan Aplikasi (Seikhlasnya / 1 Bulan)">Berlangganan Aplikasi (Seikhlasnya / 1 Bulan)</option>
                         <option value="Beli Putus (White-Label)">Beli Putus (White-Label)</option>
                         <option value="Konsultasi Dulu">Konsultasi Dulu</option>
                       </select>
@@ -5712,15 +5751,15 @@
             <div class="text-center max-w-xl mx-auto">
               <div class="text-xs font-semibold text-emerald-700">Dua Pilihan Sesuai Kebutuhan Anda</div>
               <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight mt-1 text-balance">
-                Pakai Cloud Seikhlasnya atau Beli Putus Merek Sendiri
+                Berlangganan Aplikasi Seikhlasnya atau Beli Putus Merek Sendiri
               </h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
-              <!-- Opsi 1: Langganan Cloud Sukarela -->
+              <!-- Opsi 1: Berlangganan Aplikasi Seikhlasnya -->
               <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-7 flex flex-col justify-between gap-6">
                 <div class="space-y-4">
-                  <div class="text-sm font-bold text-emerald-700">Cloud Pengabdian · Sukarela</div>
+                  <div class="text-sm font-bold text-emerald-700">Berlangganan Aplikasi · Seikhlasnya</div>
                   <div class="flex items-baseline gap-1.5 flex-wrap">
                     <span class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-700 leading-none">Seikhlasnya</span>
                     <span class="text-xs sm:text-sm text-slate-500 font-medium">/ 1 bulan (30 hari)</span>
@@ -5735,25 +5774,25 @@
                   </ul>
                 </div>
                 <button type="button" data-slide-cta="catalog" class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors whitespace-nowrap">
-                  Pilih Aplikasi (Sukarela)
+                  Berlangganan Aplikasi (Seikhlasnya)
                 </button>
               </div>
 
               <!-- Opsi 2: Beli Putus White-Label (Promo Harga Coret Diskon Besar) -->
-              <div class="rounded-2xl bg-slate-950 text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xl shadow-slate-950/15">
+              <div class="rounded-2xl bg-slate-950 text-white p-6 sm:p-7 flex flex-col justify-between gap-6 border border-rose-500/40 shadow-xl shadow-slate-950/15">
                 <div class="space-y-4">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-sm font-bold text-orange-400">Beli Putus White-Label</span>
-                    <span class="font-mono text-xs font-extrabold text-rose-400 tabular-nums">DISKON s/d ${maxDiscountPct}%</span>
+                    <span class="px-2 py-1 rounded bg-rose-600 text-white font-mono text-xs font-black tabular-nums">DISKON s/d ${maxDiscountPct}%</span>
                   </div>
-                  <div class="space-y-1">
-                    <div class="flex items-center gap-2 flex-wrap text-xs">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 flex-wrap text-xs sm:text-sm">
                       <span class="text-slate-400">Harga Normal</span>
-                      <del class="font-mono text-sm sm:text-base font-semibold text-slate-400 line-through tabular-nums">${minComparePrice === maxComparePrice ? formatRp(minComparePrice) : `${formatRp(minComparePrice)} – ${formatRp(maxComparePrice)}`}</del>
+                      <del class="font-mono text-base sm:text-xl font-bold text-slate-300 line-through decoration-rose-500 decoration-2 tabular-nums">${minComparePrice === maxComparePrice ? formatRp(minComparePrice) : `${formatRp(minComparePrice)} – ${formatRp(maxComparePrice)}`}</del>
                     </div>
-                    <div class="flex items-baseline gap-1.5 flex-wrap">
-                      <span class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
-                      <span class="text-xs sm:text-sm text-slate-300 font-medium">/lisensi · 1x bayar selamanya</span>
+                    <div class="flex items-baseline gap-2 flex-wrap">
+                      <span class="font-mono text-4xl sm:text-5xl font-black text-amber-300 tracking-tight tabular-nums leading-none">${formatRp(minBuyoutPrice)}</span>
+                      <span class="text-xs sm:text-sm text-slate-300 font-semibold">/lisensi · 1x bayar selamanya</span>
                     </div>
                   </div>
                   <p class="text-xs text-slate-300 leading-relaxed">
