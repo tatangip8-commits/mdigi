@@ -1971,21 +1971,21 @@
         badge: 'Berbagi Kebaikan',
         text:
           `Masih catat kasir, pembukuan UMKM, PAMSIMAS air desa, Agen BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, sekolah, pesantren, ZISWAF/LAZ, masjid, gereja, klinik, atau kost secara manual? 😊\n\n` +
-          `Ada *mdigi.my.id* — 35 aplikasi siap pakai yang dibangun dengan niat *pengabdian masyarakat*.\n` +
+          `Ada *mdigi.my.id* — 36 aplikasi siap pakai yang dibangun dengan niat *pengabdian masyarakat*.\n` +
           `✅ Biaya berlangganan aplikasi *sukarela / seikhlasnya* tiap 1 bulan (murni patungan perawatan website & server)\n` +
           `✅ QRIS Dinamis *0% potongan* (uang 100% langsung masuk rekening usaha/lembaga sendiri)\n` +
           `✅ Cetak struk Bluetooth 58mm, laporan A4, kirim nota & tagihan langsung via WA\n` +
           `✅ Tersedia juga opsi Beli Putus White-Label (domain & merek sendiri)\n\n` +
-          `👇 Coba Demo Gratis 35 aplikasi langsung tanpa login:\n${shareUrl}`,
+          `👇 Coba Demo Gratis 36 aplikasi langsung tanpa login:\n${shareUrl}`,
       },
       {
         id: 'fb',
         label: 'Facebook / Grup UMKM',
         badge: 'Cocok Share ke Grup',
         text:
-          `[INFO BERMANFAAT: 35 APLIKASI UMKM, PAMSIMAS, BRILINK, BANK SAMPAH, CATERING, KONTRAKTOR, GALON/GAS, ZISWAF/LAZ & SEKOLAH — KONTRIBUSI SUKARELA]\n\n` +
+          `[INFO BERMANFAAT: 36 APLIKASI UMKM, WEB PROFIL PERUSAHAAN, PAMSIMAS, BRILINK, BANK SAMPAH, CATERING, KONTRAKTOR, GALON/GAS, ZISWAF/LAZ & SEKOLAH — KONTRIBUSI SUKARELA]\n\n` +
           `Untuk rekan-rekan pelaku UMKM, agen BRILink, pengurus PAMSIMAS/HIPPAM, Bank Sampah, usaha catering, kontraktor, depot galon/gas, amil ZISWAF/LAZ, pengurus RT/RW, DKM masjid, gereja, sekolah, pesantren, klinik, atau kost yang ingin pembukuannya makin rapi tanpa terbebani biaya aplikasi mahal:\n\n` +
-          `mdigi.my.id menyediakan 35 aplikasi web siap pakai (ringan di HP Android/iPhone & laptop) dengan niat pengabdian masyarakat:\n` +
+          `mdigi.my.id menyediakan 36 aplikasi web siap pakai (ringan di HP Android/iPhone & laptop) dengan niat pengabdian masyarakat:\n` +
           `• Biaya berlangganan aplikasi: Sukarela / Seikhlasnya tiap 1 bulan sekali untuk perawatan server & website\n` +
           `• Opsi Beli Putus White-Label: 1x bayar lisensi tetap untuk domain & merek sendiri\n` +
           `• QRIS Dinamis 0% potongan — uang langsung masuk rekening sendiri\n` +
@@ -1998,7 +1998,7 @@
         label: 'Instagram / Threads',
         badge: 'Caption Feed & Reels',
         text:
-          `35 aplikasi UMKM, PAMSIMAS, Agen BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, ZISWAF & LAZ, sekolah, pesantren, klinik & kost — kontribusi sukarela / seikhlasnya tiap 1 bulan untuk perawatan server! 🌱\n\n` +
+          `36 aplikasi UMKM, Web Profil Perusahaan, PAMSIMAS, Agen BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, ZISWAF & LAZ, sekolah, pesantren, klinik & kost — kontribusi sukarela / seikhlasnya tiap 1 bulan untuk perawatan server! 🌱\n\n` +
           `Dibangun dari niat pengabdian masyarakat agar usaha kecil dan lembaga makin rapi tanpa terbebani biaya langganan mahal. Sudah QRIS 0% potongan & bisa cetak struk Bluetooth.\n\n` +
           `Coba Demo Gratis tanpa login di 👉 ${shareUrl}\n\n` +
           `#pengabdianmasyarakat #aplikasikasir #umkmindonesia #aplikasiumkm #mdigi`,
@@ -2008,7 +2008,7 @@
         label: 'X / Telegram',
         badge: 'Ringkas & Padat',
         text:
-          `35 aplikasi kasir POS, PAMSIMAS, BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, ZISWAF/LAZ, sekolah, klinik & kost dengan skema kontribusi sukarela/seikhlasnya tiap 1 bulan (QRIS 0%). Coba demo gratis 👉 ${shareUrl}`,
+          `36 aplikasi kasir POS, Web Profil Perusahaan, PAMSIMAS, BRILink, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon/Gas, ZISWAF/LAZ, sekolah, klinik & kost dengan skema kontribusi sukarela/seikhlasnya tiap 1 bulan (QRIS 0%). Coba demo gratis 👉 ${shareUrl}`,
       },
     ];
   }
@@ -2194,7 +2194,7 @@
       nativeBtn.addEventListener('click', () => {
         navigator
           .share({
-            title: '35 Aplikasi UMKM & Lembaga (Demo Gratis & Sukarela) — mdigi.my.id',
+            title: '36 Aplikasi UMKM, Web Profil Perusahaan & Lembaga (Demo Gratis & Sukarela) — mdigi.my.id',
             text: ta ? ta.value : presets[0].text,
             url: shareUrl,
           })
@@ -2887,7 +2887,7 @@
 
               <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
                 <button type="button" data-art-go-home="top" class="hover:text-slate-900 transition-colors whitespace-nowrap">Beranda</button>
-                <button type="button" data-art-go-home="pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap">Katalog 35 Aplikasi</button>
+                <button type="button" data-art-go-home="pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap">Katalog 36 Aplikasi</button>
                 <button type="button" data-art-go-home="artikel-panduan" class="text-slate-900 font-semibold whitespace-nowrap">Semua Artikel</button>
                 <button type="button" data-art-go-home="white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap">Paket &amp; Lisensi</button>
               </nav>
@@ -6736,7 +6736,7 @@
       },
       articles: {
         title: 'Artikel & Blog SEO',
-        desc: 'Tulis & kelola artikel panduan SEO untuk menarik pengunjung organik Google ke demo gratis 35 aplikasi',
+        desc: 'Tulis & kelola artikel panduan SEO untuk menarik pengunjung organik Google ke demo gratis 36 aplikasi',
       },
       catalog: {
         title: 'Katalog & Harga Lisensi',
@@ -7623,7 +7623,7 @@
               <input type="checkbox" name="demo_public_enabled" ${platform.demo_public_enabled !== false ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500" />
               <div class="text-xs">
                 <div class="font-semibold text-slate-900">Aktifkan Tombol Demo Publik di Landing Page</div>
-                <div class="text-slate-500 mt-0.5">Pengunjung dapat mencoba langsung seluruh 35 aplikasi tanpa halaman login terlebih dahulu.</div>
+                <div class="text-slate-500 mt-0.5">Pengunjung dapat mencoba langsung seluruh 36 aplikasi tanpa halaman login terlebih dahulu.</div>
               </div>
             </label>
           </div>
@@ -7766,7 +7766,7 @@
             </div>
             <div class="sm:col-span-8">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Pesan Pengumuman</label>
-              <textarea name="announcement_text" rows="3" placeholder="Contoh: Seluruh 35 aplikasi mdigi kini menggunakan langganan sukarela seikhlasnya per bulan untuk perawatan server." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">${escapeHtml(platform.announcement_text || '')}</textarea>
+              <textarea name="announcement_text" rows="3" placeholder="Contoh: Seluruh 36 aplikasi mdigi kini menggunakan langganan sukarela seikhlasnya per bulan untuk perawatan server." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">${escapeHtml(platform.announcement_text || '')}</textarea>
             </div>
           </div>
 
@@ -7778,23 +7778,23 @@
           </div>
         </form>
 
-        <!-- Form 3: Kelola Rilis & Update Bulanan (Semua 35 Aplikasi) -->
+        <!-- Form 3: Kelola Rilis & Update Bulanan (Semua 36 Aplikasi) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-base text-slate-900">Catatan Rilis &amp; Update Bulanan (Versi, Fitur Baru &amp; Bug)</h2>
               <p class="text-xs text-slate-500 mt-0.5">
-                Tampil otomatis di semua 35 aplikasi untuk member langganan. Pemilik lisensi Standalone tetap di versi pembelian tanpa update bulanan.
+                Tampil otomatis di semua 36 aplikasi untuk member langganan. Pemilik lisensi Standalone tetap di versi pembelian tanpa update bulanan.
               </p>
             </div>
-            <span class="font-mono text-xs font-bold text-emerald-700">Versi Aktif: ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.12.0')}</span>
+            <span class="font-mono text-xs font-bold text-emerald-700">Versi Aktif: ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.13.0')}</span>
           </div>
 
           <form id="sa-release-note-form" class="space-y-3.5 pt-4 border-t border-slate-100">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-3">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Versi</label>
-                <input type="text" name="version" required placeholder="v2.12.0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input type="text" name="version" required placeholder="v2.13.0" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div class="sm:col-span-3">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Rilis</label>
@@ -7807,7 +7807,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Cakupan Aplikasi</label>
-              <input type="text" name="scope" value="Semua 35 Aplikasi" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" name="scope" value="Semua 36 Aplikasi" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -9009,7 +9009,7 @@
           enabled_apps: nextEnabled,
           app_taglines: nextTaglines,
         });
-        UI.toast('Harga lisensi beli putus & katalog 35 aplikasi berhasil diperbarui.', 'success');
+        UI.toast('Harga lisensi beli putus & katalog 36 aplikasi berhasil diperbarui.', 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -9112,7 +9112,7 @@
         const version = String(fd.get('version') || '').trim();
         const date = String(fd.get('date') || todayISO()).trim();
         const title = String(fd.get('title') || '').trim();
-        const scope = String(fd.get('scope') || 'Semua 35 Aplikasi').trim();
+        const scope = String(fd.get('scope') || 'Semua 36 Aplikasi').trim();
         const newFeatures = String(fd.get('new_features') || '')
           .split(/\r?\n/)
           .map((s) => s.trim())
@@ -9139,7 +9139,7 @@
           app_version: version,
           release_notes: curNotes,
         });
-        UI.toast(`Rilis ${version} berhasil dipublikasikan ke seluruh 35 aplikasi!`, 'success');
+        UI.toast(`Rilis ${version} berhasil dipublikasikan ke seluruh 36 aplikasi!`, 'success');
         renderSuperAdmin(root);
         refreshIcons();
       });
@@ -11823,15 +11823,15 @@
     } else if (appType === 'companyprofile') {
       sectionTitle = 'Layanan & Solusi Perusahaan';
       ctaVerb = 'Minta Penawaran / RFQ via WA';
-      const p = d.cp_profile || {};
-      if (p.tagline) highlights.push(p.tagline);
+      const p = d.cp_config || d.cp_profile || {};
+      if (p.industry || p.tagline) highlights.push(p.industry || p.tagline);
       highlights.push(`Website profil perusahaan modern responsive dengan 5 pilihan template`);
       (d.cp_services || []).slice(0, 6).forEach((srv) => {
         items.push({
           name: srv.title || 'Layanan',
-          sub: srv.desc || '',
+          sub: srv.description || srv.desc || '',
           price: 0,
-          unit: srv.tag || 'B2B',
+          unit: srv.category || srv.tag || 'Layanan',
         });
       });
     }

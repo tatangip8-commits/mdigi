@@ -445,12 +445,27 @@
      ======================================================================== */
   const BUKAS_CONFIG = {
     brand: 'mdigi.my.id',
-    appVersion: 'v2.12.0',
+    appVersion: 'v2.13.0',
     ownerWa: '6285946000019',
     ownerName: 'Admin mdigi.my.id',
     ownerBank: 'BCA 8820-4451-90 a.n. PT Mdigi Solusi Digital',
     ownerQrisStatic: QRISUtil.finalizeStatic(SAMPLE_STATIC_QRIS_OWNER),
     defaultReleaseNotes: [
+      {
+        id: 'rel-2-13-0',
+        version: 'v2.13.0',
+        date: '2026-12-14',
+        title: 'Aplikasi Baru #36: Aplikasi Web Profil Perusahaan (5 Template Modern Responsive & Ekspor HTML)',
+        scope: 'Semua 36 Aplikasi',
+        new_features: [
+          'Aplikasi #36 Aplikasi Web Profil Perusahaan: CMS lengkap dengan 5 template modern responsive (Corporate Navy, Editorial Studio, Tech Dark Minimal, Industrial Amber, Consulting Emerald)',
+          'Live preview Desktop & Mobile langsung di dashboard, kelola Layanan, Portofolio berfilter kategori, Tim, Testimoni, FAQ & Kotak Masuk Prospek (RFQ) terhubung WhatsApp',
+          'Ekspor 1-klik ke file HTML statis siap unggah ke hosting/domain sendiri serta pembaruan skema database MySQL v2.13.0 (7 tabel cp_*)',
+        ],
+        bug_fixes: [
+          'Perbaikan fokus pencarian prospek, penyempurnaan ekspor HTML statis interaktif & sinkronisasi katalog 36 aplikasi',
+        ],
+      },
       {
         id: 'rel-2-12-0',
         version: 'v2.12.0',
@@ -1790,15 +1805,15 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
       privateRobots: 'noindex, nofollow',
       views: {
         landing: {
-          title: 'mdigi.my.id — 35 Aplikasi Kasir POS Gratis, UMKM & Lembaga',
+          title: 'mdigi.my.id — 36 Aplikasi Kasir POS Gratis, Web Profil Perusahaan, UMKM & Lembaga',
           description:
-            'Coba GRATIS 35 aplikasi kasir POS Android, Agen BRILink, PAMSIMAS/HIPPAM, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon Gas, ZISWAF LAZ, sekolah & klinik. QRIS 0% potongan!',
+            'Coba GRATIS 36 aplikasi kasir POS Android, Web Profil Perusahaan, Agen BRILink, PAMSIMAS/HIPPAM, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon Gas, ZISWAF LAZ, sekolah & klinik. QRIS 0% potongan!',
           keywords:
-            'aplikasi kasir gratis, aplikasi kasir android gratis, software pos gratis indonesia, aplikasi pembukuan umkm gratis, aplikasi pamsimas hippam gratis, aplikasi pembukuan agen brilink gratis, aplikasi bank sampah digital gratis, aplikasi usaha catering bakery po gratis, aplikasi kas proyek kontraktor rab tukang gratis, aplikasi depot air galon gas lpg gratis, aplikasi lembaga zakat ziswaf laz gratis, aplikasi ppdb online sekolah pesantren gratis, aplikasi klinik rekam medis soap icd 10 gratis, aplikasi billing rt rw net mikrotik gratis, aplikasi beli putus white label, mdigi.my.id',
+            'aplikasi kasir gratis, aplikasi web profil perusahaan, aplikasi kasir android gratis, software pos gratis indonesia, aplikasi pembukuan umkm gratis, aplikasi pamsimas hippam gratis, aplikasi pembukuan agen brilink gratis, aplikasi bank sampah digital gratis, aplikasi usaha catering bakery po gratis, aplikasi kas proyek kontraktor rab tukang gratis, aplikasi depot air galon gas lpg gratis, aplikasi lembaga zakat ziswaf laz gratis, aplikasi ppdb online sekolah pesantren gratis, aplikasi klinik rekam medis soap icd 10 gratis, aplikasi billing rt rw net mikrotik gratis, aplikasi beli putus white label, mdigi.my.id',
           canonicalPath: '/',
           ogType: 'website',
           imageKey: 'heroShowcase',
-          imageAlt: 'mdigi.my.id — 35 Aplikasi Kasir POS Android Gratis Coba, Agen BRILink, PAMSIMAS Air Desa, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon Gas & ZISWAF PSAK 109',
+          imageAlt: 'mdigi.my.id — 36 Aplikasi Kasir POS Android Gratis Coba, Web Profil Perusahaan, Agen BRILink, PAMSIMAS Air Desa, Bank Sampah, Catering PO, Kontraktor RAB, Depot Galon Gas & ZISWAF PSAK 109',
           robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         },
         landingCategories: {
@@ -1846,7 +1861,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
         'platform-login': {
           title: 'Login Super Admin Platform — mdigi.my.id',
           description:
-            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog 35 aplikasi, kontribusi sukarela 1 bulan, dan lisensi White-Label.',
+            'Masuk ke panel administrator platform mdigi.my.id untuk mengelola tenant, katalog 36 aplikasi, kontribusi sukarela 1 bulan, dan lisensi White-Label.',
           keywords: 'login admin mdigi.my.id, panel super admin saas',
           canonicalPath: '/admin',
           ogType: 'website',
@@ -1857,7 +1872,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
           title: 'Panel Super Admin — mdigi.my.id',
           titleWithTabTemplate: '{tabLabel} · Super Admin — mdigi.my.id',
           description:
-            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk manajemen tenant aktif, kontribusi sukarela perawatan server, katalog 35 aplikasi, dan lisensi White-Label.',
+            'Dashboard kendali utama platform multi-tenant mdigi.my.id untuk manajemen tenant aktif, kontribusi sukarela perawatan server, katalog 36 aplikasi, dan lisensi White-Label.',
           keywords: 'dashboard super admin mdigi.my.id, manajemen tenant saas',
           canonicalPath: '/admin',
           ogType: 'website',
@@ -2376,7 +2391,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang 30 Hr, Kunci)', group: 'Operasional' },
           { id: 'licenses', label: 'Paket Standalone White-Label & Lisensi', group: 'Operasional' },
           { id: 'articles', label: 'Artikel & Blog SEO (Tulis, Edit, Publikasi)', group: 'Konten & SEO' },
-          { id: 'catalog', label: 'Katalog & Harga Lisensi 35 Aplikasi', group: 'Pengaturan' },
+          { id: 'catalog', label: 'Katalog & Harga Lisensi 36 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
           { id: 'roles', label: 'Pengaturan User Role & Hak Akses', group: 'Pengaturan' },
           { id: 'system', label: 'Backup JSON, FAQ & Reset Sistem', group: 'Pengaturan' },
@@ -4062,7 +4077,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
 
     faqs: [
       {
-        q: 'Mengapa langganan 35 aplikasi mdigi.my.id bersifat sukarela / seikhlasnya?',
+        q: 'Mengapa langganan 36 aplikasi mdigi.my.id bersifat sukarela / seikhlasnya?',
         a: 'mdigi.my.id lahir dari niat tulus pengabdian masyarakat. Kami melihat banyak UMKM, sekolah, pesantren, lembaga ZISWAF/LAZ, pengurus PAMSIMAS, Bank Sampah, Agen BRILink, masjid, gereja, klinik, dan pengurus warga yang sangat membutuhkan pencatatan digital rapi namun terbebani biaya aplikasi bulanan yang mahal. Karena itu, tidak ada patokan tarif bulanan—Anda cukup berkontribusi sukarela seikhlasnya setiap 1 bulan sekali untuk membantu biaya perawatan website, domain, dan server agar layanan ini terus hidup untuk semua.',
       },
       {
@@ -4075,7 +4090,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
       },
       {
         q: 'Apakah aplikasi bisa diinstall di HP Android dan iPhone seperti aplikasi asli?',
-        a: 'Bisa! Seluruh 35 aplikasi mdigi.my.id dibangun dengan teknologi Progressive Web App (PWA) modern. Cukup klik tombol "Pasang App" di Chrome Android atau "Tambahkan ke Layar Utama" di Safari iPhone/iPad agar aplikasi tampil layar penuh dengan ikon sendiri di HP, sekaligus tetap nyaman dibuka dari tablet dan laptop.',
+        a: 'Bisa! Seluruh 36 aplikasi mdigi.my.id dibangun dengan teknologi Progressive Web App (PWA) modern. Cukup klik tombol "Pasang App" di Chrome Android atau "Tambahkan ke Layar Utama" di Safari iPhone/iPad agar aplikasi tampil layar penuh dengan ikon sendiri di HP, sekaligus tetap nyaman dibuka dari tablet dan laptop.',
       },
       {
         q: 'Apakah mdigi.my.id memotong uang dari pembayaran QRIS pelanggan saya?',
@@ -10266,7 +10281,24 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
             ],
             clients: [],
           },
-          cp_services: [],
+          cp_services: [
+            {
+              id: 'srv-init-1',
+              category: 'Layanan Utama',
+              title: `Konsultasi & Solusi Bisnis ${name.trim()}`,
+              price_hint: 'Hubungi Kami',
+              description: `Pendampingan dan layanan profesional dari ${name.trim()} yang disesuaikan dengan target dan kebutuhan perusahaan Anda.`,
+              highlights: 'Respon cepat, tim berpengalaman, transparansi progres',
+            },
+            {
+              id: 'srv-init-2',
+              category: 'Kemitraan',
+              title: 'Paket Kerja Sama Korporat & Proyek',
+              price_hint: 'Penawaran Khusus',
+              description: 'Skema kemitraan jangka panjang dengan standar mutu terukur, kontrak jelas, dan dukungan purna jual.',
+              highlights: 'Jadwal terukur, laporan berkala, garansi layanan',
+            },
+          ],
           cp_portfolios: [],
           cp_team: [],
           cp_testimonials: [],

@@ -186,50 +186,58 @@
     const d = tenant.data;
     const s = (tenant && tenant.settings) || {};
 
+    const defaultConfig = {
+      template_id: 'corporate-navy',
+      accent_color: '',
+      company_name: tenant.name || 'PT Nusantara Karya Mandiri',
+      industry: 'Konstruksi, Rekayasa & Solusi Infrastruktur B2B',
+      founded_year: '2012',
+      legal_credentials: 'ISO 9001:2015 · SMK3 Tersertifikasi · NIB Terverifikasi',
+      hero_headline: 'Membangun Infrastruktur Komersial & Fasilitas Industri yang Presisi dan Tepat Waktu',
+      hero_subheadline: 'Mitra terpercaya bagi perusahaan manufaktur, properti komersial, dan pengelola kawasan industri di seluruh Indonesia sejak 2012.',
+      hero_cta_label: 'Ajukan Penawaran Proyek',
+      hero_secondary_label: 'Lihat Portofolio',
+      hero_image: DEFAULT_IMAGES.hero,
+      about_title: 'Komitmen Kualitas & Transparansi di Setiap Tahap Eksekusi',
+      about_description: 'PT Nusantara Karya Mandiri memadukan keahlian teknik sipil, manajemen proyek berbasis jadwal terukur, dan standar keselamatan kerja tinggi. Setiap proyek dikelola langsung oleh tim insinyur bersertifikat dengan laporan progres mingguan yang dapat dipantau klien secara terbuka.',
+      vision: 'Menjadi mitra rekayasa dan pembangunan fasilitas komersial paling dipercaya di Indonesia melalui ketepatan mutu, biaya, dan waktu.',
+      mission: 'Menghadirkan solusi rancang-bangun terintegrasi yang efisien, menerapkan standar keselamatan K3 tanpa kompromi, serta membangun kemitraan jangka panjang yang transparan.',
+      address: s.address || 'Jl. Jenderal Sudirman Kav. 45, Gedung Graha Nusantara Lt. 8, Jakarta Selatan',
+      city: 'Jakarta Selatan, DKI Jakarta',
+      email: 'halo@nusantarakarya.co.id',
+      phone: s.admin_wa || '085946000019',
+      operating_hours: s.operating_hours || 'Senin – Jumat, 08:30 – 17:30 WIB',
+      maps_url: 'https://maps.google.com/?q=Sudirman+Jakarta+Selatan',
+      instagram: 'https://instagram.com/nusantarakarya.id',
+      linkedin: 'https://linkedin.com/company/nusantarakarya',
+      youtube: '',
+      stats: [
+        { value: '14+ Thn', label: 'Pengalaman Industri' },
+        { value: '185+', label: 'Proyek Selesai Tepat Waktu' },
+        { value: '98%', label: 'Tingkat Kepuasan Klien' },
+        { value: '62 Orang', label: 'Insinyur & Tenaga Ahli' },
+      ],
+      clients: [
+        'PT Sinar Logistik Nusantara',
+        'Graha Properti Utama',
+        'PT Agro Pangan Sentosa',
+        'Kawan Lama Industri',
+        'Bina Medika Group',
+        'PT Surya Energi Mandiri',
+      ],
+    };
+
     if (!d.cp_config || typeof d.cp_config !== 'object') {
-      d.cp_config = {
-        template_id: 'corporate-navy',
-        accent_color: '',
-        company_name: tenant.name || 'PT Nusantara Karya Mandiri',
-        industry: 'Konstruksi, Rekayasa & Solusi Infrastruktur B2B',
-        founded_year: '2012',
-        legal_credentials: 'ISO 9001:2015 · SMK3 Tersertifikasi · NIB Terverifikasi',
-        hero_headline: 'Membangun Infrastruktur Komersial & Fasilitas Industri yang Presisi dan Tepat Waktu',
-        hero_subheadline: 'Mitra terpercaya bagi perusahaan manufaktur, properti komersial, dan pengelola kawasan industri di seluruh Indonesia sejak 2012.',
-        hero_cta_label: 'Ajukan Penawaran Proyek',
-        hero_secondary_label: 'Lihat Portofolio',
-        hero_image: DEFAULT_IMAGES.hero,
-        about_title: 'Komitmen Kualitas & Transparansi di Setiap Tahap Eksekusi',
-        about_description: 'PT Nusantara Karya Mandiri memadukan keahlian teknik sipil, manajemen proyek berbasis jadwal terukur, dan standar keselamatan kerja tinggi. Setiap proyek dikelola langsung oleh tim insinyur bersertifikat dengan laporan progres mingguan yang dapat dipantau klien secara terbuka.',
-        vision: 'Menjadi mitra rekayasa dan pembangunan fasilitas komersial paling dipercaya di Indonesia melalui ketepatan mutu, biaya, dan waktu.',
-        mission: 'Menghadirkan solusi rancang-bangun terintegrasi yang efisien, menerapkan standar keselamatan K3 tanpa kompromi, serta membangun kemitraan jangka panjang yang transparan.',
-        address: s.address || 'Jl. Jenderal Sudirman Kav. 45, Gedung Graha Nusantara Lt. 8, Jakarta Selatan',
-        city: 'Jakarta Selatan, DKI Jakarta',
-        email: 'halo@nusantarakarya.co.id',
-        phone: s.admin_wa || '085946000019',
-        operating_hours: s.operating_hours || 'Senin – Jumat, 08:30 – 17:30 WIB',
-        maps_url: 'https://maps.google.com/?q=Sudirman+Jakarta+Selatan',
-        instagram: 'https://instagram.com/nusantarakarya.id',
-        linkedin: 'https://linkedin.com/company/nusantarakarya',
-        youtube: '',
-        stats: [
-          { value: '14+ Thn', label: 'Pengalaman Industri' },
-          { value: '185+', label: 'Proyek Selesai Tepat Waktu' },
-          { value: '98%', label: 'Tingkat Kepuasan Klien' },
-          { value: '62 Orang', label: 'Insinyur & Tenaga Ahli' },
-        ],
-        clients: [
-          'PT Sinar Logistik Nusantara',
-          'Graha Properti Utama',
-          'PT Agro Pangan Sentosa',
-          'Kawan Lama Industri',
-          'Bina Medika Group',
-          'PT Surya Energi Mandiri',
-        ],
-      };
+      d.cp_config = { ...defaultConfig };
+    } else {
+      Object.keys(defaultConfig).forEach((k) => {
+        if (d.cp_config[k] === undefined) {
+          d.cp_config[k] = defaultConfig[k];
+        }
+      });
     }
 
-    if (!Array.isArray(d.cp_services) || d.cp_services.length === 0) {
+    if (!Array.isArray(d.cp_services)) {
       d.cp_services = [
         {
           id: 'srv-1',
@@ -266,7 +274,7 @@
       ];
     }
 
-    if (!Array.isArray(d.cp_portfolios) || d.cp_portfolios.length === 0) {
+    if (!Array.isArray(d.cp_portfolios)) {
       d.cp_portfolios = [
         {
           id: 'prt-1',
@@ -301,7 +309,7 @@
       ];
     }
 
-    if (!Array.isArray(d.cp_team) || d.cp_team.length === 0) {
+    if (!Array.isArray(d.cp_team)) {
       d.cp_team = [
         {
           id: 'tm-1',
@@ -327,7 +335,7 @@
       ];
     }
 
-    if (!Array.isArray(d.cp_testimonials) || d.cp_testimonials.length === 0) {
+    if (!Array.isArray(d.cp_testimonials)) {
       d.cp_testimonials = [
         {
           id: 'tst-1',
@@ -346,7 +354,7 @@
       ];
     }
 
-    if (!Array.isArray(d.cp_faqs) || d.cp_faqs.length === 0) {
+    if (!Array.isArray(d.cp_faqs)) {
       d.cp_faqs = [
         {
           id: 'faq-1',
@@ -416,10 +424,27 @@
     const isPreviewEmbed = Boolean(opts.embeddedPreview);
     const uid = opts.uid || 'cp-site';
 
+    const isExport = Boolean(opts.forExport);
+    const resolveAssetUrl = (u) => {
+      const clean = Utils.sanitizeUrl(u);
+      if (!clean) return '';
+      if (isExport && clean.startsWith('/')) {
+        const origin =
+          typeof window !== 'undefined' &&
+          window.location &&
+          /^https?:\/\//i.test(window.location.origin) &&
+          !/localhost|127\.0\.0\.1/i.test(window.location.hostname)
+            ? window.location.origin
+            : 'https://mdigi.my.id';
+        return origin.replace(/\/$/, '') + clean;
+      }
+      return clean;
+    };
+
     const e = Utils.escapeHtml;
     const companyName = cfg.company_name || tenant.name || 'Nama Perusahaan';
-    const heroImg = Utils.sanitizeUrl(cfg.hero_image) || DEFAULT_IMAGES.hero;
-    const safeLogo = Utils.sanitizeUrl(tenant.settings && tenant.settings.logo);
+    const heroImg = resolveAssetUrl(cfg.hero_image) || resolveAssetUrl(DEFAULT_IMAGES.hero);
+    const safeLogo = resolveAssetUrl(tenant.settings && tenant.settings.logo);
 
     const services = d.cp_services || [];
     const portfolios = d.cp_portfolios || [];
@@ -430,7 +455,11 @@
     const clients = Array.isArray(cfg.clients) ? cfg.clients.filter(Boolean) : [];
 
     const categories = ['Semua', ...Array.from(new Set(portfolios.map((p) => p.category).filter(Boolean)))];
-    const activeCat = categories.includes(uiState.portfolioFilter) ? uiState.portfolioFilter : 'Semua';
+    const activeCat = isExport
+      ? 'Semua'
+      : categories.includes(uiState.portfolioFilter)
+        ? uiState.portfolioFilter
+        : 'Semua';
     const filteredPortfolios =
       activeCat === 'Semua' ? portfolios : portfolios.filter((p) => p.category === activeCat);
 
@@ -588,7 +617,7 @@
               <div class="text-xs sm:text-sm font-medium text-slate-300">
                 <span>${e(cfg.industry)}</span>
                 <span aria-hidden="true"> · </span>
-                <span>${e(cfg.legal_credentials || `Beroperasi Sejak ${cfg.founded_year}`)}</span>
+                <span>${e(cfg.legal_credentials || (cfg.founded_year ? `Beroperasi Sejak ${cfg.founded_year}` : 'Mitra Profesional Terpercaya'))}</span>
               </div>
               <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.1] text-white text-balance">
                 ${e(cfg.hero_headline)}
@@ -839,7 +868,9 @@
         </section>
 
         <!-- LAYANAN & KAPABILITAS -->
-        <section id="${uid}-layanan" class="py-14 sm:py-20 border-t ${dividerBorder} ${isDark ? 'bg-[#0C1220]' : 'bg-slate-50/50'}">
+        ${
+          services.length
+            ? `<section id="${uid}-layanan" class="py-14 sm:py-20 border-t ${dividerBorder} ${isDark ? 'bg-[#0C1220]' : 'bg-slate-50/50'}">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
             <div class="max-w-2xl space-y-2.5">
               <div class="text-xs sm:text-sm font-semibold" style="color:${accent}">Layanan Utama</div>
@@ -849,10 +880,14 @@
             </div>
             ${servicesHtml}
           </div>
-        </section>
+        </section>`
+            : ''
+        }
 
         <!-- PORTOFOLIO & STUDI KASUS -->
-        <section id="${uid}-portofolio" class="py-14 sm:py-20 border-t ${dividerBorder}">
+        ${
+          portfolios.length
+            ? `<section id="${uid}-portofolio" class="py-14 sm:py-20 border-t ${dividerBorder}">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div class="space-y-2">
@@ -884,9 +919,9 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               ${filteredPortfolios
                 .map((p) => {
-                  const pImg = Utils.sanitizeUrl(p.image) || DEFAULT_IMAGES.tower;
+                  const pImg = resolveAssetUrl(p.image) || resolveAssetUrl(DEFAULT_IMAGES.tower);
                   return `
-                    <article class="rounded-2xl border ${cardBg} overflow-hidden flex flex-col">
+                    <article data-cp-port-card="${e(p.category || 'Proyek')}" class="rounded-2xl border ${cardBg} overflow-hidden flex flex-col">
                       <div class="aspect-[4/3] w-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-100'}">
                         <img src="${e(pImg)}" alt="${e(p.title)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'" />
                       </div>
@@ -914,11 +949,16 @@
                 .join('')}
             </div>
           </div>
-        </section>
+        </section>`
+            : ''
+        }
 
         <!-- TIM & TESTIMONI KLIEN -->
-        <section id="${uid}-tim" class="py-14 sm:py-20 border-t ${dividerBorder} ${isDark ? 'bg-[#0C1220]' : 'bg-slate-50/50'}">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        ${
+          team.length || testimonials.length || faqs.length
+            ? `<section id="${uid}-tim" class="py-14 sm:py-20 border-t ${dividerBorder} ${isDark ? 'bg-[#0C1220]' : 'bg-slate-50/50'}"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">`
+            : ''
+        }
             ${
               team.length
                 ? `<div class="space-y-8">
@@ -992,14 +1032,14 @@
                     <div class="divide-y ${isDark ? 'divide-slate-800 border-slate-800' : 'divide-slate-200 border-slate-200'} border-y">
                       ${faqs
                         .map((f, idx) => {
-                          const isOpen = uiState.openFaqIndex === idx;
+                          const isOpen = isExport ? idx === 0 : uiState.openFaqIndex === idx;
                           return `
                             <div>
                               <button type="button" data-cp-faq-idx="${idx}" class="w-full py-4 flex items-center justify-between gap-4 text-left font-display font-bold text-sm sm:text-base">
                                 <span>${e(f.question)}</span>
                                 <i data-lucide="${isOpen ? 'minus' : 'plus'}" class="w-4 h-4 shrink-0" style="color:${accent}"></i>
                               </button>
-                              <div class="${isOpen ? 'pb-4' : 'hidden'} text-sm ${mutedText} leading-relaxed max-w-3xl">
+                              <div data-cp-faq-panel="${idx}" class="${isOpen ? 'pb-4' : 'hidden'} text-sm ${mutedText} leading-relaxed max-w-3xl">
                                 ${e(f.answer)}
                               </div>
                             </div>
@@ -1010,8 +1050,7 @@
                   </div>`
                 : ''
             }
-          </div>
-        </section>
+        ${team.length || testimonials.length || faqs.length ? '</div></section>' : ''}
 
         <!-- KONTAK & FORMULIR PENAWARAN (RFQ) -->
         <section id="${uid}-kontak" class="py-14 sm:py-20 border-t ${dividerBorder}">
@@ -1212,7 +1251,11 @@
     const d = ensureData(tenant);
     const cfg = d.cp_config;
     const companyName = cfg.company_name || tenant.name || 'Profil Perusahaan';
-    const bodyHtml = buildWebsiteMarkup(tenant, { uid: 'site', embeddedPreview: false });
+    const accent = resolveAccent(cfg);
+    const tpl = getTemplate(cfg.template_id);
+    const waPhone = Utils.normalizePhone(cfg.phone || '');
+    const safeJson = (val) => JSON.stringify(val).replace(/</g, '\\u003c');
+    const bodyHtml = buildWebsiteMarkup(tenant, { uid: 'site', embeddedPreview: false, forExport: true });
     const fullDoc = `<!doctype html>
 <html lang="id" class="scroll-smooth">
 <head>
@@ -1232,18 +1275,77 @@
 ${bodyHtml}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+  var ACCENT = ${safeJson(accent)};
+  var IS_DARK = ${safeJson(Boolean(tpl.dark))};
+  var COMPANY_NAME = ${safeJson(companyName)};
+  var WA_PHONE = ${safeJson(waPhone)};
   if (window.lucide) window.lucide.createIcons();
+
   var t = document.querySelector('[data-cp-mobile-toggle="site"]');
   var nav = document.getElementById('site-mobile-nav');
   if (t && nav) t.addEventListener('click', function(){ nav.classList.toggle('hidden'); });
-  document.querySelectorAll('[data-cp-mobile-link="site"]').forEach(function(a){ a.addEventListener('click', function(){ if (nav) nav.classList.add('hidden'); }); });
+  document.querySelectorAll('[data-cp-mobile-link="site"]').forEach(function(a){
+    a.addEventListener('click', function(){ if (nav) nav.classList.add('hidden'); });
+  });
+
+  var portBtns = Array.prototype.slice.call(document.querySelectorAll('[data-cp-port-cat]'));
+  var portCards = Array.prototype.slice.call(document.querySelectorAll('[data-cp-port-card]'));
+  portBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var cat = btn.getAttribute('data-cp-port-cat') || 'Semua';
+      portBtns.forEach(function(b) {
+        var active = b === btn;
+        b.style.backgroundColor = active ? ACCENT : '';
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('shadow-sm', active);
+        if (!active) {
+          b.classList.add(IS_DARK ? 'text-slate-300' : 'text-slate-600');
+        } else {
+          b.classList.remove('text-slate-300', 'text-slate-600');
+        }
+      });
+      portCards.forEach(function(card) {
+        var cardCat = card.getAttribute('data-cp-port-card') || '';
+        card.classList.toggle('hidden', cat !== 'Semua' && cardCat !== cat);
+      });
+    });
+  });
+
+  var faqBtns = Array.prototype.slice.call(document.querySelectorAll('[data-cp-faq-idx]'));
+  faqBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var idx = btn.getAttribute('data-cp-faq-idx');
+      var panel = document.querySelector('[data-cp-faq-panel="' + idx + '"]');
+      if (!panel) return;
+      var willOpen = panel.classList.contains('hidden');
+      document.querySelectorAll('[data-cp-faq-panel]').forEach(function(p) {
+        p.classList.add('hidden');
+        p.classList.remove('pb-4');
+      });
+      if (willOpen) {
+        panel.classList.remove('hidden');
+        panel.classList.add('pb-4');
+      }
+    });
+  });
+
   var form = document.querySelector('[data-cp-lead-form="site"]');
   if (form) {
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       var fd = new FormData(form);
-      var msg = 'Halo ${Utils.escapeHtml(companyName)}, saya ' + (fd.get('name')||'') + ' (' + (fd.get('company')||'-') + ') ingin menanyakan layanan: ' + (fd.get('service')||'') + '.\\nDetail: ' + (fd.get('message')||'');
-      window.open('https://wa.me/${Utils.normalizePhone(cfg.phone)}?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      var msg = 'Halo ' + COMPANY_NAME + ', saya ' + (fd.get('name') || '') + ' (' + (fd.get('company') || '-') + ') ingin menanyakan layanan: ' + (fd.get('service') || '') + '.\\nDetail: ' + (fd.get('message') || '');
+      var fb = document.querySelector('[data-cp-lead-feedback="site"]');
+      if (WA_PHONE) {
+        window.open('https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      }
+      if (fb) {
+        fb.textContent = WA_PHONE
+          ? 'Permintaan Anda siap dikirim melalui WhatsApp.'
+          : 'Terima kasih! Silakan hubungi tim kami melalui kontak yang tersedia.';
+        fb.classList.remove('hidden');
+      }
+      form.reset();
     });
   }
 });
@@ -1436,8 +1538,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const openPublicBtn = document.getElementById('cp-open-public-btn');
     if (openPublicBtn) {
       openPublicBtn.addEventListener('click', () => {
-        if (global.BukasApp && typeof global.BukasApp.openPublicTenant === 'function') {
-          global.BukasApp.openPublicTenant(tenant.subdomain);
+        if (global.BukasApp && typeof global.BukasApp.openTenantPublic === 'function') {
+          global.BukasApp.openTenantPublic(tenant.subdomain);
         } else {
           window.location.href = `/?s=${encodeURIComponent(tenant.subdomain)}`;
         }
@@ -2127,15 +2229,86 @@ document.addEventListener('DOMContentLoaded', function() {
     const e = Utils.escapeHtml;
     const statuses = ['Semua', 'Baru', 'Dihubungi', 'Penawaran', 'Deal', 'Selesai'];
 
-    const q = uiState.leadSearch.trim().toLowerCase();
-    const filtered = leads.filter((l) => {
-      if (uiState.leadFilter !== 'Semua' && l.status !== uiState.leadFilter) return false;
-      if (!q) return true;
-      return `${l.name} ${l.company} ${l.phone} ${l.service} ${l.message}`.toLowerCase().includes(q);
-    });
-
     const newCount = leads.filter((l) => l.status === 'Baru').length;
     const dealCount = leads.filter((l) => l.status === 'Deal' || l.status === 'Selesai').length;
+
+    const buildLeadsListHtml = () => {
+      const q = uiState.leadSearch.trim().toLowerCase();
+      const filtered = leads.filter((l) => {
+        if (uiState.leadFilter !== 'Semua' && l.status !== uiState.leadFilter) return false;
+        if (!q) return true;
+        return `${l.name} ${l.company} ${l.phone} ${l.service} ${l.message}`.toLowerCase().includes(q);
+      });
+      if (filtered.length === 0) {
+        return `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">Belum ada pesan atau permintaan penawaran yang cocok.</div>`;
+      }
+      return filtered
+        .map(
+          (l) => `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="font-display font-bold text-base text-slate-900">${e(l.name)}</h4>
+                  <span class="text-xs text-slate-500">· ${e(l.company)}</span>
+                  <span class="text-xs font-mono text-slate-500">· ${e(Utils.formatDate(l.date))}</span>
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">
+                  Layanan: <strong>${e(l.service)}</strong> · WA: <span class="font-mono">${e(l.phone)}</span>
+                  ${l.email && l.email !== '-' ? ` · ${e(l.email)}` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <select data-lead-status="${l.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-slate-50">
+                  ${['Baru', 'Dihubungi', 'Penawaran', 'Deal', 'Selesai']
+                    .map((st) => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`)
+                    .join('')}
+                </select>
+                <button type="button" data-lead-wa="${l.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 whitespace-nowrap">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  Balas WA
+                </button>
+                <button type="button" data-del-lead="${l.id}" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-100">${e(l.message)}</p>
+          </article>
+        `
+        )
+        .join('');
+    };
+
+    const bindLeadsListEvents = (listEl) => {
+      if (!listEl) return;
+      listEl.querySelectorAll('[data-lead-status]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const id = sel.getAttribute('data-lead-status');
+          d.cp_leads = leads.map((x) => (x.id === id ? { ...x, status: sel.value } : x));
+          saveData(tenant.id, d);
+          if (global.UI) global.UI.toast(`Status prospek diperbarui ke ${sel.value}.`, 'success');
+          if (onMutate) onMutate();
+        });
+      });
+      listEl.querySelectorAll('[data-lead-wa]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const lead = leads.find((x) => x.id === b.getAttribute('data-lead-wa'));
+          if (!lead) return;
+          const msg = `Halo Bapak/Ibu ${lead.name}${lead.company && lead.company !== '-' ? ` (${lead.company})` : ''},\n\nTerima kasih telah menghubungi *${d.cp_config.company_name}* terkait layanan *${lead.service}*.\n\nKami siap membantu menyusun penawaran terbaik sesuai kebutuhan Anda. Kapan waktu yang nyaman untuk diskusi singkat?`;
+          Utils.openWhatsApp(lead.phone, msg, lead.name);
+        });
+      });
+      listEl.querySelectorAll('[data-del-lead]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.getAttribute('data-del-lead');
+          d.cp_leads = leads.filter((x) => x.id !== id);
+          saveData(tenant.id, d);
+          if (onMutate) onMutate();
+        });
+      });
+      if (global.lucide && typeof global.lucide.createIcons === 'function') {
+        global.lucide.createIcons();
+      }
+    };
 
     container.innerHTML = `
       <div class="space-y-5">
@@ -2176,48 +2349,14 @@ document.addEventListener('DOMContentLoaded', function() {
           <input type="search" id="cp-lead-search" value="${e(uiState.leadSearch)}" placeholder="Cari nama / perusahaan..." class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs w-full sm:w-64" />
         </div>
 
-        <div class="space-y-3">
-          ${
-            filtered.length === 0
-              ? `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">Belum ada pesan atau permintaan penawaran yang cocok.</div>`
-              : filtered
-                  .map(
-                    (l) => `
-                <article class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <h4 class="font-display font-bold text-base text-slate-900">${e(l.name)}</h4>
-                        <span class="text-xs text-slate-500">· ${e(l.company)}</span>
-                        <span class="text-xs font-mono text-slate-500">· ${e(Utils.formatDate(l.date))}</span>
-                      </div>
-                      <div class="text-xs text-slate-600 mt-0.5">
-                        Layanan: <strong>${e(l.service)}</strong> · WA: <span class="font-mono">${e(l.phone)}</span>
-                        ${l.email && l.email !== '-' ? ` · ${e(l.email)}` : ''}
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <select data-lead-status="${l.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-slate-50">
-                        ${['Baru', 'Dihubungi', 'Penawaran', 'Deal', 'Selesai']
-                          .map((st) => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`)
-                          .join('')}
-                      </select>
-                      <button type="button" data-lead-wa="${l.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 whitespace-nowrap">
-                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                        Balas WA
-                      </button>
-                      <button type="button" data-del-lead="${l.id}" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>
-                    </div>
-                  </div>
-                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-100">${e(l.message)}</p>
-                </article>
-              `
-                  )
-                  .join('')
-          }
+        <div id="cp-leads-list" class="space-y-3">
+          ${buildLeadsListHtml()}
         </div>
       </div>
     `;
+
+    const listContainer = document.getElementById('cp-leads-list');
+    bindLeadsListEvents(listContainer);
 
     const csvBtn = document.getElementById('cp-export-leads-csv');
     if (csvBtn) {
@@ -2227,37 +2366,15 @@ document.addEventListener('DOMContentLoaded', function() {
     if (searchInp) {
       searchInp.addEventListener('input', () => {
         uiState.leadSearch = searchInp.value;
-        if (onMutate) onMutate();
+        if (listContainer) {
+          listContainer.innerHTML = buildLeadsListHtml();
+          bindLeadsListEvents(listContainer);
+        }
       });
     }
     container.querySelectorAll('[data-lead-filter]').forEach((b) => {
       b.addEventListener('click', () => {
         uiState.leadFilter = b.getAttribute('data-lead-filter') || 'Semua';
-        if (onMutate) onMutate();
-      });
-    });
-    container.querySelectorAll('[data-lead-status]').forEach((sel) => {
-      sel.addEventListener('change', () => {
-        const id = sel.getAttribute('data-lead-status');
-        d.cp_leads = leads.map((x) => (x.id === id ? { ...x, status: sel.value } : x));
-        saveData(tenant.id, d);
-        if (global.UI) global.UI.toast(`Status prospek diperbarui ke ${sel.value}.`, 'success');
-        if (onMutate) onMutate();
-      });
-    });
-    container.querySelectorAll('[data-lead-wa]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const lead = leads.find((x) => x.id === b.getAttribute('data-lead-wa'));
-        if (!lead) return;
-        const msg = `Halo Bapak/Ibu ${lead.name}${lead.company && lead.company !== '-' ? ` (${lead.company})` : ''},\n\nTerima kasih telah menghubungi *${d.cp_config.company_name}* terkait layanan *${lead.service}*.\n\nKami siap membantu menyusun penawaran terbaik sesuai kebutuhan Anda. Kapan waktu yang nyaman untuk diskusi singkat?`;
-        Utils.openWhatsApp(lead.phone, msg, lead.name);
-      });
-    });
-    container.querySelectorAll('[data-del-lead]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const id = b.getAttribute('data-del-lead');
-        d.cp_leads = leads.filter((x) => x.id !== id);
-        saveData(tenant.id, d);
         if (onMutate) onMutate();
       });
     });
