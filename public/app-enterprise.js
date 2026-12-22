@@ -3795,34 +3795,34 @@
 
             <!-- 5-Column Single-Elevation KPI Strip -->
             <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden" aria-label="Ringkasan Metrik Visitor">
-              <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-slate-100">
-                <div class="p-5">
-                  <div class="text-xs font-medium text-slate-500">Pengunjung Unik</div>
-                  <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtInt(cur.visitors)}</div>
+              <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-px bg-slate-100">
+                <div class="p-4 sm:p-5 bg-white">
+                  <div class="text-xs font-medium text-slate-500 leading-snug">Pengunjung Unik</div>
+                  <div class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtInt(cur.visitors)}</div>
                   <div class="text-[11px] mt-1.5">${fmtDeltaHtml(visDelta, false)}</div>
                 </div>
-                <div class="p-5">
-                  <div class="text-xs font-medium text-slate-500">Total Pageviews</div>
-                  <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtInt(cur.pageviews)}</div>
+                <div class="p-4 sm:p-5 bg-white">
+                  <div class="text-xs font-medium text-slate-500 leading-snug">Total Pageviews</div>
+                  <div class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtInt(cur.pageviews)}</div>
                   <div class="text-[11px] mt-1.5 flex flex-wrap items-center gap-1.5">
                     ${fmtDeltaHtml(pvDelta, false)}
                     <span aria-hidden="true" class="text-slate-300">·</span>
                     <span class="font-mono tabular-nums text-slate-500">${cur.pagesPerSession.toFixed(1)} hal/sesi</span>
                   </div>
                 </div>
-                <div class="p-5">
-                  <div class="text-xs font-medium text-slate-500">Rata-rata Durasi</div>
-                  <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtDur(cur.avgDuration)}</div>
+                <div class="p-4 sm:p-5 bg-white">
+                  <div class="text-xs font-medium text-slate-500 leading-snug">Rata-rata Durasi</div>
+                  <div class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums mt-1.5">${fmtDur(cur.avgDuration)}</div>
                   <div class="text-[11px] mt-1.5">${fmtDeltaHtml(durDelta, false)}</div>
                 </div>
-                <div class="p-5">
-                  <div class="text-xs font-medium text-slate-500">Bounce Rate</div>
-                  <div class="font-mono text-2xl font-extrabold tabular-nums mt-1.5 ${cur.bounceRate <= 38 ? 'text-emerald-600' : 'text-amber-600'}">${cur.bounceRate.toFixed(1)}%</div>
+                <div class="p-4 sm:p-5 bg-white">
+                  <div class="text-xs font-medium text-slate-500 leading-snug">Bounce Rate</div>
+                  <div class="font-mono text-xl sm:text-2xl font-extrabold tabular-nums mt-1.5 ${cur.bounceRate <= 38 ? 'text-emerald-600' : 'text-amber-600'}">${cur.bounceRate.toFixed(1)}%</div>
                   <div class="text-[11px] mt-1.5">${fmtDeltaHtml(brDelta, true)}</div>
                 </div>
-                <div class="p-5 col-span-2 md:col-span-1">
-                  <div class="text-xs font-medium text-slate-500">Klik Demo &amp; Konversi</div>
-                  <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-1.5">${fmtInt(cur.demo_clicks)}</div>
+                <div class="p-4 sm:p-5 bg-white col-span-2 md:col-span-1">
+                  <div class="text-xs font-medium text-slate-500 leading-snug">Klik Demo &amp; Konversi</div>
+                  <div class="font-mono text-xl sm:text-2xl font-extrabold text-emerald-600 tabular-nums mt-1.5">${fmtInt(cur.demo_clicks)}</div>
                   <div class="text-[11px] mt-1.5 flex flex-wrap items-center gap-1.5">
                     ${fmtDeltaHtml(demoDelta, false)}
                     <span aria-hidden="true" class="text-slate-300">·</span>
@@ -3869,7 +3869,7 @@
                       (s) => `
                     <div>
                       <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
-                        <span class="font-semibold text-slate-800 truncate">${escapeHtml(s.label)}</span>
+                        <span class="font-semibold text-slate-800 break-words leading-snug">${escapeHtml(s.label)}</span>
                         <span class="font-mono tabular-nums text-slate-700 shrink-0">
                           <strong>${fmtInt(s.count)}</strong>
                           <span class="text-slate-400 ml-1">(${s.pct.toFixed(1)}%)</span>
@@ -3910,7 +3910,7 @@
                     .map(
                       (b) => `
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-slate-600 truncate">${escapeHtml(b.name)}</span>
+                      <span class="text-slate-600 break-words leading-snug">${escapeHtml(b.name)}</span>
                       <span class="font-mono font-semibold text-slate-800 tabular-nums shrink-0">${Number(b.share || 0).toFixed(1)}%</span>
                     </div>`
                     )
@@ -3932,14 +3932,14 @@
                       return `
                         <div>
                           <div class="flex items-baseline justify-between gap-2 text-xs">
-                            <span class="font-semibold text-slate-800 truncate">${escapeHtml(r.city)}</span>
+                            <span class="font-semibold text-slate-800 break-words leading-snug">${escapeHtml(r.city)}</span>
                             <span class="font-mono font-bold text-slate-900 tabular-nums shrink-0">${fmtInt(r.visitors)}</span>
                           </div>
                           <div class="flex items-center justify-between gap-2 mt-1">
-                            <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden min-w-[40px]">
                               <div class="h-full bg-cyan-600 rounded-full" style="width:${barPct}%"></div>
                             </div>
-                            <span class="text-[10px] text-slate-400 truncate shrink-0">${escapeHtml(r.province)}</span>
+                            <span class="text-[10px] text-slate-400 text-right leading-snug">${escapeHtml(r.province)}</span>
                           </div>
                         </div>`;
                     })
@@ -3958,9 +3958,9 @@
                     <p class="text-xs text-slate-500 mt-0.5">Urutkan berdasarkan views, visitor unik, atau klik demo</p>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <div class="relative">
+                    <div class="relative w-full sm:w-auto">
                       <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                      <input type="text" id="sa-vis-page-search" value="${escapeHtml(state.pageQuery)}" placeholder="Cari URL atau halaman..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 w-44 focus:outline-none focus:border-emerald-500" />
+                      <input type="text" id="sa-vis-page-search" value="${escapeHtml(state.pageQuery)}" placeholder="Cari URL atau halaman..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 w-full sm:w-44 focus:outline-none focus:border-emerald-500" />
                     </div>
                     <select id="sa-vis-page-sort" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-emerald-500">
                       <option value="views" ${state.pageSort === 'views' ? 'selected' : ''}>Terbanyak: Views</option>
@@ -3991,9 +3991,9 @@
                               .map(
                                 (p) => `
                               <tr class="hover:bg-slate-50/70 transition-colors">
-                                <td class="px-5 py-3">
-                                  <div class="font-semibold text-slate-900 truncate max-w-[230px]">${escapeHtml(p.title)}</div>
-                                  <div class="font-mono text-[11px] text-slate-400 truncate max-w-[230px]">${escapeHtml(p.path)}</div>
+                                <td class="px-4 sm:px-5 py-3 min-w-[160px] max-w-[260px]">
+                                  <div class="font-semibold text-slate-900 break-words leading-snug">${escapeHtml(p.title)}</div>
+                                  <div class="font-mono text-[11px] text-slate-400 break-all leading-snug mt-0.5">${escapeHtml(p.path)}</div>
                                 </td>
                                 <td class="px-3 py-3 text-right font-mono font-bold text-slate-900 tabular-nums">${fmtInt(p.views)}</td>
                                 <td class="px-3 py-3 text-right font-mono text-slate-600 tabular-nums">${fmtInt(p.uniques)}</td>
@@ -4039,7 +4039,7 @@
                             (v) => `
                           <div class="px-5 py-3 hover:bg-slate-50/70 transition-colors flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                              <div class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(v.title || v.path)}</div>
+                              <div class="text-xs font-semibold text-slate-900 break-words leading-snug">${escapeHtml(v.title || v.path)}</div>
                               <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
                                 <span class="font-mono text-slate-600">${escapeHtml(v.path)}</span>
                                 <span aria-hidden="true">·</span>

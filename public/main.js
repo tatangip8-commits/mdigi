@@ -345,19 +345,19 @@
             }
             <div class="min-w-0">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktivasi Lisensi Aplikasi</div>
-              <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 truncate">${escapeHtml(brandName)}</h1>
+              <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 break-words leading-snug">${escapeHtml(brandName)}</h1>
               <p class="text-xs text-slate-500 mt-0.5">Edisi Standalone · ${escapeHtml(meta.short)}</p>
             </div>
           </div>
           <div class="p-6 space-y-5">
-            <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
                 <div class="text-[11px] text-slate-500">ID Lisensi Paket</div>
-                <div class="font-mono font-bold text-slate-900 mt-0.5 truncate">${escapeHtml(cfg.license_id || '-')}</div>
+                <div class="font-mono font-bold text-slate-900 mt-0.5 break-all">${escapeHtml(cfg.license_id || '-')}</div>
               </div>
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
                 <div class="text-[11px] text-slate-500">Domain Terdeteksi</div>
-                <div class="font-mono font-bold text-emerald-700 mt-0.5 truncate">${escapeHtml(detectedHost)}</div>
+                <div class="font-mono font-bold text-emerald-700 mt-0.5 break-all">${escapeHtml(detectedHost)}</div>
               </div>
             </div>
             ${
@@ -431,9 +431,9 @@
             <div class="font-bold flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Status Lisensi Aktif &amp; Sah</div>
             <div class="text-[11px]">${escapeHtml(tierLabel)}</div>
           </div>
-          <div class="grid grid-cols-2 gap-2.5 font-mono">
-            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80"><div class="font-sans text-[10px] text-slate-500">ID Lisensi</div><div class="font-bold text-slate-900 truncate mt-0.5">${escapeHtml(payload.id || cfg.license_id || '-')}</div></div>
-            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80"><div class="font-sans text-[10px] text-slate-500">Domain Terikat</div><div class="font-bold text-emerald-700 truncate mt-0.5">${escapeHtml(payload.dom || cfg.domain || '-')}</div></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono">
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80"><div class="font-sans text-[10px] text-slate-500">ID Lisensi</div><div class="font-bold text-slate-900 break-all mt-0.5">${escapeHtml(payload.id || cfg.license_id || '-')}</div></div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80"><div class="font-sans text-[10px] text-slate-500">Domain Terikat</div><div class="font-bold text-emerald-700 break-all mt-0.5">${escapeHtml(payload.dom || cfg.domain || '-')}</div></div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
             <button type="button" id="wl-deactivate-btn" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-bold hover:bg-rose-100">Ganti / Lepas Kunci</button>
@@ -6720,38 +6720,47 @@
     const pageHeaderMeta = {
       overview: {
         title: 'Beranda Owner',
+        mobileTitle: 'Beranda',
         desc: `Ringkasan performa ${tenants.length} tenant aktif, trafik web & prioritas harian`,
       },
       visitors: {
         title: 'Analitik Visitor Web',
+        mobileTitle: 'Visitor Web',
         desc: 'Pantau pengunjung unik, pageviews, sumber trafik, perangkat & konversi demo secara real-time',
       },
       tenants: {
         title: 'Kelola Tenant',
+        mobileTitle: 'Kelola Tenant',
         desc: 'Perpanjang masa aktif 1 bulan (+30 hari), kirim pengingat WA, atau kelola paywall',
       },
       licenses: {
         title: 'Lisensi & Paket Standalone White-Label',
+        mobileTitle: 'Lisensi WL',
         desc: 'Terbitkan kunci lisensi ECDSA P-256 terikat domain & unduh paket beli-putus 1-aplikasi',
       },
       articles: {
         title: 'Artikel & Blog SEO',
+        mobileTitle: 'Artikel SEO',
         desc: 'Tulis & kelola artikel panduan SEO untuk menarik pengunjung organik Google ke demo gratis 36 aplikasi',
       },
       catalog: {
         title: 'Katalog & Harga Lisensi',
+        mobileTitle: 'Katalog',
         desc: `Kelola harga lisensi tetap White-Label, masa tenggang & visibilitas ${totalVerticalApps} aplikasi`,
       },
       platform: {
         title: 'QRIS & Identitas',
+        mobileTitle: 'QRIS & Info',
         desc: 'Kontak WhatsApp Owner, rekening transfer, QRIS Dinamis & broadcast',
       },
       roles: {
         title: 'Role & Hak Akses',
+        mobileTitle: 'Hak Akses',
         desc: `Atur izin menu tim platform (/admin) serta default ${totalVerticalApps} aplikasi tenant`,
       },
       system: {
         title: 'Backup, FAQ & Sistem',
+        mobileTitle: 'Sistem & FAQ',
         desc: 'Cadangan JSON, daftar FAQ halaman depan, dan reset data demo',
       },
     }[tab];
@@ -6881,45 +6890,45 @@
       mainContentHtml = `
         <!-- 1. YANG PERLU DITANGANI HARI INI (Seller Center Action Strip) -->
         <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-display font-bold text-sm text-slate-900">Yang Perlu Ditangani</h2>
             <span class="text-[11px] text-slate-400">Klik item untuk langsung proses</span>
           </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-100">
-            <button type="button" data-sa-tab="tenants" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-100">
+            <button type="button" data-sa-tab="tenants" class="bg-white p-3.5 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
               <div class="font-mono text-2xl font-extrabold tabular-nums ${warningCount > 0 ? 'text-amber-600' : 'text-slate-900'} group-hover:translate-x-0.5 transition-transform">${warningCount}</div>
-              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
-                <span class="truncate">Hampir Habis (≤${warningDays} hr)</span>
+              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1 leading-snug">
+                <span>Hampir Habis (≤${warningDays} hr)</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Follow-up perpanjangan WA</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Follow-up perpanjangan WA</div>
             </button>
 
-            <button type="button" data-sa-tab="tenants" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+            <button type="button" data-sa-tab="tenants" class="bg-white p-3.5 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
               <div class="font-mono text-2xl font-extrabold tabular-nums ${lockedCount > 0 ? 'text-rose-600' : 'text-slate-900'} group-hover:translate-x-0.5 transition-transform">${lockedCount}</div>
-              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
-                <span class="truncate">Terkunci Paywall</span>
+              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1 leading-snug">
+                <span>Terkunci Paywall</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Aktifkan kembali 1-klik</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Aktifkan kembali 1-klik</div>
             </button>
 
-            <button type="button" data-sa-tab="licenses" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+            <button type="button" data-sa-tab="licenses" class="bg-white p-3.5 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
               <div class="font-mono text-2xl font-extrabold tabular-nums text-orange-600 group-hover:translate-x-0.5 transition-transform">${standaloneLicenses.length}</div>
-              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
-                <span class="truncate">Lisensi White-Label</span>
+              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1 leading-snug">
+                <span>Lisensi White-Label</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${activeWlCount} aktif · ${formatRp(totalWlValue)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${activeWlCount} aktif · ${formatRp(totalWlValue)}</div>
             </button>
 
-            <button type="button" data-sa-tab="tenants" class="p-4 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
+            <button type="button" data-sa-tab="tenants" class="bg-white p-3.5 sm:px-5 sm:py-4 text-left hover:bg-slate-50/80 transition-colors group">
               <div class="font-mono text-2xl font-extrabold tabular-nums text-emerald-600 group-hover:translate-x-0.5 transition-transform">${activeItems.length}</div>
-              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1">
-                <span class="truncate">Tenant Aktif</span>
+              <div class="text-xs font-semibold text-slate-700 mt-1 flex items-center justify-between gap-1 leading-snug">
+                <span>Tenant Aktif</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 shrink-0"></i>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Dari ${tenants.length} akun terdaftar</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Dari ${tenants.length} akun terdaftar</div>
             </button>
           </div>
         </section>
@@ -6997,7 +7006,7 @@
                                         ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 border border-amber-200 font-mono text-[10px] font-extrabold text-amber-900" title="Kode unik identifikasi mutasi pembayaran">Kode +${escapeHtml(String(uCode))}</span>`
                                         : ''
                                     }
-                                    <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(ord.business_name || '-')}</span>
+                                    <span class="text-xs font-bold text-slate-900 break-words">${escapeHtml(ord.business_name || '-')}</span>
                                   </div>
                                   <div class="text-[11px] text-slate-500 mt-0.5">
                                     ${escapeHtml(appName)} · ${escapeHtml(typeLabel)} · <span class="font-mono font-bold text-slate-900">${formatRp(totalAmt)}</span>${uCode > 0 ? ` <span class="text-[10px] text-slate-400">(${formatRp(baseAmt)} + ${uCode})</span>` : ''} · WA ${escapeHtml(ord.customer_wa || '-')}
@@ -7072,68 +7081,68 @@
           ${
             canManageTenants
               ? `
-            <button type="button" data-sa-quick-add-tenant class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+            <button type="button" data-sa-quick-add-tenant class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 p-3.5 sm:px-4 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
               <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                 <i data-lucide="plus" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Tambah Tenant</div>
-                <div class="text-[11px] text-slate-400 truncate">Buat subdomain baru</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 leading-snug">Tambah Tenant</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Buat subdomain baru</div>
               </div>
             </button>`
               : `
-            <button type="button" data-sa-tab="tenants" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+            <button type="button" data-sa-tab="tenants" class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 p-3.5 sm:px-4 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
               <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                 <i data-lucide="building-2" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Daftar Tenant</div>
-                <div class="text-[11px] text-slate-400 truncate">${tenants.length} akun terdaftar</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 leading-snug">Daftar Tenant</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${tenants.length} akun terdaftar</div>
               </div>
             </button>`
           }
-          <button type="button" data-sa-tab="licenses" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+          <button type="button" data-sa-tab="licenses" class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 p-3.5 sm:px-4 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
             <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
               <i data-lucide="key-round" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Lisensi White-Label</div>
-              <div class="text-[11px] text-slate-400 truncate">${activeWlCount} lisensi aktif</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 leading-snug">Lisensi White-Label</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${activeWlCount} lisensi aktif</div>
             </div>
           </button>
-          <button type="button" data-sa-tab="catalog" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+          <button type="button" data-sa-tab="catalog" class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 p-3.5 sm:px-4 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
             <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
               <i data-lucide="tags" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">Katalog &amp; Lisensi</div>
-              <div class="text-[11px] text-slate-400 truncate">${enabledAppCount}/${totalVerticalApps} app aktif</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 leading-snug">Katalog &amp; Lisensi</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${enabledAppCount}/${totalVerticalApps} app aktif</div>
             </div>
           </button>
-          <button type="button" data-sa-tab="platform" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
+          <button type="button" data-sa-tab="platform" class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 p-3.5 sm:px-4 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all text-left group">
             <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
               <i data-lucide="qr-code" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 truncate">QRIS &amp; Broadcast</div>
-              <div class="text-[11px] text-slate-400 truncate">Pembayaran &amp; info global</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 leading-snug">QRIS &amp; Broadcast</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">Pembayaran &amp; info global</div>
             </div>
           </button>
         </section>
 
         <!-- 3. RINGKASAN PERFORMA BISNIS (Tabular KPI Cards) -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-medium text-slate-500">
               <span>Skema Cloud Aktif</span>
-              <span class="font-semibold text-emerald-700">${escapeHtml(priceRangeShort)}</span>
+              <span class="font-semibold text-emerald-700 whitespace-nowrap">${escapeHtml(priceRangeShort)}</span>
             </div>
             <div class="font-display text-2xl font-extrabold text-emerald-600 mt-2">Seikhlasnya</div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">Perawatan web &amp; server · ${activeItems.length} akun aktif</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">Perawatan web &amp; server · ${activeItems.length} akun aktif</div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-medium text-slate-500">
               <span>Rasio Tenant Aktif</span>
               <span class="font-mono font-semibold text-slate-700 tabular-nums">${activeRatioPct}%</span>
             </div>
@@ -7141,28 +7150,28 @@
             <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5"><div class="h-full bg-emerald-500 rounded-full" style="width:${activeRatioPct}%"></div></div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-medium text-slate-500">
               <span>Lisensi White-Label</span>
               <span class="font-mono font-semibold text-slate-700 tabular-nums">${standaloneLicenses.length} lisensi</span>
             </div>
             <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${formatRp(totalWlValue)}</div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">${activeWlCount} aktif · tarif mulai ${formatRp(minBuyoutSA)}</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">${activeWlCount} aktif · tarif mulai ${formatRp(minBuyoutSA)}</div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-medium text-slate-500">
               <span>Katalog &amp; Penyimpanan</span>
               <span class="font-mono font-semibold text-slate-700 tabular-nums">${storageStats.kb} KB</span>
             </div>
             <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${enabledAppCount} / ${totalVerticalApps} <span class="text-sm font-sans font-medium text-slate-400">app</span></div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">Demo publik: ${platform.demo_public_enabled !== false ? 'Aktif' : 'Nonaktif'} · ${faqsList.length} FAQ</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">Demo publik: ${platform.demo_public_enabled !== false ? 'Aktif' : 'Nonaktif'} · ${faqsList.length} FAQ</div>
           </div>
         </section>
 
         <!-- 3B. RINGKASAN VISITOR WEB MODERN (Single-Elevation Executive Strip) -->
         <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-display font-bold text-sm text-slate-900">Ringkasan Visitor Web</h2>
               <p class="text-xs text-slate-500 mt-0.5">Trafik 7 hari terakhir · ${wa7MobilePct}% akses Mobile · Pelacakan sesi otomatis aktif</p>
@@ -7171,37 +7180,37 @@
               Detail Analitik Visitor →
             </button>
           </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-100">
-            <div class="p-4 sm:px-5">
-              <div class="text-xs font-medium text-slate-500">Visitor Hari Ini</div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-100">
+            <div class="bg-white p-3.5 sm:px-5 sm:py-4">
+              <div class="text-xs font-medium text-slate-500 leading-snug">Visitor Hari Ini</div>
               <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1">${Number(waToday.visitors || 0).toLocaleString('id-ID')}</div>
-              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">${Number(waToday.pageviews || 0).toLocaleString('id-ID')} pageviews hari ini</div>
+              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums leading-snug">${Number(waToday.pageviews || 0).toLocaleString('id-ID')} pageviews hari ini</div>
             </div>
-            <div class="p-4 sm:px-5">
-              <div class="text-xs font-medium text-slate-500">Visitor Unik (7 Hari)</div>
+            <div class="bg-white p-3.5 sm:px-5 sm:py-4">
+              <div class="text-xs font-medium text-slate-500 leading-snug">Visitor Unik (7 Hari)</div>
               <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-1">${wa7Visitors.toLocaleString('id-ID')}</div>
-              <div class="text-[11px] mt-1 font-mono tabular-nums ${wa7GrowthPct >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold'}">${wa7GrowthPct >= 0 ? '+' : ''}${wa7GrowthPct.toFixed(1)}% <span class="font-sans font-normal text-slate-400">vs 7 hr lalu</span></div>
+              <div class="text-[11px] mt-1 font-mono tabular-nums leading-snug ${wa7GrowthPct >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold'}">${wa7GrowthPct >= 0 ? '+' : ''}${wa7GrowthPct.toFixed(1)}% <span class="font-sans font-normal text-slate-400">vs 7 hr lalu</span></div>
             </div>
-            <div class="p-4 sm:px-5">
-              <div class="text-xs font-medium text-slate-500">Total Pageviews (7 Hari)</div>
+            <div class="bg-white p-3.5 sm:px-5 sm:py-4">
+              <div class="text-xs font-medium text-slate-500 leading-snug">Total Pageviews (7 Hari)</div>
               <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-1">${wa7Pageviews.toLocaleString('id-ID')}</div>
-              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">Bounce rate ${wa7BounceRate.toFixed(1)}%</div>
+              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums leading-snug">Bounce rate ${wa7BounceRate.toFixed(1)}%</div>
             </div>
-            <div class="p-4 sm:px-5">
-              <div class="text-xs font-medium text-slate-500">Klik Coba Demo (7 Hari)</div>
+            <div class="bg-white p-3.5 sm:px-5 sm:py-4">
+              <div class="text-xs font-medium text-slate-500 leading-snug">Klik Coba Demo (7 Hari)</div>
               <div class="font-mono text-2xl font-extrabold text-cyan-700 tabular-nums mt-1">${wa7Demos.toLocaleString('id-ID')}</div>
-              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">${wa7Visitors > 0 ? ((wa7Demos / wa7Visitors) * 100).toFixed(1) : '0.0'}% rasio coba demo</div>
+              <div class="text-[11px] text-slate-500 mt-1 font-mono tabular-nums leading-snug">${wa7Visitors > 0 ? ((wa7Demos / wa7Visitors) * 100).toFixed(1) : '0.0'}% rasio coba demo</div>
             </div>
           </div>
         </section>
 
         <!-- 4. GRAFIK MRR PER APLIKASI + TINDAK LANJUT PERPANJANGAN -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="font-display font-bold text-sm text-slate-900">Performa MRR per Aplikasi</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Kontribusi pendapatan bulanan &amp; status tayang 18 modul vertikal</p>
+                <p class="text-xs text-slate-500 mt-0.5">Kontribusi pendapatan bulanan &amp; status tayang ${totalVerticalApps} modul vertikal</p>
               </div>
               <button type="button" data-sa-tab="catalog" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0">Atur Katalog →</button>
             </div>
@@ -7212,8 +7221,8 @@
               ${appDist
                 .map(
                   (d) => `
-                <div class="flex items-center justify-between gap-1.5 min-w-0">
-                  <span class="truncate font-medium ${d.enabled ? 'text-slate-700' : 'text-slate-400 line-through'}">${escapeHtml(d.label)}</span>
+                <div class="flex items-start justify-between gap-1.5 min-w-0">
+                  <span class="font-medium leading-snug break-words ${d.enabled ? 'text-slate-700' : 'text-slate-400 line-through'}">${escapeHtml(d.label)}</span>
                   <span class="font-mono font-bold text-slate-900 tabular-nums shrink-0">${d.active}/${d.total}</span>
                 </div>`
                 )
@@ -7222,10 +7231,10 @@
           </div>
 
           <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col">
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-0">
-                <h2 class="font-display font-bold text-sm text-slate-900 truncate">Tindak Lanjut Perpanjangan</h2>
-                <p class="text-xs text-slate-500 mt-0.5 truncate">Masa aktif ≤ ${warningDays} hari atau terkunci paywall</p>
+                <h2 class="font-display font-bold text-sm text-slate-900">Tindak Lanjut Perpanjangan</h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-snug">Masa aktif ≤ ${warningDays} hari atau terkunci paywall</p>
               </div>
               <button type="button" data-sa-tab="tenants" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0">Semua →</button>
             </div>
@@ -7238,9 +7247,9 @@
                   .map(({ tenant: t, status: st }) => {
                     const isLocked = st.locked;
                     return `
-                      <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70">
-                        <div class="min-w-0">
-                          <div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(t.name)}</div>
+                      <div class="px-4 sm:px-5 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 hover:bg-slate-50/70">
+                        <div class="min-w-0 flex-1">
+                          <div class="font-semibold text-sm text-slate-900 break-words leading-snug">${escapeHtml(t.name)}</div>
                           <div class="text-xs mt-0.5 ${isLocked ? 'text-rose-600 font-semibold' : 'text-amber-700 font-semibold'}">
                             ${escapeHtml(st.label)} · ${formatDateID(t.expired_date)}
                           </div>
@@ -7307,7 +7316,7 @@
                   return `
                     <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-slate-50/70">
                       <div class="min-w-0">
-                        <div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(lic.brand_name)}</div>
+                        <div class="font-semibold text-sm text-slate-900 break-words leading-snug">${escapeHtml(lic.brand_name)}</div>
                         <div class="text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2">
                           <span>${escapeHtml(meta.short)}</span>
                           <span aria-hidden="true">·</span>
@@ -7335,15 +7344,15 @@
 
         <!-- 5. RINGKASAN PENGATURAN PLATFORM (Flat Single Card, Hairline Dividers) -->
         <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-display font-bold text-sm text-slate-900">Ringkasan Pengaturan Global</h2>
             <span class="text-[11px] text-slate-400">Berlaku otomatis untuk seluruh tenant &amp; katalog</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100 text-xs">
-            <div class="p-5 space-y-1.5">
-              <div class="flex items-center justify-between">
+            <div class="p-4 sm:p-5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
                 <span class="font-display font-bold text-sm text-slate-900">Harga &amp; Kebijakan</span>
-                <button type="button" data-sa-tab="catalog" class="text-emerald-700 font-semibold hover:text-emerald-800">Ubah →</button>
+                <button type="button" data-sa-tab="catalog" class="text-emerald-700 font-semibold hover:text-emerald-800 whitespace-nowrap shrink-0">Ubah →</button>
               </div>
               <div class="text-slate-600">Langganan <span class="font-mono font-semibold text-slate-900">${escapeHtml(priceRangeShort)}</span> · Beli Putus <span class="font-mono font-semibold text-slate-900">mulai ${escapeHtml(formatRp(minBuyoutSA))}</span></div>
               <div class="text-slate-500">${
@@ -7353,19 +7362,19 @@
               } · Masa aktif 30 hr · Tenggang ${warningDays} hr</div>
             </div>
 
-            <div class="p-5 space-y-1.5">
-              <div class="flex items-center justify-between">
+            <div class="p-4 sm:p-5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
                 <span class="font-display font-bold text-sm text-slate-900">Pembayaran &amp; WA</span>
-                <button type="button" data-sa-tab="platform" class="text-emerald-700 font-semibold hover:text-emerald-800">Ubah →</button>
+                <button type="button" data-sa-tab="platform" class="text-emerald-700 font-semibold hover:text-emerald-800 whitespace-nowrap shrink-0">Ubah →</button>
               </div>
-              <div class="text-slate-600 truncate">WA Owner: <span class="font-mono font-semibold text-slate-900">${escapeHtml(platform.owner_wa || '-')}</span></div>
-              <div class="text-slate-500 truncate">${escapeHtml(platform.owner_bank || '-')}</div>
+              <div class="text-slate-600 break-words">WA Owner: <span class="font-mono font-semibold text-slate-900">${escapeHtml(platform.owner_wa || '-')}</span></div>
+              <div class="text-slate-500 break-words">${escapeHtml(platform.owner_bank || '-')}</div>
             </div>
 
-            <div class="p-5 space-y-1.5">
-              <div class="flex items-center justify-between">
+            <div class="p-4 sm:p-5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
                 <span class="font-display font-bold text-sm text-slate-900">Database &amp; FAQ</span>
-                <button type="button" data-sa-tab="system" class="text-emerald-700 font-semibold hover:text-emerald-800">Kelola →</button>
+                <button type="button" data-sa-tab="system" class="text-emerald-700 font-semibold hover:text-emerald-800 whitespace-nowrap shrink-0">Kelola →</button>
               </div>
               <div class="text-slate-600">Penyimpanan <span class="font-mono font-semibold text-slate-900">${storageStats.kb} KB</span> (${storageStats.totalRecords} data)</div>
               <div class="text-slate-500">${faqsList.length} pertanyaan FAQ aktif di halaman depan</div>
@@ -7377,44 +7386,44 @@
       mainContentHtml = `<div id="sa-web-visitors-root"></div>`;
     } else if (tab === 'tenants') {
       mainContentHtml = `
-        <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Skema Langganan</div>
-            <div class="font-display text-2xl font-extrabold text-emerald-600 mt-2">Sukarela</div>
-            <div class="text-xs text-slate-500 mt-1.5">1 Bulan (30 Hari) · ${activeItems.length} aktif</div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500 leading-snug">Skema Langganan</div>
+            <div class="font-display text-xl sm:text-2xl font-extrabold text-emerald-600 mt-2">Sukarela</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">1 Bulan (30 Hari) · ${activeItems.length} aktif</div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Total Tenant</div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500 leading-snug">Total Tenant</div>
             <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${activeItems.length} <span class="text-sm font-sans font-medium text-slate-400">/ ${tenants.length}</span></div>
-            <div class="text-xs text-slate-500 mt-1.5 truncate">${totalVerticalApps} kategori aplikasi siap pakai</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">${totalVerticalApps} kategori aplikasi siap pakai</div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Hampir Habis (≤ ${warningDays} hr)</div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500 leading-snug">Hampir Habis (≤ ${warningDays} hr)</div>
             <div class="font-mono text-2xl font-extrabold ${warningCount > 0 ? 'text-amber-600' : 'text-slate-900'} tabular-nums mt-2">${warningCount}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Perlu pengingat WA bulanan</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">Perlu pengingat WA bulanan</div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Terkunci Paywall</div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500 leading-snug">Terkunci Paywall</div>
             <div class="font-mono text-2xl font-extrabold ${lockedCount > 0 ? 'text-rose-600' : 'text-slate-900'} tabular-nums mt-2">${lockedCount}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Akses terkunci sementara</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">Akses terkunci sementara</div>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">Daftar Tenant Terdaftar</h2>
               <p class="text-xs text-slate-500 mt-0.5">Klik <strong>+30 Hari</strong> untuk memperpanjang masa aktif 1 bulan (kontribusi sukarela).</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <div class="relative w-full sm:w-52">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="sa-tenant-search" value="${escapeHtml(STATE.superAdminSearch)}" placeholder="Cari tenant / kode unik..." class="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input type="text" id="sa-tenant-search" value="${escapeHtml(STATE.superAdminSearch)}" placeholder="Cari tenant / kode unik..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
-              <div class="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-xl text-xs">
+              <div class="flex items-center p-1 bg-slate-100 rounded-xl text-xs max-w-full overflow-x-auto flex-nowrap sm:flex-wrap gap-0.5">
                 ${[
                   { id: 'all', label: 'Semua (' + tenants.length + ')' },
                   { id: 'companyprofile', label: 'Web Profil' },
@@ -8051,21 +8060,21 @@
             <p class="text-xs text-slate-500 mt-0.5">Ekspor seluruh data tenant, transaksi BKU, dan pengaturan platform ke file JSON atau pulihkan kapan saja.</p>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-slate-100 border-y border-slate-100 text-xs -mx-6">
-            <div class="px-6 py-3.5">
-              <div class="text-slate-500">Ukuran Penyimpanan</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-100 border-y border-slate-100 text-xs -mx-6">
+            <div class="bg-white px-4 sm:px-6 py-3.5">
+              <div class="text-slate-500 leading-snug">Ukuran Penyimpanan</div>
               <div class="font-mono text-lg font-extrabold text-slate-900 tabular-nums mt-1">${storageStats.kb} KB</div>
             </div>
-            <div class="px-6 py-3.5">
-              <div class="text-slate-500">Total Tenant</div>
+            <div class="bg-white px-4 sm:px-6 py-3.5">
+              <div class="text-slate-500 leading-snug">Total Tenant</div>
               <div class="font-mono text-lg font-extrabold text-slate-900 tabular-nums mt-1">${storageStats.tenants}</div>
             </div>
-            <div class="px-6 py-3.5">
-              <div class="text-slate-500">Entri Kas BKU</div>
+            <div class="bg-white px-4 sm:px-6 py-3.5">
+              <div class="text-slate-500 leading-snug">Entri Kas BKU</div>
               <div class="font-mono text-lg font-extrabold text-slate-900 tabular-nums mt-1">${storageStats.totalCashflow}</div>
             </div>
-            <div class="px-6 py-3.5">
-              <div class="text-slate-500">Data Operasional</div>
+            <div class="bg-white px-4 sm:px-6 py-3.5">
+              <div class="text-slate-500 leading-snug">Data Operasional</div>
               <div class="font-mono text-lg font-extrabold text-slate-900 tabular-nums mt-1">${storageStats.totalRecords}</div>
             </div>
           </div>
@@ -8201,8 +8210,8 @@
                       const relMeta = art.related_app && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[art.related_app];
                       return `
                         <div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors">
-                          <div class="flex items-start gap-3.5 min-w-0 flex-1">
-                            <div class="w-24 aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                          <div class="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-3.5 min-w-0 flex-1">
+                            <div class="w-full sm:w-24 aspect-[16/9] sm:aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
                               <img src="${escapeHtml(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-full h-full object-cover" />
                             </div>
                             <div class="min-w-0 space-y-1">
@@ -8215,7 +8224,7 @@
                                 <span class="text-slate-500">${escapeHtml(art.published_at || '')}</span>
                               </div>
                               <div class="font-display font-bold text-sm text-slate-900 leading-snug">${escapeHtml(art.title)}</div>
-                              <div class="font-mono text-[11px] text-slate-400 truncate">/?artikel=${escapeHtml(art.slug)}</div>
+                              <div class="font-mono text-[11px] text-slate-400 break-all">/?artikel=${escapeHtml(art.slug)}</div>
                             </div>
                           </div>
 
@@ -8253,26 +8262,30 @@
     const headerPrimaryAction =
       tab === 'articles' && canManageArticles
         ? `
-          <button type="button" id="sa-add-article-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
+          <button type="button" id="sa-add-article-btn" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            Tulis Artikel Baru
+            <span class="sm:hidden">Tulis</span>
+            <span class="hidden sm:inline">Tulis Artikel Baru</span>
           </button>`
         : tab === 'licenses' && canManageLicenses
         ? `
-          <button type="button" id="sa-add-license-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
+          <button type="button" id="sa-add-license-btn" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
             <i data-lucide="key-round" class="w-4 h-4"></i>
-            Terbitkan Lisensi
+            <span class="sm:hidden">Lisensi</span>
+            <span class="hidden sm:inline">Terbitkan Lisensi</span>
           </button>`
         : (tab === 'overview' || tab === 'tenants') && canManageTenants
         ? `
-          <button type="button" id="sa-add-tenant-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
+          <button type="button" id="sa-add-tenant-btn" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            Tambah Tenant
+            <span class="sm:hidden">Tenant</span>
+            <span class="hidden sm:inline">Tambah Tenant</span>
           </button>`
         : `
-          <button type="button" data-sa-goto-landing class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
+          <button type="button" data-sa-goto-landing class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0">
             <i data-lucide="store" class="w-4 h-4 text-emerald-600"></i>
-            Lihat Katalog
+            <span class="sm:hidden">Katalog</span>
+            <span class="hidden sm:inline">Lihat Katalog</span>
           </button>`;
 
     const sidebarPrimaryCta = canManageTenants
@@ -8336,27 +8349,27 @@
         <!-- MAIN OWNER WORKSPACE -->
         <div class="flex-1 min-w-0 flex flex-col">
           <!-- Sticky Contextual Breadcrumb Header -->
-          <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-4 sm:px-6 h-14 flex items-center justify-between gap-3 no-print">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <button type="button" id="sa-mobile-nav-open" class="lg:hidden p-2 -ml-1 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50" aria-label="Buka menu Owner">
+          <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3 no-print">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <button type="button" id="sa-mobile-nav-open" class="lg:hidden p-2 -ml-0.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0" aria-label="Buka menu Owner">
                 <i data-lucide="menu" class="w-4 h-4"></i>
               </button>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 text-xs sm:text-sm truncate">
-                  <span class="text-slate-400 font-medium hidden sm:inline">Owner Center</span>
+                <div class="flex items-center gap-1.5 text-sm leading-tight">
+                  <span class="text-slate-400 font-medium hidden sm:inline whitespace-nowrap">Owner Center</span>
                   <span class="text-slate-300 hidden sm:inline">/</span>
-                  <span class="font-display font-bold text-slate-900 truncate">${escapeHtml(pageHeaderMeta.title)}</span>
+                  <span class="font-display font-bold text-slate-900 whitespace-nowrap"><span class="sm:hidden">${escapeHtml(pageHeaderMeta.mobileTitle || pageHeaderMeta.title)}</span><span class="hidden sm:inline">${escapeHtml(pageHeaderMeta.title)}</span></span>
                 </div>
               </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               ${ThemeManager.renderToggleButton({ showLabel: true })}
               ${headerPrimaryAction}
             </div>
           </header>
 
-          <main class="flex-1 p-4 sm:p-6 pb-24 lg:pb-8 max-w-[1360px] w-full mx-auto space-y-5">
+          <main class="flex-1 p-3.5 sm:p-6 pb-24 lg:pb-8 max-w-[1360px] w-full mx-auto space-y-4 sm:space-y-5">
             ${isAuthenticatedPlatformOwner() ? '<div id="owner-sim-toolbar" class="no-print"></div>' : ''}
             ${mainContentHtml}
           </main>
@@ -8372,7 +8385,7 @@
                   isAct ? 'text-emerald-600 font-bold' : 'text-slate-500 font-medium'
                 }">
                   <i data-lucide="${item.icon}" class="w-5 h-5"></i>
-                  <span class="text-[10px] truncate max-w-[68px]">${escapeHtml(item.shortLabel || item.label)}</span>
+                  <span class="text-[10px] leading-tight whitespace-nowrap">${escapeHtml(item.shortLabel || item.label)}</span>
                 </button>`;
             })
             .join('')}
@@ -10475,8 +10488,8 @@
         <!-- MAIN WORKSPACE COLUMN -->
         <div class="flex-1 min-w-0 flex flex-col">
           <!-- Sticky Contextual Header (Compact, Uncluttered) -->
-          <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3 no-print">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/90 px-3 sm:px-6 py-2 sm:py-0 min-h-14 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 no-print">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1 basis-[200px] sm:basis-auto">
               <button type="button" id="mobile-nav-open-btn" class="lg:hidden p-2 -ml-1 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0" aria-label="Buka navigasi">
                 <i data-lucide="menu" class="w-4 h-4"></i>
               </button>
@@ -10484,9 +10497,9 @@
                 <div class="flex items-center gap-1.5 text-xs sm:text-sm min-w-0">
                   <span class="font-display font-bold text-slate-900 truncate hidden sm:inline">${escapeHtml(tenant.name)}</span>
                   <span class="text-slate-300 shrink-0 hidden sm:inline">/</span>
-                  <span class="font-display sm:font-sans font-bold sm:font-semibold text-orange-700 truncate">${escapeHtml(activeNavItem.label)}</span>
+                  <span class="font-display sm:font-sans font-bold sm:font-semibold text-orange-700 break-words leading-tight sm:truncate">${escapeHtml(activeNavItem.label)}</span>
                 </div>
-                <div class="text-[11px] text-slate-500 truncate">
+                <div class="text-[11px] text-slate-500 leading-tight sm:truncate">
                   ${
                     SESSION.tenantUsers[tenant.id] && !SESSION.tenantUsers[tenant.id].isDemo
                       ? `${escapeHtml(SESSION.tenantUsers[tenant.id].name)} · `
@@ -10496,7 +10509,7 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div class="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto overflow-x-auto">
               ${
                 canQuickPrimary && STATE.activeTab !== navMeta.primaryTab
                   ? `<button type="button" data-tenant-tab="${navMeta.primaryTab}" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition-colors whitespace-nowrap shrink-0">
@@ -10589,7 +10602,7 @@
                   isActive ? 'text-orange-600' : 'text-slate-500'
                 }">
                   <i data-lucide="${item.icon}" class="w-5 h-5 shrink-0"></i>
-                  <span class="text-[10px] font-semibold truncate max-w-[64px]">${escapeHtml(shortNavLabel(item.label))}</span>
+                  <span class="text-[10px] font-semibold leading-tight text-center whitespace-nowrap">${escapeHtml(shortNavLabel(item.label))}</span>
                 </button>
               `;
             })

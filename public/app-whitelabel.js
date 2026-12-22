@@ -4695,7 +4695,7 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
           <div class="w-full max-w-lg mb-4 rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-cyan-900">
             <div class="min-w-0">
               <div class="font-bold">Mode Preview Standalone White-Label</div>
-              <div class="text-[11px] text-cyan-700 truncate">Simulasi domain: <span class="font-mono font-bold">${escapeHtml(detectedHost)}</span></div>
+              <div class="text-[11px] text-cyan-700 break-all">Simulasi domain: <span class="font-mono font-bold">${escapeHtml(detectedHost)}</span></div>
             </div>
             <button type="button" id="wl-exit-preview-btn" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 shrink-0">Kembali ke SuperAdmin</button>
           </div>
@@ -4712,20 +4712,20 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
             }
             <div class="min-w-0">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktivasi Lisensi Aplikasi</div>
-              <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 truncate">${escapeHtml(brandName)}</h1>
+              <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 break-words leading-snug">${escapeHtml(brandName)}</h1>
               <p class="text-xs text-slate-500 mt-0.5">Edisi Standalone · ${escapeHtml(meta.short)}</p>
             </div>
           </div>
 
           <div class="p-6 space-y-5">
-            <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
                 <div class="text-[11px] text-slate-500">ID Lisensi Paket</div>
-                <div class="font-mono font-bold text-slate-900 mt-0.5 truncate">${escapeHtml(cfg.license_id || '-')}</div>
+                <div class="font-mono font-bold text-slate-900 mt-0.5 break-all">${escapeHtml(cfg.license_id || '-')}</div>
               </div>
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
                 <div class="text-[11px] text-slate-500">Domain Terdeteksi</div>
-                <div class="font-mono font-bold text-emerald-700 mt-0.5 truncate">${escapeHtml(detectedHost)}</div>
+                <div class="font-mono font-bold text-emerald-700 mt-0.5 break-all">${escapeHtml(detectedHost)}</div>
               </div>
             </div>
 
@@ -5534,17 +5534,17 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
                         ${escapeHtml(String(lic.brand_name || 'WL').slice(0, 2).toUpperCase())}
                       </div>
                       <div class="min-w-0 space-y-1">
-                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(lic.brand_name)}</h3>
+                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 break-words leading-snug">${escapeHtml(lic.brand_name)}</h3>
                         <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
                           <span class="font-semibold text-slate-800">${escapeHtml(meta.label)}</span>
                           <span aria-hidden="true">·</span>
                           <span>${lic.white_label !== false ? 'Full White-Label' : 'Co-Brand'}</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                          <span class="font-mono text-emerald-700 font-semibold">${escapeHtml(lic.domain)}</span>
+                          <span class="font-mono text-emerald-700 font-semibold break-all">${escapeHtml(lic.domain)}</span>
                           ${lic.allow_localhost ? '<span class="text-[11px] text-slate-400">(+localhost)</span>' : ''}
                           <span aria-hidden="true" class="text-slate-300">·</span>
-                          <span class="text-slate-500 truncate">${escapeHtml(lic.buyer_name || '-')}</span>
+                          <span class="text-slate-500 break-words">${escapeHtml(lic.buyer_name || '-')}</span>
                         </div>
                       </div>
                     </div>
@@ -5589,7 +5589,7 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
                       <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
                       <span class="text-[11px] font-semibold text-slate-500 shrink-0">${escapeHtml(fmtLabel)}</span>
                       <span aria-hidden="true" class="text-slate-300 shrink-0">·</span>
-                      <code class="text-xs font-mono font-bold text-slate-900 truncate select-all">${escapeHtml(serialDisplay)}</code>
+                      <code class="text-xs font-mono font-bold text-slate-900 break-all select-all">${escapeHtml(serialDisplay)}</code>
                       <div class="ml-auto flex items-center gap-1.5 shrink-0">
                         <button type="button" data-wl-copy-serial="${escapeHtml(lic.id)}" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-800 hover:bg-slate-100 whitespace-nowrap">Salin Kode</button>
                         <button type="button" data-wl-copy-key="${escapeHtml(lic.id)}" class="px-2 py-1 rounded-md text-[11px] font-semibold text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 whitespace-nowrap" title="Salin Token Kriptografi ECDSA P-256 (MDIGI1...)">Token ECDSA</button>
@@ -5759,26 +5759,26 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
     container.innerHTML = `
       <div class="space-y-5">
         <!-- 1. KPI RINGKASAN LISENSI STANDALONE WHITE-LABEL -->
-        <section class="grid grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Lisensi Aktif</div>
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500 leading-snug">Lisensi Aktif</div>
             <div class="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums mt-2">${activeCount} <span class="text-sm font-sans font-medium text-slate-400">/ ${totalCount}</span></div>
-            <div class="text-xs text-slate-500 mt-1.5">${lifetimeActiveCount} Lifetime · ${Math.max(0, activeCount - lifetimeActiveCount)} Berjangka</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">${lifetimeActiveCount} Lifetime · ${Math.max(0, activeCount - lifetimeActiveCount)} Berjangka</div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Menunggu Aktivasi</div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500 leading-snug">Menunggu Aktivasi</div>
             <div class="font-mono text-2xl font-extrabold ${pendingCount > 0 ? 'text-amber-600' : 'text-slate-900'} tabular-nums mt-2">${pendingCount}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Siap diaktifkan 1-klik</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">Siap diaktifkan 1-klik</div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Ditangguhkan / Expired</div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500 leading-snug">Ditangguhkan / Expired</div>
             <div class="font-mono text-2xl font-extrabold ${revokedCount + expiredCount > 0 ? 'text-rose-600' : 'text-slate-900'} tabular-nums mt-2">${revokedCount + expiredCount}</div>
-            <div class="text-xs text-slate-500 mt-1.5">${revokedCount} ditangguhkan · ${expiredCount} kedaluwarsa</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">${revokedCount} ditangguhkan · ${expiredCount} kedaluwarsa</div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200/90 p-5">
-            <div class="text-xs font-medium text-slate-500">Total Nilai Lisensi</div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500 leading-snug">Total Nilai Lisensi</div>
             <div class="font-mono text-2xl font-extrabold text-slate-900 tabular-nums mt-2">${formatRp(totalRevenue)}</div>
-            <div class="text-xs text-slate-500 mt-1.5">Penjualan paket standalone</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-snug">Penjualan paket standalone</div>
           </div>
         </section>
 
