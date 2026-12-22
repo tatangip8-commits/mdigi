@@ -7345,12 +7345,12 @@
                 <span class="font-display font-bold text-sm text-slate-900">Harga &amp; Kebijakan</span>
                 <button type="button" data-sa-tab="catalog" class="text-emerald-700 font-semibold hover:text-emerald-800">Ubah →</button>
               </div>
-              <div class="text-slate-600">Tarif Bulanan <span class="font-mono font-semibold text-slate-900">${escapeHtml(priceRangeFull)}</span></div>
+              <div class="text-slate-600">Langganan <span class="font-mono font-semibold text-slate-900">${escapeHtml(priceRangeShort)}</span> · Beli Putus <span class="font-mono font-semibold text-slate-900">mulai ${escapeHtml(formatRp(minBuyoutSA))}</span></div>
               <div class="text-slate-500">${
-                calculateTax(minAppPrice, platform).enabled
-                  ? `PPN ${escapeHtml(String(calculateTax(minAppPrice, platform).rate))}% aktif`
+                calculateTax(minBuyoutSA, platform).enabled
+                  ? `PPN ${escapeHtml(String(calculateTax(minBuyoutSA, platform).rate))}% aktif`
                   : 'PPN nonaktif'
-              } · Tahunan ${yearlyMonths} bln · Tenggang ${warningDays} hr</div>
+              } · Masa aktif 30 hr · Tenggang ${warningDays} hr</div>
             </div>
 
             <div class="p-5 space-y-1.5">
@@ -10959,44 +10959,54 @@
         const username = String(fd.get('username') || '').trim();
         const password = String(fd.get('password') || '');
 
-        let res;
-        if (isSetup) {
-          const confirmPw = String(fd.get('password_confirm') || '');
-          if (password !== confirmPw) {
+        try {
+          let res;
+          if (isSetup) {
+            const confirmPw = String(fd.get('password_confirm') || '');
+            if (password !== confirmPw) {
+              if (errBox) {
+                errBox.textContent = 'Konfirmasi kata sandi tidak sama.';
+                errBox.classList.remove('hidden');
+              }
+              return;
+            }
+            res = await API.claimPlatformOwner({
+              name: fd.get('name'),
+              username,
+              password,
+            });
+          } else {
+            res = await API.authenticatePlatform(username, password);
+          }
+
+          if (!res || res.error) {
+            if (res && res.alreadyInitialized) {
+              UI.toast(res.error, 'info');
+              renderAll();
+              return;
+            }
             if (errBox) {
-              errBox.textContent = 'Konfirmasi kata sandi tidak sama.';
+              errBox.textContent = (res && res.error) || 'Username atau kata sandi tidak sesuai.';
               errBox.classList.remove('hidden');
             }
             return;
           }
-          res = await API.claimPlatformOwner({
-            name: fd.get('name'),
-            username,
-            password,
-          });
-        } else {
-          res = await API.authenticatePlatform(username, password);
-        }
 
-        if (res.error) {
-          if (res.alreadyInitialized) {
-            UI.toast(res.error, 'info');
-            renderAll();
-            return;
-          }
+          SESSION.platformUser = res.user;
+          STATE.platformRole = res.user.role || 'owner';
+          STATE.mode = 'superadmin';
+          syncUrlForState(true);
+          UI.toast(`Selamat datang, ${res.user.name}.`, 'success');
+          renderAll();
+        } catch (err) {
+          console.error('Platform login/render error:', err);
           if (errBox) {
-            errBox.textContent = res.error;
+            errBox.textContent = (err && err.message) || 'Terjadi kendala saat membuka dasbor admin.';
             errBox.classList.remove('hidden');
+          } else if (UI && typeof UI.toast === 'function') {
+            UI.toast('Terjadi kendala saat membuka dasbor admin.', 'error');
           }
-          return;
         }
-
-        SESSION.platformUser = res.user;
-        STATE.platformRole = res.user.role || 'owner';
-        STATE.mode = 'superadmin';
-        syncUrlForState(true);
-        UI.toast(`Selamat datang, ${res.user.name}.`, 'success');
-        renderAll();
       });
     }
   }
