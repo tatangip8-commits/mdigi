@@ -349,7 +349,7 @@ function ensureAuxiliaryTables(PDO $pdo): void
             FROM `INFORMATION_SCHEMA`.`COLUMNS`
             WHERE `TABLE_SCHEMA` = DATABASE()
               AND `TABLE_NAME` = 'platform_orders'
-              AND `COLUMN_NAME` IN ('is_voluntary', 'base_amount', 'unique_code')
+              AND `COLUMN_NAME` IN ('is_voluntary', 'base_amount', 'unique_code', 'referred_code')
         ");
         $existingCols = $colStmt ? $colStmt->fetchAll(PDO::FETCH_COLUMN) : [];
         if (!in_array('is_voluntary', $existingCols, true)) {
@@ -361,6 +361,9 @@ function ensureAuxiliaryTables(PDO $pdo): void
         }
         if (!in_array('unique_code', $existingCols, true)) {
             $pdo->exec('ALTER TABLE `platform_orders` ADD COLUMN `unique_code` SMALLINT UNSIGNED NOT NULL DEFAULT 0 AFTER `base_amount`');
+        }
+        if (!in_array('referred_code', $existingCols, true)) {
+            $pdo->exec('ALTER TABLE `platform_orders` ADD COLUMN `referred_code` VARCHAR(32) NULL DEFAULT NULL AFTER `payment_method`');
         }
     } catch (Throwable $ignore) {}
 
@@ -407,6 +410,49 @@ function ensureAuxiliaryTables(PDO $pdo): void
           `attempts` INT UNSIGNED NOT NULL DEFAULT 0,
           `window_start` DATETIME NOT NULL,
           PRIMARY KEY (`rate_key`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `affiliate_accounts` (
+          `id` VARCHAR(64) NOT NULL,
+          `name` VARCHAR(140) NOT NULL,
+          `username` VARCHAR(80) NOT NULL,
+          `email` VARCHAR(150) NULL DEFAULT NULL,
+          `code` VARCHAR(32) NOT NULL,
+          `wa` VARCHAR(24) NOT NULL,
+          `bank` VARCHAR(255) NOT NULL,
+          `password_hash` VARCHAR(255) NOT NULL,
+          `password_salt` VARCHAR(64) NOT NULL,
+          `status` ENUM('pending', 'active', 'inactive') NOT NULL DEFAULT 'pending',
+          `whitelabel_commission_type` ENUM('percent', 'flat') NOT NULL DEFAULT 'percent',
+          `whitelabel_commission_flat` BIGINT UNSIGNED NOT NULL DEFAULT 30000,
+          `whitelabel_commission_pct` TINYINT UNSIGNED NOT NULL DEFAULT 15,
+          `clicks` INT UNSIGNED NOT NULL DEFAULT 0,
+          `note` VARCHAR(255) NULL DEFAULT NULL,
+          `joined_at` DATE NULL DEFAULT NULL,
+          `last_login_at` DATETIME NULL DEFAULT NULL,
+          `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`),
+          UNIQUE KEY `uniq_aff_username` (`username`),
+          UNIQUE KEY `uniq_aff_code` (`code`),
+          KEY `idx_aff_status` (`status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `affiliate_sessions` (
+          `id` VARCHAR(64) NOT NULL,
+          `affiliate_id` VARCHAR(64) NOT NULL,
+          `token_hash` CHAR(64) NOT NULL,
+          `ip_address` VARCHAR(64) NULL DEFAULT NULL,
+          `user_agent` VARCHAR(255) NULL DEFAULT NULL,
+          `expires_at` DATETIME NOT NULL,
+          `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`),
+          UNIQUE KEY `uniq_aff_sess_token` (`token_hash`),
+          KEY `idx_aff_sess_aff` (`affiliate_id`, `expires_at`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
 }
@@ -611,7 +657,118 @@ function stripSensitiveAuthFromState(array $state): array
             }
         }
     }
+    if (isset($state['affiliates']) && is_array($state['affiliates'])) {
+        foreach ($state['affiliates'] as $idx => $a) {
+            if (!is_array($a)) {
+                continue;
+            }
+            unset(
+                $state['affiliates'][$idx]['password_hash'],
+                $state['affiliates'][$idx]['password_salt'],
+                $state['affiliates'][$idx]['hash'],
+                $state['affiliates'][$idx]['salt']
+            );
+        }
+    }
     return $state;
+}
+
+function getPublicAffiliateSettings(array $state): array
+{
+    $raw = [];
+    if (isset($state['affiliate_settings']) && is_array($state['affiliate_settings'])) {
+        $raw = $state['affiliate_settings'];
+    } elseif (isset($state['platform_config']['affiliate_settings']) && is_array($state['platform_config']['affiliate_settings'])) {
+        $raw = $state['platform_config']['affiliate_settings'];
+    }
+    $type = (($raw['whitelabel_commission_type'] ?? 'percent') === 'flat') ? 'flat' : 'percent';
+    return [
+        'registration_open' => !array_key_exists('registration_open', $raw) || !empty($raw['registration_open']),
+        'closed_message' => mb_substr((string) ($raw['closed_message'] ?? 'Pendaftaran mitra affiliate sedang ditutup sementara.'), 0, 240),
+        'whitelabel_commission_enabled' => !array_key_exists('whitelabel_commission_enabled', $raw) || !empty($raw['whitelabel_commission_enabled']),
+        'whitelabel_commission_type' => $type,
+        'whitelabel_commission_pct' => max(1, min(80, (int) ($raw['whitelabel_commission_pct'] ?? 15))),
+        'whitelabel_commission_flat' => max(1000, min(5000000, (int) ($raw['whitelabel_commission_flat'] ?? 30000))),
+        'subscription_commission_enabled' => false,
+        'min_payout' => max(10000, min(10000000, (int) ($raw['min_payout'] ?? 50000))),
+        'auto_approve' => !empty($raw['auto_approve']),
+        'cookie_days' => max(1, min(180, (int) ($raw['cookie_days'] ?? 30))),
+    ];
+}
+
+function loadPlatformStateBlobArray(PDO $pdo): array
+{
+    try {
+        $row = $pdo->query('SELECT `payload_json` FROM `platform_state_blobs` WHERE `id` = 1 LIMIT 1')->fetch();
+        if ($row && !empty($row['payload_json'])) {
+            $decoded = json_decode((string) $row['payload_json'], true);
+            if (is_array($decoded)) {
+                return $decoded;
+            }
+        }
+    } catch (Throwable $ignore) {}
+    return [];
+}
+
+function sanitizeReferralCode(string $raw): string
+{
+    $clean = strtoupper((string) preg_replace('/[^A-Za-z0-9_-]+/', '', trim($raw)));
+    return substr($clean, 0, 20);
+}
+
+function maskWaNumber(string $wa): string
+{
+    $d = (string) preg_replace('/[^0-9]/', '', $wa);
+    if (strlen($d) <= 6) {
+        return $d;
+    }
+    return substr($d, 0, 4) . str_repeat('*', max(3, strlen($d) - 7)) . substr($d, -3);
+}
+
+function formatSafeAffiliateRow(array $row): array
+{
+    return [
+        'id' => (string) ($row['id'] ?? ''),
+        'name' => (string) ($row['name'] ?? ''),
+        'username' => (string) ($row['username'] ?? ''),
+        'email' => (string) ($row['email'] ?? ''),
+        'code' => strtoupper((string) ($row['code'] ?? '')),
+        'wa' => (string) ($row['wa'] ?? ''),
+        'bank' => (string) ($row['bank'] ?? ''),
+        'status' => in_array((string) ($row['status'] ?? 'pending'), ['pending', 'active', 'inactive'], true)
+            ? (string) $row['status']
+            : 'pending',
+        'whitelabel_commission_type' => (($row['whitelabel_commission_type'] ?? 'percent') === 'flat') ? 'flat' : 'percent',
+        'whitelabel_commission_flat' => (int) ($row['whitelabel_commission_flat'] ?? 30000),
+        'whitelabel_commission_pct' => (int) ($row['whitelabel_commission_pct'] ?? 15),
+        'clicks' => (int) ($row['clicks'] ?? 0),
+        'note' => (string) ($row['note'] ?? ''),
+        'joined_at' => (string) ($row['joined_at'] ?? substr((string) ($row['created_at'] ?? date('Y-m-d')), 0, 10)),
+        'last_login_at' => $row['last_login_at'] ?? null,
+        'source' => 'mysql',
+    ];
+}
+
+function requireAffiliateSession(PDO $pdo): array
+{
+    $token = getBearerToken();
+    if ($token === '') {
+        sendJson(401, ['ok' => false, 'error' => 'Sesi login affiliator diperlukan.']);
+    }
+    $tokenHash = hash('sha256', $token);
+    $stmt = $pdo->prepare("
+        SELECT s.`id` AS session_id, a.*
+        FROM `affiliate_sessions` s
+        INNER JOIN `affiliate_accounts` a ON a.`id` = s.`affiliate_id`
+        WHERE s.`token_hash` = ? AND s.`expires_at` > NOW()
+        LIMIT 1
+    ");
+    $stmt->execute([$tokenHash]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        sendJson(401, ['ok' => false, 'error' => 'Sesi affiliator tidak valid atau sudah berakhir. Silakan login ulang.']);
+    }
+    return $row;
 }
 
 function getEmptyWebAnalytics(): array
@@ -767,8 +924,9 @@ function stripPublicBootstrapState(array $state, PDO $pdo): array
         'users' => [],
     ];
 
-    // Untuk publik (belum login), jangan kirim daftar email/username admin ataupun data sensitif lisensi
-    unset($clean['standalone_licenses']);
+    // Untuk publik (belum login), jangan kirim daftar email/username admin ataupun data sensitif lisensi & affiliate
+    unset($clean['standalone_licenses'], $clean['affiliates'], $clean['affiliate_commissions']);
+    $clean['platform_config']['affiliate_settings'] = getPublicAffiliateSettings($clean);
     if (isset($clean['tenants']) && is_array($clean['tenants'])) {
         $stmtTenantUsers = $pdo->query('SELECT `tenant_id`, COUNT(*) AS cnt FROM `tenant_users` WHERE `is_active` = 1 GROUP BY `tenant_id`');
         $initMap = [];
@@ -863,6 +1021,7 @@ switch ($action) {
             'version' => API_VERSION,
             'owner_initialized' => $ownerCount > 0,
             'platform_settings' => $settingsRow ?: null,
+            'affiliate_settings' => is_array($state) ? getPublicAffiliateSettings($state) : getPublicAffiliateSettings([]),
             'releases' => $releases,
             'articles' => $articles,
             'state' => $state,
@@ -952,6 +1111,28 @@ switch ($action) {
             ? (string) $body['payment_method']
             : 'wa_manual';
 
+        $referredCode = '';
+        if ($orderType === 'buyout' && !empty($body['referred_code'])) {
+            $candRef = sanitizeReferralCode((string) $body['referred_code']);
+            if (strlen($candRef) >= 3) {
+                $refStmt = $pdo->prepare("SELECT `code` FROM `affiliate_accounts` WHERE `code` = ? AND `status` = 'active' LIMIT 1");
+                $refStmt->execute([$candRef]);
+                if ($refStmt->fetchColumn()) {
+                    $referredCode = $candRef;
+                } else {
+                    $blobState = loadPlatformStateBlobArray($pdo);
+                    if (isset($blobState['affiliates']) && is_array($blobState['affiliates'])) {
+                        foreach ($blobState['affiliates'] as $ba) {
+                            if (is_array($ba) && strtoupper((string) ($ba['code'] ?? '')) === $candRef && ($ba['status'] ?? '') === 'active') {
+                                $referredCode = $candRef;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         $id = 'ord-' . bin2hex(random_bytes(8));
         $orderCode = 'ORD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
 
@@ -959,13 +1140,13 @@ switch ($action) {
             INSERT INTO `platform_orders` (
               `id`, `order_code`, `order_type`, `app_type`, `plan_period`, `license_qty`,
               `is_voluntary`, `base_amount`, `unique_code`, `amount`, `business_name`, `target_domain`, `customer_name`, `customer_wa`,
-              `note`, `payment_method`, `status`
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'baru')
+              `note`, `payment_method`, `referred_code`, `status`
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'baru')
         ");
         $stmt->execute([
             $id, $orderCode, $orderType, $appType, $planPeriod, $qty,
             $isVoluntary, $baseAmount, $uniqueCode, $totalAmount, $businessName, $targetDomain ?: null, $customerName, $customerWa,
-            $note ?: null, $payMethod,
+            $note ?: null, $payMethod, $referredCode !== '' ? $referredCode : null,
         ]);
 
         sendJson(201, [
@@ -976,6 +1157,7 @@ switch ($action) {
             'base_amount' => $baseAmount,
             'unique_code' => $uniqueCode,
             'total_amount' => $totalAmount,
+            'referred_code' => $referredCode,
         ]);
 
     // ------------------------------------------------------------------------
@@ -1010,10 +1192,311 @@ switch ($action) {
         sendJson(201, ['ok' => true, 'id' => $id]);
 
     // ------------------------------------------------------------------------
-    // 3B. PROGRAM AFFILIATE DITIADAKAN (v2.9.0 — PENGABDIAN MASYARAKAT)
+    // 3B. PROGRAM AFFILIATE KHUSUS LISENSI WHITE-LABEL
     // ------------------------------------------------------------------------
     case 'submit_affiliate':
-        sendJson(410, ['ok' => false, 'error' => 'Program affiliate telah ditiadakan. mdigi.my.id kini beroperasi dengan kontribusi sukarela 1 bulan untuk perawatan website & server.']);
+    case 'affiliate_register':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        if (!checkRateLimit($pdo, 'aff_reg:' . getClientIp(), 10, 900)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak percobaan pendaftaran. Coba lagi beberapa menit lagi.']);
+        }
+        $blobState = loadPlatformStateBlobArray($pdo);
+        $affCfg = getPublicAffiliateSettings($blobState);
+        if (empty($affCfg['registration_open'])) {
+            sendJson(403, ['ok' => false, 'error' => $affCfg['closed_message']]);
+        }
+
+        $body = readJsonBody();
+        $name = mb_substr(trim((string) ($body['name'] ?? '')), 0, 140);
+        $username = (string) preg_replace('/[^a-z0-9._-]+/', '', normalizeUsername((string) ($body['username'] ?? '')));
+        $username = substr($username, 0, 60);
+        $email = mb_substr(strtolower(trim((string) ($body['email'] ?? ''))), 0, 150);
+        $wa = normalizePhone((string) ($body['wa'] ?? ''));
+        $bank = mb_substr(trim((string) ($body['bank'] ?? '')), 0, 255);
+        $note = mb_substr(trim((string) ($body['note'] ?? '')), 0, 240);
+        $password = (string) ($body['password'] ?? '');
+        $codeRaw = (string) ($body['code'] ?? ($username !== '' ? $username : $name));
+        $code = sanitizeReferralCode($codeRaw);
+
+        if (mb_strlen($name) < 2) {
+            sendJson(400, ['ok' => false, 'error' => 'Nama lengkap wajib diisi.']);
+        }
+        if (strlen($username) < 3) {
+            sendJson(400, ['ok' => false, 'error' => 'Username minimal 3 karakter (huruf/angka).']);
+        }
+        if (strlen($code) < 3) {
+            sendJson(400, ['ok' => false, 'error' => 'Kode referral minimal 3 karakter.']);
+        }
+        if (strlen($wa) < 9) {
+            sendJson(400, ['ok' => false, 'error' => 'Nomor WhatsApp aktif wajib diisi.']);
+        }
+        if ($bank === '') {
+            sendJson(400, ['ok' => false, 'error' => 'Info rekening bank atau e-wallet pencairan komisi wajib diisi.']);
+        }
+        if (strlen(trim($password)) < 6 || strlen($password) > 128) {
+            sendJson(400, ['ok' => false, 'error' => 'Kata sandi harus 6–128 karakter.']);
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            sendJson(400, ['ok' => false, 'error' => 'Format email tidak valid.']);
+        }
+
+        $dupStmt = $pdo->prepare('SELECT `username`, `code` FROM `affiliate_accounts` WHERE `username` = ? OR `code` = ? LIMIT 1');
+        $dupStmt->execute([$username, $code]);
+        $dup = $dupStmt->fetch();
+        if ($dup) {
+            if (strtolower((string) $dup['username']) === $username) {
+                sendJson(409, ['ok' => false, 'error' => "Username \"$username\" sudah terdaftar. Silakan login atau pilih username lain."]);
+            }
+            sendJson(409, ['ok' => false, 'error' => "Kode referral \"$code\" sudah dipakai mitra lain. Silakan pilih kode lain."]);
+        }
+
+        $id = 'aff-' . bin2hex(random_bytes(8));
+        $pw = hashNewPassword($password);
+        $initialStatus = !empty($affCfg['auto_approve']) ? 'active' : 'pending';
+        $joinedAt = date('Y-m-d');
+
+        $ins = $pdo->prepare("
+            INSERT INTO `affiliate_accounts` (
+              `id`, `name`, `username`, `email`, `code`, `wa`, `bank`,
+              `password_hash`, `password_salt`, `status`,
+              `whitelabel_commission_type`, `whitelabel_commission_flat`, `whitelabel_commission_pct`,
+              `clicks`, `note`, `joined_at`
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+        ");
+        $ins->execute([
+            $id, $name, $username, $email !== '' ? $email : null, $code, $wa, $bank,
+            $pw['hash'], $pw['salt'], $initialStatus,
+            $affCfg['whitelabel_commission_type'], $affCfg['whitelabel_commission_flat'], $affCfg['whitelabel_commission_pct'],
+            $note !== '' ? $note : null, $joinedAt,
+        ]);
+
+        sendJson(201, [
+            'ok' => true,
+            'status' => $initialStatus,
+            'affiliate' => [
+                'id' => $id,
+                'name' => $name,
+                'username' => $username,
+                'email' => $email,
+                'code' => $code,
+                'wa' => $wa,
+                'bank' => $bank,
+                'status' => $initialStatus,
+                'whitelabel_commission_type' => $affCfg['whitelabel_commission_type'],
+                'whitelabel_commission_flat' => $affCfg['whitelabel_commission_flat'],
+                'whitelabel_commission_pct' => $affCfg['whitelabel_commission_pct'],
+                'clicks' => 0,
+                'note' => $note,
+                'joined_at' => $joinedAt,
+                'source' => 'mysql',
+            ],
+        ]);
+
+    case 'affiliate_track_click':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        if (!checkRateLimit($pdo, 'aff_clk:' . getClientIp(), 60, 600)) {
+            sendJson(200, ['ok' => true, 'throttled' => true]);
+        }
+        $body = readJsonBody();
+        $code = sanitizeReferralCode((string) ($body['code'] ?? ''));
+        if (strlen($code) < 3) {
+            sendJson(200, ['ok' => false, 'error' => 'Kode referral tidak valid.']);
+        }
+        $upd = $pdo->prepare("UPDATE `affiliate_accounts` SET `clicks` = `clicks` + 1 WHERE `code` = ? AND `status` = 'active'");
+        $upd->execute([$code]);
+        sendJson(200, ['ok' => true, 'tracked' => $upd->rowCount() > 0, 'code' => $code]);
+
+    case 'affiliate_login':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $body = readJsonBody();
+        $identifier = trim((string) ($body['username'] ?? ($body['identifier'] ?? '')));
+        $idLower = strtolower($identifier);
+        $idCode = sanitizeReferralCode($identifier);
+        $password = (string) ($body['password'] ?? '');
+        $rateKey = 'afflogin:' . getClientIp() . ':' . substr(hash('sha256', $idLower), 0, 16);
+
+        if (!checkRateLimit($pdo, $rateKey, 10, 600)) {
+            sendJson(429, ['ok' => false, 'error' => 'Terlalu banyak percobaan login gagal. Coba lagi 10 menit lagi.']);
+        }
+        if ($idLower === '' || $password === '' || strlen($password) > 128) {
+            sendJson(401, ['ok' => false, 'error' => 'Username/kode referral atau kata sandi tidak sesuai.']);
+        }
+
+        $stmt = $pdo->prepare('SELECT * FROM `affiliate_accounts` WHERE LOWER(`username`) = ? OR LOWER(`email`) = ? OR `code` = ? LIMIT 1');
+        $stmt->execute([$idLower, $idLower, $idCode]);
+        $aff = $stmt->fetch();
+        if (!$aff || !verifyStoredPassword($password, (string) $aff['password_hash'], (string) $aff['password_salt'])) {
+            sendJson(401, ['ok' => false, 'error' => 'Username/kode referral atau kata sandi tidak sesuai.']);
+        }
+
+        clearRateLimit($pdo, $rateKey);
+        $pdo->prepare('UPDATE `affiliate_accounts` SET `last_login_at` = NOW() WHERE `id` = ?')->execute([$aff['id']]);
+        $pdo->exec('DELETE FROM `affiliate_sessions` WHERE `expires_at` < NOW()');
+
+        $token = bin2hex(random_bytes(32));
+        $sessId = 'afs-' . bin2hex(random_bytes(12));
+        $pdo->prepare("
+            INSERT INTO `affiliate_sessions` (`id`, `affiliate_id`, `token_hash`, `ip_address`, `user_agent`, `expires_at`)
+            VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))
+        ")->execute([
+            $sessId,
+            $aff['id'],
+            hash('sha256', $token),
+            getClientIp(),
+            substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
+            SESSION_TTL_HOURS,
+        ]);
+
+        sendJson(200, [
+            'ok' => true,
+            'token' => $token,
+            'affiliate' => formatSafeAffiliateRow($aff),
+        ]);
+
+    case 'affiliate_logout':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $token = getBearerToken();
+        if ($token !== '') {
+            $pdo->prepare('DELETE FROM `affiliate_sessions` WHERE `token_hash` = ?')->execute([hash('sha256', $token)]);
+        }
+        sendJson(200, ['ok' => true]);
+
+    case 'affiliate_dashboard':
+        if ($method !== 'GET') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $aff = requireAffiliateSession($pdo);
+        $affCode = strtoupper((string) $aff['code']);
+        $affId = (string) $aff['id'];
+        $blobState = loadPlatformStateBlobArray($pdo);
+        $affCfg = getPublicAffiliateSettings($blobState);
+
+        $commissions = [];
+        if (isset($blobState['affiliate_commissions']) && is_array($blobState['affiliate_commissions'])) {
+            foreach ($blobState['affiliate_commissions'] as $c) {
+                if (!is_array($c)) {
+                    continue;
+                }
+                if (($c['affiliate_id'] ?? '') === $affId || strtoupper((string) ($c['affiliate_code'] ?? '')) === $affCode) {
+                    $commissions[] = $c;
+                }
+            }
+        }
+
+        $ordStmt = $pdo->prepare("
+            SELECT `id`, `order_code`, `app_type`, `business_name`, `target_domain`,
+                   `customer_name`, `customer_wa`, `amount`, `base_amount`, `status`, `created_at`
+            FROM `platform_orders`
+            WHERE `order_type` = 'buyout' AND `referred_code` = ?
+            ORDER BY `created_at` DESC
+            LIMIT 100
+        ");
+        $ordStmt->execute([$affCode]);
+        $orders = [];
+        foreach ($ordStmt->fetchAll() as $ord) {
+            $ord['customer_wa_masked'] = maskWaNumber((string) ($ord['customer_wa'] ?? ''));
+            unset($ord['customer_wa']);
+            $orders[] = $ord;
+        }
+
+        $pendingTotal = 0;
+        $paidTotal = 0;
+        foreach ($commissions as $cm) {
+            $amt = (int) ($cm['commission_amount'] ?? 0);
+            if (($cm['status'] ?? '') === 'paid') {
+                $paidTotal += $amt;
+            } else {
+                $pendingTotal += $amt;
+            }
+        }
+
+        sendJson(200, [
+            'ok' => true,
+            'affiliate' => formatSafeAffiliateRow($aff),
+            'affiliate_settings' => $affCfg,
+            'stats' => [
+                'clicks' => (int) ($aff['clicks'] ?? 0),
+                'orders_count' => count($orders),
+                'sales_count' => count($commissions),
+                'pending_amount' => $pendingTotal,
+                'paid_amount' => $paidTotal,
+            ],
+            'commissions' => $commissions,
+            'orders' => $orders,
+        ]);
+
+    case 'affiliate_update_profile':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        $aff = requireAffiliateSession($pdo);
+        $body = readJsonBody();
+        $name = array_key_exists('name', $body) ? mb_substr(trim((string) $body['name']), 0, 140) : (string) $aff['name'];
+        $wa = array_key_exists('wa', $body) ? normalizePhone((string) $body['wa']) : (string) $aff['wa'];
+        $bank = array_key_exists('bank', $body) ? mb_substr(trim((string) $body['bank']), 0, 255) : (string) $aff['bank'];
+        $note = array_key_exists('note', $body) ? mb_substr(trim((string) $body['note']), 0, 240) : (string) ($aff['note'] ?? '');
+
+        if (mb_strlen($name) < 2) {
+            sendJson(400, ['ok' => false, 'error' => 'Nama lengkap minimal 2 karakter.']);
+        }
+        if (strlen($wa) < 9) {
+            sendJson(400, ['ok' => false, 'error' => 'Nomor WhatsApp aktif wajib valid.']);
+        }
+        if ($bank === '') {
+            sendJson(400, ['ok' => false, 'error' => 'Info rekening / e-wallet wajib diisi.']);
+        }
+
+        $newPw = (string) ($body['new_password'] ?? '');
+        if ($newPw !== '') {
+            $curPw = (string) ($body['current_password'] ?? '');
+            if (!verifyStoredPassword($curPw, (string) $aff['password_hash'], (string) $aff['password_salt'])) {
+                sendJson(403, ['ok' => false, 'error' => 'Kata sandi saat ini tidak sesuai.']);
+            }
+            if (strlen(trim($newPw)) < 6 || strlen($newPw) > 128) {
+                sendJson(400, ['ok' => false, 'error' => 'Kata sandi baru harus 6–128 karakter.']);
+            }
+            $hashed = hashNewPassword($newPw);
+            $pdo->prepare('UPDATE `affiliate_accounts` SET `name` = ?, `wa` = ?, `bank` = ?, `note` = ?, `password_hash` = ?, `password_salt` = ? WHERE `id` = ?')
+                ->execute([$name, $wa, $bank, $note !== '' ? $note : null, $hashed['hash'], $hashed['salt'], $aff['id']]);
+        } else {
+            $pdo->prepare('UPDATE `affiliate_accounts` SET `name` = ?, `wa` = ?, `bank` = ?, `note` = ? WHERE `id` = ?')
+                ->execute([$name, $wa, $bank, $note !== '' ? $note : null, $aff['id']]);
+        }
+
+        $refetch = $pdo->prepare('SELECT * FROM `affiliate_accounts` WHERE `id` = ? LIMIT 1');
+        $refetch->execute([$aff['id']]);
+        $updated = $refetch->fetch();
+        sendJson(200, ['ok' => true, 'affiliate' => $updated ? formatSafeAffiliateRow($updated) : formatSafeAffiliateRow($aff)]);
+
+    case 'admin_affiliate_status':
+        if ($method !== 'POST') {
+            sendJson(405, ['ok' => false, 'error' => 'Method not allowed']);
+        }
+        requirePlatformSession($pdo);
+        $body = readJsonBody();
+        $id = trim((string) ($body['id'] ?? ''));
+        $status = trim((string) ($body['status'] ?? ''));
+        if ($id === '') {
+            sendJson(400, ['ok' => false, 'error' => 'ID affiliator tidak valid.']);
+        }
+        if ($status === 'delete') {
+            $pdo->prepare('DELETE FROM `affiliate_sessions` WHERE `affiliate_id` = ?')->execute([$id]);
+            $pdo->prepare('DELETE FROM `affiliate_accounts` WHERE `id` = ?')->execute([$id]);
+            sendJson(200, ['ok' => true, 'deleted' => true]);
+        }
+        if (!in_array($status, ['pending', 'active', 'inactive'], true)) {
+            sendJson(400, ['ok' => false, 'error' => 'Status affiliator tidak valid.']);
+        }
+        $pdo->prepare('UPDATE `affiliate_accounts` SET `status` = ? WHERE `id` = ?')->execute([$status, $id]);
+        sendJson(200, ['ok' => true, 'id' => $id, 'status' => $status]);
 
     // ------------------------------------------------------------------------
     // 4. AKTIVASI OWNER PERTAMA KALI (/admin) — ATOMIK 1 KALI
@@ -1229,6 +1712,35 @@ switch ($action) {
             }
         }
 
+        // Gabungkan akun affiliate nyata dari tabel affiliate_accounts (tanpa hash/salt password)
+        try {
+            $affRows = $pdo->query('SELECT * FROM `affiliate_accounts` ORDER BY `created_at` DESC')->fetchAll();
+            $mergedAff = [];
+            $seenAffIds = [];
+            $seenAffCodes = [];
+            foreach ($affRows as $ar) {
+                $safe = formatSafeAffiliateRow($ar);
+                $mergedAff[] = $safe;
+                $seenAffIds[$safe['id']] = true;
+                $seenAffCodes[$safe['code']] = true;
+            }
+            if (isset($state['affiliates']) && is_array($state['affiliates'])) {
+                foreach ($state['affiliates'] as $ba) {
+                    if (!is_array($ba)) {
+                        continue;
+                    }
+                    $bid = (string) ($ba['id'] ?? '');
+                    $bcode = strtoupper((string) ($ba['code'] ?? ''));
+                    if (($bid !== '' && isset($seenAffIds[$bid])) || ($bcode !== '' && isset($seenAffCodes[$bcode]))) {
+                        continue;
+                    }
+                    unset($ba['password_hash'], $ba['password_salt'], $ba['hash'], $ba['salt']);
+                    $mergedAff[] = $ba;
+                }
+            }
+            $state['affiliates'] = $mergedAff;
+        } catch (Throwable $ignore) {}
+
         $orders = $pdo->query('SELECT * FROM `platform_orders` ORDER BY `created_at` DESC LIMIT 200')->fetchAll();
         $customRequests = $pdo->query('SELECT * FROM `platform_custom_app_requests` ORDER BY `created_at` DESC LIMIT 200')->fetchAll();
 
@@ -1297,6 +1809,39 @@ switch ($action) {
                     max(1, min(30, (int) ($pc['warning_days'] ?? 5))),
                     !empty($pc['demo_public_enabled']) ? 1 : 0,
                 ]);
+
+                // Sinkronisasi perubahan status/tarif mitra dari Owner ke tabel affiliate_accounts (tanpa menyentuh password)
+                if (isset($sanitized['affiliates']) && is_array($sanitized['affiliates'])) {
+                    try {
+                        $updAff = $pdo->prepare("
+                            UPDATE `affiliate_accounts`
+                            SET `name` = ?, `wa` = ?, `bank` = ?, `status` = ?,
+                                `whitelabel_commission_type` = ?, `whitelabel_commission_flat` = ?,
+                                `whitelabel_commission_pct` = ?, `note` = ?
+                            WHERE `id` = ?
+                        ");
+                        foreach ($sanitized['affiliates'] as $sa) {
+                            if (!is_array($sa) || empty($sa['id'])) {
+                                continue;
+                            }
+                            $stVal = in_array((string) ($sa['status'] ?? ''), ['pending', 'active', 'inactive'], true)
+                                ? (string) $sa['status']
+                                : 'active';
+                            $cType = (($sa['whitelabel_commission_type'] ?? 'percent') === 'flat') ? 'flat' : 'percent';
+                            $updAff->execute([
+                                mb_substr((string) ($sa['name'] ?? ''), 0, 140),
+                                normalizePhone((string) ($sa['wa'] ?? '')),
+                                mb_substr((string) ($sa['bank'] ?? ''), 0, 255),
+                                $stVal,
+                                $cType,
+                                max(1000, min(5000000, (int) ($sa['whitelabel_commission_flat'] ?? 30000))),
+                                max(1, min(80, (int) ($sa['whitelabel_commission_pct'] ?? 15))),
+                                mb_substr((string) ($sa['note'] ?? ''), 0, 240) ?: null,
+                                (string) $sa['id'],
+                            ]);
+                        }
+                    } catch (Throwable $ignore) {}
+                }
 
                 // Sinkronisasi mirror tabel platform_articles (Blog & Panduan SEO)
                 if (isset($pc['articles']) && is_array($pc['articles'])) {

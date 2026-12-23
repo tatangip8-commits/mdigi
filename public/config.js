@@ -2390,6 +2390,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
           { id: 'visitors', label: 'Analitik Visitor Web & Trafik', group: 'Operasional' },
           { id: 'tenants', label: 'Manajemen Tenant (Tambah, Perpanjang 30 Hr, Kunci)', group: 'Operasional' },
           { id: 'licenses', label: 'Paket Standalone White-Label & Lisensi', group: 'Operasional' },
+          { id: 'affiliates', label: 'Affiliate & Komisi White-Label', group: 'Operasional' },
           { id: 'articles', label: 'Artikel & Blog SEO (Tulis, Edit, Publikasi)', group: 'Konten & SEO' },
           { id: 'catalog', label: 'Katalog & Harga Lisensi 36 Aplikasi', group: 'Pengaturan' },
           { id: 'platform', label: 'Pembayaran Owner, QRIS & Pengumuman', group: 'Pengaturan' },
@@ -3112,9 +3113,9 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
 
     defaultRolePermissions: {
       platform: {
-        owner: { overview: true, visitors: true, tenants: true, licenses: true, articles: true, catalog: true, platform: true, roles: true, system: true },
-        admin_ops: { overview: true, visitors: true, tenants: true, licenses: false, articles: true, catalog: true, platform: false, roles: false, system: false },
-        finance: { overview: true, visitors: true, tenants: false, licenses: false, articles: false, catalog: false, platform: false, roles: false, system: false },
+        owner: { overview: true, visitors: true, tenants: true, licenses: true, affiliates: true, articles: true, catalog: true, platform: true, roles: true, system: true },
+        admin_ops: { overview: true, visitors: true, tenants: true, licenses: false, affiliates: true, articles: true, catalog: true, platform: false, roles: false, system: false },
+        finance: { overview: true, visitors: true, tenants: false, licenses: false, affiliates: true, articles: false, catalog: false, platform: false, roles: false, system: false },
       },
       sekolah: {
         bendahara: { dashboard: true, spp: true, tabungan: true, gaji: true, wali: true, cashflow: true, settings: true, can_edit: true },
@@ -9451,17 +9452,19 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
         const impWlPct = Number(rawAffSet.whitelabel_commission_pct);
         const impMinPay = Number(rawAffSet.min_payout);
         parsed.affiliate_settings = {
-          subscription_commission_enabled: rawAffSet.subscription_commission_enabled !== false,
+          subscription_commission_enabled: false,
           subscription_commission_type: rawAffSet.subscription_commission_type === 'percent' ? 'percent' : 'flat',
-          subscription_commission_flat: Number.isFinite(impSubFlat) && impSubFlat >= 0 ? Math.min(100000000, Math.round(impSubFlat)) : 10000,
-          default_commission_pct: Number.isFinite(impCommPct) && impCommPct > 0 ? Math.min(80, Math.max(1, Math.round(impCommPct))) : 20,
+          subscription_commission_flat: Number.isFinite(impSubFlat) && impSubFlat >= 0 ? Math.min(100000000, Math.round(impSubFlat)) : 0,
+          default_commission_pct: Number.isFinite(impCommPct) && impCommPct > 0 ? Math.min(80, Math.max(1, Math.round(impCommPct))) : 15,
           commission_mode: rawAffSet.commission_mode === 'first_only' ? 'first_only' : 'recurring',
           whitelabel_commission_enabled: rawAffSet.whitelabel_commission_enabled !== false,
-          whitelabel_commission_type: rawAffSet.whitelabel_commission_type === 'percent' ? 'percent' : 'flat',
-          whitelabel_commission_flat: Number.isFinite(impWlFlat) && impWlFlat >= 0 ? Math.min(100000000, Math.round(impWlFlat)) : 10000,
-          whitelabel_commission_pct: Number.isFinite(impWlPct) && impWlPct > 0 ? Math.min(80, Math.max(1, Math.round(impWlPct))) : 10,
+          whitelabel_commission_type: rawAffSet.whitelabel_commission_type === 'flat' ? 'flat' : 'percent',
+          whitelabel_commission_flat: Number.isFinite(impWlFlat) && impWlFlat >= 0 ? Math.min(100000000, Math.round(impWlFlat)) : 30000,
+          whitelabel_commission_pct: Number.isFinite(impWlPct) && impWlPct > 0 ? Math.min(80, Math.max(1, Math.round(impWlPct))) : 15,
           min_payout: Number.isFinite(impMinPay) && impMinPay >= 0 ? Math.min(100000000, Math.round(impMinPay)) : 50000,
           registration_open: rawAffSet.registration_open !== false,
+          auto_approve: Boolean(rawAffSet.auto_approve),
+          cookie_days: Number.isFinite(Number(rawAffSet.cookie_days)) && Number(rawAffSet.cookie_days) >= 1 ? Math.min(365, Math.round(Number(rawAffSet.cookie_days))) : 30,
           closed_message: String(rawAffSet.closed_message || '').trim().slice(0, 240),
           commission_flat_10k_v1: true,
         };
@@ -9479,25 +9482,30 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
               const subFlat = Number(a.subscription_commission_flat);
               const wlFlat = Number(a.whitelabel_commission_flat);
               const wlPct = Number(a.whitelabel_commission_pct);
+              const st = a.status === 'inactive' ? 'inactive' : a.status === 'pending' ? 'pending' : 'active';
               return {
                 id: String(a.id || 'aff-imp-' + idx).slice(0, 64),
                 name: String(a.name || '').trim().slice(0, 120),
+                username: String(a.username || '').trim().toLowerCase().slice(0, 60),
+                email: String(a.email || '').trim().toLowerCase().slice(0, 160),
                 code: String(a.code || '')
                   .toUpperCase()
-                  .replace(/[^A-Z0-9]+/g, '')
-                  .slice(0, 14) || 'MITRA' + idx,
+                  .replace(/[^A-Z0-9_-]+/g, '')
+                  .slice(0, 20) || 'MITRA' + idx,
                 wa: normalizePhone(a.wa || ''),
                 bank: String(a.bank || 'Belum diisi').trim().slice(0, 160),
                 subscription_commission_type: a.subscription_commission_type === 'percent' ? 'percent' : a.subscription_commission_type === 'flat' ? 'flat' : defSubType,
                 subscription_commission_flat: Number.isFinite(subFlat) && subFlat >= 0 ? Math.min(100000000, Math.round(subFlat)) : defSubFlat,
                 commission_pct: Number.isFinite(pct) && pct > 0 ? Math.min(80, Math.max(1, Math.round(pct))) : defSubPct,
-                whitelabel_commission_type: a.whitelabel_commission_type === 'percent' ? 'percent' : a.whitelabel_commission_type === 'flat' ? 'flat' : defWlType,
+                whitelabel_commission_type: a.whitelabel_commission_type === 'flat' ? 'flat' : a.whitelabel_commission_type === 'percent' ? 'percent' : defWlType,
                 whitelabel_commission_flat: Number.isFinite(wlFlat) && wlFlat >= 0 ? Math.min(100000000, Math.round(wlFlat)) : defWlFlat,
                 whitelabel_commission_pct: Number.isFinite(wlPct) && wlPct > 0 ? Math.min(80, Math.max(1, Math.round(wlPct))) : defWlPct,
-                status: a.status === 'inactive' ? 'inactive' : 'active',
+                status: st,
                 clicks: Number.isFinite(Number(a.clicks)) && Number(a.clicks) >= 0 ? Math.round(Number(a.clicks)) : 0,
                 joined_at: String(a.joined_at || todayISO()).slice(0, 24),
-                note: String(a.note || '').trim().slice(0, 200),
+                note: String(a.note || '').trim().slice(0, 240),
+                password_hash: a.password_hash ? String(a.password_hash) : undefined,
+                password_salt: a.password_salt ? String(a.password_salt) : undefined,
               };
             });
         }
@@ -10445,23 +10453,29 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
 
     getAffiliateSettings() {
       const db = this._read();
-      const s = db.affiliate_settings && typeof db.affiliate_settings === 'object' ? db.affiliate_settings : {};
+      const s =
+        (db.affiliate_settings && typeof db.affiliate_settings === 'object' ? db.affiliate_settings : null) ||
+        (db.platform_config && db.platform_config.affiliate_settings && typeof db.platform_config.affiliate_settings === 'object'
+          ? db.platform_config.affiliate_settings
+          : {});
       const subFlat = Number(s.subscription_commission_flat);
       const subPct = Number(s.default_commission_pct);
       const wlFlat = Number(s.whitelabel_commission_flat);
       const wlPct = Number(s.whitelabel_commission_pct);
       return {
-        subscription_commission_enabled: s.subscription_commission_enabled !== false,
+        subscription_commission_enabled: false,
         subscription_commission_type: s.subscription_commission_type === 'percent' ? 'percent' : 'flat',
-        subscription_commission_flat: Number.isFinite(subFlat) && subFlat >= 0 ? Math.min(100000000, Math.round(subFlat)) : 10000,
-        default_commission_pct: Number.isFinite(subPct) && subPct > 0 ? Math.min(80, Math.max(1, Math.round(subPct))) : 20,
+        subscription_commission_flat: Number.isFinite(subFlat) && subFlat >= 0 ? Math.min(100000000, Math.round(subFlat)) : 0,
+        default_commission_pct: Number.isFinite(subPct) && subPct > 0 ? Math.min(80, Math.max(1, Math.round(subPct))) : 15,
         commission_mode: s.commission_mode === 'first_only' ? 'first_only' : 'recurring',
         whitelabel_commission_enabled: s.whitelabel_commission_enabled !== false,
-        whitelabel_commission_type: s.whitelabel_commission_type === 'percent' ? 'percent' : 'flat',
-        whitelabel_commission_flat: Number.isFinite(wlFlat) && wlFlat >= 0 ? Math.min(100000000, Math.round(wlFlat)) : 10000,
-        whitelabel_commission_pct: Number.isFinite(wlPct) && wlPct > 0 ? Math.min(80, Math.max(1, Math.round(wlPct))) : 10,
+        whitelabel_commission_type: s.whitelabel_commission_type === 'flat' ? 'flat' : 'percent',
+        whitelabel_commission_flat: Number.isFinite(wlFlat) && wlFlat >= 0 ? Math.min(100000000, Math.round(wlFlat)) : 30000,
+        whitelabel_commission_pct: Number.isFinite(wlPct) && wlPct > 0 ? Math.min(80, Math.max(1, Math.round(wlPct))) : 15,
         min_payout: Number.isFinite(Number(s.min_payout)) && Number(s.min_payout) >= 0 ? Math.round(Number(s.min_payout)) : 50000,
         registration_open: s.registration_open !== false,
+        auto_approve: Boolean(s.auto_approve),
+        cookie_days: Number.isFinite(Number(s.cookie_days)) && Number(s.cookie_days) >= 1 ? Math.min(365, Math.round(Number(s.cookie_days))) : 30,
         closed_message: String(s.closed_message || '').trim(),
         commission_flat_10k_v1: true,
       };
@@ -10473,7 +10487,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
       const p = partial && typeof partial === 'object' ? partial : {};
       const next = Object.assign({}, cur);
       if (p.subscription_commission_enabled !== undefined) {
-        next.subscription_commission_enabled = Boolean(p.subscription_commission_enabled);
+        next.subscription_commission_enabled = false; // Khusus Lisensi White-Label
       }
       if (p.subscription_commission_type !== undefined) {
         next.subscription_commission_type = p.subscription_commission_type === 'percent' ? 'percent' : 'flat';
@@ -10493,7 +10507,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
         next.whitelabel_commission_enabled = Boolean(p.whitelabel_commission_enabled);
       }
       if (p.whitelabel_commission_type !== undefined) {
-        next.whitelabel_commission_type = p.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
+        next.whitelabel_commission_type = p.whitelabel_commission_type === 'flat' ? 'flat' : 'percent';
       }
       if (p.whitelabel_commission_flat !== undefined) {
         const wlFlat = Number(p.whitelabel_commission_flat);
@@ -10510,11 +10524,21 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
       if (p.registration_open !== undefined) {
         next.registration_open = Boolean(p.registration_open);
       }
+      if (p.auto_approve !== undefined) {
+        next.auto_approve = Boolean(p.auto_approve);
+      }
+      if (p.cookie_days !== undefined) {
+        const cd = Number(p.cookie_days);
+        next.cookie_days = Number.isFinite(cd) && cd >= 1 ? Math.min(365, Math.round(cd)) : cur.cookie_days;
+      }
       if (p.closed_message !== undefined) {
         next.closed_message = String(p.closed_message || '').trim().slice(0, 240);
       }
+      next.subscription_commission_enabled = false;
       next.commission_flat_10k_v1 = true;
       db.affiliate_settings = next;
+      if (!db.platform_config || typeof db.platform_config !== 'object') db.platform_config = {};
+      db.platform_config.affiliate_settings = next;
       if (p.sync_scope === 'subscription' && Array.isArray(db.affiliates)) {
         db.affiliates.forEach((a) => {
           if (a && typeof a === 'object') {
@@ -10553,6 +10577,8 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
 
     createAffiliate({
       name,
+      username,
+      email,
       code,
       wa,
       bank,
@@ -10564,6 +10590,8 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
       whitelabel_commission_pct,
       status,
       note,
+      password_hash,
+      password_salt,
     }) {
       const db = this._read();
       if (!Array.isArray(db.affiliates)) db.affiliates = [];
@@ -10574,18 +10602,21 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
       const parsedWlPct = Number(whitelabel_commission_pct);
       let cleanCode = String(code || name || '')
         .toUpperCase()
-        .replace(/[^A-Z0-9]+/g, '')
-        .slice(0, 14);
+        .replace(/[^A-Z0-9_-]+/g, '')
+        .slice(0, 20);
       if (!cleanCode) cleanCode = 'MITRA' + Date.now().toString().slice(-4);
-      if (db.affiliates.some((a) => a.code.toUpperCase() === cleanCode)) {
-        cleanCode = cleanCode.slice(0, 10) + Date.now().toString().slice(-3);
+      if (db.affiliates.some((a) => String(a.code || '').toUpperCase() === cleanCode)) {
+        cleanCode = cleanCode.slice(0, 14) + Date.now().toString().slice(-3);
       }
+      const normalizedStatus = status === 'inactive' ? 'inactive' : status === 'pending' ? 'pending' : 'active';
       const item = {
         id: 'aff-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-        name: String(name || '').trim(),
+        name: String(name || '').trim().slice(0, 120),
+        username: String(username || cleanCode.toLowerCase()).trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, 60),
+        email: String(email || '').trim().toLowerCase().slice(0, 160),
         code: cleanCode,
         wa: normalizePhone(wa || ''),
-        bank: String(bank || 'Belum diisi').trim(),
+        bank: String(bank || 'Belum diisi').trim().slice(0, 160),
         subscription_commission_type:
           subscription_commission_type === 'percent'
             ? 'percent'
@@ -10601,10 +10632,10 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
             ? Math.min(80, Math.max(1, Math.round(parsedSubPct)))
             : aset.default_commission_pct,
         whitelabel_commission_type:
-          whitelabel_commission_type === 'percent'
-            ? 'percent'
-            : whitelabel_commission_type === 'flat'
-              ? 'flat'
+          whitelabel_commission_type === 'flat'
+            ? 'flat'
+            : whitelabel_commission_type === 'percent'
+              ? 'percent'
               : aset.whitelabel_commission_type,
         whitelabel_commission_flat:
           Number.isFinite(parsedWlFlat) && parsedWlFlat >= 0
@@ -10614,11 +10645,15 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
           Number.isFinite(parsedWlPct) && parsedWlPct > 0
             ? Math.min(80, Math.max(1, Math.round(parsedWlPct)))
             : aset.whitelabel_commission_pct,
-        status: status === 'inactive' ? 'inactive' : 'active',
+        status: normalizedStatus,
         clicks: 0,
         joined_at: todayISO(),
-        note: String(note || '').trim(),
+        note: String(note || '').trim().slice(0, 240),
       };
+      if (password_hash && password_salt) {
+        item.password_hash = String(password_hash);
+        item.password_salt = String(password_salt);
+      }
       db.affiliates.unshift(item);
       this._write(db);
       return item;
@@ -10632,15 +10667,17 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
       if (partial.code !== undefined) {
         const cleanCode = String(partial.code)
           .toUpperCase()
-          .replace(/[^A-Z0-9]+/g, '')
-          .slice(0, 14);
-        if (cleanCode && !db.affiliates.some((a, i) => i !== idx && a.code.toUpperCase() === cleanCode)) {
+          .replace(/[^A-Z0-9_-]+/g, '')
+          .slice(0, 20);
+        if (cleanCode && !db.affiliates.some((a, i) => i !== idx && String(a.code || '').toUpperCase() === cleanCode)) {
           cur.code = cleanCode;
         }
       }
-      if (partial.name !== undefined) cur.name = String(partial.name).trim();
+      if (partial.name !== undefined) cur.name = String(partial.name).trim().slice(0, 120);
+      if (partial.username !== undefined) cur.username = String(partial.username).trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, 60);
+      if (partial.email !== undefined) cur.email = String(partial.email).trim().toLowerCase().slice(0, 160);
       if (partial.wa !== undefined) cur.wa = normalizePhone(partial.wa);
-      if (partial.bank !== undefined) cur.bank = String(partial.bank).trim();
+      if (partial.bank !== undefined) cur.bank = String(partial.bank).trim().slice(0, 160);
       if (partial.subscription_commission_type !== undefined) {
         cur.subscription_commission_type = partial.subscription_commission_type === 'percent' ? 'percent' : 'flat';
       }
@@ -10657,7 +10694,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
         }
       }
       if (partial.whitelabel_commission_type !== undefined) {
-        cur.whitelabel_commission_type = partial.whitelabel_commission_type === 'percent' ? 'percent' : 'flat';
+        cur.whitelabel_commission_type = partial.whitelabel_commission_type === 'flat' ? 'flat' : 'percent';
       }
       if (partial.whitelabel_commission_flat !== undefined) {
         const wlFlat = Number(partial.whitelabel_commission_flat);
@@ -10671,10 +10708,194 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
           cur.whitelabel_commission_pct = Math.min(80, Math.max(1, Math.round(wlPct)));
         }
       }
-      if (partial.status !== undefined) cur.status = partial.status === 'inactive' ? 'inactive' : 'active';
-      if (partial.note !== undefined) cur.note = String(partial.note).trim();
+      if (partial.status !== undefined) {
+        cur.status = partial.status === 'inactive' ? 'inactive' : partial.status === 'pending' ? 'pending' : 'active';
+      }
+      if (partial.note !== undefined) cur.note = String(partial.note).trim().slice(0, 240);
+      if (partial.password_hash && partial.password_salt) {
+        cur.password_hash = String(partial.password_hash);
+        cur.password_salt = String(partial.password_salt);
+      }
       this._write(db);
       return cur;
+    },
+
+    deleteAffiliate(id) {
+      const db = this._read();
+      if (!Array.isArray(db.affiliates)) return false;
+      const before = db.affiliates.length;
+      db.affiliates = db.affiliates.filter((a) => a.id !== id);
+      if (db.affiliates.length !== before) {
+        this._write(db);
+        return true;
+      }
+      return false;
+    },
+
+    savePendingRefCode(rawCode) {
+      const clean = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20);
+      if (!clean || clean.length < 3) return '';
+      const aset = this.getAffiliateSettings();
+      const days = Math.max(1, Number(aset.cookie_days) || 30);
+      const payload = { code: clean, expires_at: Date.now() + days * 86400000 };
+      this._pendingRefCache = payload;
+      try {
+        if (typeof global !== 'undefined' && global.localStorage) {
+          global.localStorage.setItem('mdigi_wl_ref', JSON.stringify(payload));
+        }
+      } catch (e) {}
+      return clean;
+    },
+
+    getPendingRefCode() {
+      let parsed = this._pendingRefCache || null;
+      if (!parsed) {
+        try {
+          if (typeof global !== 'undefined' && global.localStorage) {
+            const raw = global.localStorage.getItem('mdigi_wl_ref');
+            if (raw) parsed = JSON.parse(raw);
+          }
+        } catch (e) {
+          parsed = null;
+        }
+      }
+      if (!parsed || !parsed.code) return '';
+      if (parsed.expires_at && Date.now() > Number(parsed.expires_at)) {
+        this.clearPendingRefCode();
+        return '';
+      }
+      const clean = String(parsed.code).trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20);
+      if (clean && !this._pendingRefCache) this._pendingRefCache = parsed;
+      return clean;
+    },
+
+    clearPendingRefCode() {
+      this._pendingRefCache = null;
+      try {
+        if (typeof global !== 'undefined' && global.localStorage) {
+          global.localStorage.removeItem('mdigi_wl_ref');
+        }
+      } catch (e) {}
+    },
+
+    async registerAffiliateLocal(payload) {
+      const aset = this.getAffiliateSettings();
+      if (!aset.registration_open) {
+        return { ok: false, error: aset.closed_message || 'Pendaftaran mitra affiliate sedang ditutup sementara.' };
+      }
+      const name = String((payload && payload.name) || '').trim();
+      const username = String((payload && payload.username) || '').trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '');
+      const email = String((payload && payload.email) || '').trim().toLowerCase();
+      const wa = normalizePhone((payload && payload.wa) || '');
+      const bank = String((payload && payload.bank) || '').trim();
+      const password = String((payload && payload.password) || '');
+      const note = String((payload && payload.note) || '').trim();
+      const rawCode = String((payload && payload.code) || username || name || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]+/g, '')
+        .slice(0, 20);
+      if (!name || name.length < 2) return { ok: false, error: 'Nama lengkap wajib diisi.' };
+      if (!username || username.length < 3) return { ok: false, error: 'Username minimal 3 karakter (huruf/angka).' };
+      if (!wa || wa.length < 9) return { ok: false, error: 'Nomor WhatsApp aktif wajib diisi.' };
+      if (!bank) return { ok: false, error: 'Info bank / e-wallet pencairan komisi wajib diisi.' };
+      if (password.length < 6) return { ok: false, error: 'Password minimal 6 karakter.' };
+      if (!rawCode || rawCode.length < 3) return { ok: false, error: 'Kode referral minimal 3 karakter.' };
+
+      const db = this._read();
+      const existing = db.affiliates || [];
+      if (existing.some((a) => String(a.code || '').toUpperCase() === rawCode)) {
+        return { ok: false, error: `Kode referral "${rawCode}" sudah dipakai. Silakan pilih kode lain.` };
+      }
+      if (existing.some((a) => String(a.username || '').toLowerCase() === username)) {
+        return { ok: false, error: `Username "${username}" sudah terdaftar. Silakan gunakan username lain atau login.` };
+      }
+      const salt = AuthUtil.generateSalt();
+      const hash = await AuthUtil.hashPassword(password, salt);
+      const initialStatus = aset.auto_approve ? 'active' : 'pending';
+      const item = this.createAffiliate({
+        name,
+        username,
+        email,
+        code: rawCode,
+        wa,
+        bank,
+        status: initialStatus,
+        note,
+        password_hash: hash,
+        password_salt: salt,
+      });
+      const safeUser = Object.assign({}, item);
+      delete safeUser.password_hash;
+      delete safeUser.password_salt;
+      return { ok: true, affiliate: safeUser, status: initialStatus };
+    },
+
+    async authenticateAffiliateLocal(identifier, password) {
+      const idNorm = String(identifier || '').trim().toLowerCase();
+      const idCode = idNorm.toUpperCase();
+      const pwPlain = String(password || '');
+      if (!idNorm || !pwPlain) return { ok: false, error: 'Masukkan username/kode referral dan password.' };
+      const list = this.getAffiliates();
+      const found = list.find(
+        (a) =>
+          (a.username && String(a.username).toLowerCase() === idNorm) ||
+          (a.email && String(a.email).toLowerCase() === idNorm) ||
+          String(a.code || '').toUpperCase() === idCode
+      );
+      if (!found || !found.password_hash || !found.password_salt) {
+        return { ok: false, error: 'Akun affiliate tidak ditemukan atau password belum diatur.' };
+      }
+      const okPw = await AuthUtil.verifyPassword(pwPlain, found.password_salt, found.password_hash);
+      if (!okPw) {
+        return { ok: false, error: 'Username atau password affiliate tidak sesuai.' };
+      }
+      const safeUser = Object.assign({}, found);
+      delete safeUser.password_hash;
+      delete safeUser.password_salt;
+      return { ok: true, affiliate: safeUser };
+    },
+
+    async updateAffiliateProfileLocal(id, payload) {
+      const db = this._read();
+      const cur = (db.affiliates || []).find((a) => a.id === id);
+      if (!cur) return { ok: false, error: 'Akun affiliate tidak ditemukan.' };
+      const p = payload && typeof payload === 'object' ? payload : {};
+      const name = p.name !== undefined ? String(p.name).trim().slice(0, 120) : cur.name;
+      const wa = p.wa !== undefined ? normalizePhone(p.wa) : cur.wa;
+      const bank = p.bank !== undefined ? String(p.bank).trim().slice(0, 200) : cur.bank;
+      const note = p.note !== undefined ? String(p.note).trim().slice(0, 240) : (cur.note || '');
+      if (!name || name.length < 2) return { ok: false, error: 'Nama lengkap minimal 2 karakter.' };
+      if (!wa || wa.length < 9) return { ok: false, error: 'Nomor WhatsApp aktif wajib valid.' };
+      if (!bank) return { ok: false, error: 'Info rekening / e-wallet wajib diisi.' };
+      if (p.new_password) {
+        if (!cur.password_hash || !cur.password_salt) {
+          return { ok: false, error: 'Kata sandi saat ini tidak dapat diverifikasi.' };
+        }
+        const okOld = await AuthUtil.verifyPassword(String(p.current_password || ''), cur.password_salt, cur.password_hash);
+        if (!okOld) return { ok: false, error: 'Kata sandi saat ini tidak sesuai.' };
+        if (String(p.new_password).trim().length < 6) return { ok: false, error: 'Kata sandi baru minimal 6 karakter.' };
+        const salt = AuthUtil.generateSalt();
+        cur.password_salt = salt;
+        cur.password_hash = await AuthUtil.hashPassword(String(p.new_password), salt);
+      }
+      cur.name = name;
+      cur.wa = wa;
+      cur.bank = bank;
+      cur.note = note;
+      this._write(db);
+      const safeUser = Object.assign({}, cur);
+      delete safeUser.password_hash;
+      delete safeUser.password_salt;
+      return { ok: true, affiliate: safeUser };
+    },
+
+    getCommissionsByAffiliate(affId, affCode) {
+      const cleanCode = String(affCode || '').trim().toUpperCase();
+      return this.getCommissions().filter(
+        (c) =>
+          (affId && c.affiliate_id === affId) ||
+          (cleanCode && String(c.affiliate_code || '').toUpperCase() === cleanCode)
+      );
     },
 
     toggleAffiliateStatus(id) {
@@ -10801,13 +11022,20 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
         clean.logo_url = sanitizeLogoUrl(clean.logo_url);
       }
 
-      delete clean.referred_by;
-      delete clean.referred_code;
-      delete clean.affiliate_commission_recorded;
-      delete clean.affiliate_commission_amount;
-
       if (!clean.id) {
         clean.id = clean.license_id || 'lic-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      }
+
+      // Normalize referral code for White-Label license attribution
+      const rawRef = String(clean.referred_code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20);
+      clean.referred_code = rawRef;
+      if (rawRef && Array.isArray(db.affiliates)) {
+        const matchedAff = db.affiliates.find((a) => String(a.code || '').toUpperCase() === rawRef);
+        if (matchedAff) {
+          clean.referred_by = matchedAff.id;
+        }
+      } else {
+        clean.referred_by = '';
       }
 
       const idx = db.standalone_licenses.findIndex(
@@ -10818,8 +11046,56 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
         db.standalone_licenses.unshift(clean);
         saved = db.standalone_licenses[0];
       } else {
-        db.standalone_licenses[idx] = Object.assign({}, db.standalone_licenses[idx], clean);
+        const prev = db.standalone_licenses[idx];
+        db.standalone_licenses[idx] = Object.assign({}, prev, clean);
+        if (prev.affiliate_commission_recorded) {
+          db.standalone_licenses[idx].affiliate_commission_recorded = true;
+          db.standalone_licenses[idx].affiliate_commission_amount = Number(prev.affiliate_commission_amount) || 0;
+        }
         saved = db.standalone_licenses[idx];
+      }
+
+      // Record White-Label affiliate commission idempotently once when license is ACTIVE
+      if (!Array.isArray(db.affiliate_commissions)) db.affiliate_commissions = [];
+      const saleAmt = Math.max(0, Math.round(Number(saved.buyout_price) || 0));
+      const alreadyRecorded =
+        Boolean(saved.affiliate_commission_recorded) ||
+        db.affiliate_commissions.some((c) => c && c.source === 'whitelabel' && c.license_id === saved.license_id);
+
+      if (saved.status === 'active' && saleAmt > 0 && saved.referred_code && !alreadyRecorded) {
+        const aff = (db.affiliates || []).find(
+          (a) => String(a.code || '').toUpperCase() === saved.referred_code && a.status === 'active'
+        );
+        if (aff) {
+          const calc = this.calculateAffiliateCommission('whitelabel', aff, saleAmt, this.getAffiliateSettings());
+          if (calc.enabled && calc.amount > 0) {
+            const commRec = {
+              id: 'comm-wl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+              source: 'whitelabel',
+              affiliate_id: aff.id,
+              affiliate_code: aff.code,
+              affiliate_name: aff.name,
+              license_id: saved.license_id,
+              tenant_id: saved.source_tenant_id || '',
+              brand_name: saved.brand_name || '-',
+              domain: saved.domain || '-',
+              app_type: saved.app_type || '',
+              buyer_name: saved.buyer_name || '-',
+              sale_amount: saleAmt,
+              commission_type: calc.type,
+              commission_rate: calc.type === 'percent' ? calc.pct : calc.flat,
+              commission_amount: calc.amount,
+              commission_label: calc.label,
+              status: 'pending',
+              date: todayISO(),
+              paid_at: null,
+              payout_ref: '',
+            };
+            db.affiliate_commissions.unshift(commRec);
+            saved.affiliate_commission_recorded = true;
+            saved.affiliate_commission_amount = calc.amount;
+          }
+        }
       }
 
       this._write(db);

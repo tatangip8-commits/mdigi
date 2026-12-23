@@ -5094,6 +5094,18 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
               <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Lisensi (Rp)</label>
               <input type="number" name="buyout_price" id="sa-wl-buyout-price" min="0" step="1000" required value="${defaultPrice}" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral Affiliate <span class="font-normal text-slate-400">(opsional — otomatis catat komisi saat aktif)</span></label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <input type="text" name="referred_code" id="sa-wl-referred-code" list="sa-wl-aff-datalist" value="${escapeHtml(lic.referred_code || '')}" maxlength="20" placeholder="Kosongkan jika bukan dari affiliate" class="w-full sm:w-64 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span id="sa-wl-ref-comm-preview" class="text-[11px] font-medium text-emerald-700 break-words"></span>
+              </div>
+              <datalist id="sa-wl-aff-datalist">
+                ${(typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [])
+                  .map((a) => `<option value="${escapeHtml(a.code)}">${escapeHtml(a.name)}</option>`)
+                  .join('')}
+              </datalist>
+            </div>
           </div>
 
           <div id="sa-wl-custom-dur-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 ${defaultPreset === 'custom' ? '' : 'hidden'}">
@@ -5257,6 +5269,38 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
       });
     }
 
+    const refInputEl = document.getElementById('sa-wl-referred-code');
+    const refPreviewEl = document.getElementById('sa-wl-ref-comm-preview');
+    const priceInputEl = document.getElementById('sa-wl-buyout-price');
+    const updateRefPreview = () => {
+      if (!refPreviewEl || !refInputEl) return;
+      const code = String(refInputEl.value || '').trim().toUpperCase();
+      if (!code) {
+        refPreviewEl.textContent = '';
+        return;
+      }
+      const affs = typeof API.getAffiliates === 'function' ? API.getAffiliates() : [];
+      const matched = affs.find((a) => String(a.code || '').toUpperCase() === code && a.status === 'active');
+      if (!matched) {
+        refPreviewEl.className = 'text-[11px] font-medium text-amber-700 break-words';
+        refPreviewEl.textContent = `Kode "${code}" tidak ditemukan / belum aktif`;
+        return;
+      }
+      const priceVal = Math.max(0, Number(priceInputEl ? priceInputEl.value : 0) || 0);
+      const calc = typeof API.calculateAffiliateCommission === 'function'
+        ? API.calculateAffiliateCommission('whitelabel', matched, priceVal)
+        : { enabled: false, amount: 0, label: 'Nonaktif' };
+      refPreviewEl.className = 'text-[11px] font-semibold text-emerald-700 break-words';
+      refPreviewEl.textContent = calc.enabled
+        ? `Mitra: ${matched.name} · Estimasi komisi ${formatRp(calc.amount)} (${calc.label})`
+        : `Mitra: ${matched.name} · Komisi sedang nonaktif`;
+    };
+    if (refInputEl) {
+      refInputEl.addEventListener('input', updateRefPreview);
+      if (priceInputEl) priceInputEl.addEventListener('input', updateRefPreview);
+      updateRefPreview();
+    }
+
     const form = document.getElementById('sa-wl-license-form');
     if (form) {
       form.addEventListener('submit', async (e) => {
@@ -5292,6 +5336,7 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
           buyer_wa: String(fd.get('buyer_wa') || '').trim(),
           support_wa: String(fd.get('support_wa') || '').trim(),
           buyout_price: Math.max(0, Math.round(Number(fd.get('buyout_price')) || 0)),
+          referred_code: String(fd.get('referred_code') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20),
           license_tier: durMeta.license_tier,
           duration_days: durMeta.duration_days,
           expires_at: durMeta.expires_at,
@@ -5554,6 +5599,13 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
                       <div class="font-mono font-bold text-slate-900 tabular-nums">${escapeHtml(lic.license_id)} <span class="font-normal text-slate-400">· Rev #${Number(lic.revision) || 1}</span></div>
                       <div class="text-slate-600">${escapeHtml(durationLabel)}</div>
                       <div class="font-mono text-sm font-extrabold text-slate-900 tabular-nums">${formatRp(lic.buyout_price || 0)} <span class="font-sans text-[11px] font-normal text-slate-400">· Terbit ${formatDateID(lic.issued_at || todayISO())}</span></div>
+                      ${
+                        lic.referred_code
+                          ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold font-mono">
+                              Ref: ${escapeHtml(lic.referred_code)}${lic.affiliate_commission_amount ? ` · Komisi ${formatRp(lic.affiliate_commission_amount)}` : ''}
+                            </div>`
+                          : ''
+                      }
                     </div>
 
                     <!-- Kolom 3: Manajemen Status Aktivasi -->
@@ -5901,6 +5953,16 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
                     Generate &amp; Simpan Lisensi
                   </button>
                 </div>
+                <div class="sm:col-span-2 lg:col-span-12 pt-1 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-2">
+                  <label class="text-xs font-semibold text-slate-600 shrink-0" for="sa-wl-qgen-ref">Kode Affiliate (Opsional):</label>
+                  <input type="text" name="referred_code" id="sa-wl-qgen-ref" list="sa-wl-qgen-aff-list" maxlength="20" placeholder="Contoh: BUDIWL" class="sm:w-48 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <span id="sa-wl-qgen-ref-preview" class="text-[11px] text-emerald-700 font-medium break-words"></span>
+                  <datalist id="sa-wl-qgen-aff-list">
+                    ${(typeof API.getAffiliates === 'function' ? API.getAffiliates().filter((a) => a.status === 'active') : [])
+                      .map((a) => `<option value="${escapeHtml(a.code)}">${escapeHtml(a.name)}</option>`)
+                      .join('')}
+                  </datalist>
+                </div>
               </div>
             </form>
           `
@@ -6063,6 +6125,37 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
       });
     }
 
+    const qgenRefInput = document.getElementById('sa-wl-qgen-ref');
+    const qgenRefPreview = document.getElementById('sa-wl-qgen-ref-preview');
+    const qgenPriceInput = document.getElementById('sa-wl-qgen-price');
+    const updateQgenRefPreview = () => {
+      if (!qgenRefPreview || !qgenRefInput) return;
+      const code = String(qgenRefInput.value || '').trim().toUpperCase();
+      if (!code) {
+        qgenRefPreview.textContent = '';
+        return;
+      }
+      const affs = typeof API.getAffiliates === 'function' ? API.getAffiliates() : [];
+      const matched = affs.find((a) => String(a.code || '').toUpperCase() === code && a.status === 'active');
+      if (!matched) {
+        qgenRefPreview.className = 'text-[11px] text-amber-700 font-medium break-words';
+        qgenRefPreview.textContent = `Kode "${code}" tidak ditemukan / belum aktif`;
+        return;
+      }
+      const pVal = Math.max(0, Number(qgenPriceInput ? qgenPriceInput.value : 0) || 0);
+      const calc = typeof API.calculateAffiliateCommission === 'function'
+        ? API.calculateAffiliateCommission('whitelabel', matched, pVal)
+        : { enabled: false, amount: 0, label: 'Nonaktif' };
+      qgenRefPreview.className = 'text-[11px] text-emerald-700 font-semibold break-words';
+      qgenRefPreview.textContent = calc.enabled
+        ? `Mitra: ${matched.name} · Estimasi komisi ${formatRp(calc.amount)} (${calc.label})`
+        : `Mitra: ${matched.name} · Komisi sedang nonaktif`;
+    };
+    if (qgenRefInput) {
+      qgenRefInput.addEventListener('input', updateQgenRefPreview);
+      if (qgenPriceInput) qgenPriceInput.addEventListener('input', updateQgenRefPreview);
+    }
+
     const qgenForm = document.getElementById('sa-wl-quick-gen-form');
     if (qgenForm) {
       qgenForm.addEventListener('submit', async (e) => {
@@ -6097,6 +6190,7 @@ CREATE TABLE IF NOT EXISTS \`cp_leads\` (
           buyer_wa: String(fd.get('buyer_wa') || '').trim(),
           support_wa: platform.owner_wa || '',
           buyout_price: Math.max(0, Math.round(Number(fd.get('buyout_price')) || 0)),
+          referred_code: String(fd.get('referred_code') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20),
           license_tier: durMeta.license_tier,
           duration_days: durMeta.duration_days,
           expires_at: durMeta.expires_at,

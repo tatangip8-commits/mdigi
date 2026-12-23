@@ -19,6 +19,7 @@
   let MODE = 'local'; // 'local' | 'mysql'
   let OWNER_INITIALIZED = false;
   let PLATFORM_TOKEN = '';
+  let AFFILIATE_TOKEN = '';
   const TENANT_TOKENS = {};
   let ACTIVE_TENANT_ID = '';
   let IS_HYDRATING = false;
@@ -106,10 +107,29 @@
           localDb.standalone_licenses = serverState.standalone_licenses;
           changed = true;
         }
+        if (Array.isArray(serverState.affiliates)) {
+          localDb.affiliates = serverState.affiliates;
+          changed = true;
+        }
+        if (Array.isArray(serverState.affiliate_commissions)) {
+          localDb.affiliate_commissions = serverState.affiliate_commissions;
+          changed = true;
+        }
         if (serverState.web_analytics && typeof serverState.web_analytics === 'object') {
           localDb.web_analytics = serverState.web_analytics;
           changed = true;
         }
+      }
+
+      if (meta && meta.affiliate_settings && typeof meta.affiliate_settings === 'object') {
+        const mergedCfg = Object.assign({}, localDb.affiliate_settings || {}, meta.affiliate_settings, {
+          subscription_commission_enabled: false,
+        });
+        localDb.affiliate_settings = mergedCfg;
+        const pc = localDb.platform_config || {};
+        pc.affiliate_settings = mergedCfg;
+        localDb.platform_config = pc;
+        changed = true;
       }
 
       if (meta && meta.platform_settings && typeof meta.platform_settings === 'object') {
@@ -676,7 +696,7 @@
       // Pastikan tidak ada sisa data lama di localStorage
       try {
         if (global.localStorage) {
-          const keep = new Set(['mdigi_theme_v1', 'mdigi_sa_wl_ecdsa_vault_v1']);
+          const keep = new Set(['mdigi_theme_v1', 'mdigi_sa_wl_ecdsa_vault_v1', 'mdigi_wl_ref']);
           const toDelete = [];
           for (let i = 0; i < global.localStorage.length; i += 1) {
             const k = global.localStorage.key(i);
@@ -868,8 +888,178 @@
       }
     },
 
-    async submitAffiliateApplication() {
-      return { ok: false, error: 'Program affiliate telah ditiadakan.' };
+    async submitAffiliateApplication(payload) {
+      return this.registerAffiliate(payload);
+    },
+
+    async registerAffiliate(payload) {
+      if (MODE !== 'mysql') {
+        if (global.API && typeof global.API.registerAffiliateLocal === 'function') {
+          return global.API.registerAffiliateLocal(payload);
+        }
+        return { ok: false, error: 'Layanan pendaftaran affiliate belum siap.' };
+      }
+      try {
+        const res = await apiRequest('affiliate_register', {
+          method: 'POST',
+          body: payload,
+        });
+        if (res && res.ok) {
+          return { ok: true, affiliate: res.affiliate, status: res.status || (res.affiliate && res.affiliate.status) || 'pending', mode: 'mysql' };
+        }
+        return { ok: false, error: (res && res.error) || 'Gagal mendaftarkan akun affiliate.' };
+      } catch (e) {
+        return { ok: false, error: 'Koneksi ke server bermasalah.' };
+      }
+    },
+
+    async trackAffiliateClick(code) {
+      const clean = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20);
+      if (!clean || clean.length < 3) return { ok: false };
+      if (MODE !== 'mysql') {
+        if (global.API && typeof global.API.trackAffiliateClick === 'function') {
+          global.API.trackAffiliateClick(clean);
+        }
+        return { ok: true, mode: 'local' };
+      }
+      try {
+        return await apiRequest('affiliate_track_click', {
+          method: 'POST',
+          body: { code: clean },
+        });
+      } catch (e) {
+        return { ok: false };
+      }
+    },
+
+    hasAffiliateSession() {
+      return Boolean(AFFILIATE_TOKEN);
+    },
+
+    async loginAffiliate(identifier, password) {
+      if (MODE !== 'mysql') {
+        if (global.API && typeof global.API.authenticateAffiliateLocal === 'function') {
+          const res = await global.API.authenticateAffiliateLocal(identifier, password);
+          if (res && res.ok) {
+            AFFILIATE_TOKEN = 'local-' + (res.affiliate && res.affiliate.id ? res.affiliate.id : Date.now());
+            return { ok: true, affiliate: res.affiliate, mode: 'local' };
+          }
+          return res || { ok: false, error: 'Login gagal.' };
+        }
+        return { ok: false, error: 'Modul autentikasi affiliate belum tersedia.' };
+      }
+      try {
+        const res = await apiRequest('affiliate_login', {
+          method: 'POST',
+          body: { username: identifier, password },
+        });
+        if (res && res.ok && res.token) {
+          AFFILIATE_TOKEN = res.token;
+          return { ok: true, affiliate: res.affiliate, mode: 'mysql' };
+        }
+        return { ok: false, error: (res && res.error) || 'Username atau kata sandi affiliate tidak sesuai.' };
+      } catch (e) {
+        return { ok: false, error: 'Gagal menghubungi server login.' };
+      }
+    },
+
+    async logoutAffiliate() {
+      const tok = AFFILIATE_TOKEN;
+      AFFILIATE_TOKEN = '';
+      if (MODE === 'mysql' && tok) {
+        try {
+          await apiRequest('affiliate_logout', { method: 'POST', token: tok });
+        } catch (e) {}
+      }
+    },
+
+    async fetchAffiliateDashboard(localAffiliate) {
+      if (MODE !== 'mysql') {
+        const db = global.API ? global.API._read() : {};
+        const list = (db && db.affiliates) || [];
+        const aff = (localAffiliate && list.find((a) => a.id === localAffiliate.id)) || localAffiliate || null;
+        if (!aff) return { ok: false, error: 'Sesi affiliator tidak ditemukan.' };
+        const safeAff = Object.assign({}, aff);
+        delete safeAff.password_hash;
+        delete safeAff.password_salt;
+        const affCode = String(safeAff.code || '').toUpperCase();
+        const commissions = global.API && typeof global.API.getCommissionsByAffiliate === 'function'
+          ? global.API.getCommissionsByAffiliate(safeAff.id, affCode)
+          : [];
+        const orders = (INBOX_CACHE.orders || [])
+          .filter((o) => o && o.order_type === 'buyout' && String(o.referred_code || '').toUpperCase() === affCode)
+          .map((o) => {
+            const copy = Object.assign({}, o);
+            const digits = String(copy.customer_wa || '').replace(/[^0-9]/g, '');
+            copy.customer_wa_masked = digits.length > 6 ? digits.slice(0, 4) + '***' + digits.slice(-3) : digits;
+            delete copy.customer_wa;
+            return copy;
+          });
+        const pendingAmount = commissions.filter((c) => c.status !== 'paid').reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
+        const paidAmount = commissions.filter((c) => c.status === 'paid').reduce((s, c) => s + (Number(c.commission_amount) || 0), 0);
+        return {
+          ok: true,
+          affiliate: safeAff,
+          affiliate_settings: global.API ? global.API.getAffiliateSettings() : {},
+          stats: {
+            clicks: Number(safeAff.clicks) || 0,
+            orders_count: orders.length,
+            sales_count: commissions.length,
+            pending_amount: pendingAmount,
+            paid_amount: paidAmount,
+          },
+          commissions,
+          orders,
+          mode: 'local',
+        };
+      }
+      if (!AFFILIATE_TOKEN) {
+        return { ok: false, status: 401, error: 'Sesi login affiliator diperlukan.' };
+      }
+      try {
+        const res = await apiRequest('affiliate_dashboard', {
+          method: 'GET',
+          token: AFFILIATE_TOKEN,
+        });
+        if (res && res.status === 401) AFFILIATE_TOKEN = '';
+        return res || { ok: false, error: 'Gagal memuat data dasbor affiliator.' };
+      } catch (e) {
+        return { ok: false, error: 'Koneksi ke server bermasalah.' };
+      }
+    },
+
+    async updateAffiliateProfile(payload, localAffiliateId) {
+      if (MODE !== 'mysql') {
+        if (!global.API || !localAffiliateId || typeof global.API.updateAffiliateProfileLocal !== 'function') {
+          return { ok: false, error: 'Akun tidak ditemukan.' };
+        }
+        return global.API.updateAffiliateProfileLocal(localAffiliateId, payload);
+      }
+      if (!AFFILIATE_TOKEN) return { ok: false, status: 401, error: 'Sesi login berakhir.' };
+      try {
+        return await apiRequest('affiliate_update_profile', {
+          method: 'POST',
+          token: AFFILIATE_TOKEN,
+          body: payload,
+        });
+      } catch (e) {
+        return { ok: false, error: 'Gagal menyimpan perubahan profil.' };
+      }
+    },
+
+    async updateAffiliateAccountStatus(id, status) {
+      if (MODE !== 'mysql' || !PLATFORM_TOKEN) {
+        return { ok: true, mode: 'local' };
+      }
+      try {
+        return await apiRequest('admin_affiliate_status', {
+          method: 'POST',
+          token: PLATFORM_TOKEN,
+          body: { id, status },
+        });
+      } catch (e) {
+        return { ok: false, error: 'Gagal memperbarui status di server.' };
+      }
     },
 
     async fetchAdminInbox() {

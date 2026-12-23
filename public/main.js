@@ -39,6 +39,8 @@
     superAdminMobileNavOpen: false,
     mobileNavOpen: false,
     landingMobileMenuOpen: false,
+    affiliateTab: 'register', // 'register' | 'login'
+    affiliateDashTab: 'overview', // 'overview' | 'commissions' | 'orders' | 'profile'
   };
 
   function computeRenewalUniqueCode(tenant) {
@@ -70,6 +72,7 @@
   const SESSION = {
     platformUser: null, // { id, username, name, role }
     tenantUsers: {}, // { [tenantId]: { id, username, name, role, isDemo?: boolean } }
+    affiliateUser: null, // { id, name, username, code, status, ... } (in-memory only)
   };
 
   function getAppBasePath() {
@@ -538,6 +541,8 @@
       let targetUrl = base + '/';
       if (STATE.mode === 'platform-login' || STATE.mode === 'superadmin') {
         targetUrl = base + '/admin';
+      } else if (STATE.mode === 'affiliate') {
+        targetUrl = base + '/affiliate';
       } else if (STATE.mode === 'article' && STATE.articleSlug) {
         targetUrl = base + '/?artikel=' + encodeURIComponent(STATE.articleSlug);
       } else if (STATE.mode === 'tenant-public' || STATE.mode === 'tenant-login' || STATE.mode === 'tenant') {
@@ -657,6 +662,11 @@
       return;
     }
 
+    if (isAffiliatePathFromLocation()) {
+      STATE.mode = 'affiliate';
+      return;
+    }
+
     const detectedSlug = detectArticleSlugFromLocation();
     if (detectedSlug) {
       STATE.articleSlug = detectedSlug;
@@ -666,6 +676,27 @@
 
     STATE.articleSlug = '';
     STATE.mode = 'landing';
+  }
+
+  function isAffiliatePathFromLocation() {
+    try {
+      const cleanPath = stripBasePath(window.location.pathname).replace(/\/+$/, '').toLowerCase();
+      if (/^\/(affiliate|mitra)(\/|$)/.test(cleanPath)) return true;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('affiliate') === '1') return true;
+      const pageParam = String(params.get('page') || params.get('mode') || '').trim().toLowerCase();
+      if (pageParam === 'affiliate' || pageParam === 'mitra') return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function openAffiliatePortal(tab) {
+    if (isStandaloneMode()) return;
+    if (tab === 'login' || tab === 'register') STATE.affiliateTab = tab;
+    STATE.mode = 'affiliate';
+    syncUrlForState(false);
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function detectArticleSlugFromLocation() {
@@ -3196,6 +3227,7 @@
   const MODULE_GLOBAL_CHECK = {
     'app-enterprise.js': () => Boolean(global.EnterpriseSuite),
     'app-whitelabel.js': () => Boolean(global.AppWhiteLabel),
+    'app-affiliate.js': () => Boolean(global.AppAffiliate),
     'app-sekolah.js': () => Boolean(global.AppSekolah),
     'app-bimbel.js': () => Boolean(global.AppBimbel),
     'app-pesantren.js': () => Boolean(global.AppPesantren),
@@ -4348,9 +4380,15 @@
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Lisensi (Domain)</label>
-            <input type="number" id="buyout-qty-input" name="license_qty" min="1" max="50" value="1" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Lisensi (Domain)</label>
+              <input type="number" id="buyout-qty-input" name="license_qty" min="1" max="50" value="1" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Referral Affiliate <span class="font-normal text-slate-400">(opsional)</span></label>
+              <input type="text" name="referred_code" id="buyout-ref-input" maxlength="20" value="${escapeHtml(typeof API.getPendingRefCode === 'function' ? API.getPendingRefCode() : '')}" placeholder="Kosongkan jika tidak ada" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
           </div>
 
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
@@ -4431,9 +4469,10 @@
     };
     if (qtyInput) qtyInput.addEventListener('input', updateTotals);
 
-    const buildBuyoutWaMessage = (orderCode, brandName, targetDomain, buyerName, buyerWa, qty, baseTotal, uniqueCode, finalTotal) => {
+    const buildBuyoutWaMessage = (orderCode, brandName, targetDomain, buyerName, buyerWa, qty, baseTotal, uniqueCode, finalTotal, refCode) => {
       const uCode = Number(uniqueCode) > 0 ? Number(uniqueCode) : 0;
       const exactTotal = Number(finalTotal) > 0 ? Number(finalTotal) : baseTotal + uCode;
+      const cleanRef = String(refCode || '').trim().toUpperCase();
       return [
         'Halo Admin *mdigi.my.id*, saya ingin memesan *Paket Beli Aplikasi / White-Label (Tanpa Langganan)*:',
         orderCode ? `• Kode Pesanan: *${orderCode}*` : '',
@@ -4446,6 +4485,7 @@
         `• Nama Merek / Usaha: *${brandName}*`,
         `• Domain Tujuan: *${targetDomain}*`,
         `• Pemesan: ${buyerName} (${buyerWa})`,
+        cleanRef ? `• Kode Referral Affiliate: *${cleanRef}*` : '',
         '• Persetujuan: Menyetujui Syarat & Ketentuan Lisensi White-Label mdigi.my.id (Hukum RI)',
         '',
         uCode > 0
@@ -4488,6 +4528,7 @@
             return;
           }
           const qty = Math.min(50, Math.max(1, Math.round(Number(fd.get('license_qty')) || 1)));
+          const refCode = String(fd.get('referred_code') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20);
           const total = unitPrice * qty;
 
           let orderCode = '';
@@ -4505,6 +4546,7 @@
               target_domain: targetDomain,
               customer_name: buyerName || brandName,
               customer_wa: buyerWa,
+              referred_code: refCode,
               payment_method: 'qris',
             });
             if (saved && saved.order_code) orderCode = saved.order_code;
@@ -4513,7 +4555,7 @@
             else finalTotal = total + uniqueCode;
           }
 
-          const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, uniqueCode, finalTotal);
+          const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, uniqueCode, finalTotal, refCode);
           UI.closeModal();
           if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} tercatat (Kode Unik +${uniqueCode}). Silakan bayar via QRIS.`, 'success');
           UI.openQrisModal({
@@ -4545,6 +4587,7 @@
         const buyerName = String(fd.get('buyer_name') || '').trim();
         const buyerWa = String(fd.get('buyer_wa') || '').trim();
         const qty = Math.min(50, Math.max(1, Math.round(Number(fd.get('license_qty')) || 1)));
+        const refCode = String(fd.get('referred_code') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20);
         const total = unitPrice * qty;
 
         let orderCode = '';
@@ -4562,6 +4605,7 @@
             target_domain: targetDomain,
             customer_name: buyerName || brandName,
             customer_wa: buyerWa,
+            referred_code: refCode,
             payment_method: 'wa_manual',
           });
           if (saved && saved.order_code) orderCode = saved.order_code;
@@ -4570,7 +4614,7 @@
           else finalTotal = total + uniqueCode;
         }
 
-        const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, uniqueCode, finalTotal);
+        const msg = buildBuyoutWaMessage(orderCode, brandName, targetDomain, buyerName, buyerWa, qty, total, uniqueCode, finalTotal, refCode);
         UI.closeModal();
         if (orderCode) UI.toast(`Pesanan lisensi ${orderCode} berhasil dicatat (Kode Unik +${uniqueCode}).`, 'success');
         UI.openWaModal({
@@ -5405,6 +5449,7 @@
                 <a href="#niat-pengabdian" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Niat Kami</a>
                 <a href="#pilihan-aplikasi" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Katalog</a>
                 <a href="#white-label" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Paket &amp; Lisensi</a>
+                <button type="button" id="nav-affiliate-btn" class="text-emerald-700 font-semibold hover:text-emerald-800 transition-colors whitespace-nowrap shrink-0">Affiliate WL</button>
                 <a href="#artikel-panduan" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Artikel</a>
                 <a href="#faq" class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">FAQ</a>
               </nav>
@@ -5437,6 +5482,7 @@
                 <a href="#pilihan-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Katalog Aplikasi</a>
                 <a href="#request-aplikasi" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Request Aplikasi Custom</a>
                 <a href="#white-label" data-mobile-nav-link class="py-1.5 font-semibold text-orange-700 hover:text-orange-800">Paket &amp; Beli Putus</a>
+                <button type="button" id="nav-affiliate-btn-mobile" class="py-1.5 text-left font-semibold text-emerald-700 hover:text-emerald-800">Program Affiliate White-Label</button>
                 <a href="#artikel-panduan" data-mobile-nav-link class="py-1.5 hover:text-slate-900">Artikel &amp; Panduan SEO</a>
                 <a href="#faq" data-mobile-nav-link class="py-1.5 hover:text-slate-900">FAQ</a>
               </div>
@@ -6029,6 +6075,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                 <a href="#artikel-panduan" class="hover:text-white transition-colors">Artikel &amp; Panduan</a>
+                <button type="button" id="footer-affiliate-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">Affiliate White-Label</button>
                 <button type="button" id="footer-changelog-btn" class="text-orange-400 hover:text-orange-300 font-semibold transition-colors">Update ${escapeHtml(API.getLatestVersion ? API.getLatestVersion() : 'v2.10.0')}</button>
                 <button type="button" id="footer-terms-btn" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</button>
                 <button type="button" id="footer-privacy-btn" class="hover:text-white transition-colors">Kebijakan Privasi (UU PDP)</button>
@@ -6382,6 +6429,20 @@
     const footerAbuse = document.getElementById('footer-abuse-btn');
     if (footerAbuse) footerAbuse.addEventListener('click', () => openLegalModal('abuse'));
 
+    const navAffBtn = document.getElementById('nav-affiliate-btn');
+    if (navAffBtn) navAffBtn.addEventListener('click', () => openAffiliatePortal('register'));
+    const navAffMobile = document.getElementById('nav-affiliate-btn-mobile');
+    if (navAffMobile) {
+      navAffMobile.addEventListener('click', () => {
+        STATE.landingMobileMenuOpen = false;
+        const panel = document.getElementById('landing-mobile-panel');
+        if (panel) panel.classList.add('hidden');
+        openAffiliatePortal('register');
+      });
+    }
+    const footerAffBtn = document.getElementById('footer-affiliate-btn');
+    if (footerAffBtn) footerAffBtn.addEventListener('click', () => openAffiliatePortal('register'));
+
     const footerShare = document.getElementById('footer-share-btn');
     if (footerShare) footerShare.addEventListener('click', openShareWebModal);
 
@@ -6683,6 +6744,21 @@
             count: String(standaloneLicenses.length),
             countTone: standaloneLicenses.length > 0 ? 'text-emerald-700 font-bold' : '',
           },
+          {
+            id: 'affiliates',
+            label: 'Affiliate White-Label',
+            shortLabel: 'Affiliate',
+            icon: 'users-round',
+            count: (() => {
+              const allAff = typeof API.getAffiliates === 'function' ? API.getAffiliates() : [];
+              const pend = allAff.filter((a) => a.status === 'pending').length;
+              return pend > 0 ? String(pend) : String(allAff.length);
+            })(),
+            countTone: (() => {
+              const allAff = typeof API.getAffiliates === 'function' ? API.getAffiliates() : [];
+              return allAff.some((a) => a.status === 'pending') ? 'text-amber-600 font-bold' : '';
+            })(),
+          },
         ],
       },
       {
@@ -6737,6 +6813,11 @@
         title: 'Lisensi & Paket Standalone White-Label',
         mobileTitle: 'Lisensi WL',
         desc: 'Terbitkan kunci lisensi ECDSA P-256 terikat domain & unduh paket beli-putus 1-aplikasi',
+      },
+      affiliates: {
+        title: 'Affiliate Lisensi White-Label',
+        mobileTitle: 'Affiliate WL',
+        desc: 'Kelola mitra affiliate, tarif komisi khusus Lisensi White-Label, persetujuan & pencairan',
       },
       articles: {
         title: 'Artikel & Blog SEO',
@@ -7004,6 +7085,11 @@
                                     ${
                                       uCode > 0
                                         ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 border border-amber-200 font-mono text-[10px] font-extrabold text-amber-900" title="Kode unik identifikasi mutasi pembayaran">Kode +${escapeHtml(String(uCode))}</span>`
+                                        : ''
+                                    }
+                                    ${
+                                      ord.order_type === 'buyout' && ord.referred_code
+                                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-200 font-mono text-[10px] font-bold text-emerald-800" title="Pesanan berasal dari link affiliate">Ref: ${escapeHtml(String(ord.referred_code))}</span>`
                                         : ''
                                     }
                                     <span class="text-xs font-bold text-slate-900 break-words">${escapeHtml(ord.business_name || '-')}</span>
@@ -8150,6 +8236,8 @@
       `;
     } else if (tab === 'licenses') {
       mainContentHtml = '<div id="sa-whitelabel-licenses-root"></div>';
+    } else if (tab === 'affiliates') {
+      mainContentHtml = '<div id="sa-affiliates-root"></div>';
     } else if (tab === 'articles') {
       const allArticles = API.getArticles ? API.getArticles(true) : [];
       const publishedCount = allArticles.filter((a) => a.is_published !== false).length;
@@ -8538,6 +8626,7 @@
                 buyer_name: ord.customer_name || ord.business_name || '',
                 buyer_wa: ord.customer_wa || '',
                 buyout_price: cleanBasePrice || undefined,
+                referred_code: ord.referred_code || '',
                 license_tier: 'lifetime',
                 status: 'active',
               },
@@ -8730,6 +8819,31 @@
         }
         ensureScriptLoaded('app-whitelabel.js').then((ok) => {
           if (ok && STATE.mode === 'superadmin' && STATE.superAdminTab === 'licenses') {
+            renderSuperAdmin(root);
+            refreshIcons();
+          }
+        });
+      }
+    }
+
+    if (tab === 'affiliates') {
+      const affMount = document.getElementById('sa-affiliates-root');
+      if (global.AppAffiliate && typeof global.AppAffiliate.renderSuperAdminAffiliatesTab === 'function') {
+        if (affMount) {
+          global.AppAffiliate.renderSuperAdminAffiliatesTab(affMount, {
+            orders: cachedInbox.orders || [],
+            onMutate: () => {
+              renderSuperAdmin(root);
+              refreshIcons();
+            },
+          });
+        }
+      } else {
+        if (affMount) {
+          affMount.innerHTML = UI.renderBrandLoader('Memuat Modul Affiliate...', 'Menyiapkan data mitra & komisi White-Label', { compact: true });
+        }
+        ensureScriptLoaded('app-affiliate.js').then((ok) => {
+          if (ok && STATE.mode === 'superadmin' && STATE.superAdminTab === 'affiliates') {
             renderSuperAdmin(root);
             refreshIcons();
           }
@@ -12443,6 +12557,52 @@
         isDemo: false,
       });
       renderArticlePage(root);
+    } else if (STATE.mode === 'affiliate') {
+      trackLiveVisitOnce('affiliate:/affiliate', {
+        path: '/affiliate',
+        title: 'Program Affiliate Lisensi White-Label mdigi.my.id',
+        isDemo: false,
+      });
+      if (global.AppAffiliate && typeof global.AppAffiliate.renderAffiliatePortal === 'function') {
+        global.AppAffiliate.renderAffiliatePortal(root, {
+          sessionUser: SESSION.affiliateUser,
+          activeTab: STATE.affiliateTab,
+          dashTab: STATE.affiliateDashTab,
+          onTabChange: (t) => {
+            STATE.affiliateTab = t;
+            renderAll();
+          },
+          onDashTabChange: (dt) => {
+            STATE.affiliateDashTab = dt;
+            renderAll();
+          },
+          onLogin: (user) => {
+            SESSION.affiliateUser = user;
+            STATE.affiliateDashTab = 'overview';
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          },
+          onUserRefresh: (user) => {
+            SESSION.affiliateUser = user;
+          },
+          onLogout: () => {
+            SESSION.affiliateUser = null;
+            STATE.affiliateTab = 'login';
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          },
+          onBackHome: () => {
+            returnToMdigiLanding();
+          },
+        });
+      } else {
+        root.innerHTML = UI.renderBrandLoader('Memuat Program Affiliate...', 'Menyiapkan formulir & dasbor affiliator White-Label');
+        ensureScriptLoaded('app-affiliate.js').then((ok) => {
+          if (ok && STATE.mode === 'affiliate') {
+            renderAll();
+          }
+        });
+      }
     } else if (STATE.mode === 'platform-login') {
       renderPlatformLogin(root);
     } else if (STATE.mode === 'superadmin') {
@@ -12519,6 +12679,7 @@
     openSuperAdmin() {
       openPlatformAdmin();
     },
+    openAffiliatePortal,
     openArticle: openArticlePage,
     openLanding() {
       if (isStandaloneMode()) return;
@@ -12589,14 +12750,29 @@
         if (appParam && BUKAS_CONFIG.appMeta && BUKAS_CONFIG.appMeta[appParam]) {
           pendingSharedAppKey = appParam;
         }
+        const refParam = String(params.get('ref') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20);
+        if (refParam && refParam.length >= 3 && typeof API.savePendingRefCode === 'function') {
+          API.savePendingRefCode(refParam);
+          try {
+            const clickGuardKey = 'mdigi_ref_clk_' + refParam;
+            if (!window.sessionStorage || !window.sessionStorage.getItem(clickGuardKey)) {
+              if (window.sessionStorage) window.sessionStorage.setItem(clickGuardKey, '1');
+              setTimeout(() => {
+                if (window.CloudSync && typeof window.CloudSync.trackAffiliateClick === 'function') {
+                  window.CloudSync.trackAffiliateClick(refParam);
+                }
+              }, 350);
+            }
+          } catch (errClk) {}
+        }
       } catch (e) {}
 
       const currentPath = String(window.location.pathname || '/').toLowerCase();
       const currentSearch = String(window.location.search || '').toLowerCase();
       const isAuthPortalRoute =
-        /^\/(admin|login)(\/|$)/.test(currentPath) ||
+        /^\/(admin|login|affiliate|mitra)(\/|$)/.test(currentPath) ||
         /^\/s\/[^/]+/.test(currentPath) ||
-        /[?&](view=(admin|superadmin|login)|s=)/.test(currentSearch);
+        /[?&](view=(admin|superadmin|login)|page=(affiliate|mitra)|mode=affiliate|affiliate=1|s=)/.test(currentSearch);
 
       if (isAuthPortalRoute && window.CloudSync && typeof window.CloudSync.bootstrap === 'function') {
         const root = document.getElementById('app-root');
