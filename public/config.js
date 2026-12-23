@@ -578,7 +578,9 @@
     ],
 
     articleCategories: [
+      { id: 'troubleshooting', label: 'Hosting, Domain & Web' },
       { id: 'umkm', label: 'UMKM & Kasir POS' },
+      { id: 'bisnis', label: 'Web & Bisnis' },
       { id: 'lembaga', label: 'ZISWAF & Lembaga' },
       { id: 'kesehatan', label: 'Apotek & Klinik' },
       { id: 'jasa', label: 'Jasa & RT/RW Net' },
@@ -1261,6 +1263,366 @@ Semua isi website—mulai dari Banner Hero, Visi-Misi, 4 Angka Pencapaian, dafta
 Setiap calon klien yang mengisi formulir penawaran di website perusahaan otomatis masuk ke menu **Pesan & Prospek** di dasbor Anda lengkap dengan status tindak lanjut (*Baru*, *Dihubungi*, *Penawaran*, *Deal*), tombol balas 1-klik ke WhatsApp, serta ekspor CSV. Tersedia juga tombol **Unduh HTML Statis** bila ingin menaruh file langsung di hosting mandiri.
 
 Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa login dan rasakan kemudahan mengganti 5 template modernnya secara langsung.`,
+      },
+      {
+        id: 'art-troubleshoot-error-500-cpanel',
+        slug: 'cara-mengatasi-error-500-internal-server-error-cpanel-hosting',
+        title: 'Cara Mengatasi Error 500 Internal Server Error di cPanel & Hosting Web (Panduan Lengkap)',
+        excerpt: 'Panduan langkah demi langkah memperbaiki Error 500 Internal Server Error di hosting cPanel: cek error_log, perbaiki .htaccess rusak, permission file 644/755, versi PHP, dan batas memory_limit.',
+        category: 'troubleshooting',
+        related_app: 'companyprofile',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-22',
+        seo_keywords: 'cara mengatasi error 500 internal server error, error 500 cpanel, perbaiki htaccess error 500, error_log php cpanel, troubleshooting hosting web',
+        is_published: true,
+        content: `Munculnya pesan **500 Internal Server Error** membuat website tiba-tiba tidak bisa diakses tanpa penjelasan teknis yang jelas di layar pengunjung. Kabar baiknya, mayoritas kasus Error 500 di shared hosting maupun cPanel bisa diperbaiki dalam hitungan menit asalkan Anda memeriksa penyebabnya secara berurutan.
+
+## 1. Cek File error_log di cPanel Terlebih Dahulu
+Jangan menebak-nebak sebelum melihat pesan error aslinya:
+1. Login ke **cPanel** → buka menu **File Manager** → masuk ke folder \`public_html\`.
+2. Cari file bernama \`error_log\` (atau buka menu **Errors** di bagian Metrics cPanel).
+3. Gulir ke baris paling bawah untuk melihat file, baris kode, atau ekstensi PHP mana yang memicu crash.
+
+## 2. Periksa File .htaccess yang Rusak atau Salah Sintaks
+Salah satu penyebab paling sering Error 500 adalah aturan rewrite yang salah di \`.htaccess\`:
+1. Aktifkan opsi **Show Hidden Files (dotfiles)** di pojok kanan atas File Manager cPanel.
+2. Ubah nama \`.htaccess\` menjadi \`.htaccess.bak\`, lalu refresh website Anda.
+3. Jika website kembali normal, artinya masalah ada di \`.htaccess\`. Buat ulang file \`.htaccess\` standar yang bersih seperti berikut:
+
+\`\`\`apache
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
+\`\`\`
+
+## 3. Betulkan Izin Akses (File Permission)
+Server Apache/LiteSpeed akan menolak menjalankan script dengan permission terlalu longgar (misalnya \`777\`):
+- Semua **folder** di dalam \`public_html\` harus diset ke \`755\`.
+- Semua **file** (PHP, HTML, JS, CSS) harus diset ke \`644\`.
+- File konfigurasi database sensitif dapat diset ke \`600\` atau \`640\` bila didukung server.
+
+## 4. Sesuaikan Versi PHP & Naikkan memory_limit
+Aplikasi web lama sering gagal jalan di PHP 8.2/8.3, sedangkan aplikasi baru justru error di PHP 7.4:
+1. Buka **Select PHP Version** atau **MultiPHP Manager** di cPanel.
+2. Pastikan ekstensi penting seperti \`pdo_mysql\`, \`mysqli\`, \`mbstring\`, \`curl\`, \`json\`, dan \`openssl\` dalam kondisi aktif.
+3. Naikkan \`memory_limit\` minimal ke \`256M\` dan \`max_execution_time\` ke \`120\` di tab **Options / MultiPHP INI Editor**.
+
+## 5. Nonaktifkan Sementara Plugin atau Tema Bermasalah
+Jika Anda memakai CMS (seperti WordPress), ubah nama folder \`wp-content/plugins\` menjadi \`plugins.bak\` untuk memastikan apakah ada plugin yang bentrok setelah update. Jika website langsung normal, aktifkan kembali plugin satu per satu untuk menemukan penyebab pastinya.
+
+## Tips Pencegahan
+Selalu lakukan **backup file & database** sebelum mengedit \`.htaccess\`, memperbarui PHP, atau mengganti kode produksi. Bila Anda ingin aplikasi bisnis maupun web profil perusahaan yang ringan dan siap dijalankan langsung di cPanel tanpa konflik plugin, Anda bisa mencoba demo gratis aplikasi siap pakai dari **mdigi.my.id**.`,
+      },
+      {
+        id: 'art-troubleshoot-dns-nxdomain',
+        slug: 'cara-mengatasi-dns-probe-finished-nxdomain-domain-tidak-bisa-dibuka',
+        title: 'Cara Mengatasi DNS_PROBE_FINISHED_NXDOMAIN & Domain Tidak Bisa Dibuka',
+        excerpt: 'Solusi lengkap mengatasi website tidak bisa diakses akibat DNS_PROBE_FINISHED_NXDOMAIN: cek masa aktif domain, setting A Record & Nameserver, waktu propagasi DNS, hingga flush DNS di HP dan laptop.',
+        category: 'troubleshooting',
+        related_app: 'companyprofile',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-22',
+        seo_keywords: 'cara mengatasi dns_probe_finished_nxdomain, domain tidak bisa dibuka, cara setting a record dan nameserver, cek propagasi dns, flush dns windows android',
+        is_published: true,
+        content: `Error **DNS_PROBE_FINISHED_NXDOMAIN** berarti browser tidak berhasil menerjemahkan nama domain Anda menjadi alamat IP server tujuan. Masalah ini sangat umum terjadi setelah membeli domain baru, memindahkan hosting, atau mengubah pengaturan DNS.
+
+## 1. Pastikan Masa Aktif Domain Tidak Expired atau Suspend
+Sebelum mengubah teknis apa pun, cek status domain di panel registrar tempat Anda membeli domain:
+- Pastikan status domain **Active** (bukan *Expired*, *Pending Verification*, atau *ClientHold*).
+- Cek email konfirmasi ICANN/registrar bila Anda baru membeli domain — link verifikasi email yang belum diklik bisa menahan domain hingga tidak aktif dalam 15 hari.
+
+## 2. Periksa Nameserver (NS) dan A Record di Zone Editor
+Ada dua cara umum menghubungkan domain ke hosting:
+- **Via Nameserver:** pastikan \`NS1\` dan \`NS2\` di registrar persis sama dengan yang diberikan penyedia hosting (tanpa spasi atau salah ketik).
+- **Via Zone Editor / Cloudflare:** pastikan ada **A Record** untuk \`@\` (domain utama) yang mengarah ke alamat IPv4 server hosting Anda, serta **CNAME Record** untuk \`www\` yang mengarah ke domain utama Anda.
+
+Contoh record DNS yang benar:
+\`\`\`text
+Type: A      | Name: @   | Value: 103.xxx.xxx.xxx | TTL: 300
+Type: CNAME  | Name: www | Value: domainanda.com  | TTL: 300
+\`\`\`
+
+## 3. Tunggu Propagasi DNS (Biasanya 15 Menit – 24 Jam)
+Setiap kali Nameserver atau A Record diubah, jaringan internet di seluruh dunia membutuhkan waktu untuk memperbarui cache DNS. Gunakan alat pengecek global (seperti DNS Checker) untuk melihat apakah domain Anda sudah mengarah ke IP server yang benar di berbagai negara dan ISP.
+
+## 4. Bersihkan Cache DNS di Perangkat Anda (Flush DNS)
+Kadang website sudah aktif di jaringan lain, namun masih error di laptop atau HP Anda sendiri karena cache lama:
+- **Windows (Command Prompt):** jalankan perintah berikut:
+\`\`\`bat
+ipconfig /flushdns
+\`\`\`
+- **Chrome Desktop:** buka \`chrome://net-internals/#dns\` lalu klik **Clear host cache**.
+- **Android / iPhone:** aktifkan **Mode Pesawat** selama 10 detik lalu matikan kembali, atau uji buka menggunakan jaringan data seluler (bukan WiFi yang sama).
+
+## 5. Coba Gunakan DNS Publik (1.1.1.1 atau 8.8.8.8)
+Beberapa ISP lokal lambat memperbarui DNS baru. Mengganti DNS perangkat sementara ke **Cloudflare (1.1.1.1)** atau **Google DNS (8.8.8.8)** membantu memastikan apakah masalah hanya berasal dari cache ISP Anda.`,
+      },
+      {
+        id: 'art-troubleshoot-ssl-mixed-content',
+        slug: 'cara-mengatasi-ssl-tidak-aman-mixed-content-https-cpanel',
+        title: 'Cara Mengatasi SSL Tidak Aman, ERR_SSL_PROTOCOL_ERROR & Mixed Content HTTPS di cPanel',
+        excerpt: 'Panduan lengkap memperbaiki gembok merah "Not Secure" pada website: aktifkan AutoSSL gratis di cPanel, paksa redirect HTTPS di .htaccess, bereskan Mixed Content, dan atur SSL Cloudflare.',
+        category: 'troubleshooting',
+        related_app: 'tokoonline',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-22',
+        seo_keywords: 'cara mengatasi ssl tidak aman, err_ssl_protocol_error cpanel, cara perbaiki mixed content https, force https htaccess, autossl lets encrypt cpanel',
+        is_published: true,
+        content: `Tampilan peringatan **Your connection is not private** atau label **Not Secure** langsung menurunkan kepercayaan pengunjung sekaligus menghambat peringkat Google (SEO). Google secara resmi memprioritaskan website yang berjalan aman di atas **HTTPS**.
+
+## 1. Terbitkan atau Perbarui AutoSSL / Let's Encrypt di cPanel
+1. Login ke **cPanel** → buka menu **SSL/TLS Status**.
+2. Centang domain utama, \`www\`, serta seluruh subdomain aktif Anda.
+3. Klik tombol **Run AutoSSL** dan tunggu beberapa menit hingga ikon gembok berubah menjadi hijau (*AutoSSL Domain Validated*).
+4. Jika AutoSSL gagal, pastikan A Record domain sudah benar-benar mengarah ke IP server hosting tersebut dan tidak ada aturan \`.htaccess\` yang memblokir folder \`/.well-known/acme-challenge/\`.
+
+## 2. Paksa Pengunjung Selalu Membuka HTTPS (Redirect 301)
+Meskipun SSL sudah aktif, pengunjung masih bisa membuka versi \`http://\` jika Anda belum menambahkan pengalihan otomatis. Tambahkan baris ini di bagian paling atas \`.htaccess\`:
+
+\`\`\`apache
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+\`\`\`
+
+## 3. Perbaiki Error Mixed Content (Gembok Tidak Muncul Sempurna)
+Mixed Content terjadi saat halaman utama dibuka lewat \`https://\`, tetapi masih ada gambar, CSS, JS, atau font yang dipanggil menggunakan alamat \`http://\`:
+1. Buka website di Chrome → tekan \`F12\` → pilih tab **Console**.
+2. Cari pesan berwarna kuning/merah bertuliskan *Mixed Content: The page at ... was loaded over HTTPS, but requested an insecure resource*.
+3. Ubah seluruh tautan \`http://\` tersebut menjadi \`https://\` atau gunakan path relatif (misalnya \`/assets/logo.png\`).
+
+## 4. Hindari Redirect Loop di Cloudflare (ERR_TOO_MANY_REDIRECTS)
+Jika domain Anda menggunakan **Cloudflare**, kesalahan paling umum adalah mode SSL **Flexible** bertemu aturan Force HTTPS di server asal:
+- Buka dashboard **Cloudflare** → **SSL/TLS** → **Overview**.
+- Ubah mode enkripsi dari **Flexible** menjadi **Full** atau **Full (Strict)** (wajib jika AutoSSL di cPanel sudah aktif).
+
+## 5. Cek Tanggal & Jam Perangkat serta Masa Berlaku SSL
+Jika \`ERR_SSL_PROTOCOL_ERROR\` hanya muncul di satu laptop atau HP, periksa pengaturan tanggal dan jam perangkat (aktifkan *Set time automatically*). Sertifikat SSL akan selalu dianggap tidak valid apabila jam perangkat meleset jauh.`,
+      },
+      {
+        id: 'art-troubleshoot-database-mysql-cpanel',
+        slug: 'cara-mengatasi-error-establishing-a-database-connection-mysql-cpanel',
+        title: 'Cara Mengatasi Error Establishing a Database Connection & Gagal Koneksi MySQL cPanel',
+        excerpt: 'Cara cepat memperbaiki website gagal terhubung ke database MySQL di cPanel: cocokkan host, nama database, user, privilege ALL PRIVILEGES, repair tabel phpMyAdmin, dan cek limit koneksi.',
+        category: 'troubleshooting',
+        related_app: 'eoffice',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-21',
+        seo_keywords: 'error establishing a database connection, gagal koneksi mysql cpanel, cara perbaiki database rusak phpmyadmin, access denied for user mysql, setting config-db php cpanel',
+        is_published: true,
+        content: `Saat website menampilkan **Error Establishing a Database Connection** atau pesan \`Access denied for user\`, berarti kode PHP/web Anda tidak berhasil membuka koneksi ke server MySQL. Ikuti langkah pemeriksaan cepat ini dari yang paling sering terjadi.
+
+## 1. Cocokkan Nama Database, Username, Password & Host
+Di hosting cPanel, nama database dan username MySQL **selalu memiliki awalan prefix akun cPanel** (contoh: \`u12345_mdigi\`, bukan sekadar \`mdigi\`):
+- \`DB_HOST\`: hampir selalu \`localhost\` atau \`127.0.0.1\` pada shared hosting.
+- \`DB_NAME\`: salin persis dari menu **MySQL Databases** di cPanel.
+- \`DB_USER\` & \`DB_PASS\`: pastikan tidak ada spasi tersembunyi di awal/akhir saat copy-paste.
+
+## 2. Pastikan User Sudah Ditambahkan ke Database dengan ALL PRIVILEGES
+Kesalahan klasik setelah migrasi atau membuat database baru adalah lupa mengaitkan user ke database:
+1. Buka cPanel → **MySQL Databases**.
+2. Gulir ke bagian **Add User To Database**.
+3. Pilih user dan database yang sesuai → klik **Add** → centang **ALL PRIVILEGES** → klik **Make Changes**.
+
+## 3. Cek Kuota Disk Hosting & Limit max_user_connections
+Server MySQL akan otomatis menolak koneksi baru apabila:
+- **Disk Usage hosting penuh 100%** (MySQL tidak bisa menulis file sementara/session). Hapus file backup lama yang menumpuk atau log berukuran besar.
+- **Jumlah koneksi serentak melebihi batas paket** (\`max_user_connections\`). Pastikan script PHP Anda tidak membuka koneksi ganda berulang dalam satu request dan tutup query berat yang berjalan terlalu lama.
+
+## 4. Perbaiki Tabel Rusak (Corrupt) via phpMyAdmin
+Jika error muncul hanya pada halaman tertentu (misalnya *Table is marked as crashed*):
+1. Buka **phpMyAdmin** di cPanel lalu pilih database website Anda.
+2. Centang semua tabel (atau tabel yang error) → pada dropdown *With selected:* pilih **Repair table**.
+3. Untuk pencegahan jangka panjang, gunakan engine **InnoDB** dan jadwalkan ekspor backup \`.sql\` rutin setiap minggu.
+
+## 5. Pastikan Layanan MySQL di Server Sedang Berjalan
+Jika semua kredensial benar tetapi tetap gagal terhubung, cek status layanan di panel penyedia hosting atau hubungi dukungan teknis hosting Anda — terutama bila menggunakan VPS di mana layanan \`mysqld\`/\`mariadb\` bisa berhenti saat kehabisan RAM.`,
+      },
+      {
+        id: 'art-troubleshoot-403-404-cpanel',
+        slug: 'cara-mengatasi-error-403-forbidden-dan-404-not-found-cpanel',
+        title: 'Cara Mengatasi Error 403 Forbidden & 404 Not Found di Hosting cPanel',
+        excerpt: 'Kenali perbedaan Error 403 Forbidden dan 404 Not Found di website cPanel serta cara cepat mengatasinya: file index hilang, permission folder, ModSecurity, dan routing SPA .htaccess.',
+        category: 'troubleshooting',
+        related_app: 'companyprofile',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '5 mnt baca',
+        published_at: '2026-12-21',
+        seo_keywords: 'cara mengatasi error 403 forbidden cpanel, cara mengatasi 404 not found website, routing spa htaccess 404 refresh, modsecurity 403 hosting, permission public_html',
+        is_published: true,
+        content: `Error **403 Forbidden** dan **404 Not Found** termasuk dua masalah web paling sering dialami pemilik website dan toko online. Keduanya sangat merugikan pengalaman pengguna maupun performa SEO Google apabila dibiarkan.
+
+## Perbedaan Singkat 403 vs 404
+- **403 Forbidden:** server mengenali alamatnya, tetapi **menolak memberi izin akses**.
+- **404 Not Found:** server tidak menemukan file atau rute halaman yang diminta pengunjung.
+
+## Cara Mengatasi Error 403 Forbidden
+1. **Cek File Index di \`public_html\`:** pastikan ada file \`index.html\` atau \`index.php\` langsung di root folder (bukan terjebak di dalam subfolder hasil ekstrak zip seperti \`public_html/dist/index.html\`).
+2. **Perbaiki File Permission:** set folder ke \`755\` dan file ke \`644\`. Khusus folder \`public_html\`, pastikan izin aksesnya \`750\` atau \`755\`.
+3. **Cek Rule \`.htaccess\` & IP Blocking:** pastikan tidak ada baris \`Deny from all\` atau aturan **IP Blocker** di cPanel yang tidak sengaja memblokir alamat IP Anda sendiri.
+4. **Uji ModSecurity (WAF):** jika 403 hanya muncul saat menyimpan form atau mengirim teks kode/HTML, aturan firewall **ModSecurity** mungkin mengira request Anda mencurigakan. Cek log di hosting atau nonaktifkan sementara aturan spesifik melalui support hosting.
+
+## Cara Mengatasi Error 404 Not Found (Termasuk Saat Refresh SPA)
+1. **Periksa Huruf Besar & Kecil Nama File:** server Linux bersifat *case-sensitive*. File \`Gambar.JPG\` berbeda dengan \`gambar.jpg\` dan akan menghasilkan 404 jika tidak persis sama.
+2. **Tambahkan Fallback Rewrite untuk Aplikasi Web Modern / SPA:** jika halaman \`/admin\` atau \`/profil\` normal saat diklik tetapi **404 saat di-refresh**, tambahkan aturan berikut di \`.htaccess\`:
+
+\`\`\`apache
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\\.html$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]
+\`\`\`
+
+3. **Pasang Redirect 301 untuk Halaman Lama yang Dihapus:** jika Anda mengganti slug artikel atau URL produk yang sudah terindeks Google, arahkan URL lama ke URL baru dengan \`Redirect 301\` agar peringkat SEO dan tautan balik (*backlink*) tetap terjaga.
+4. **Perbarui \`sitemap.xml\` & Pantau Google Search Console:** gunakan laporan *Pages* di Search Console secara berkala untuk mendeteksi tautan 404 baru sebelum menurunkan reputasi situs.`,
+      },
+      {
+        id: 'art-troubleshoot-502-503-504-hosting',
+        slug: 'cara-mengatasi-error-502-503-504-hosting-website-lemot',
+        title: 'Cara Mengatasi Error 502 Bad Gateway, 503 Service Unavailable & 504 Gateway Timeout',
+        excerpt: 'Panduan mengatasi website tumbang karena Error 502, 503, dan 504 di shared hosting maupun VPS: cek CPU/RAM CloudLinux, Entry Processes, optimasi script berat, dan pasang cache CDN.',
+        category: 'troubleshooting',
+        related_app: 'rtrwnet',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-21',
+        seo_keywords: 'cara mengatasi error 502 bad gateway, error 503 service unavailable cpanel, error 504 gateway timeout, resource limit is reached hosting, optimasi entry processes cpu ram',
+        is_published: true,
+        content: `Saat trafik pengunjung naik atau proses backend terlalu berat, website di shared hosting maupun VPS dapat menampilkan **502 Bad Gateway**, **503 Service Unavailable**, atau **504 Gateway Timeout**. Berikut arti masing-masing kode serta langkah penanganannya.
+
+## Kenali Arti Error 502, 503, dan 504
+- **502 Bad Gateway:** server proxy (misalnya Cloudflare atau Nginx) menerima respons tidak valid dari server utama PHP/Node/Apache.
+- **503 Service Unavailable:** server sementara **kelebihan beban** atau limit CPU/RAM/Entry Processes hosting Anda penuh.
+- **504 Gateway Timeout:** proses permintaan terlalu lama sehingga koneksi diputus sebelum server selesai menjawab.
+
+## 1. Periksa CloudLinux Resource Usage di cPanel
+1. Buka cPanel → menu **Resource Usage** (bagian Metrics).
+2. Cek grafik **CPU Usage**, **Physical Memory (RAM)**, **I/O Usage**, dan **Entry Processes (EP)**.
+3. Jika grafik menyentuh angka 100% atau muncul *Your site had been limited within the past 24 hours*, berarti beban website melebihi kapasitas paket saat ini.
+
+## 2. Kurangi Proses Berat & Query Berulang
+- Periksa apakah ada **cron job** yang berjalan terlalu rapat (misalnya tiap 1 menit padahal cukup tiap 15–60 menit).
+- Hindari bot spam atau crawler nakal yang terus memukul endpoint berat. Anda dapat membatasi trafik mencurigakan menggunakan **Rate Limit / Bot Fight Mode** di Cloudflare.
+- Pada aplikasi PHP/CMS, kurangi plugin berat dan hindari menampilkan ribuan baris data tanpa pagination dalam satu halaman.
+
+## 3. Gunakan Cache Halaman & Cloudflare CDN
+Dengan mengaktifkan caching, server tidak perlu menjalankan PHP dan query MySQL berulang kali untuk setiap pengunjung:
+- Simpan aset statis (gambar, CSS, JS, font) di **Browser Cache & CDN Cloudflare** agar beban langsung pindah ke jaringan edge.
+- Gunakan arsitektur **file statis / frontend ringan** sehingga penggunaan Entry Processes tetap sangat rendah bahkan saat ratusan orang mengakses bersamaan.
+
+## 4. Perpanjang Timeout Bila Diperlukan (Untuk Impor/Backup Besar)
+Untuk proses sah yang memang butuh waktu lama (seperti impor data besar), sesuaikan nilai sementara di PHP Options:
+- \`max_execution_time\`: \`120\` atau \`180\` detik
+- \`post_max_size\` & \`upload_max_filesize\`: sesuaikan dengan ukuran file impor Anda
+
+## 5. Kapan Saatnya Upgrade Hosting?
+Jika setelah optimasi cache dan pembersihan bot grafik CPU/RAM tetap penuh setiap hari, segera pertimbangkan upgrade paket hosting atau berpindah ke aplikasi web ringan berbasis arsitektur **0-EP (tanpa beban PHP berlebih)** seperti yang diterapkan pada katalog aplikasi **mdigi.my.id**.`,
+      },
+      {
+        id: 'art-troubleshoot-email-domain-spam-spf-dkim',
+        slug: 'cara-mengatasi-email-domain-masuk-spam-spf-dkim-dmarc-cpanel',
+        title: 'Cara Mengatasi Email Bisnis / Webmail Masuk Spam dengan Setting SPF, DKIM & DMARC di cPanel',
+        excerpt: 'Panduan praktis agar email domain sendiri (admin@namadomain.com) tidak masuk folder Spam Gmail/Yahoo: setting SPF, DKIM, DMARC di Email Deliverability cPanel & konfigurasi port SMTP SSL/TLS.',
+        category: 'troubleshooting',
+        related_app: 'hris',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-20',
+        seo_keywords: 'email domain masuk spam gmail, cara setting spf dkim dmarc cpanel, email deliverability cpanel, setting smtp port 465 587 ssl tls, webmail tidak bisa kirim email',
+        is_published: true,
+        content: `Mengirim invoice, slip gaji, atau penawaran bisnis menggunakan alamat resmi \`nama@perusahaananda.com\` terlihat jauh lebih profesional. Namun masalah klasik yang sering muncul adalah email masuk ke folder **Spam** penerima atau ditolak oleh Gmail dan Outlook.
+
+## 1. Perbaiki Status SPF & DKIM di Menu Email Deliverability cPanel
+Sejak kebijakan keamanan Google & Yahoo terbaru, autentikasi **SPF** dan **DKIM** bersifat wajib:
+1. Login ke **cPanel** → buka **Email Deliverability**.
+2. Lihat kolom *Email Deliverability Status* di samping domain Anda.
+3. Jika tertulis *Problems Exist*, klik tombol **Manage** lalu klik **Install the Suggested Record** untuk otomatis menambahkan **DKIM** dan **SPF**.
+4. Bila DNS domain dikelola di luar cPanel (misalnya di Cloudflare), salin nilai TXT record \`SPF\` dan \`DKIM\` tersebut lalu tempel manual di DNS Cloudflare dengan status **DNS Only**.
+
+Contoh record TXT dasar:
+\`\`\`text
+Name: @       | Type: TXT | Value: v=spf1 a mx include:_spf.namahosting.com ~all
+Name: _dmarc  | Type: TXT | Value: v=DMARC1; p=none; rua=mailto:admin@domainanda.com
+\`\`\`
+
+## 2. Tambahkan Record DMARC untuk Kepercayaan Tambahan
+Setelah SPF dan DKIM berstatus *Valid*, buat record **TXT** baru bernama \`_dmarc\` seperti contoh di atas. Mulailah dengan kebijakan \`p=none\` untuk memantau laporan pengiriman, lalu tingkatkan ke \`p=quarantine\` setelah semua pengirim email resmi Anda sudah terverifikasi.
+
+## 3. Gunakan Port SMTP SSL/TLS yang Benar
+Jika website atau aplikasi HP gagal mengirim email melalui SMTP, periksa konfigurasi port berikut:
+- **SMTP SSL (disarankan):** Host \`mail.domainanda.com\`, Port \`465\`, Enkripsi \`SSL\`.
+- **SMTP STARTTLS:** Host \`mail.domainanda.com\`, Port \`587\`, Enkripsi \`TLS\`.
+- Hindari port \`25\` karena hampir selalu diblokir oleh firewall hosting dan ISP.
+
+## 4. Hindari Perilaku yang Memicu Filter Spam
+- Jangan mengirim ribuan email promosi sekaligus dari akun shared hosting (gunakan layanan transaksional/email marketing khusus).
+- Hindari subjek dengan HURUF KAPITAL SEMUA atau tanda seru berlebihan.
+- Cek reputasi IP server Anda secara berkala di tools blacklist (seperti MXToolbox). Bila IP server shared hosting masuk blacklist, laporkan segera ke tim support hosting Anda agar dipindah atau diajukan *delisting*.`,
+      },
+      {
+        id: 'art-troubleshoot-website-lambat-pagespeed',
+        slug: 'cara-mempercepat-website-lambat-optimasi-pagespeed-core-web-vitals',
+        title: 'Cara Mempercepat Website Lambat & Naikkan Skor Google PageSpeed (Core Web Vitals)',
+        excerpt: 'Checklist praktis mempercepat loading website dan menaikkan peringkat Google: kompres gambar WebP, aktifkan Gzip/Brotli & Browser Cache, lazy loading, kurangi JS berlebih, dan optimasi LCP/CLS.',
+        category: 'troubleshooting',
+        related_app: 'tokoonline',
+        cover_image: '',
+        author_name: 'Tim Teknis mdigi.my.id',
+        read_time: '6 mnt baca',
+        published_at: '2026-12-20',
+        seo_keywords: 'cara mempercepat website lambat, optimasi google pagespeed insights, cara memperbaiki core web vitals lcp cls inp, kompres gambar webp, aktifkan gzip browser cache htaccess',
+        is_published: true,
+        content: `Kecepatan website bukan hanya soal kenyamanan pengunjung, tetapi juga **faktor langsung dalam peringkat Google (Core Web Vitals)** dan tingkat konversi penjualan. Lebih dari separuh pengguna HP meninggalkan halaman jika waktu muat melewati 3 detik.
+
+## 1. Kenali 3 Metrik Utama Core Web Vitals Google
+- **LCP (Largest Contentful Paint):** waktu munculnya gambar hero atau judul utama. Target terbaik: **≤ 2,5 detik**.
+- **INP (Interaction to Next Paint):** seberapa responsif halaman saat tombol diklik atau form diisi. Target: **≤ 200 ms**.
+- **CLS (Cumulative Layout Shift):** seberapa stabil tata letak saat memuat gambar/font agar tidak "melompat". Target: **≤ 0,1**.
+
+## 2. Kompres & Ubah Semua Gambar ke Format WebP
+Gambar berukuran 2–5 MB adalah biang kerok terbesar website lambat:
+- Ubah format JPG/PNG menjadi **WebP** (hemat ukuran 50–80% dengan ketajaman tetap bagus).
+- Sesuaikan dimensi gambar dengan ukuran tampilannya (misalnya lebar \`800–1200 px\` untuk banner, bukan \`4000 px\`).
+- Selalu beri atribut \`width\` dan \`height\` atau \`aspect-ratio\` agar skor **CLS** tetap rendah.
+- Gunakan \`loading="lazy"\` pada gambar di bawah lipatan layar, tetapi biarkan gambar hero utama memakai \`loading="eager"\`.
+
+## 3. Aktifkan Kompresi Gzip/Brotli & Browser Caching di .htaccess
+Tambahkan aturan caching agar pengunjung berulang tidak perlu mengunduh ulang file CSS, JS, font, dan gambar yang sama:
+
+\`\`\`apache
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
+\`\`\`
+
+## 4. Minify CSS/JS & Hapus Skrip Tidak Terpakai
+Setiap skrip pelacak, font eksternal berlebih, atau plugin yang tidak benar-benar dipakai menambah waktu tunggu di perangkat mobile. Gabung dan perkecil (*minify*) file JavaScript/CSS, lalu muat modul sekunder secara **lazy load** hanya saat pengguna membutuhkannya.
+
+## 5. Gunakan CDN & Pilih Lokasi Server Dekat Pengunjung
+Jika mayoritas pengunjung Anda berada di Indonesia, gunakan server berlokasi **Indonesia / Singapura** untuk menekan waktu respons awal (**TTFB**) serta aktifkan **Cloudflare CDN** agar aset statis disajikan lebih cepat dan tahan lonjakan trafik.
+
+## 6. Rutin Uji dengan Google PageSpeed Insights & Search Console
+Ukur skor website Anda pada mode **Mobile** terlebih dahulu (karena Google menerapkan *Mobile-First Indexing*). Perbaiki masalah yang paling besar pengaruhnya terhadap LCP dan INP, lalu pantau peningkatannya setiap bulan di **Google Search Console**.`,
       },
     ],
 
@@ -8787,10 +9149,25 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
 
     getArticles(includeDrafts) {
       const pc = this.getPlatformConfig();
-      const raw =
-        pc && Array.isArray(pc.articles) && pc.articles.length > 0
-          ? pc.articles
-          : BUKAS_CONFIG.defaultArticles || [];
+      const defaults = Array.isArray(BUKAS_CONFIG.defaultArticles) ? BUKAS_CONFIG.defaultArticles : [];
+      const deletedIds = new Set(Array.isArray(pc && pc.deleted_article_ids) ? pc.deleted_article_ids : []);
+      let raw;
+      if (pc && Array.isArray(pc.articles) && pc.articles.length > 0) {
+        const seenIds = new Set(pc.articles.map((a) => a && a.id).filter(Boolean));
+        const seenSlugs = new Set(pc.articles.map((a) => a && String(a.slug || '').toLowerCase()).filter(Boolean));
+        const missingDefaults = defaults.filter(
+          (d) =>
+            d &&
+            d.id &&
+            d.slug &&
+            !deletedIds.has(d.id) &&
+            !seenIds.has(d.id) &&
+            !seenSlugs.has(String(d.slug || '').toLowerCase())
+        );
+        raw = pc.articles.concat(missingDefaults);
+      } else {
+        raw = defaults.filter((d) => d && !deletedIds.has(d.id));
+      }
       const list = raw
         .filter((a) => a && typeof a === 'object' && a.slug && a.title)
         .filter((a) => (includeDrafts ? true : a.is_published !== false));
@@ -8847,8 +9224,11 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
     deleteArticle(articleId) {
       const id = String(articleId || '').trim();
       if (!id) return false;
+      const pc = this.getPlatformConfig();
       const list = this.getArticles(true).filter((a) => a.id !== id);
-      this.updatePlatformConfig({ articles: list });
+      const deletedIds = Array.isArray(pc && pc.deleted_article_ids) ? pc.deleted_article_ids.slice() : [];
+      if (!deletedIds.includes(id)) deletedIds.push(id);
+      this.updatePlatformConfig({ articles: list, deleted_article_ids: deletedIds });
       return true;
     },
 

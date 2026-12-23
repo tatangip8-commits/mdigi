@@ -1127,34 +1127,73 @@
         article.cover_image && /^https?:\/\//i.test(article.cover_image)
           ? article.cover_image
           : resolveAbsoluteSeoImage(coverKey);
+      const isTechGuide = article.category === 'troubleshooting';
+      const plainWords = String(article.content || '').replace(/```[\s\S]*?```/g, ' ').replace(/[#*`_\-\n]+/g, ' ').trim();
+      const wordCount = plainWords ? plainWords.split(/\s+/).filter(Boolean).length : 0;
+      const catLabelForSchema = getArticleCategoryLabel(article.category);
       const articleSchema = {
         '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: article.title,
-        description: trimSeoText(article.excerpt || article.title, 160),
-        image: [coverAbs],
-        datePublished: article.published_at || new Date().toISOString().slice(0, 10),
-        dateModified: (article.updated_at && String(article.updated_at).slice(0, 10)) || article.published_at || new Date().toISOString().slice(0, 10),
-        inLanguage: 'id-ID',
-        keywords: article.seo_keywords || undefined,
-        author: {
-          '@type': 'Organization',
-          name: article.author_name || 'Tim Redaksi mdigi.my.id',
-          url: origin,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: siteName,
-          url: origin,
-          logo: {
-            '@type': 'ImageObject',
-            url: `${origin}/assets/icon-512.png`,
+        '@graph': [
+          {
+            '@type': isTechGuide ? 'TechArticle' : 'Article',
+            headline: article.title,
+            description: trimSeoText(article.excerpt || article.title, 160),
+            articleSection: catLabelForSchema,
+            image: [coverAbs],
+            datePublished: article.published_at || new Date().toISOString().slice(0, 10),
+            dateModified: (article.updated_at && String(article.updated_at).slice(0, 10)) || article.published_at || new Date().toISOString().slice(0, 10),
+            inLanguage: 'id-ID',
+            wordCount: wordCount > 0 ? wordCount : undefined,
+            keywords: article.seo_keywords || undefined,
+            author: {
+              '@type': 'Organization',
+              name: article.author_name || 'Tim Teknis mdigi.my.id',
+              url: origin,
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: siteName,
+              url: origin,
+              logo: {
+                '@type': 'ImageObject',
+                url: `${origin}/pwa-512x512.png`,
+              },
+            },
+            mainEntityOfPage: {
+              '@type': 'WebPage',
+              '@id': articleUrl,
+            },
           },
-        },
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': articleUrl,
-        },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Beranda',
+                item: `${origin}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Artikel & Panduan',
+                item: `${origin}/#artikel-panduan`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: catLabelForSchema,
+                item: `${origin}/#artikel-panduan`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 4,
+                name: article.title,
+                item: articleUrl,
+              },
+            ],
+          },
+        ],
       };
       syncSeoMeta({
         title: `${article.title} — ${siteName}`,
@@ -2672,6 +2711,7 @@
 
   function formatInlineArticleText(escapedStr) {
     return String(escapedStr || '')
+      .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200/80 font-mono text-[13px] text-emerald-800 break-words">$1</code>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
       .replace(/\*([^*]+)\*/g, '<em class="italic">$1</em>');
   }
@@ -2681,6 +2721,9 @@
     const chunks = [];
     let listType = null; // 'ul' | 'ol'
     let listItems = [];
+    let inCodeBlock = false;
+    let codeLang = '';
+    let codeLines = [];
 
     const flushList = () => {
       if (!listType || listItems.length === 0) return;
@@ -2697,8 +2740,33 @@
       listItems = [];
     };
 
+    const flushCodeBlock = () => {
+      const langBadge = codeLang ? `<div class="px-4 py-1.5 border-b border-slate-800 bg-slate-900/95 text-[11px] font-mono uppercase tracking-wider text-slate-400">${escapeHtml(codeLang)}</div>` : '';
+      chunks.push(
+        `<div class="my-5 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">${langBadge}<pre class="p-4 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono text-emerald-200"><code>${escapeHtml(codeLines.join('\n'))}</code></pre></div>`
+      );
+      inCodeBlock = false;
+      codeLang = '';
+      codeLines = [];
+    };
+
     lines.forEach((rawLine) => {
       const trimmed = rawLine.trim();
+      if (trimmed.startsWith('```')) {
+        flushList();
+        if (inCodeBlock) {
+          flushCodeBlock();
+        } else {
+          inCodeBlock = true;
+          codeLang = trimmed.slice(3).trim().slice(0, 24);
+          codeLines = [];
+        }
+        return;
+      }
+      if (inCodeBlock) {
+        codeLines.push(rawLine);
+        return;
+      }
       if (!trimmed) {
         flushList();
         return;
@@ -2740,6 +2808,7 @@
         `<p class="my-3.5 text-[15px] sm:text-base text-slate-700 leading-relaxed">${formatInlineArticleText(escapeHtml(trimmed))}</p>`
       );
     });
+    if (inCodeBlock) flushCodeBlock();
     flushList();
     return chunks.join('');
   }
@@ -5928,7 +5997,7 @@
                   Tips Kelola Usaha &amp; Lembaga Lebih Rapi
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Panduan praktis kasir POS UMKM, cafe QR menu, kost, ZISWAF PSAK 109, apotek, klinik SOAP, RT/RW Net MikroTik, travel umroh, HRIS hingga PPDB online—langsung terhubung ke demo gratis.
+                  Panduan troubleshooting hosting cPanel, domain, DNS, SSL HTTPS, MySQL &amp; PageSpeed, hingga tips kelola kasir POS UMKM, cafe QR menu, ZISWAF PSAK 109, apotek, klinik, RT/RW Net MikroTik dan sekolah.
                 </p>
               </div>
               <div class="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
