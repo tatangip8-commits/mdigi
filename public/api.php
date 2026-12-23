@@ -1251,6 +1251,21 @@ switch ($action) {
             }
             sendJson(409, ['ok' => false, 'error' => "Kode referral \"$code\" sudah dipakai mitra lain. Silakan pilih kode lain."]);
         }
+        if (isset($blobState['affiliates']) && is_array($blobState['affiliates'])) {
+            foreach ($blobState['affiliates'] as $bAff) {
+                if (!is_array($bAff)) {
+                    continue;
+                }
+                $bUser = normalizeUsername((string) ($bAff['username'] ?? ''));
+                $bCode = sanitizeReferralCode((string) ($bAff['code'] ?? ''));
+                if ($bUser !== '' && $bUser === $username) {
+                    sendJson(409, ['ok' => false, 'error' => "Username \"$username\" sudah terdaftar. Silakan login atau pilih username lain."]);
+                }
+                if ($bCode !== '' && $bCode === $code) {
+                    sendJson(409, ['ok' => false, 'error' => "Kode referral \"$code\" sudah dipakai mitra lain. Silakan pilih kode lain."]);
+                }
+            }
+        }
 
         $id = 'aff-' . bin2hex(random_bytes(8));
         $pw = hashNewPassword($password);
@@ -1308,7 +1323,36 @@ switch ($action) {
         }
         $upd = $pdo->prepare("UPDATE `affiliate_accounts` SET `clicks` = `clicks` + 1 WHERE `code` = ? AND `status` = 'active'");
         $upd->execute([$code]);
-        sendJson(200, ['ok' => true, 'tracked' => $upd->rowCount() > 0, 'code' => $code]);
+        $tracked = $upd->rowCount() > 0;
+        if (!$tracked) {
+            $blobState = loadPlatformStateBlobArray($pdo);
+            if (isset($blobState['affiliates']) && is_array($blobState['affiliates'])) {
+                foreach ($blobState['affiliates'] as &$bAff) {
+                    if (!is_array($bAff)) {
+                        continue;
+                    }
+                    $bCode = sanitizeReferralCode((string) ($bAff['code'] ?? ''));
+                    $bStatus = (string) ($bAff['status'] ?? '');
+                    if ($bCode === $code && $bStatus === 'active') {
+                        $bAff['clicks'] = ((int) ($bAff['clicks'] ?? 0)) + 1;
+                        $tracked = true;
+                        break;
+                    }
+                }
+                unset($bAff);
+                if ($tracked) {
+                    $cleanJson = json_encode(stripSensitiveAuthFromState($blobState), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    if ($cleanJson !== false) {
+                        $pdo->prepare("
+                            INSERT INTO `platform_state_blobs` (`id`, `payload_json`, `version`)
+                            VALUES (1, ?, 1)
+                            ON DUPLICATE KEY UPDATE `payload_json` = VALUES(`payload_json`), `version` = `version` + 1
+                        ")->execute([$cleanJson]);
+                    }
+                }
+            }
+        }
+        sendJson(200, ['ok' => true, 'tracked' => $tracked, 'code' => $code]);
 
     case 'affiliate_login':
         if ($method !== 'POST') {

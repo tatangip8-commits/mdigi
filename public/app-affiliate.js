@@ -17,6 +17,7 @@
     dashCache: null,
     dashLoading: false,
     dashError: '',
+    activeDashTab: 'overview',
     selectedPromoApp: 'toko',
     registerSuccess: null,
   };
@@ -663,17 +664,20 @@
       if (res.affiliate && typeof options.onUserRefresh === 'function') {
         options.onUserRefresh(res.affiliate);
       }
-      renderAffiliateDashboard(root, Object.assign({}, options, { sessionUser: res.affiliate || options.sessionUser, skipAutoFetch: true }));
+      renderAffiliateDashboard(root, Object.assign({}, options, { sessionUser: res.affiliate || options.sessionUser, dashTab: UI_STATE.activeDashTab, skipAutoFetch: true }));
     } else if (res && res.status === 401) {
       if (typeof options.onLogout === 'function') options.onLogout();
     } else {
       UI_STATE.dashError = (res && res.error) || 'Gagal memuat statistik dasbor.';
-      renderAffiliateDashboard(root, Object.assign({}, options, { skipAutoFetch: true }));
+      renderAffiliateDashboard(root, Object.assign({}, options, { dashTab: UI_STATE.activeDashTab, skipAutoFetch: true }));
     }
   }
 
   function renderAffiliateDashboard(root, opts) {
     const options = opts || {};
+    if (options.dashTab) {
+      UI_STATE.activeDashTab = options.dashTab;
+    }
     if (!options.skipAutoFetch && !UI_STATE.dashCache && !UI_STATE.dashLoading) {
       loadDashboardData(root, options);
     }
@@ -687,7 +691,7 @@
     const commissions = (data && Array.isArray(data.commissions) ? data.commissions : []);
     const orders = (data && Array.isArray(data.orders) ? data.orders : []);
     const statusMeta = getStatusMeta(aff.status);
-    const dashTab = options.dashTab || 'overview';
+    const dashTab = options.dashTab || UI_STATE.activeDashTab || 'overview';
     const commText = getCommissionSummaryText(aset, aff);
     const appMeta = (global.BUKAS_CONFIG && global.BUKAS_CONFIG.appMeta) || {};
     const appKeys = Object.keys(appMeta);
@@ -920,7 +924,7 @@
                         (c) => `
                       <div class="py-2.5 flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                          <div class="text-xs font-semibold text-slate-900 break-words">${esc(c.license_brand || c.tenant_name || c.license_id || 'Lisensi White-Label')}</div>
+                          <div class="text-xs font-semibold text-slate-900 break-words">${esc(c.brand_name || c.license_brand || c.tenant_name || c.license_id || 'Lisensi White-Label')}</div>
                           <div class="text-[11px] text-slate-500">${esc(c.date || '-')} · ${esc(c.commission_label || '')}</div>
                         </div>
                         <div class="text-right shrink-0">
@@ -989,7 +993,7 @@
               (c) => `
             <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0 space-y-0.5">
-                <div class="font-semibold text-sm text-slate-900 break-words">${esc(c.license_brand || c.tenant_name || c.license_id || 'Lisensi White-Label')}</div>
+                <div class="font-semibold text-sm text-slate-900 break-words">${esc(c.brand_name || c.license_brand || c.tenant_name || c.license_id || 'Lisensi White-Label')}</div>
                 <div class="text-xs text-slate-500">
                   <span class="font-mono">${esc(c.license_id || '-')}</span> · ${esc(c.date || '-')} · Harga Lisensi ${esc(formatRp(c.sale_amount))}
                 </div>
@@ -1141,6 +1145,7 @@
     root.querySelectorAll('[data-aff-dash-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextTab = btn.getAttribute('data-aff-dash-tab') || 'overview';
+        UI_STATE.activeDashTab = nextTab;
         if (typeof options.onDashTabChange === 'function') options.onDashTabChange(nextTab);
       });
     });
@@ -1565,7 +1570,7 @@
                     <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div class="min-w-0 space-y-0.5">
                         <div class="flex flex-wrap items-center gap-2">
-                          <span class="font-semibold text-sm text-slate-900 break-words">${esc(c.license_brand || c.tenant_name || c.license_id || 'Lisensi WL')}</span>
+                          <span class="font-semibold text-sm text-slate-900 break-words">${esc(c.brand_name || c.license_brand || c.tenant_name || c.license_id || 'Lisensi WL')}</span>
                           <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">Ref: ${esc(c.affiliate_code || '-')}</span>
                         </div>
                         <div class="text-xs text-slate-500">
@@ -1629,8 +1634,17 @@
     const searchInput = container.querySelector('#sa-aff-search');
     if (searchInput) {
       searchInput.addEventListener('input', () => {
+        const selStart = typeof searchInput.selectionStart === 'number' ? searchInput.selectionStart : searchInput.value.length;
+        const selEnd = typeof searchInput.selectionEnd === 'number' ? searchInput.selectionEnd : searchInput.value.length;
         UI_STATE.adminSearch = searchInput.value;
         renderSuperAdminAffiliatesTab(container, options);
+        const nextInput = container.querySelector('#sa-aff-search');
+        if (nextInput && typeof nextInput.focus === 'function') {
+          nextInput.focus();
+          try {
+            nextInput.setSelectionRange(selStart, selEnd);
+          } catch (e) {}
+        }
       });
     }
 
@@ -1638,12 +1652,16 @@
       const form = container.querySelector('#sa-aff-settings-form');
       if (!form) return;
       const fd = new FormData(form);
+      const rawFlat = fd.get('whitelabel_commission_flat');
+      const rawMinPayout = fd.get('min_payout');
+      const parsedFlat = rawFlat !== null && rawFlat !== '' && Number.isFinite(Number(rawFlat)) ? Math.max(0, Number(rawFlat)) : 30000;
+      const parsedMinPayout = rawMinPayout !== null && rawMinPayout !== '' && Number.isFinite(Number(rawMinPayout)) ? Math.max(0, Number(rawMinPayout)) : 50000;
       API.updateAffiliateSettings({
         whitelabel_commission_enabled: fd.get('whitelabel_commission_enabled') === 'on',
         whitelabel_commission_type: String(fd.get('whitelabel_commission_type') || 'percent'),
         whitelabel_commission_pct: Number(fd.get('whitelabel_commission_pct')) || 15,
-        whitelabel_commission_flat: Number(fd.get('whitelabel_commission_flat')) || 30000,
-        min_payout: Number(fd.get('min_payout')) || 50000,
+        whitelabel_commission_flat: parsedFlat,
+        min_payout: parsedMinPayout,
         cookie_days: Number(fd.get('cookie_days')) || 30,
         registration_open: fd.get('registration_open') === 'on',
         auto_approve: fd.get('auto_approve') === 'on',

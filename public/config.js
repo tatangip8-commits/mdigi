@@ -8677,7 +8677,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
   function purgeLegacyLocalStorage() {
     try {
       if (typeof localStorage === 'undefined') return;
-      const keepKeys = new Set(['mdigi_theme_v1', 'mdigi_sa_wl_ecdsa_vault_v1']);
+      const keepKeys = new Set(['mdigi_theme_v1', 'mdigi_sa_wl_ecdsa_vault_v1', 'mdigi_wl_ref']);
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i += 1) {
         const k = localStorage.key(i);
@@ -10453,11 +10453,12 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
 
     getAffiliateSettings() {
       const db = this._read();
-      const s =
-        (db.affiliate_settings && typeof db.affiliate_settings === 'object' ? db.affiliate_settings : null) ||
-        (db.platform_config && db.platform_config.affiliate_settings && typeof db.platform_config.affiliate_settings === 'object'
+      const pcAff =
+        db.platform_config && db.platform_config.affiliate_settings && typeof db.platform_config.affiliate_settings === 'object'
           ? db.platform_config.affiliate_settings
-          : {});
+          : {};
+      const topAff = db.affiliate_settings && typeof db.affiliate_settings === 'object' ? db.affiliate_settings : {};
+      const s = Object.keys(topAff).length > 0 ? Object.assign({}, pcAff, topAff) : pcAff;
       const subFlat = Number(s.subscription_commission_flat);
       const subPct = Number(s.default_commission_pct);
       const wlFlat = Number(s.whitelabel_commission_flat);
@@ -11031,9 +11032,7 @@ Coba langsung **Demo Gratis Aplikasi Web Profil Perusahaan** sekarang tanpa logi
       clean.referred_code = rawRef;
       if (rawRef && Array.isArray(db.affiliates)) {
         const matchedAff = db.affiliates.find((a) => String(a.code || '').toUpperCase() === rawRef);
-        if (matchedAff) {
-          clean.referred_by = matchedAff.id;
-        }
+        clean.referred_by = matchedAff ? matchedAff.id : '';
       } else {
         clean.referred_by = '';
       }

@@ -12733,6 +12733,7 @@
       API.init();
       PWA.init();
       let pendingSharedAppKey = '';
+      let pendingRefCodeToTrack = '';
       try {
         const params = new URLSearchParams(window.location.search);
         const qParam = (params.get('q') || '').trim();
@@ -12753,19 +12754,24 @@
         const refParam = String(params.get('ref') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, '').slice(0, 20);
         if (refParam && refParam.length >= 3 && typeof API.savePendingRefCode === 'function') {
           API.savePendingRefCode(refParam);
-          try {
-            const clickGuardKey = 'mdigi_ref_clk_' + refParam;
-            if (!window.sessionStorage || !window.sessionStorage.getItem(clickGuardKey)) {
-              if (window.sessionStorage) window.sessionStorage.setItem(clickGuardKey, '1');
-              setTimeout(() => {
-                if (window.CloudSync && typeof window.CloudSync.trackAffiliateClick === 'function') {
-                  window.CloudSync.trackAffiliateClick(refParam);
-                }
-              }, 350);
-            }
-          } catch (errClk) {}
+          pendingRefCodeToTrack = refParam;
         }
       } catch (e) {}
+
+      const runPendingRefClick = () => {
+        if (!pendingRefCodeToTrack) return;
+        const code = pendingRefCodeToTrack;
+        pendingRefCodeToTrack = '';
+        try {
+          const clickGuardKey = 'mdigi_ref_clk_' + code;
+          if (!window.sessionStorage || !window.sessionStorage.getItem(clickGuardKey)) {
+            if (window.sessionStorage) window.sessionStorage.setItem(clickGuardKey, '1');
+            if (window.CloudSync && typeof window.CloudSync.trackAffiliateClick === 'function') {
+              window.CloudSync.trackAffiliateClick(code);
+            }
+          }
+        } catch (errClk) {}
+      };
 
       const currentPath = String(window.location.pathname || '/').toLowerCase();
       const currentSearch = String(window.location.search || '').toLowerCase();
@@ -12790,6 +12796,7 @@
           window.CloudSync.bootstrap(),
           new Promise((resolve) => setTimeout(() => resolve({ mode: 'timeout' }), 3000)),
         ]);
+        runPendingRefClick();
         resolveRouteFromLocation();
         renderAll();
       } else {
@@ -12805,16 +12812,33 @@
         // Hydrate dari MySQL cPanel secara non-blocking agar landing page tetap instan
         if (window.CloudSync && typeof window.CloudSync.bootstrap === 'function') {
           window.CloudSync.bootstrap().then((info) => {
+            runPendingRefClick();
             if (info && info.mode === 'mysql') {
               const modalEl = document.getElementById('modal-root');
               const hadOpenModal = Boolean(modalEl && modalEl.innerHTML.trim().length > 0);
+              const rootEl = document.getElementById('app-root');
+              const activeEl = document.activeElement;
+              const isTypingInApp = Boolean(
+                activeEl &&
+                  rootEl &&
+                  rootEl.contains(activeEl) &&
+                  /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName)
+              );
+              const hasModalForm = Boolean(modalEl && modalEl.querySelector('form'));
+              if (hasModalForm || (STATE.mode === 'affiliate' && isTypingInApp)) {
+                return;
+              }
               resolveRouteFromLocation();
-              renderAll();
-              if (pendingSharedAppKey && STATE.mode === 'landing' && hadOpenModal) {
+              if (!isTypingInApp) {
+                renderAll();
+              }
+              if (pendingSharedAppKey && STATE.mode === 'landing' && hadOpenModal && !hasModalForm) {
                 openAppQuickViewModal(pendingSharedAppKey);
               }
             }
           });
+        } else {
+          runPendingRefClick();
         }
       }
 
